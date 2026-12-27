@@ -7,7 +7,7 @@
 <title>MIDI-Beat</title>
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="fonts/fonts.css?build=1798410642349673850-52180972904-1">
 <link rel="manifest" href="manifest.webmanifest?v=1.1.99">
 <link rel="icon" href="icons/favicon.ico?v=1.1.99-logo" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.99-logo">
@@ -87,10 +87,11 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 #sceneLoading[hidden]{display:none!important}#sceneLoading .slBrand{font-size:clamp(28px,6vw,48px);font-weight:900;letter-spacing:.04em}#sceneLoading .slBrand svg{display:block;width:min(420px,78vw);margin:auto}#sceneLoading .logoName,.logoPic .logoName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#sceneLoading .slPads{display:flex;justify-content:center;gap:9px;margin:25px 0}#sceneLoading .slPads i{width:24px;height:24px;border-radius:6px;background:var(--pad);box-shadow:0 0 15px var(--pad);animation:slPulse 1s infinite alternate;animation-delay:var(--delay)}#sceneLoading .slLabel{font-size:16px;color:#dce5ff}#sceneLoading .slTrack{height:10px;width:min(300px,70vw);margin:18px auto 8px;background:#ffffff20;overflow:hidden;border-radius:5px}#sceneLoading .slTrack i{display:block;width:100%;height:100%;border-radius:5px;background:linear-gradient(90deg,#ff528d,#ffd35a 45%,#76e6ff);transform:translateX(-100%);transition:transform .25s ease-out}#sceneLoading .slPct{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}@keyframes slPulse{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){#sceneLoading i{animation:none!important}}
 </style>
 <div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" id="sceneTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="sceneLoadingLabel"><i></i></div><div class="slPct" id="scenePct" aria-hidden="true">0 %</div></div></div>
-<script src="brand.js"></script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
+<script src="brand.js?build=1798410642349673850-52180972904-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
+if(!window.BBTaggedAssets&&navigator.serviceWorker&&navigator.serviceWorker.controller)try{if(!sessionStorage.getItem('bb_left')){sessionStorage.setItem('bb_left','1');navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()})}}catch(e){}</script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';// How far the loading has come: 0-1, from finished steps and received bytes. Never runs backwards within one load.
-window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};sceneStep(.05,true);
-window.sceneBootGuard=setTimeout(function(){document.getElementById('sceneLoading').hidden=true},30000)})();</script>
+window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};var resume=0;try{resume=Number(sessionStorage.getItem('bb_resumeBoot'))||0;sessionStorage.removeItem('bb_resumeBoot')}catch(e){}sceneStep(Math.max(.05,resume/100),true);
+window.sceneBootGuard=setTimeout(function(){var el=document.getElementById('sceneLoading');if(!el.dataset.kind||el.dataset.kind==='boot')el.hidden=true},30000)})();</script>
 <canvas id="c" tabindex="-1" style="outline:none"></canvas>
 
 <!-- MENY -->
@@ -374,7 +375,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
   <div class="panel">
     <div class="songDetails"><h2 id="songT">Låt</h2>
     <div class="small" id="songInfo"></div>
-    </div><div class="menuTabs songWho" id="songWho" role="tablist" aria-label="Antal spelare" style="--tabs:2"><button class="sel" type="button" role="tab" data-who="solo" aria-selected="true"><b>Solo</b><span>Ditt eget rekord</span></button><button type="button" role="tab" data-who="versus" aria-selected="false"><b>Versus</b><span>Två spelare, samma skärm</span></button></div><div class="songPrimary" data-for="solo"><div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="veryeasy">Mycket lätt</button><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div><button id="bSongGo">Spela</button></div><div class="songPrimary" data-for="versus" hidden><button id="bDuelGo">Spela Versus</button></div><div class="menuTabs" id="songTabs" role="tablist" aria-label="Menyflikar" style="--tabs:4"><button type="button" role="tab" data-for="versus" data-menu-tab="players" aria-selected="false" aria-controls="song-page-players" id="song-tab-players" hidden>Två spelare</button><button class="sel" type="button" role="tab" data-for="solo" data-menu-tab="play" aria-selected="true" aria-controls="song-page-play" id="song-tab-play">Spelläge</button><button type="button" role="tab" data-for="solo" data-menu-tab="more" aria-selected="false" aria-controls="song-page-more" id="song-tab-more">Fler val</button><button type="button" role="tab" data-for="solo" data-menu-tab="notes" aria-selected="false" aria-controls="song-page-notes" id="song-tab-notes">Noter</button><button type="button" role="tab" data-menu-tab="section" aria-selected="false" aria-controls="song-page-section" id="song-tab-section">Avsnitt</button></div><div class="tabPage" data-menu-page="play" id="song-page-play" role="tabpanel" aria-labelledby="song-tab-play"><div class="optionGroup wide"><div class="playModeGroup"><div class="lbl">Spelläge</div><div class="seg" id="songModeSeg" role="group" aria-label="Spelläge"><button type="button" data-m="0">No Fail</button><button type="button" data-m="1">Utmaning</button></div><div class="small playModeHint" id="songModeHint"></div></div><div class="songQuick"><button class="alt" id="bSongExtra">Extra modes</button><button class="alt lyricToggle" type="button" id="bLyricToggle" aria-pressed="true">Låttext: På</button></div></div></div><div class="tabPage" data-menu-page="players" id="song-page-players" role="tabpanel" aria-labelledby="song-tab-players" hidden><div class="duelCards wide" id="duelCards"></div><button class="alt" id="bVersus">Pads och kalibrering</button><button class="alt" id="bDuelExtra">Extra modes</button><button class="alt lyricToggle wide" type="button" id="bDuelLyric" aria-pressed="true">Låttext: På</button><button class="cy wide" id="bLanHost" hidden>Spela på två enheter</button><div class="small wide" id="lanInfo" role="status" hidden></div><div class="small wide">Fyra pads var. Avsnitt, tempo, trumljud och extra lägen gäller båda.</div></div><div class="tabPage" data-menu-page="more" id="song-page-more" role="tabpanel" aria-labelledby="song-tab-more" hidden><div class="optionGroup"><div><div class="lbl">Timing:</div><div class="seg" id="songTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div><div class="small" id="timingHint" style="margin-top:4px"></div></div></div><div class="optionGroup"><div class="lbl">Trumläge</div>
+    </div><div class="menuTabs songWho" id="songWho" role="tablist" aria-label="Antal spelare" style="--tabs:2"><button class="sel" type="button" role="tab" data-who="solo" aria-selected="true"><b>Solo</b><span>Ditt eget rekord</span></button><button type="button" role="tab" data-who="versus" aria-selected="false"><b>Versus</b><span>Två spelare, samma skärm</span></button></div><div class="songPart" data-for="solo"><div class="lbl">Spela som</div><div class="seg" id="partSeg" role="group" aria-label="Spela som"><button type="button" data-p="drums" class="sel">Trummor</button><button type="button" data-p="sing">Sång <small>Test</small></button><button type="button" data-p="bass">Bas <small>Test</small></button></div><button class="alt partHold" type="button" id="bPartHold" aria-pressed="true" hidden>Hålltoner: På</button><div class="small" id="partInfo" role="status" hidden></div></div><div class="songPrimary" data-for="solo"><div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="veryeasy">Mycket lätt</button><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div><button id="bSongGo">Spela</button></div><div class="songPrimary" data-for="versus" hidden><button id="bDuelGo">Spela Versus</button></div><div class="menuTabs" id="songTabs" role="tablist" aria-label="Menyflikar" style="--tabs:4"><button type="button" role="tab" data-for="versus" data-menu-tab="players" aria-selected="false" aria-controls="song-page-players" id="song-tab-players" hidden>Två spelare</button><button class="sel" type="button" role="tab" data-for="solo" data-menu-tab="play" aria-selected="true" aria-controls="song-page-play" id="song-tab-play">Spelläge</button><button type="button" role="tab" data-for="solo" data-menu-tab="more" aria-selected="false" aria-controls="song-page-more" id="song-tab-more">Fler val</button><button type="button" role="tab" data-for="solo" data-menu-tab="notes" aria-selected="false" aria-controls="song-page-notes" id="song-tab-notes">Noter</button><button type="button" role="tab" data-menu-tab="section" aria-selected="false" aria-controls="song-page-section" id="song-tab-section">Avsnitt</button></div><div class="tabPage" data-menu-page="play" id="song-page-play" role="tabpanel" aria-labelledby="song-tab-play"><div class="optionGroup wide"><div class="playModeGroup"><div class="lbl">Spelläge</div><div class="seg" id="songModeSeg" role="group" aria-label="Spelläge"><button type="button" data-m="0">No Fail</button><button type="button" data-m="1">Utmaning</button></div><div class="small playModeHint" id="songModeHint"></div></div><div class="songQuick"><button class="alt" id="bSongExtra">Extra modes</button><button class="alt lyricToggle" type="button" id="bLyricToggle" aria-pressed="true">Låttext: På</button></div></div></div><div class="tabPage" data-menu-page="players" id="song-page-players" role="tabpanel" aria-labelledby="song-tab-players" hidden><div class="duelCards wide" id="duelCards"></div><button class="alt" id="bVersus">Pads och kalibrering</button><button class="alt" id="bDuelExtra">Extra modes</button><button class="alt lyricToggle wide" type="button" id="bDuelLyric" aria-pressed="true">Låttext: På</button><button class="cy wide" id="bLanHost" hidden>Spela på två enheter</button><div class="small wide" id="lanInfo" role="status" hidden></div><div class="small wide">Fyra pads var. Avsnitt, tempo, trumljud och extra lägen gäller båda.</div></div><div class="tabPage" data-menu-page="more" id="song-page-more" role="tabpanel" aria-labelledby="song-tab-more" hidden><div class="optionGroup"><div><div class="lbl">Timing:</div><div class="seg" id="songTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div><div class="small" id="timingHint" style="margin-top:4px"></div></div></div><div class="optionGroup"><div class="lbl">Trumläge</div>
     <div class="seg" id="drumSeg"><button data-v="song">Låtens trummor</button><button data-v="samples">Samples</button><button data-v="custom">Egna samples</button></div>
     <div class="small" id="drumInfo"></div>
     <div class="small" id="vocalInfo" role="status" hidden></div>
@@ -405,6 +406,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <style>
 #extra .panel,#achievements .panel{width:min(650px,100%);display:flex;flex-direction:column;gap:12px}
 .playModeGroup{display:grid;gap:4px;min-width:0}.playModeGroup .lbl{margin:0}.playModeHint{line-height:1.25;color:var(--ink)}.playModeGroup .seg button{font-size:clamp(11px,2.4vw,14px)}.playModeGroup .seg button:disabled{opacity:.55}.playModeGroup .seg button.sel:disabled{opacity:1}
+.songPart{display:grid;gap:4px;margin:2px 0 8px}.songPart .lbl{margin:0}.songPart .partHold{justify-self:start}#few p{margin:0 0 14px}#few .songFooter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.songPart small{font-size:max(.72em,10px);opacity:.75;margin-left:4px;pointer-events:none}
 .extraChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .extraChoices button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:12px;min-height:84px}
 .extraChoices button span{font-size:13px;font-weight:400;line-height:1.35;opacity:.85}.extraChoices button .extraBonus{font-weight:700;color:var(--cy);opacity:1}.extraChoices button[data-extra="nofail"] .extraBonus,.extraChoices button[data-extra="nobombs"] .extraBonus{color:var(--pink)}
@@ -427,6 +429,7 @@ body.adult .extraChoices button.sel{background:rgba(62,240,255,.16);outline:2px 
 #songExtraLabel{color:var(--cy);font-size:13px}
 @media(max-width:385px){.extraChoices,.achList{grid-template-columns:1fr}}
 </style>
+<div id="few" class="scr"><div class="panel" role="alertdialog" aria-labelledby="fewT" aria-describedby="fewInfo"><h2 id="fewT">Få toner hittades</h2><p id="fewInfo"></p><div class="songFooter"><button id="bFewPlay">Spela ändå</button><button class="alt" id="bFewBack">Välj trummor</button></div></div></div>
 <div id="extra" class="scr">
   <div class="panel">
     <h2>Extra modes</h2>
@@ -667,7 +670,7 @@ body.adult .statsCard{border-color:rgba(62,240,255,.23);border-radius:10px;backg
 .bar{height:16px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin:14px 0 6px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--yel));border-radius:9px;transition:width .15s}
 </style>
-<div id="load" class="scr"><div class="panel"><h2 id="loadT">Blobbarna lyssnar…</h2><div class="loadLine"><div class="bar" id="loadTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="loadT"><i id="loadBar"></i></div><b id="loadPct" aria-hidden="true">0 %</b></div><div class="small" id="loadS">Avkodar ljudfilen</div></div></div>
+<div id="load" class="scr"><div class="panel"><h2 id="loadT">Blobbarna lyssnar…</h2><div class="loadLine"><div class="bar" id="loadTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="loadT"><i id="loadBar"></i></div><b id="loadPct" aria-hidden="true">0 %</b></div><div class="small" id="loadS">Avkodar ljudfilen</div><div class="small" id="loadOnce" hidden></div></div></div>
 
 <!-- HUD -->
 <style>
@@ -1006,7 +1009,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 .mbPic svg{display:block;width:100%;max-width:300px;max-height:240px;margin:auto}
 .mbSteps{margin:0;padding-left:24px;display:grid;gap:7px;font-size:15px;line-height:1.35}.mbSteps li::marker{font-weight:700;color:var(--yel)}
 @media(max-width:560px){.mbGuideRow{grid-template-columns:1fr}.mbPic svg{max-width:300px;max-height:230px}}
-#wizBig{font-size:clamp(26px,6vw,40px);font-weight:700;line-height:1.1}
+#wizBig,#wizSub{order:-1}#wizBig{font-size:clamp(26px,6vw,40px);font-weight:700;line-height:1.1}
 #wizCells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 @media (max-width:600px){#wizCells{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .wc{border-radius:14px;padding:8px 2px;background:rgba(0,0,0,.3);border:3px solid transparent;font-size:12px;transition:transform .1s}
@@ -1087,9 +1090,9 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 
 <style id="responsive-menu-layout">
 /* Keep hit and combo feedback in perspective-safe side regions, never on the highway. */
-/* Lyrics: one line, top centre between score and streak; never on the lanes and never in the way of a finger. */
-.lyric{position:fixed;z-index:4;left:max(1.4vw,env(safe-area-inset-left));top:64%;width:min(19vw,420px);height:0;pointer-events:none;opacity:0;color:#fff;font-weight:600;line-height:1.18;font-size:clamp(13px,2.4vmin,30px);text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.85)}
-.lyric>div{position:absolute;left:0;top:0;width:100%;transform-origin:left center;text-wrap:balance;overflow-wrap:break-word;will-change:transform,opacity}
+/* Lyrics: beside the road, under the words for hits and streaks (placeSide sets the exact place); never on the lanes and never in the way of a finger. */
+.lyric{position:fixed;z-index:4;left:max(1.4vw,env(safe-area-inset-left));top:64%;width:min(19vw,420px);height:0;pointer-events:none;opacity:0;color:#fff;font-weight:600;line-height:1.18;text-align:right;font-size:clamp(14px,3vmin,38px);text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.85)}
+.lyric>div{position:absolute;left:0;top:0;width:100%;transform-origin:right center;text-wrap:balance;overflow-wrap:break-word;will-change:transform,opacity}
 .lyric[hidden]{display:none}
 @media(orientation:portrait){.lyric{left:max(8px,env(safe-area-inset-left));top:41%;width:28vw;font-size:clamp(12px,3.4vw,24px)}}
 #lyricFind[hidden]{display:none}#lyricFind input{min-width:0;min-height:38px;box-sizing:border-box;padding:6px 10px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(0,0,0,.35);color:#fff;font:inherit}
@@ -1114,7 +1117,8 @@ body.adult #judgeZone #judge,body.adult #shoutZone #shout{font-style:normal;lett
 #introCountN{font-size:clamp(30px,7vw,54px);line-height:1.04;font-weight:900;color:#b9f5ff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #51cfea90}
 @media (orientation:landscape) and (max-height:520px){#introCount{top:23%;padding:5px 16px}#introCountN{font-size:clamp(26px,8vh,40px)}}
 
-#menu .menuActions #bLanJoin:not([hidden])~#bAchievements{grid-column:1/-1}
+/* Without Join a player (web) the last button is alone on its row. */
+#menu .menuActions #bLanJoin[hidden]~#bAchievements{grid-column:1/-1}
 #demo .panel{width:min(660px,100%);display:grid;gap:var(--menu-gap);text-align:center}
 #demoList{display:grid;grid-template-columns:1fr;gap:var(--menu-gap)}
 #demoList button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;text-align:left;padding:10px 12px}
@@ -1184,6 +1188,7 @@ body.adult .menuTabs button.sel{background:rgba(62,240,255,.13)!important;color:
 .lanRooms{display:grid;gap:8px}.lanSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left}.lanSeats em{font-style:normal;min-height:36px;display:flex;align-items:center;font-size:14px}.lanSeats span{font-size:13px;opacity:.8}.lanSeats .lanReady{color:#8ff07a;opacity:1;font-weight:700}
 .lanBar{height:12px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.16)}.lanBar i{display:block;height:100%;background:var(--cy);transition:width .2s}
 #lanAddr{min-width:0;flex:1 1 170px;min-height:42px;padding:4px 10px;font-size:16px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:7px}#lan details summary{cursor:pointer;padding:6px}
+#lanAway summary{padding:8px 0;cursor:pointer}.lanSteps{margin:4px 0 8px;padding-left:1.4em;text-align:left}.lanSeenBox{margin-top:8px}
 #lanHud{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 112px);left:max(12px,env(safe-area-inset-left));max-width:min(230px,44vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 10px;border-radius:8px;border-left:3px solid #ff6ba7;background:rgba(8,6,22,.66);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 #lanRes{display:grid;gap:2px;padding:8px 10px;border-radius:9px;background:rgba(0,0,0,.32);border-left:4px solid rgba(255,255,255,.4);overflow-wrap:anywhere}#lanRes b{font-size:19px}#lanRes.won{border-color:#8ff07a}#lanRes.lost{border-color:#ff6ba7}#lanHud[hidden],#lanRes[hidden]{display:none}
 .duelCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1372,39 +1377,43 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 *::-webkit-scrollbar-button{display:none;width:0;height:0}
 *::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:1px solid transparent;background-clip:padding-box;border-radius:10px}
 *::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:active{background:var(--scroll-hover);background-clip:padding-box}
+/* Fingers and remotes: no bar beside the content, only a thin mark while it moves. */
+@media(hover:none){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.scr:not(#hud)>.panel[data-scroll],#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{scrollbar-width:none}}
+#scrollMark{position:fixed;z-index:60;left:0;top:0;width:3px;border-radius:3px;background:var(--scroll-hover);opacity:0;pointer-events:none;transition:opacity .35s}#scrollMark.on{opacity:.85;transition:none}
 </style>
-<link rel="stylesheet" href="versus.css">
-<link rel="stylesheet" href="ultra-menu.css">
-<link rel="stylesheet" href="tv.css">
-<script src="tv.js"></script>
-<script src="versus.js"></script>
-<script src="input-clock.js"></script>
-<script src="lan.js"></script>
-<script src="concert.js"></script>
-<script src="help.js"></script>
-<script src="tips.js"></script>
-<script src="midi/devices-data.js"></script>
-<script src="midi/pad-show.js"></script>
-<script src="midi/devices.js"></script>
-<script src="three.min.js"></script>
+<link rel="stylesheet" href="versus.css?build=1798410642349673850-52180972904-1">
+<link rel="stylesheet" href="ultra-menu.css?build=1798410642349673850-52180972904-1">
+<link rel="stylesheet" href="tv.css?build=1798410642349673850-52180972904-1">
+<script src="tv.js?build=1798410642349673850-52180972904-1"></script>
+<script src="versus.js?build=1798410642349673850-52180972904-1"></script>
+<script src="input-clock.js?build=1798410642349673850-52180972904-1"></script>
+<script src="lan.js?build=1798410642349673850-52180972904-1"></script>
+<script src="concert.js?build=1798410642349673850-52180972904-1"></script>
+<script src="help.js?build=1798410642349673850-52180972904-1"></script>
+<script src="tips.js?build=1798410642349673850-52180972904-1"></script>
+<script src="midi/devices-data.js?build=1798410642349673850-52180972904-1"></script>
+<script src="midi/pad-show.js?build=1798410642349673850-52180972904-1"></script>
+<script src="midi/devices.js?build=1798410642349673850-52180972904-1"></script>
+<script src="three.min.js?build=1798410642349673850-52180972904-1"></script>
 <script>sceneStep(.15)</script>
-<script src="crowd-audio.js"></script>
-<script src="render-policy.js"></script>
-<script src="perf-log.js"></script>
-<script src="ultra.js"></script>
-<script src="ultra-performer.js"></script>
-<script src="ultra-neon.js"></script>
-<script src="vocals.js"></script>
-<script src="lyrics.js"></script>
-<script src="timeline.js"></script>
-<script src="ultra-sides.js"></script>
-<script src="ultra-ibiza.js"></script>
-<script src="ultra-metal.js"></script>
-<script src="ultra-kids.js"></script>
-<script src="ultra-band.js"></script>
-<script src="ultra-dance.js"></script>
-<script src="ultra-lane.js"></script>
-<script src="adtof/engine.js"></script>
+<script src="crowd-audio.js?build=1798410642349673850-52180972904-1"></script>
+<script src="render-policy.js?build=1798410642349673850-52180972904-1"></script>
+<script src="perf-log.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-performer.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-neon.js?build=1798410642349673850-52180972904-1"></script>
+<script src="vocals.js?build=1798410642349673850-52180972904-1"></script>
+<script src="parts.js?build=1798410642349673850-52180972904-1"></script>
+<script src="lyrics.js?build=1798410642349673850-52180972904-1"></script>
+<script src="timeline.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-sides.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-ibiza.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-metal.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-kids.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-band.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-dance.js?build=1798410642349673850-52180972904-1"></script>
+<script src="ultra-lane.js?build=1798410642349673850-52180972904-1"></script>
+<script src="adtof/engine.js?build=1798410642349673850-52180972904-1"></script>
 <script>sceneStep(.25)</script>
 
 <style>
@@ -1433,7 +1442,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
 const BUILD='v1.1.99-public';
-const ASSET_REV='1798326973260801009-52023025870-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
+const ASSET_REV='1798410642349673850-52180972904-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
 if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
@@ -1733,6 +1742,7 @@ Object.assign(EN,{
 Object.assign(EN,{'Noter':'Notes','Chartens tempokarta bevaras (redigeras i Studio).':'The chart tempo map is preserved (edit it in Studio).','Testa & spara':'Test & save','Synliga banor':'Visible lanes','Flytta vy':'Pan','Redigera vy':'Edit','8 banor':'8 lanes','1 slag':'1 beat','1/2 takt':'1/2 bar','1 takt':'1 bar','2 takter':'2 bars','4 takter':'4 bars','8 takter':'8 bars','16 takter':'16 bars'});
 Object.assign(EN,{"Noteditor": "Chart editor", "Öppna noteditor": "Open chart editor", "Ändra en kopia av analysen eller Mina noter.": "Edit a copy of the analysis or My notes.", "Importera notfil (MIDI-Beat, MIDI eller .chart)": "Import chart (MIDI-Beat, MIDI or .chart)", "Exportera .bbchart": "Export .bbchart", "Exportera MIDI": "Export MIDI", "Hela notarket utan ljudfil.": "Full chart, without audio.", "Ångra": "Undo", "Gör om": "Redo", "Spela upp": "Listen", "Stoppa": "Stop", "Föregående fönster": "Previous window", "Nästa fönster": "Next window", "Notrutnät": "Note grid", "Position i låten": "Song position", "Rutnät": "Grid", "Taktstart (s)": "Beat offset (s)", "Tid ↑": "Time ↑", "Tryck för att sätta eller ta bort en not. Dra en not för att flytta den. Scrolla eller dra tidslinjalen.": "Tap to add or remove a note. Drag a note to move it. Scroll or drag the time ruler.", "Start (s)": "Start (s)", "Slut (s)": "End (s)", "Synligt avsnitt": "Visible range", "Hela låten": "Whole song", "Kopiera": "Copy", "Ersätt vid markören": "Replace at cursor", "Radera avsnitt": "Delete range", "Kvantisera": "Quantize", "Bygg om från analys": "Rebuild from analysis", "Ersätt avsnitt": "Replace range", "Spara som Mina noter": "Save as My notes", "Testa avsnitt": "Test range", "Testa hela låten": "Test whole song", "Tillbaka till editorn": "Back to editor", "Avsluta provkörning": "Finish test", "Ogiltig notfil": "Invalid chart file", "Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.": "The chart has a different song duration. Check that you selected the correct audio file.", "Inga noter att exportera.": "No notes to export.", "Välj var notfilen ska sparas…": "Choose where to save the chart…", "Notfil sparad: {0}": "Chart saved: {0}", "Kunde inte spara notfilen: {0}": "Could not save chart: {0}", "Kunde inte spela upp låten.": "Could not play audio.", "Lämna editorn utan att spara ändringarna?": "Leave the editor without saving your changes?", "Noterna kunde inte sparas. Exportera notfilen för att behålla ändringarna.": "Could not save notes. Export the chart to keep your changes.", "{0} noter kopierade.": "Copied {0} notes.", "Kunde inte bygga om avsnittet.": "Could not rebuild range.", "Inga noter i det valda avsnittet.": "No notes in the selected range.", "Kunde inte starta provkörningen.": "Could not start the playtest.", "Provkörning · {0} träffar, {1} missar.": "Playtest · {0} hits, {1} misses.", "Provkörning": "Playtest", "{0} noter importerade utan tidsförskjutning.": "Imported {0} notes without a time shift.", "Notfilen är för stor.": "Chart file is too large.", "Vill du ersätta dina befintliga egna noter?": "Replace your existing custom notes?", "noter": "notes"});
 Object.assign(EN,{'Dubbeltryck för att lägga till eller ta bort noter. Långtryck för att markera och dra. Dra tom yta för att navigera, eller markera en grupp i markeringsläget.':'Double-tap to add or remove a note. Hold to select and drag. Drag empty space to navigate, or draw a box in Select mode.','Markera':'Select','Markera noter':'Select notes','Klipp ut':'Cut','Klistra in':'Paste','Radera':'Delete','{0} markerade':'{0} selected','{0} noter kopierade. Tryck på tidslinjalen eller en tom ruta där du vill klistra in.':'{0} notes copied. Tap the time ruler or an empty cell to position the paste.','{0} noter utklippta.':'{0} notes cut.','{0} noter inklistrade.':'{0} notes pasted.','Notgruppen får inte plats här.':'The note group does not fit here.','Notgruppen överlappar befintliga noter. Välj en annan position.':'The note group overlaps existing notes. Choose another position.','Tryck för att lägga till eller ta bort en not. Dra tom yta för att navigera. Markera flera noter genom att dra en ruta i markeringsläget.':'Tap to add or remove a note. Drag empty space to navigate. Draw a box in Select mode to select multiple notes.'});
+Object.assign(EN,{'Få toner hittades':'Few notes found','Det gick inte att hitta tillräckligt med sångtoner i låten: ungefär {0} i minuten på Svår.':'Not enough vocal notes could be found in the song: about {0} a minute on Hard.','Det gick inte att hitta tillräckligt med bastoner i låten: ungefär {0} i minuten på Svår.':'Not enough bass notes could be found in the song: about {0} a minute on Hard.','Vill du spela ändå?':'Do you want to play anyway?','Spela ändå':'Play anyway','Välj trummor':'Choose drums','Hålltoner: På':'Hold notes: On','Hålltoner: Av':'Hold notes: Off','{0} kan inte hålla toner':'{0} cannot hold notes','padsen kan inte hålla':'these pads cannot hold','Spela som':'Play as','Trummor':'Drums','Test':'Test','Sång':'Vocals','Bas':'Bass','Lyssnar på sången… {0} %':'Listening to the vocals… {0} %','Lyssnar på basen… {0} %':'Listening to the bass… {0} %','Hittade ingen sång i låten.':'No vocals found in the song.','Hittade ingen bas i låten.':'No bass found in the song.','Kunde inte lyssna på sången på den här enheten.':'Could not listen to the vocals on this device.','Kunde inte lyssna på basen på den här enheten.':'Could not listen to the bass on this device.','Testversion: noterna kan ibland hamna fel.':'Test version: the notes can sometimes be wrong.','Mycket lätt: bara de viktigaste tonerna.':'Very easy: only the most important notes.','Lätt: några toner i varje fras.':'Easy: a few notes in every phrase.','Mellan: det mesta av melodin.':'Medium: most of the melody.','Svår: nästan alla toner.':'Hard: nearly every note.','Expert: varje ton som hörs.':'Expert: every note that is heard.'});
 Object.assign(EN,{'1/4 slag':'1/4 beat','1/2 slag':'1/2 beat','32 takter':'32 bars','Anpassad':'Custom','{0} slag':'{0} beats','{0} takter':'{0} bars','Dubbelklicka/dubbeltryck för att lägga till eller ta bort. Klicka eller håll en not för att markera. Mus: dra tom yta för markeringsruta, dra noter för att flytta, Shift-klick för att välja fler. Flytta vy eller högerdra för att navigera. På touch: använd Markera för markeringsruta. Nyp eller använd mushjulet för zoom.':'Double-click/tap to add or remove. Click or hold a note to select. Mouse: drag empty space to box-select, drag notes to move, Shift-click to select more. Use Pan or right-drag to navigate. Touch: use Select to box-select. Pinch or use the mouse wheel to zoom.'});
 Object.assign(EN,{'Fler val':'More options','Renderingsupplösning':'Render resolution','Låg – spara prestanda':'Low – save performance','Standard – originalupplösning':'Standard – original resolution','Hög – skarpare bild':'High – sharper image','Ljusstyrka':'Brightness','Kontrast':'Contrast','Färgmättnad':'Saturation','Återställ bild':'Reset picture','Profil':'Profile','Ljud & synk':'Audio & sync','Låtvolym':'Music volume','Träffljud':'Hit sounds','Bildjustering':'Visual sync','Timing för {0}':'Timing for {0}','Aktuell upplösning: {0} × {1}':'Current resolution: {0} × {1}'});
 const REV={};for(const [k,v] of Object.entries(EN))if(!k.includes('{'))REV[v]=k;
@@ -1875,7 +1885,7 @@ function songStatsConfig(g,s){
   const seg=g.playback||g.seg||{a:0,b:g.buf?.duration||g.dur||0,rate:1,loops:1},dur=Number(g.buf?.duration||g.dur||0);
   const rate=Number(seg.rate)||1,loops=Number(seg.loops)||1;
   const full=dur>0&&Math.abs(Number(seg.a)||0)<.01&&Math.abs((Number(seg.b)||0)-dur)<.01&&Math.abs(rate-1)<.001&&loops===1;
-  return {diff:s.diff,pads:Number(s.lanes),mode:g.challenge?'challenge':'practice',chart:g.useCustom?'mine':'auto',timing:g.timingTarget==='line'?'line':'pads',bombs:!!g.bombsRun,extra:g.extraRun||'normal',factor:runScoreFactor(g),rate,loops,full,a:Number(seg.a)||0,b:Number(seg.b)||0};
+  return {diff:s.diff,pads:Number(s.lanes),mode:g.challenge?'challenge':'practice',chart:chartKind(g),timing:g.timingTarget==='line'?'line':'pads',bombs:!!g.bombsRun,extra:g.extraRun||'normal',factor:runScoreFactor(g),rate,loops,full,a:Number(seg.a)||0,b:Number(seg.b)||0};
 }
 function scoreConfigKey(c){const k=[c.diff,c.pads,c.mode,c.chart].join('|')+(c.bombs?'|bombs':''),extra=extraScoreKey(c);return extra==='normal'?k:k+'|extra:'+extra+(Math.abs(c.factor-extraScoreFactor(extra))>.001?'|factor:'+Number(c.factor).toFixed(2):'')}
 function buildSongRun(g,s){
@@ -1918,7 +1928,7 @@ function scoreMatches(c,f){return (f.diff==='all'||c.diff===f.diff)&&(f.pads==='
 function scoreTop(song,f={diff:'all',pads:'all',mode:'all',chart:'all'}){
   return song?.records.filter(x=>x.run&&scoreMatches(x.run.cfg,f)).map(x=>x.run).sort((a,b)=>b.score-a.score||(b.acc??0)-(a.acc??0))[0]||null
 }
-function statsConfigLabel(c){return [scoreDiff(c.diff),c.pads+' pads',T(c.mode==='challenge'?'Utmaning':'Öva'),T(c.chart==='mine'?'Mina noter':'Automatiska'),T(c.timing==='line'?'På linjen':'På padsen'),T(c.bombs?'Bomber på':'Bomber av'),c.extra&&c.extra!=='normal'?displayExtraRun(c.extra,c.mode==='challenge',Number.isFinite(c.factor)?c.factor:extraScoreFactor(c.extra)):''].filter(Boolean).join(' · ')}
+function statsConfigLabel(c){return [scoreDiff(c.diff),c.pads+' pads',T(c.mode==='challenge'?'Utmaning':'Öva'),T(PARTS[c.chart]?PARTS[c.chart].name:c.chart==='mine'?'Mina noter':'Automatiska'),T(c.timing==='line'?'På linjen':'På padsen'),T(c.bombs?'Bomber på':'Bomber av'),c.extra&&c.extra!=='normal'?displayExtraRun(c.extra,c.mode==='challenge',Number.isFinite(c.factor)?c.factor:extraScoreFactor(c.extra)):''].filter(Boolean).join(' · ')}
 function statsStatus(run){return T(({full:'Full låt',section:'Justering / del / loop',failed:'Misslyckad',stopped:'Avbruten',training:'Träningsläge'})[run.status]||'Avbruten')}
 function statsDate(date){try{return new Date(date).toLocaleString(S.lang==='sv'?'sv-SE':'en-US',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
 function songBestSummary(id,f){const song=readSongStats().find(e=>e.id===id),r=scoreTop(song,f);return r?T('Personligt rekord · {0}',scoreNum(r.score))+(r.nick?' · '+r.nick:''):''}
@@ -2065,7 +2075,7 @@ async function bbExport(w,full,progress=()=>{}){
   await bbWriteRecord(w,{type:'end',counts});
 }
 function bbValidateStats(arr){
-  const validRun=r=>bbObj(r)&&bbObj(r.cfg)&&['veryeasy','easy','medium','adv','hard'].includes(r.cfg.diff)&&[4,8].includes(r.cfg.pads)&&['challenge','practice'].includes(r.cfg.mode)&&['mine','auto'].includes(r.cfg.chart)&&Number.isFinite(r.score)&&Number.isFinite(r.date)&&Array.isArray(r.cnt)&&r.cnt.length===4&&(!r.timing||bbObj(r.timing)&&Array.isArray(r.timing.bins)&&Array.isArray(r.timing.by));
+  const validRun=r=>bbObj(r)&&bbObj(r.cfg)&&['veryeasy','easy','medium','adv','hard'].includes(r.cfg.diff)&&[4,8].includes(r.cfg.pads)&&['challenge','practice'].includes(r.cfg.mode)&&['mine','auto','sing','bass'].includes(r.cfg.chart)&&Number.isFinite(r.score)&&Number.isFinite(r.date)&&Array.isArray(r.cnt)&&r.cnt.length===4&&(!r.timing||bbObj(r.timing)&&Array.isArray(r.timing.bins)&&Array.isArray(r.timing.by));
   return Array.isArray(arr)&&arr.every(s=>bbObj(s)&&typeof s.id==='string'&&typeof s.name==='string'&&Number.isFinite(s.plays)&&Number.isFinite(s.fullRuns)&&Array.isArray(s.records)&&s.records.every(x=>bbObj(x)&&typeof x.key==='string'&&validRun(x.run))&&Array.isArray(s.recent)&&s.recent.every(validRun))
 }
 function bbValidatePrefs(p){
@@ -2278,7 +2288,7 @@ function isTrainingMode(mode){return extraParts(mode).some(x=>['auto','timing','
 function selectedModifier(g){return extraKey(extraParts(g.extraChoice).filter(x=>x!=='nofail'&&(x!=='nobombs'||['adv','hard'].includes(S.diff))))}
 function songModeRules(g,s){
   if(g.lesson||g.free||g.rec||g.calRun||g.chartTest)return {extra:'normal',challenge:false,factor:1,auto:false};
-  const parts=extraParts(selectedModifier(g)),auto=parts.includes('auto'),noFail=!s.challenge||hasExtra(g.extraChoice,'nofail');
+  const parts=extraParts(selectedModifier(g)).filter(x=>x!=='hold'||g.part!=='sing'),auto=parts.includes('auto'),noFail=!s.challenge||hasExtra(g.extraChoice,'nofail');
   const extra=extraKey(parts.length?parts:noFail?['nofail']:[]);
   const factor=Math.round(extraScoreFactor(extra)*(!auto&&noFail&&!hasExtra(extra,'nofail')?.8:1)*100)/100;
   return {extra,challenge:!auto&&!noFail,factor,auto};
@@ -2288,7 +2298,7 @@ function runScoreFactor(g){return Number.isFinite(g.scoreFactor)?g.scoreFactor:e
 function scoreBonusText(factor){const pct=Math.round((factor-1)*100);return (pct>0?'+':pct<0?'−':'')+Math.abs(pct)+' %'}
 function extraModeName(mode){return extraParts(mode).map(x=>T(EXTRA_NAMES[x])).join(' + ')||T('Standard')}
 function plannedSongRules(){return songModeRules({extraChoice:game.extraChoice},S)}
-function plannedScoreFilter(){const rule=plannedSongRules();return {diff:S.diff,pads:S.lanes,mode:rule.challenge?'challenge':'practice',chart:game.useCustom?'mine':'auto',extra:rule.extra,factor:rule.factor,bombs:bombsEnabled(game,S,rule.extra)}}
+function plannedScoreFilter(){const rule=plannedSongRules();return {diff:S.diff,pads:S.lanes,mode:rule.challenge?'challenge':'practice',chart:chartKind(game),extra:rule.extra,factor:rule.factor,bombs:bombsEnabled(game,S,rule.extra)}}
 function displayExtraRun(mode,challenge,factor){
   if(mode==='normal')return '';
   const name=!challenge&&mode!=='nofail'&&!hasExtra(mode,'auto')&&factor<extraScoreFactor(mode)-.001?T('No Fail + {0}',extraModeName(mode)):extraModeName(mode);
@@ -2301,7 +2311,7 @@ function renderExtraChoice(){
   }
   const msg=T(rule.auto?'Auto Practice har alltid No Fail · {0}':rule.challenge?'Utmaning · {0}':'No Fail · kan inte förlora · {0}',scoreBonusText(rule.factor));
   $('songModeHint').textContent=$('extraModeHint').textContent=msg;
-  for(const b of $('extraChoices').children){b.disabled=b.dataset.extra==='nobombs'&&!['adv','hard'].includes(S.diff);const on=b.dataset.extra==='normal'?modifier==='normal':hasExtra(modifier,b.dataset.extra);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
+  for(const b of $('extraChoices').children){b.disabled=b.dataset.extra==='nobombs'&&!['adv','hard'].includes(S.diff)||b.dataset.extra==='hold'&&game.part==='sing';const on=b.dataset.extra==='normal'?modifier==='normal':hasExtra(modifier,b.dataset.extra);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
   $('bSongExtra').textContent=$('bDuelExtra').textContent=T('Extra modes')+(modifier==='normal'?'':' · '+extraModeName(modifier));
   if(game.song&&!game.lesson&&!game.free&&!game.calRun)updateSongStatsSummary();
 }
@@ -2562,7 +2572,7 @@ $('bAchievementsBack').onclick=()=>{game.mode='menu';show('menu');refreshDaily()
 Object.assign(EN,{
   'Hold Notes (experimentell)':'Hold Notes (experimental)',
   'Håll nere padden från notens början tills slutmarkeringen når träffytan. MIDI-pads måste sända Note Off när du släpper.':'Hold the pad from the note head until the end marker reaches the hit target. MIDI pads must send Note Off when released.',
-  'HÅLL!':'HOLD!', 'Hållnot klar!':'Hold completed!', 'Släppt för tidigt':'Released too early',
+  'HÅLL!':'HOLD!', 'Hållnot klar!':'Hold completed!', 'SLÄPP!':'LET GO!', 'Släppt för sent':'Released too late', 'Släppt för tidigt':'Released too early',
   'Håll i padden igen':'Hold the pad again',
   'MIDI-behörighet behövs först när du väljer MIDI.':'MIDI permission is only needed when you choose MIDI.',
   'MIDI: tryck för att ansluta':'MIDI: tap to connect',
@@ -2591,6 +2601,15 @@ function assignHoldNotes(notes,beat,duration,oneAtATime=false){
   }
   return lastEnd;
 }
+// Singing: the notes know how long they sound. A long one is held from the note to the ring; the lane is free well before its next note.
+const SUSTAIN={shortest:.4,free:.15,points:100,early:.2,late:.3};
+function assignSustains(notes,duration){let last=0;
+  for(let i=0;i<notes.length;i++){const n=notes[i];if(n.demo||n.bomb||!Number.isFinite(n.end))continue;
+    const end=Math.min(n.end,(notes[i+1]?.t??duration)-SUSTAIN.free,duration-.12);if(end-n.t>=SUSTAIN.shortest)last=n.holdEnd=end}
+  return last}
+/* Holding earns points as it goes. The end is a hit of its own: let go too early or too late and the note becomes a miss. */
+function sustainPoints(n,t,done=false){const to=Math.min(t,n.holdEnd);if(to>n.susAt){n.susSum+=(to-n.susAt)*SUSTAIN.points*mult();n.susAt=to}
+  if(n.susSum&&(done||t>=n.susShow)){n.susShow=t+.2;game.rawScore=(game.rawScore||0)+n.susSum;n.susSum=0;game.score=Math.round(game.rawScore*runScoreFactor(game));updHud()}}
 function holdInputId(src,id){return id==null?null:src+':'+String(id)}
 function beginHoldNote(n,id,src,t,vel){
   if(!id||holdInputs.has(id))return false;
@@ -2598,7 +2617,7 @@ function beginHoldNote(n,id,src,t,vel){
   if(n.mesh){n.mesh.visible=false;n.mesh=null}
   holdActive.add(n);holdInputs.set(id,n);
   if(game.drumOn)drumGroupGain(n.ins,true);
-  judgeText(T('HÅLL!'),'p','');return true
+  if(!melodic())judgeText(T('HÅLL!'),'p','');return true
 }
 function regrabHold(lane,id,src){
   if(!id||holdInputs.has(id))return false;
@@ -2610,21 +2629,25 @@ function detachHold(n){
   holdActive.delete(n);if(n.holdInput&&holdInputs.get(n.holdInput)===n)holdInputs.delete(n.holdInput);
   n.holdInput=null;n.holdPaused=false;hideHoldVisual(n)
 }
-function resolveHold(n,success){
+function resolveHold(n,success,late=false){
   if(n.st!==4)return;detachHold(n);
+  if(n.sus){sustainPoints(n,success?n.holdEnd:n.susAt,true);if(success){n.st=1;judgeText(T('Hållnot klar!'),'p','');laneFxReady()?.hit(n.lane,0)}
+    else{game.cnt[n.susHit]--;miss(n);if(!game.failed)judgeText('MISS','m',T(late?'Släppt för sent':'Släppt för tidigt'))}return}
   if(success){awardNote(n,n.holdStart,n.holdVelocity,Math.abs(n.holdStart-n.t),n.lane,laneBlob(n.lane))}
   else{miss(n);if(!game.failed)judgeText('MISS','m',T('Släppt för tidigt'))}
 }
 function releaseHoldInput(id,perf,src){
   const n=holdInputs.get(id);if(!n||!game.on||game.paused||game.failed||n.st!==4)return;
-  const t=inTime(perf,src);
-  resolveHold(n,Number.isFinite(t)&&t>=n.holdEnd-HOLD_RELEASE_GRACE)
+  const t=inTime(perf,src);if(n.sus&&Number.isFinite(t))sustainPoints(n,t);
+  const over=n.sus&&t>n.holdEnd+SUSTAIN.late;resolveHold(n,Number.isFinite(t)&&!over&&t>=n.holdEnd-(n.sus?SUSTAIN.early:HOLD_RELEASE_GRACE),over)
 }
 function advanceHolds(st){
   for(const n of [...holdActive]){
     if(n.st!==4){detachHold(n);continue}
     const t=st+inputTimeOffset(n.holdSrc);
-    if(n.holdPaused){if(st>n.holdRegrabUntil)resolveHold(n,false)}
+    if(n.sus&&!n.holdPaused)sustainPoints(n,t);
+    if(n.holdPaused){if(st>n.holdRegrabUntil)resolveHold(n,!!n.sus&&t>=n.holdEnd-SUSTAIN.early)}
+    else if(n.sus){if(t>n.holdEnd+SUSTAIN.late)resolveHold(n,false,true);else if(t>=n.holdEnd&&!n.susCue){n.susCue=true;judgeText(T('SLÄPP!'),'p','')}}
     else if(t>=n.holdEnd)resolveHold(n,true);
     if(game.failed)break
   }
@@ -2652,7 +2675,7 @@ function drawHold(n,sv,speed,target,pads,active=false){
   const look=noteLook();if(look&&!p.ribbon){p.ribbon=look.hold();p.plain=p.bar.material}if(p.ribbon){p.bar.material=look?p.ribbon:p.plain;const u=p.ribbon.uniforms;u.uC.value.setHex(color);u.uOn.value=active?1:0;u.uLong.value=length}
   p.bar.material.color?.setHex(color);p.tail.material.color.setHex(active?0xffffff:color);
   p.bar.material.opacity=active?1:.95;p.bar.position.set(LX(n.lane),Math.max(.22,pads?padSurfaceY()+.10:.22),head-length/2);p.bar.scale.set(LW*(active?.48:.40),.10,length);p.bar.renderOrder=3;
-  p.tail.position.set(LX(n.lane),Math.max(.27,pads?padSurfaceY()+.15:.27),Math.min(head,tail));p.tail.scale.setScalar(LW*1.05);p.tail.renderOrder=4;p.tail.visible=tail>=far&&tail<=target+.04;
+  p.tail.position.set(LX(n.lane),Math.max(.27,pads?padSurfaceY()+.15:.27),Math.min(head,tail));p.tail.scale.setScalar(LW*(n.end?1.3:1.05));if(n.end)p.tail.material.color.setHex(0xffffff);p.tail.renderOrder=4;p.tail.visible=tail>=far&&tail<=target+.04;
 }
 
 /* ================= Ljud ================= */
@@ -2755,8 +2778,10 @@ function mbStop(immediate=false){
     MB.retiring={source,bus};MB.fadeUntil=now+.16;source.stop(MB.fadeUntil);
   }catch(e){try{source.disconnect();bus?.disconnect()}catch(e){}MB.fadeUntil=0;MB.retiring=null}
 }
+/* How much the hall is heard while it waits for the band: all of it before the song, less and less during its first seconds. */
+function crowdWaiting(){if(crowdLoading)return 1;if(!game.on||game.mode!=='game'||game.paused||game.failed||game.free||game.rec||game.calRun||game.chartTest||!ctx)return 0;return Math.max(0,Math.min(1,1-(ctx.currentTime-game.startAt)/6.5))}
 function mbTick(){
-  crowdAudio?.sync();
+  crowdAudio?.sync();crowdAudio?.wait?.(crowdWaiting());
   if(!ctx)return;
   if(!mbWanted()){mbStop(document.hidden||MB.nativePaused);return}
   if(ctx.state!=='running')return;
@@ -4816,11 +4841,11 @@ mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.frustumCulled=false;gro
     layout();if(!menu&&(!game.on||game.paused||game.failed))return;
     const playing=menu?MB.on&&S.menuMusic!==false&&ctx?.state==='running':game.lastSt>=0&&!game.free&&!game.rec&&!game.calRun,ph=menu?(playing?menuAudienceBeat():0):Math.max(0,neonPhase(t));
     const energy=playing?(menu?.36:Math.max(0,Math.min(1,game.meter||0))):0;
-    const jump=menu&&playing?menuCrowdJump():null;
+    const jump=menu&&playing&&!reduced?.matches?menuCrowdJump():null;
     uniforms.uJumpAge.value=jump?jump.age:10;uniforms.uDance.value=menu&&playing?ph:0;
     uniforms.uBeat.value=jump?jump.phase:ph;
     uniforms.uEnergy.value+=(energy-uniforms.uEnergy.value)*Math.min(1,Math.max(0,dt||.016)*5);
-    uniforms.uMotion.value=playing&&!reduced?.matches?1:0;
+    uniforms.uMotion.value=playing?reduced?.matches?.6:1:0; // reduced motion: they still dance, without jumps
     activeCount=Math.round(people.length*(.25+.75*uniforms.uEnergy.value));
     // Slow palette transitions on musical phrases; no flash or per-instance color changes.
     const cycle=ph/24,i=Math.floor(cycle)%colors.length,mix=cycle-Math.floor(cycle),blend=Math.max(0,(mix-.75)*4);
@@ -5029,11 +5054,11 @@ mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.frustumCulled=false;gro
     layout();if(!menu&&(!game.on||game.paused||game.failed))return;
     const playing=menu?MB.on&&S.menuMusic!==false&&ctx?.state==='running':game.lastSt>=0&&!game.free&&!game.rec&&!game.calRun,ph=menu?(playing?menuAudienceBeat():0):Math.max(0,neonPhase(t));
     const energy=playing?(menu?.36:Math.max(0,Math.min(1,game.meter||0))):0;
-    const jump=menu&&playing?menuCrowdJump():null;
+    const jump=menu&&playing&&!reduced?.matches?menuCrowdJump():null;
     uniforms.uJumpAge.value=jump?jump.age:10;uniforms.uDance.value=menu&&playing?ph:0;
     uniforms.uBeat.value=jump?jump.phase:ph;
     uniforms.uEnergy.value+=(energy-uniforms.uEnergy.value)*Math.min(1,Math.max(0,dt||.016)*5);
-    uniforms.uMotion.value=playing&&!reduced?.matches?1:0;
+    uniforms.uMotion.value=playing?reduced?.matches?.6:1:0; // reduced motion: they still dance, without jumps
     activeCount=Math.round(people.length*(.25+.75*uniforms.uEnergy.value));
     // Slow palette transitions on musical phrases; no flash or per-instance color changes.
     const cycle=ph/24,i=Math.floor(cycle)%colors.length,mix=cycle-Math.floor(cycle),blend=Math.max(0,(mix-.75)*4);
@@ -5931,9 +5956,11 @@ function cancelStreakHaptics(){
   if(!streakHapticActive)return;streakHapticActive=false;
   try{if(typeof window!=='undefined'&&window.BBHaptics?.cancel)window.BBHaptics.cancel();else if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(0)}catch(e){}
 }
-/* High graphics only, Adult and Kids alike (ultra-lane.js): the answer to a hit, and streaks that grow at 10, 25, 50 and 100. */
+/* Adult and Kids alike (ultra-lane.js): the answer to a hit. High graphics also has streaks that grow at 10, 25, 50 and 100;
+   Simplified and Versus have the hit alone, one draw that is there for a quarter of a second. */
 let laneFx=null;
-function laneFxOn(){return !VS_ROLE&&typeof anyUltra==='function'&&anyUltra()}
+function laneFxPlain(){return !!VS_ROLE||S.graphics!=='high'}
+function laneFxOn(){return laneFxPlain()||typeof anyUltra==='function'&&anyUltra()}
 function laneFxReady(){
   if(ADULT())softEdges(ultraOn());if(!laneFxOn()||!window.BBUltraLane)return null;
   if(!laneFx){laneFx=window.BBUltraLane.create();gameScene.add(laneFx.group)}
@@ -5944,14 +5971,14 @@ const edgeGlowTex=ctex(64,4,(x,W,H)=>{const g=x.createLinearGradient(0,0,W,0);fo
 function softEdges(on){for(const e of hwGroup.userData.edge||[]){const m=e.material;if(m.blending!==THREE.AdditiveBlending||!!m.map===on)continue;m.map=on?edgeGlowTex:null;m.needsUpdate=true;e.scale.x=on?1.4:1}}
 function tickLaneFx(now,dt){
   const on=game.mode==='game'&&game.on&&laneFxOn();if(laneFx)laneFx.group.visible=on;if(!on)return;
-  laneFxReady()?.tick((now/1000)%4096,dt,game.combo||0,!lightningEnabled());
+  laneFxReady()?.tick((now/1000)%4096,dt,game.combo||0,laneFxPlain()||!lightningEnabled());
 }
 function resetStreakFeedback(){laneFx?.clear();clearStreakBolts();cancelStreakHaptics()}
 function streakFeedback(combo){
   if(!game.on||game.paused||game.calRun||game.rec||game.free)return;
   const tier=combo>0&&combo%100===0?4:combo>0&&combo%50===0?3:combo===25?2:combo===10?1:0;
   if(!tier)return;
-  laneFxReady()?.streak(tier,!lightningEnabled());
+  laneFxReady()?.streak(tier,laneFxPlain()||!lightningEnabled());
   if(tier>=3)startStreakBolts(tier);
   vibrateStreak(tier);
 }
@@ -5968,12 +5995,15 @@ function sideFxRegions(width,height,edgeL,edgeR,top,bottom){
 }
 function placeSide(){
   const W=NL*LW/2+.42,h=innerHeight,w=innerWidth,top=h*.29,bottom=h*(w<h?.475:.505);
-  const edge=(sign)=>{
+  const edge=(sign,bottom,W)=>{
     tmpV.set(sign*W,0,-HLEN+2).project(cam);const x0=(tmpV.x+1)*w/2,y0=(1-tmpV.y)*h/2;
     tmpV.set(sign*W,0,Math.min(2.6,hwGroup.userData.end||2.6)).project(cam);const x1=(tmpV.x+1)*w/2,y1=(1-tmpV.y)*h/2;
     const t=Math.max(0,Math.min(1,(bottom-y0)/Math.max(.001,y1-y0)));return x0+(x1-x0)*t
   };
-  sideFx.regions=sideFxRegions(w,h,edge(-1),edge(1),top,bottom);
+  sideFx.regions=sideFxRegions(w,h,edge(-1,bottom,W),edge(1,bottom,W),top,bottom);
+  // The lyrics: right under the words for hits and streaks, against the left edge of the road and clear of the lights along it.
+  const mid=h*(w<h?.45:.575),right=Math.max(0,w<h?edge(-1,mid,W)-4:edge(-1,mid+h*.085,W+.75)),l=$('lyric').style;
+  const wide=Math.max(0,Math.min(right-Math.max(8,w*.012),w<h?w:Math.min(w*.25,520)));l.top=mid+'px';l.left=(right-wide)+'px';l.width=wide+'px';
   for(const id of ['judge','shout'])applySideFx(id,sideFx[id].side??(id==='judge'?0:1));
 }
 function chooseSideFx(id,now,random=Math.random){
@@ -6017,7 +6047,7 @@ function placeLaneLabels(){placeSide();
     const x=(tmpV.x+1)/2*innerWidth,y=Math.min(innerHeight-(fs*2.6),(1-tmpV.y)/2*innerHeight);
     const lp=Math.abs(tmpV.x-lpx(l===0?1:l-1))/2*innerWidth,short=lp<(NL===8?78:70),tiny=lp<44;
     const SH={sv:['Kick','Virvel','Clap','Hat','Öppen','Låg','Hög','Crash'],en:['Kick','Snare','Clap','Hat','Open','Low','High','Crash']}[S.lang==='en'?'en':'sv'];
-    const name=tiny?LET[S.lang==='en'?'en':'sv'][NL===8?l:COL4[l]]:short?(NL===8?SH[l]:[SH[0],SH[1]+'\n+ '+SH[2],SH[3]+'\n+ '+SH[7],'Toms'][l]):T(NL===8?INS[l].name:COL4NAME[l]),col="#"+laneCol(l).toString(16).padStart(6,"0");
+    const name=melodic()&&game.mode!=='set'?'':tiny?LET[S.lang==='en'?'en':'sv'][NL===8?l:COL4[l]]:short?(NL===8?SH[l]:[SH[0],SH[1]+'\n+ '+SH[2],SH[3]+'\n+ '+SH[7],'Toms'][l]):T(NL===8?INS[l].name:COL4NAME[l]),col="#"+laneCol(l).toString(16).padStart(6,"0");
     return `<div class="ll" style="left:${x}px;top:${y}px;color:${col};font-size:${fs}px"> ${(S.palette==='accessible'?String(l+1)+' · ':'')+name.replace('\n','<br>')}<small>${keyCaption(l)}</small></div>`}).join('');
 }
 function placeGameCam(){
@@ -6149,6 +6179,13 @@ const menuDeco=(()=>{const g=new THREE.Group();menuScene.add(g);const tick=[];
   return {tick:(t,dt,ph,bp)=>tick.forEach(f=>f(t,dt,ph,bp))}})();
 
 /* ================= Spel-logik ================= */
+/* Sång och bas som instrument: see choosePart. */
+let partJob=null;
+const PARTS={sing:{name:'Sång',listen:'Lyssnar på sången… {0} %',none:'Hittade ingen sång i låten.',few:'Det gick inte att hitta tillräckligt med sångtoner i låten: ungefär {0} i minuten på Svår.',fail:'Kunde inte lyssna på sången på den här enheten.'},bass:{name:'Bas',listen:'Lyssnar på basen… {0} %',none:'Hittade ingen bas i låten.',few:'Det gick inte att hitta tillräckligt med bastoner i låten: ungefär {0} i minuten på Svår.',fail:'Kunde inte lyssna på basen på den här enheten.'}};
+const PART_HINT={veryeasy:'Mycket lätt: bara de viktigaste tonerna.',easy:'Lätt: några toner i varje fras.',medium:'Mellan: det mesta av melodin.',adv:'Svår: nästan alla toner.',hard:'Expert: varje ton som hörs.'};
+const PART_TEST='Testversion: noterna kan ibland hamna fel.',melodicPart=g=>Object.hasOwn(PARTS,g.part||'')?g.part:null;
+const melodic=()=>!!melodicPart(game)&&game.partNotes?.part===game.part&&game.partNotes.buf===game.buf&&!game.lesson&&!game.free&&!game.rec&&!game.calRun&&!game.chartTest;
+const chartKind=g=>melodicPart(g)||(g.useCustom?'mine':'auto');
 const game={on:false,paused:false,buf:null,src:null,startAt:0,notes:[],events:[],ev:0,next:0,score:0,combo:0,maxCombo:0,cnt:[0,0,0,0],
   song:'',raw:null,dur:0,hype:0,mode:'start',lesson:null,fold:FOLD.hard,beat0:0,beatDur:.5,lead:2.5,chart:null};
 addEventListener('resize',resize);resize();buildHighway(S.lanes);
@@ -6237,6 +6274,15 @@ let menuFitPending=false;const MENU_SMALLEST=.88,MENU_READABLE=.92;
 /* A soft lower edge says that there is more below. */
 function menuScrollEnd(e){const p=e.target;if(!p.dataset?.scroll)return;const v=p.scrollTop+p.clientHeight<p.scrollHeight-4?'more':'end';if(p.dataset.scroll!==v)p.dataset.scroll=v}
 document.addEventListener('scroll',menuScrollEnd,{capture:true,passive:true});
+/* On touch screens: a thin mark at the edge while something is scrolled, gone soon after. */
+const scrollTouch=matchMedia('(hover:none)');let scrollMark=null,scrollMarkEnd=0;
+document.addEventListener('scroll',e=>{
+  const p=e.target;if(!scrollTouch.matches||!(p instanceof HTMLElement)||game.on&&!game.paused)return;const extra=p.scrollHeight-p.clientHeight;if(extra<8)return;
+  if(!scrollMark){scrollMark=document.createElement('div');scrollMark.id='scrollMark';scrollMark.setAttribute('aria-hidden','true');document.body.append(scrollMark)}
+  const b=p.getBoundingClientRect(),track=b.height-12,h=Math.max(28,track*p.clientHeight/p.scrollHeight),at=Math.max(0,Math.min(1,p.scrollTop/extra));
+  scrollMark.style.height=h+'px';scrollMark.style.transform=`translate(${b.right-5}px,${b.top+6+(track-h)*at}px)`;scrollMark.classList.add('on');
+  clearTimeout(scrollMarkEnd);scrollMarkEnd=setTimeout(()=>scrollMark.classList.remove('on'),700);
+},{capture:true,passive:true});
 function fitMenuScale(width,height,availableWidth,availableHeight){
   if(!(width>0&&height>0&&availableWidth>0&&availableHeight>0))return 1;
   return Math.min(1,availableWidth/width,availableHeight/height);
@@ -6313,7 +6359,8 @@ function selectSongWho(who,fresh=false){
   for(const e of screen.querySelectorAll('[data-for]'))e.hidden=e.dataset.for!==who;
   $('songTabs').style.setProperty('--tabs',who==='solo'?4:2);
   if(who==='versus')vsHost.menu($('duelCards'),fresh);
-  selectMenuTab('song',who==='solo'?'play':'players');renderSong();
+  if(who==='versus'&&(melodicPart(game)||partJob)){stopPart();partNote();game.part='drums'}
+  selectMenuTab('song',who==='solo'?'play':'players');updPart();renderSong();
 }
 function initMenuViewport(){
   // Move the existing button rather than duplicate it. Keep all original handlers.
@@ -6350,6 +6397,7 @@ function lessonChart(c,d=S.diff){
 function selectedChart(d=S.diff){
   if(game.chartTest)return game.custom||[];
   if(game.lesson)return lessonChart(game.chart,d);
+  if(melodic())return partChart(d);
   const own=customNotesFor(game,d);
   if(own)return d==='veryeasy'&&!game.calRun?singleNotes(own):own;
   return buildChart(game.raw,d);
@@ -6360,7 +6408,7 @@ function runtimeNotes(chart,seg,lanes=S.lanes){
   const notes=[],length=seg.b-seg.a,rate=seg.rate||1;
   for(let k=0;k<seg.loops;k++)for(const n of chart){
     if(n.t<seg.a||n.t>=seg.b)continue;
-    notes.push({t:((n.t-seg.a)+k*length)/rate,ins:n.ins,sourceIns:n.sourceIns??n.ins,lane:lanes===8?n.ins:GROUP4[n.ins],acc:n.acc||0,demo:!!n.demo,st:0,mesh:null,star:0});
+    notes.push({t:((n.t-seg.a)+k*length)/rate,ins:n.ins,sourceIns:n.sourceIns??n.ins,lane:lanes===8?n.ins:GROUP4[n.ins],acc:n.acc||0,demo:!!n.demo,st:0,mesh:null,star:0,...(n.end&&{end:((Math.min(n.end,seg.b)-seg.a)+k*length)/rate})});
   }
   notes.sort((a,b)=>a.t-b.t);
   return lanes===4?mergeFourLaneNotes(notes):notes;
@@ -6412,8 +6460,8 @@ function startGameRun(){
   const L=game.lesson,plain=game.free||game.rec;
   const rule=songModeRules(game,S);game.extraRun=rule.extra;game.scoreFactor=rule.factor;
   let chart=plain?[]:selectedChart();
-  game.fold=(plain||game.chartTest||customNotesFor(game,S.diff))?FOLD.hard:FOLD[S.diff];
-  if(!chart.length&&!plain){if(game.chartTest)return ceReturnTest(T('Inga noter i det valda avsnittet.'));alertBox(T('Hittade inga trumslag på den här svårighetsgraden. Prova Svår eller en annan låt.'));return}
+  game.fold=(plain||game.chartTest||melodic()||customNotesFor(game,S.diff))?FOLD.hard:FOLD[S.diff];
+  if(!chart.length&&!plain){if(game.chartTest)return ceReturnTest(T('Inga noter i det valda avsnittet.'));alertBox(T(melodic()?PARTS[game.part].none:'Hittade inga trumslag på den här svårighetsgraden. Prova Svår eller en annan låt.'));return}
   game.runId=(game.runId||0)+1;game.statsEndedEarly=false;game.statsLastResult=null;clearFx();
   resetStreakFeedback();initStreakBolts();game.timingTarget=selectedTiming();buildHighway(S.lanes,game.timingTarget);setEnv(selectedEnvironment());beginVisualBudget();prewarm();
   // del av låten, tempo och loop räknas om till "realtid" sedan start
@@ -6422,7 +6470,7 @@ function startGameRun(){
   const Ls=seg.b-seg.a;
   game.notes=runtimeNotes(chart,seg,NL);
   if(!plain&&!L&&!game.notes.length){if(game.chartTest)return ceReturnTest(T('Inga noter i det valda avsnittet.'));game.on=false;stopSong();openSong();$('impInfo').textContent=T('Inga noter i den valda delen. Välj en annan del av låten.');return}
-  game.autoQuick=!plain&&!game.calRun&&!game.chartTest&&S.diff==='hard'&&expertNeedsQuick(game.notes,runtimeNotes(selectedChart('adv'),seg,NL));
+  game.autoQuick=!plain&&!game.calRun&&!game.chartTest&&!melodic()&&S.diff==='hard'&&expertNeedsQuick(game.notes,runtimeNotes(selectedChart('adv'),seg,NL));
   if(hasExtra(game.extraRun,'human'))humanizeRuntimeNotes(game.notes,Ls*seg.loops/seg.rate);
   if(S.diff==='veryeasy'&&!game.calRun&&!plain&&!game.chartTest)game.notes=singleNotes(game.notes);
   game.rt={a:seg.a,rate:seg.rate,L:Ls};game.durReal=game.free?1e9:Ls*seg.loops/seg.rate;
@@ -6431,7 +6479,8 @@ function startGameRun(){
   game.beatR=runBeat/seg.rate;game.beat0R=(runOffset-seg.a)/seg.rate;
   if(!Number.isFinite(game.beatR)||game.beatR<=0)game.beatR=.5;
   if(!Number.isFinite(game.beat0R))game.beat0R=0;
-  game.lastHoldEnd=hasExtra(game.extraRun,'hold')?assignHoldNotes(game.notes,game.beatR,game.durReal,S.diff==='veryeasy'):0;
+  const sustain=melodic()&&game.part==='sing'&&holdsWanted();game.holds=sustain||hasExtra(game.extraRun,'hold');
+  game.lastHoldEnd=sustain?assignSustains(game.notes,game.durReal):game.holds?assignHoldNotes(game.notes,game.beatR,game.durReal,S.diff==='veryeasy'):0;
   game.laneHitAt=[];game.strays=0;
   game.graceT=(L||plain)?0:(((game.beat0R%game.beatR)+game.beatR)%game.beatR)+game.beatR*4;
   game.bombsRun=bombsEnabled(game,S,rule.extra);game.bombsHit=game.bombsAvoided=0;
@@ -6509,7 +6558,7 @@ function finishGame(){
   if(VS_ROLE!==2&&!L&&!game.free){try{songResult=recordSongResult(game,S)}catch(e){console.warn('Song statistics:',e)}}
   $('bResStats').hidden=!!L||game.free;
   try{if(VS_ROLE!==2){showAchievementResult(game);setPracticeResult(game)}}catch(e){console.warn('Achievements or practice:',e)}
-  $('resSong').textContent=(L?T(L.name):T(game.song))+' · '+(L?'tempo '+Math.round(S.tempo*100)+' %':game.useCustom?T('egna noter'):T({veryeasy:'Mycket lätt',easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff]))+' · '+S.lanes+' pads'+(game.challenge?' · '+T('Utmaning'):'');
+  $('resSong').textContent=(L?T(L.name):T(game.song))+' · '+(L?'tempo '+Math.round(S.tempo*100)+' %':(game.useCustom&&!melodic())?T('egna noter'):(melodic()?T(PARTS[game.part].name)+' · ':'')+T({veryeasy:'Mycket lätt',easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff]))+' · '+S.lanes+' pads'+(game.challenge?' · '+T('Utmaning'):'');
   if(game.extraRun!=='normal')$('resSong').textContent+=' · '+displayExtraRun(game.extraRun,game.challenge,runScoreFactor(game));
   if(game.autoQuick&&!hasExtra(game.extraRun,'quick'))$('resSong').textContent+=' · '+T('Automatiska Quick Notes');
   $('grade').textContent=grade;$('resScore').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');if(!VS_ROLE&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const target=game.score,el=$('resScore'),start=performance.now();const tick=now=>{if(game.mode!=='res'||game.score!==target)return;const t=Math.max(0,Math.min(1,(now-start)/900));el.textContent=Math.round(target*(1-Math.pow(1-t,3))).toLocaleString(S.lang==='en'?'en-US':'sv-SE');if(t<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);}
@@ -6812,7 +6861,7 @@ function judge(ins,t,vel,inputId=null,src=null,laneOverride=null){
   if(!game.on||game.paused||game.failed)return;
   const f=game.fold[ins],lane=laneOverride==null?laneOf(f==null?ins:f):laneOverride,b=laneBlob(lane);padHit(b,vel!=null?.3+vel/127:.7);
   laneFlash[lane]=1;
-  if(hasExtra(game.extraRun,'hold')&&(holdInputs.has(inputId)||regrabHold(lane,inputId,src)))return;
+  if(game.holds&&(holdInputs.has(inputId)||regrabHold(lane,inputId,src)))return;
   if(game.rec){if(t>=0&&t<game.durReal){
     game.recNotes.push({t:game.rt.a+t*game.rt.rate,ins});
     burst(lane,INS[ins].col,6);game.score=game.recNotes.length;
@@ -6825,6 +6874,7 @@ function judge(ins,t,vel,inputId=null,src=null,laneOverride=null){
   if(!best||bd>WIN.ok){strayHit(lane,t,b);return}
   (game.laneHitAt||=[])[lane]=t;
   if(best.bomb){hitBomb(best,lane,b);return}
+  if(best.holdEnd&&melodic()){awardNote(best,t,vel,bd,lane,b);if(best.st===1&&beginHoldNote(best,inputId,src,t,vel)){best.sus=true;best.susHit=bd<=WIN.perfect?0:bd<=WIN.good?1:2;best.susAt=Math.max(t,best.t);best.susSum=0;best.susShow=t}return}
   if(best.holdEnd){beginHoldNote(best,inputId,src,t,vel);return}
   awardNote(best,t,vel,bd,lane,b);if(src==='midi'&&game.combo!==10&&game.combo!==25&&game.combo%50!==0)burst(lane,laneCol(lane),4,true);
 }
@@ -6834,7 +6884,7 @@ const STRAY={bounce:.075,late:.16};
 function strayHit(lane,t,b){
   if(game.calRun||game.rec||game.free||game.chartTest||t<0||t<(game.graceT||0)||t>=game.durReal)return;
   if(t-(game.laneHitAt?.[lane]??-9)<STRAY.bounce)return;
-  for(let i=Math.max(0,game.next-24);i<game.notes.length;i++){const n=game.notes[i];if(n.t-t>1)break;if(n.demo&&Math.abs(n.t-t)<1||n.lane===lane&&(n.st===2||!n.st)&&!n.bomb&&t>n.t&&t-n.t<WIN.ok+STRAY.late)return}
+  for(let i=Math.max(0,game.next-24);i<game.notes.length;i++){const n=game.notes[i];if(n.t-t>1)break;if(n.demo&&Math.abs(n.t-t)<1||n.lane===lane&&(n.st===2||!n.st)&&!n.bomb&&t>n.t&&t-n.t<WIN.ok+STRAY.late)return;if(n.sus&&n.lane===lane&&t<n.holdEnd+WIN.ok)return}
   game.strays=(game.strays||0)+1;const had=game.combo;game.combo=0;addMeter(S.diff==='hard'?-.08:S.diff==='adv'?-.06:-.04);
   padMiss(b);if(had>=10){resetStreakFeedback();hostReact('oops');judgeText(T('Streak bruten'),'m',T('ingen not där'))}
   if(VS_ROLE)parent.__bbVersus.led(VS_ROLE,'miss',lane);else window.mbLed?.miss(lane);updHud();
@@ -6855,7 +6905,7 @@ function awardNote(best,t,vel,bd,lane,b){
   if(best.star){const ph=game.phr[best.star];if(ph&&!ph.broken&&--ph.left===0){bigText(T('FRAS KLAR!'),T('+ groove'));addMeter(.3);sfx(7)}}
   game.cnt[ci]++;game.combo++;game.maxCombo=Math.max(game.maxCombo,game.combo);
   game.rawScore=(game.rawScore||0)+pts*mult();game.score=Math.round(game.rawScore*runScoreFactor(game));addMeter(gain);
-  if(ADULT()&&S.graphics==='high')venueHit(lane);bonk(b,1.2);if(game.combo===10||game.combo===25||game.combo%50===0)burst(lane,INS[best.ins].col,ci===0?20:12);judgeText(txt,bd<=.025?'pp':ci===0?'p':ci===1?'g':'a',best.holdEnd?T('Hållnot klar!'):hasExtra(game.extraRun,'timing')?timingFeedback(best.errorMs):sub?(early?'◀ ':'')+sub+(early?'':' ▶'):'');
+  if(ADULT()&&S.graphics==='high')venueHit(lane);bonk(b,1.2);if(game.combo===10||game.combo===25||game.combo%50===0)burst(lane,INS[best.ins].col,ci===0?20:12);judgeText(txt,bd<=.025?'pp':ci===0?'p':ci===1?'g':'a',best.holdEnd&&!melodic()?T('Hållnot klar!'):hasExtra(game.extraRun,'timing')?timingFeedback(best.errorMs):sub?(early?'◀ ':'')+sub+(early?'':' ▶'):'');
   const ms=MILE[game.combo]||(game.combo%50===0||game.combo===25?'{0} i rad!':null);
   game.missRow=0;
   laneFxReady()?.hit(lane,ci);
@@ -6917,8 +6967,8 @@ function activeInputSource(){return game.mode==='cal'||game.calRun&&game.mode===
 function sourceAllowed(src){return src===activeInputSource()}
 function hit(ins,perf,src,vel,id=null,laneOverride=null){
   if(!ctx||(game.on&&(game.paused||game.failed))||!sourceAllowed(src))return;
-  if(hasExtra(game.extraRun,'hold')&&holdInputs.has(holdInputId(src,id)))return;
-  if(!game.drumOn&&!(game.chartTest&&selectedDrumSound()==='song')){
+  if(game.holds&&holdInputs.has(holdInputId(src,id)))return;
+  if(!game.drumOn&&!(game.on&&melodic())&&!(game.chartTest&&selectedDrumSound()==='song')){
     if(game.mode==='game'&&game.sampleMode==='custom'){if(S.snd!=='never')playKitSound(ins,perf)}
     else if(S.snd==='always'||(S.snd==='auto'&&src!=='midi'))sfx(ins,perf)
   }
@@ -6995,7 +7045,7 @@ canvas.addEventListener('pointerdown',e=>{
     if(i>=0){sfx(i);jump(menuBlobs[i],5);bonk(menuBlobs[i])}return}
   if(!sourceAllowed('touch')||e.clientY<innerHeight*.4)return;
   const at=eventPerf(e),st=inTime(at,'touch'),best=touchLaneAt(e.clientX,e.clientY,st);
-  if(hasExtra(game.extraRun,'hold'))try{canvas.setPointerCapture(e.pointerId)}catch(err){}
+  if(game.holds)try{canvas.setPointerCapture(e.pointerId)}catch(err){}
   hit(instrumentForLane(best,st),at,'touch',null,e.pointerId,best);
 });
 function releaseTouchHold(e){releaseHoldInput(holdInputId('touch',e.pointerId),eventPerf(e),'touch')}
@@ -7024,9 +7074,10 @@ function onMidi(e){
   const midiId=String(e.target?.id||'')+':'+ch+':'+n;
   if(cmd!==0x80&&cmd!==0x90)return;
   const perf=eventPerf(e,'midi');
-  if(cmd===0x80||cmd===0x90&&!v){releaseHoldInput(holdInputId('midi',midiId),perf,'midi');return}
+  if(cmd===0x80||cmd===0x90&&!v){holdMeasure(e.target,midiId,e.timeStamp,false);releaseHoldInput(holdInputId('midi',midiId),perf,'midi');return}
   if(cmd!==0x90||!v)return;
   {const sent=fbSent.get(ch+':'+n);if(sent&&Math.abs(perf-sent)<8)return} // eko av vår egen feedback
+  holdMeasure(e.target,midiId,e.timeStamp,true);
   $('lastMidi').textContent=T('Senaste: kanal {0}, not {1}, styrka {2}',ch,n,v);
   if(wiz.on){wizHit(ch,n,e.target);return}
   if(learning!=null){S.map8[ch+':'+n]=learning;setPhysicalPadKey(learning,ch+':'+n);saveS();sfx(learning);bonk(menuBlobs[learning]);jump(menuBlobs[learning],4);
@@ -7070,14 +7121,14 @@ function fbTarget(ins,lane){
 }
 function sendFb(n,nowPerf,st){
   if(VS_ROLE)return;
-  n.fb=1;if(window.mbLed?.active()||S.led||n.bomb||(hasExtra(game.extraRun,'blind')||hasExtra(game.extraRun,'hold'))||!sourceAllowed('midi')||!midiAcc||!S.fb||S.fb==='off')return;const outs=[...midiAcc.outputs.values()].filter(o=>!String(o.id).includes('#'));if(!outs.length)return;
+  n.fb=1;if(window.mbLed?.active()||S.led||n.bomb||(hasExtra(game.extraRun,'blind')||game.holds)||!sourceAllowed('midi')||!midiAcc||!S.fb||S.fb==='off')return;const outs=[...midiAcc.outputs.values()].filter(o=>!String(o.id).includes('#'));if(!outs.length)return;
   const target=fbTarget(n.ins,n.lane);if(!target)return;const [ch,note]=target,vel=S.fb==='loud'?(n.acc>0?120:n.acc<0?45:95):1,at=Math.max(nowPerf,nowPerf+(n.t-st)*1000);
   for(const o of outs){try{o.send([0x90|(ch-1),note,vel],at);o.send([0x80|(ch-1),note,0],at+90)}catch(e){}}
   fbSent.set(ch+':'+note,at);
 }
 function refreshMidi(){
   if(!midiAcc)return;const names=[];
-  if(game.on&&!game.paused&&hasExtra(game.extraRun,'hold'))for(const [id,n] of [...holdInputs])if(n.holdSrc==='midi'&&![...midiAcc.inputs.keys()].some(k=>id.startsWith('midi:'+k+':')))resolveHold(n,false);
+  if(game.on&&!game.paused&&game.holds)for(const [id,n] of [...holdInputs])if(n.holdSrc==='midi'&&![...midiAcc.inputs.keys()].some(k=>id.startsWith('midi:'+k+':')))resolveHold(n,false);
   midiAcc.inputs.forEach(i=>{i.onmidimessage=onMidi;names.push(i.name)});
   if(!VS_ROLE)mbDevices.ports(names);
   $('midiDot').classList.toggle('ok',names.length>0);
@@ -7107,7 +7158,7 @@ function updTimingChoice(){const mode=selectedTiming();for(const id of TIMING_SE
   $('timingHint').textContent=T(mode==='pads'?'Slå när noten når padden.':'Slå när noten passerar linjen.')}
 for(const id of TIMING_SEGS)$(id).onclick=e=>{const mode=e.target.dataset.hit;if(mode!=='line'&&mode!=='pads')return;S.timingTarget=mode;saveS();updTimingChoice()};updTimingChoice();
 function syncDifficultyUI(){
-  const own=!game.lesson&&customNotesFor(game,S.diff);const hint=own?(game.songRec?.customCharts?'Egna noter för vald svårighetsgrad används.':S.diff==='veryeasy'?'Mina noter förenklas till ett slag i taget på Mycket lätt.':'Mina noter behålls exakt; svårigheten ändrar noternas hastighet.'):(!game.lesson&&game.useCustom&&game.songRec?.customCharts?'Ingen egen chart på den här nivån – automatiska noter används.':DIFF[S.diff].hint);
+  const own=!game.lesson&&customNotesFor(game,S.diff);const hint=melodicPart(game)&&!game.lesson?PART_HINT[S.diff]:own?(game.songRec?.customCharts?'Egna noter för vald svårighetsgrad används.':S.diff==='veryeasy'?'Mina noter förenklas till ett slag i taget på Mycket lätt.':'Mina noter behålls exakt; svårigheten ändrar noternas hastighet.'):(!game.lesson&&game.useCustom&&game.songRec?.customCharts?'Ingen egen chart på den här nivån – automatiska noter används.':DIFF[S.diff].hint);
   for(const id of ['diffSeg','songDiffSeg','pauseDiffSeg']){segSel(id,'d',S.diff);for(const b of $(id).children){b.setAttribute('aria-pressed',String(b.dataset.d===S.diff));if(id==='pauseDiffSeg')b.disabled=b.dataset.d===S.diff}}
   $('diffHint').textContent=T(DIFF[S.diff].hint);$('songDiffHint').textContent=T(hint);
   $('pauseDiffHint').textContent=T('Välj en ny nivå för att starta om låten.')+(own?' '+T(hint):'')
@@ -7123,6 +7174,8 @@ segSel('laneSeg','n',S.lanes);setDiff(S.diff);
 function refreshBest(){let text='';if(game.song&&!game.lesson&&!game.free&&!game.calRun){const id=currentScoreIdentity(),r=songBestSummary(id.id,plannedScoreFilter());if(r)text=displayScoreName(id)+' · '+r}$('best').textContent=text}
 const P=x=>{const n=Math.max(0,Math.min(100,Math.round(x*100)));$('loadBar').style.width=n+'%';$('loadPct').textContent=n+' %';$('loadTrack').setAttribute('aria-valuenow',n);if(songStarting&&!$('sceneLoading').hidden)sceneStep(.7+.18*x)};
 // Ladda en låt: avkoda, analysera (eller använd sparad analys) och visa låtskärmen
+/** Says that this wait comes only once, because what is found is kept with the song. */
+const ONCE='Det här tar bara längre tid första gången. Resultatet sparas.';function loadOnce(on){const e=$('loadOnce');e.hidden=!on;e.textContent=on?T(ONCE):''}
 async function loadSong(getBuf,name,opts={}){
   ensureCtx();clearFx();if(!opts.quiet){show('load');game.mode='load'}game.lesson=null;game.free=false;game.rec=false;game.extraChoice='normal';game.lead=2.5;$('loadT').textContent=T(ADULT()?'Analyserar låten…':'Blobbarna lyssnar…');
   try{
@@ -7135,7 +7188,7 @@ async function loadSong(getBuf,name,opts={}){
     if(opts.save&&!opts.lyrics&&!opts.demo&&!reused?.lyrics)huntLyrics(buf,name,opts.save,opts.chartMeta); // while the drums are being found
     let raw=opts.raw,eng='cl';
     if(raw){delete raw._cc;delete raw._cl;delete raw._st;for(const o of raw)delete o._ride} // rester från äldre versioner som sparat cachen i låtbiblioteket
-    if(!raw){let ai=null;
+    if(!raw){let ai=null;loadOnce(!!(opts.save||opts.id));
       if(S.engine!=='classic'){$('loadS').textContent=T('AI-motorn lyssnar efter trummor…');
         try{ai=await aiTranscribe(buf,p=>P(.1+.75*p));eng='ai'}catch(e){console.warn('AI-motorn kunde inte köras, använder den snabba',e)}}
       $('loadS').textContent=T('Letar efter kickar, virvlar, hats, toms och cymbaler…');
@@ -7148,11 +7201,12 @@ async function loadSong(getBuf,name,opts={}){
     if(opts.chart&&opts.chart.notes&&opts.chart.notes.length>=16){custom=prepChart(opts.chart,{},buf.duration);customCharts=null;useC=true;game.chartNote=T('Notarket från paketet används ({0} noter).',custom.length)}
     else if(opts.matchLib&&!useC){$('loadS').textContent=T('Letar efter låten i notbiblioteket…');const m=await matchChartLib(name,raw,buf.duration);if(m){custom=m.notes;useC=true;game.chartNote=T('Hittade låten i ditt notbibliotek: {0} ({1} % av kick/virvel stämmer).',m.from,Math.round(m.score*100))}}
     Object.assign(game,{raw,buf,song:name,dur:buf.duration,beat0:bt.ph,beatDur:bt.P,custom,useCustom:useC,
-      songRec:{id:opts.id||null,demo:!!opts.demo,demoKey:opts.demoKey||null,name,custom,customCharts,chartGrid:opts.chartGrid||null},events:[],stems:null,seg:{a:0,b:buf.duration,rate:1,loops:1}});
+      part:'drums',partNotes:null,songRec:{id:opts.id||null,demo:!!opts.demo,demoKey:opts.demoKey||null,name,custom,customCharts,chartGrid:opts.chartGrid||null},events:[],stems:null,seg:{a:0,b:buf.duration,rate:1,loops:1}});
     if(opts.save){$('loadS').textContent=T('Sparar i Mina låtar…');
       const id=reused?.id||'s'+Date.now();try{await lib.put({id,name,added:Date.now(),dur:buf.duration,data:opts.save,parts:opts.parts||null,vocals:reused?.vocals||null,...(opts.lyrics?{lyrics:{v:1,src:'lrc',lines:opts.lyrics}}:reused?.lyrics?{lyrics:reused.lyrics}:{}),onsets:raw,weak:raw.weak||null,ana:ANA_VER,eng:opts.raw&&reused?reused.eng:eng,custom:opts.chart?custom:(useC?custom:null),customCharts,chartGrid:opts.chartGrid||null,chart:!!opts.chart||!!reused?.chart,chartMeta:opts.chartMeta||reused?.chartMeta||null,archived:false,missingAudio:false});game.songRec.id=id;game.songRec.custom=custom}catch(e){console.warn('kunde inte spara',e)}}
-    P(1);$('impInfo').textContent='';if(opts.quiet){game.drumMode=selectedDrumSound()==='song';startVocals();return}openSong();if(game.chartNote){$('impInfo').textContent=game.chartNote;segSel('chartSeg','c','mine');$('chartSeg').children[1].disabled=false;renderSong()}
+    P(1);$('impInfo').textContent='';if(opts.quiet){game.drumMode=selectedDrumSound()==='song';startVocals();return}if(await lyricsFirst(buf)&&(game.mode!=='load'||game.buf!==buf))return;openSong();if(game.chartNote){$('impInfo').textContent=game.chartNote;segSel('chartSeg','c','mine');$('chartSeg').children[1].disabled=false;renderSong()}
   }catch(err){if(opts.quiet)throw err;console.error(err);const msg=T('Kunde inte läsa filen: {0}',err.message||err);if(opts.demoToken!=null){if(opts.demoToken===demoLoadToken&&game.mode==='load'){openDemoMenu();$('demoMsg').textContent=msg}}else alertBox(msg)}
+  finally{loadOnce(false)}
 }
 // Uppskatta låtens takt från kickarna (för taktstreck och dansande publik)
 // finjustera ett tempo nära P0 (±4 %) och hitta slagens fas: där kick och virvel ligger mest samlat
@@ -7191,22 +7245,79 @@ async function startVocals(){
   const V=window.BBVocals,buf=game.buf,rec=game.songRec;
   if(vocalJob&&vocalJob.buf!==buf){vocalJob.api?.stop();vocalJob=null}
   if(buf&&rec&&!VS_ROLE){await songLyrics(buf,rec);if(game.buf!==buf)return}
-  if(!V||!buf||!rec||VS_ROLE||!ultraOn()){vocalInfo();return}
-  if(game.lyrics?.lines){if(vocalJob){vocalJob.api?.stop();vocalJob=null}vocalFound(buf,BBLyrics.voices(game.lyrics.lines,buf.duration));game.vocals.lyrics=true;vocalInfo(T('Sångaren på scenen följer låttexten.'));return}
-  if(game.vocals?.buf===buf){vocalFound(buf,game.vocals.list);return}
-  vocalInfo();if(vocalJob)return;
+  // Lyrics from the net are checked once against the places where somebody is heard: the file may be another edition than the text.
+  const l=game.lyrics?.buf===buf?game.lyrics:null,check=l?.src==='net'&&l.ok===0;
+  if(!V||!buf||!rec||VS_ROLE||!ultraOn()&&!check){vocalInfo();return}
+  if(l?.lines){if(vocalJob&&!check){vocalJob.api?.stop();vocalJob=null}vocalFound(buf,BBLyrics.voices(l.lines,buf.duration));game.vocals.lyrics=true;vocalInfo(T('Sångaren på scenen följer låttexten.'));if(!check)return}
+  if(game.heard?.buf===buf){vocalHeard(buf,game.heard.list);return}
+  if(!check&&game.vocals?.buf===buf){vocalFound(buf,game.vocals.list);return}
+  if(!l?.lines)vocalInfo();if(vocalJob)return;
   const demo=rec.demo?V.DEMOS[rec.demoKey]:null;if(demo){vocalFound(buf,demo);return}
-  const job=vocalJob={buf,api:null};
+  const job=vocalJob={buf,api:null,p:0,first:game.mode==='load'};
   try{
     const saved=rec.id?(await lib.get(rec.id))?.vocals:null;if(vocalJob!==job)return;
-    if(saved?.v===V.VERSION&&Array.isArray(saved.list)){vocalFound(buf,saved.list);return}
+    if(saved?.v===V.VERSION&&Array.isArray(saved.list)){vocalHeard(buf,saved.list);return}
     if(navigator.deviceMemory<3)return; // too little memory for a network beside the game
-    job.api=V.analyse(buf,{busy:()=>game.on||game.mode==='load',progress:p=>{if(vocalJob===job&&game.buf===buf)vocalInfo(T('Lyssnar efter sången, till sångaren på scenen… {0} %',Math.round(p*100)))}});
-    const list=await job.api.promise;if(!list||vocalJob!==job)return;
-    vocalFound(buf,list);if(rec.id)await lib.patch(rec.id,{vocals:{v:V.VERSION,list}});
+    // Stands still while somebody plays. Only when the lyrics wait for it does it go on, a quarter of the time.
+    job.api=V.analyse(buf,{busy:()=>game.on&&!game.paused?lyricDraft()?'gentle':true:game.mode==='load'&&!job.first,progress:p=>{job.p=p;if(vocalJob===job&&game.buf===buf&&!game.lyrics?.lines)vocalInfo(T('Lyssnar efter sången, till sångaren på scenen… {0} %',Math.round(p*100)))}});
+    lyricToggleUI();const list=await job.api.promise;if(!list||vocalJob!==job)return;
+    keep(rec.id,{vocals:{v:V.VERSION,list}});vocalJob=null;vocalHeard(buf,list);
   }catch(e){console.warn('Vocal analysis unavailable',e);if(vocalJob===job)vocalInfo()}
-  finally{if(vocalJob===job)vocalJob=null}
+  finally{if(vocalJob===job){vocalJob=null;if(l&&l.ok===0&&game.heard?.buf!==buf)l.failed=true}lyricToggleUI()}
 }
+/** Saves with the song, but never while somebody plays: the record holds the whole sound file and is slow to write. */
+const kept={};async function keep(id,values){
+  if(!id)return;if(kept[id]){Object.assign(kept[id],values);return}
+  if(game.on){const v=kept[id]={...values};while(game.on)await new Promise(r=>setTimeout(r,500));delete kept[id];values=v}
+  await lib.patch(id,values).catch(e=>console.warn('Not saved with the song',e));
+}
+/* ================= Sång och bas som instrument =================
+   The song is listened to once, the first time somebody chooses the part, and the notes are kept with the song. */
+function partChart(d){const s=game.partNotes,lines=s.part==='sing'?game.lyrics?.lines:null,key=[d,S.lanes,game.beatDur,game.beat0].join('|');if(s.key!==key||s.lines!==lines){s.key=key;s.lines=lines;s.chart=BBParts.chart(s.notes,{part:s.part,diff:d,lanes:S.lanes,beat:game.beatDur,offset:game.beat0,phrases:lines?.length?BBLyrics.phrases(lines,game.dur):null})}return s.chart}
+function partNote(text=''){const e=$('partInfo');e.hidden=!text;e.textContent=text}
+function updPart(){segSel('partSeg','p',partJob?.buf===game.buf?partJob.part:game.part||'drums');for(const b of $('partSeg').children)b.setAttribute('aria-pressed',String(b.classList.contains('sel')));$('bPartHold').hidden=game.part!=='sing'||!!partJob;{const on=holdsWanted(),pads=holdlessPads();$('bPartHold').textContent=T(on?'Hålltoner: På':'Hålltoner: Av')+(pads&&!on?' · '+T('{0} kan inte hålla toner',pads):'');$('bPartHold').setAttribute('aria-pressed',String(on))}$('partSeg').parentElement.hidden=!window.BBParts||!window.Worker||songWho==='versus'}
+function stopPart(){partJob?.api?.stop();partJob=null;partWait()}
+/** The button itself says why it cannot be pressed yet. */
+function partWait(){const b=$('bSongGo'),t=partJob?.buf===game.buf&&partJob?T('Lyssnar… {0} %',Math.round(100*(partJob.p||0))):T('Spela');if(b.textContent!==t)b.textContent=t}
+function setPart(p){game.part=game.partNotes?.part===p&&game.partNotes.buf===game.buf?p:'drums';updPart();if(game.mode==='song'){renderSong();refreshBest()}}
+/** Too few notes to be sure it is fun: the player decides. */
+let fewAnswer=null;
+function askFew(p,rate,mine){if(!mine()||game.mode!=='song')return Promise.resolve(false);
+  return new Promise(done=>{$('fewInfo').textContent=T(PARTS[p].few,Math.round(rate))+' '+T('Vill du spela ändå?');fewAnswer=yes=>{fewAnswer=null;if(game.mode==='few'){game.mode='song';show('song')}done(yes&&mine())};game.mode='few';show('few')})}
+$('bFewPlay').onclick=()=>fewAnswer?.(true);$('bFewBack').onclick=()=>fewAnswer?.(false);
+/** Pads that cannot tell when they are let go play the vocals without long notes. Known drum modules by name, all others by how they behave; the player has the last word. */
+const holdTests=new Map();
+const holdName=p=>String(p?.name||p?.id||'').replace(/ port \d+$/i,'');
+const cannotHold=name=>(S.holdSeen?.[name]||(window.mbDevices?.fixedGate(name)?'no':'can'))==='no';
+function holdlessPads(){if(S.input!=='midi'||!midiAcc)return '';const names=[...new Set([...midiAcc.inputs.values()].filter(p=>p.state!=='disconnected'&&!/through/i.test(p.name||'')).map(holdName))];
+  const used=names.includes(holdTests.last)?[holdTests.last]:names;return used.length&&used.every(cannotHold)?used[0]:''}
+function holdsWanted(){const name=holdlessPads();return name?S.holdForce?.[name]===true:S.partHold!==false}
+// The time comes from the MIDI message itself: the game's own clock would squeeze presses together when the picture stutters.
+function holdMeasure(port,id,t,on){if(!window.BBParts||!(t>0))return;const name=holdName(port);if(!name)return;holdTests.last=name;let x=holdTests.get(name);if(!x)holdTests.set(name,x=BBParts.holdTest());
+  const was=cannotHold(name),seen=on?x.down(id,t):x.up(id,t);if(!seen||S.holdSeen?.[name]===seen)return;S.holdSeen={...S.holdSeen,[name]:seen};saveS();
+  if(cannotHold(name)===was)return;if(game.mode==='song')updPart();
+  // Found out in the middle of a song: the long notes that are left become ordinary ones.
+  if(game.on&&melodic()&&game.holds&&!holdsWanted()){for(const n of game.notes)if(!n.st&&n.holdEnd){n.holdEnd=0;hideHoldVisual(n)}
+    for(const n of [...holdActive]){detachHold(n);n.st=1}game.lastHoldEnd=0;bigText(T('Hålltoner: Av'),T('padsen kan inte hålla'))}}
+$('bPartHold').onclick=()=>{const name=holdlessPads();if(name)S.holdForce={...S.holdForce,[name]:!holdsWanted()};else S.partHold=S.partHold===false;saveS();updPart()};
+async function choosePart(p){
+  if(songStarting||game.mode!=='song')return;if(!Object.hasOwn(PARTS,p)){stopPart();partNote();setPart('drums');return}
+  const buf=game.buf,rec=game.songRec,text=PARTS[p];if(!buf||partJob?.buf===buf&&partJob.part===p)return;stopPart();if(game.partNotes?.buf===buf&&game.partNotes.part===p){setPart(p);partNote(T(PART_TEST));return}
+  const job=partJob={buf,part:p,api:null},mine=()=>partJob===job&&game.buf===buf;updPart();$('bSongGo').disabled=true;partWait();partNote(T(text.listen,0)+' '+T(ONCE));
+  try{let notes=null;if(rec?.id){const saved=(await lib.get(rec.id))?.[p];if(!mine())return;if(BBParts.valid(saved,p,buf.duration))notes=saved.notes}
+    if(!notes){vocalJob?.api?.stop();vocalJob=null;job.api=BBParts.listen(buf,p,{busy:()=>game.on,progress:x=>{if(mine()){job.p=x;partNote(T(text.listen,Math.round(x*100))+' '+T(ONCE));partWait()}}});notes=await job.api.promise;if(!mine()||!notes)return;
+      if(rec?.id)await lib.patch(rec.id,{[p]:{v:BBParts.versionOf(p),notes}}).catch(e=>console.warn('kunde inte spara noterna',e));if(!mine())return}
+    if(notes.length<BBParts.FEWEST){partJob=null;setPart('drums');partNote(T(text.none));return}
+    if(!BBParts.enough(notes,p,buf.duration)&&!await askFew(p,BBParts.perMinute(notes,buf.duration),mine)){if(game.buf===buf&&game.mode==='song'){setPart('drums');partNote()}return}
+    partJob=null;game.partNotes={part:p,buf,notes};setPart(p);partNote(T(PART_TEST))
+  }catch(e){console.warn('Part unavailable',e);if(mine()){partJob=null;setPart('drums');partNote(T(text.fail))}}
+  finally{if(partJob===job)partJob=null;if(game.mode==='song'&&game.buf===buf&&!partJob){updPart();renderSong();startVocals()}}
+}
+// The page about notes (editor, import, own notes) is about the drums.
+$('song-page-notes').addEventListener('click',e=>{if(e.target.closest('button')&&(partJob||melodicPart(game)))choosePart('drums')},true);
+$('partSeg').onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(p)choosePart(p)};
+/** Somebody has been heard: the lyrics are laid in their right place, and without lyrics the singer follows this. */
+function vocalHeard(buf,list){if(game.buf!==buf)return;game.heard={buf,list};if(!game.lyrics?.lines)vocalFound(buf,list);fitLyrics(buf,list)}
 /* What the singer should do in this picture; null = unknown. */
 // The menu music has no vocals: hands and hair only, mouth closed.
 const MENU_CUE=Object.freeze({mic:false,voice:false,since:99,left:99,hush:true});
@@ -7232,7 +7343,7 @@ async function waitVocals(limit=6000){
 function openSong(){clearFx();game.mode='song';game.rec=false;const g=game.seg;game.drumMode=selectedDrumSound()==='song';syncDrumUI();
   $('songT').textContent=T(game.song);
   ['segA','segB'].forEach(id=>{const e=$(id);e.max=Math.ceil(game.dur*2)/2});$('segA').value=g.a;$('segB').value=g.b>=game.dur-.00001?$('segB').max:g.b;
-  updTimingChoice();updCmode();segSel('rateSeg','r',g.rate);segSel('loopSeg','l',g.loops>1?1:0);segSel('chartSeg','c',game.useCustom?'mine':'auto');
+  if(partJob&&partJob.buf!==game.buf)stopPart();if(!partJob)partNote();updTimingChoice();updCmode();segSel('rateSeg','r',g.rate);segSel('loopSeg','l',g.loops>1?1:0);segSel('chartSeg','c',game.useCustom?'mine':'auto');
   $('chartSeg').children[1].disabled=!(game.custom&&game.custom.length);
   startVocals();
   show('song');selectSongWho(songWho,true);
@@ -7244,8 +7355,8 @@ function renderSong(){
   const preview=runtimeNotes(selectedChart(),{...g,loops:1},S.lanes),n=(S.diff==='veryeasy'?singleNotes(preview):preview).length;
   $('songInfo').textContent=mmss(game.dur)+' · '+T('{0} noter i den valda delen',n)+(customNotesFor(game,S.diff)?' ('+T('egna noter')+')':' ('+T({veryeasy:'Mycket lätt',easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff])+')');
   if(songWho==='versus')$('songInfo').textContent=mmss(game.dur);
-  else if(S.diff==='hard'&&expertNeedsQuick(preview,runtimeNotes(selectedChart('adv'),{...g,loops:1},S.lanes)))$('songInfo').textContent+=' · '+T('Automatiska Quick Notes');
-  updateSongStatsSummary();$('bSongGo').disabled=!n||songStarting;$('bVersus').disabled=$('bDuelGo').disabled=songStarting;
+  else if(S.diff==='hard'&&!melodic()&&expertNeedsQuick(preview,runtimeNotes(selectedChart('adv'),{...g,loops:1},S.lanes)))$('songInfo').textContent+=' · '+T('Automatiska Quick Notes');
+  updateSongStatsSummary();$('bSongGo').disabled=!n||songStarting||!!partJob;partWait();$('bVersus').disabled=$('bDuelGo').disabled=songStarting;
   const cv=$('segCv');if(cv.clientWidth<1||cv.clientHeight<1)return;const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio,x=cv.getContext('2d');
   const bins=new Float32Array(Math.max(1,Math.floor(W/(3*devicePixelRatio))));for(const o of game.raw)bins[Math.min(bins.length-1,Math.floor(o.t/game.dur*bins.length))]++;
   const mx=Math.max(1,...bins);x.clearRect(0,0,W,H);
@@ -7344,6 +7455,7 @@ function chartClean(notes,dur,strict=false){
 const CHART_LEVELS=['veryeasy','easy','medium','adv','hard'];
 function firstChartNotes(charts){if(!charts)return null;return [...CHART_LEVELS].reverse().map(k=>charts[k]).find(n=>Array.isArray(n)&&n.length)||null}
 function customNotesFor(g,d){
+  if(melodicPart(g))return null;
   if(!g.useCustom)return null;
   if(g.calRun)return g.custom?.length?g.custom:null;
   if(g.songRec?.customCharts)return g.songRec.customCharts[d]?.length?g.songRec.customCharts[d]:null;
@@ -7947,10 +8059,11 @@ function syncDrumUI(){const mode=selectedDrumSound();for(const id of ['drumSeg',
 function setDrumSound(v){if(!['song','samples','custom'].includes(v))return;S.drumSound=v;S.drumMode=v==='song';game.drumMode=S.drumMode;saveS();syncDrumUI()}
 for(const id of ['drumSeg','setDrumSeg'])$(id).onclick=e=>setDrumSound(e.target.dataset.v);
 let songStarting=false;
-async function beginSong(record=false){if(songStarting||chartFileBusy)return;songStarting=true;window.BBUltraPerformer?.restyle?.();
+async function beginSong(record=false){if(songStarting||chartFileBusy)return;if(partJob){if(!record&&partJob.buf===game.buf)return;stopPart()} // the notes first
+  songStarting=true;window.BBUltraPerformer?.restyle?.();
   const go=$('bSongGo'),rec=$('bRec');go.disabled=rec.disabled=$('bSongExtra').disabled=true;
   sceneCover('song');
-  try{ensureCtx();await scenePaint();if(game.mode!=='song')return;sceneStep(.2);if(!record){crowdLoading=true;crowdAudio?.request('load')}game.rec=record;game.drumMode=selectedDrumSound()==='song';if(!await prepareSelectedSamples()||game.mode!=='song')return;
+  try{ensureCtx();await scenePaint();if(game.mode!=='song')return;sceneStep(.2);if(!record){crowdLoading=true;crowdAudio?.request('load')}if(record&&melodic())setPart('drums');game.rec=record;game.drumMode=selectedDrumSound()==='song'&&!melodic();if(!await prepareSelectedSamples()||game.mode!=='song')return;
     if(!record){await waitVocals();if(game.mode!=='song')return}
     if(S.graphics==='high'&&ADULT()&&!VS_ROLE&&!highAssetsReady){await loadHighAssets();if(game.mode!=='song')return}
     if(game.drumMode&&!record){try{await prepareDrums()}catch(e){console.warn(e);game.drumMode=false;if(concert?.live){show('conNext');game.mode='conNext'}else{openSong();$('impInfo').textContent=T('Trumläget kunde inte startas: {0}',e.message||e);return}}}
@@ -7960,7 +8073,7 @@ async function beginSong(record=false){if(songStarting||chartFileBusy)return;son
 }
 $('bSongGo').onclick=()=>beginSong(false);
 $('bRec').onclick=()=>beginSong(true);
-$('bSongBack').onclick=()=>{if(chartFileBusy)return;if(game.songRec?.demo){openDemoMenu();return}game.mode=game.songRec&&game.songRec.id?'lib':'menu';show(game.mode);if(game.mode==='lib')renderLib()};
+$('bSongBack').onclick=()=>{if(chartFileBusy)return;stopPart();partNote();if(game.songRec?.demo){openDemoMenu();return}game.mode=game.songRec&&game.songRec.id?'lib':'menu';show(game.mode);if(game.mode==='lib')renderLib()};
 // Mina låtar
 $('bFile').onclick=()=>{ensureCtx();game.mode='lib';show('lib');renderLib()};
 $('bAdd').onclick=()=>{ensureCtx();$('file').click()};
@@ -8064,7 +8177,7 @@ $('file').onchange=async e=>{const all=[...e.target.files],fl=all.filter(f=>!/\.
     const name=meta.name?(meta.artist?meta.artist+' – ':'')+meta.name:fl[0].name.replace(/\.[^.]+$/,'');
     loadSong(()=>mixParts(parts),name,{parts,chart:ch,chartMeta:{name:meta.name||name,artist:meta.artist||'',charter:meta.charter||meta.frets||''},save:parts[0].bytes.buffer,lyrics})}
   catch(err){console.error(err);alertBox(T('Kunde inte läsa filen: {0}',err.message||err))}};
-Object.assign(EN,{"Låttext": "Lyrics", "Låttext under spelet": "Lyrics while playing", "Välj LRC-fil": "Choose LRC file", "Sök på nätet": "Search online", "Ta bort texten": "Remove the lyrics", "Artist": "Artist", "Titel": "Title", "När låttext är på söker spelet själv på lrclib.net. Bara artist och titel skickas, aldrig ljudet. Texten sparas på den här enheten.": "With lyrics on, the game searches lrclib.net by itself. Only artist and title are sent, never the audio. The lyrics are saved on this device.", "Låttext: På": "Lyrics: On", "Låttext: Av": "Lyrics: Off", "söker…": "searching…", "hittad": "found", "saknas": "none found", "Scen: {0}": "Scene: {0}", "Artist: {0}": "Artist: {0}", "Scen": "Scene", "Ingen låttext. Lägg till en LRC-fil eller sök på nätet.": "No lyrics. Add an LRC file or search online.", "Låttext från låtfilen: {0} rader.": "Lyrics from the song file: {0} lines.", "Låttext från LRC-fil: {0} rader.": "Lyrics from an LRC file: {0} lines.", "Låttext från LRCLIB: {0} rader.": "Lyrics from LRCLIB: {0} lines.", "Söker…": "Searching…", "Ingen synkad låttext hittades som passar titeln och låtens längd.": "No synchronized lyrics were found that match the title and the length of the song.", "Sökningen misslyckades. Kontrollera nätet och försök igen.": "The search failed. Check the connection and try again.", "Skriv låtens titel först.": "Enter the song title first.", "Filen innehåller ingen synkad låttext.": "The file holds no synchronized lyrics.", "Sångaren på scenen följer låttexten.": "The singer on stage follows the lyrics.", "Välj låten också, eller lägg till LRC-filen på låtens sida.": "Choose the song as well, or add the LRC file on the song page."});
+Object.assign(EN,{"Det här tar bara längre tid första gången. Resultatet sparas.":"This only takes longer the first time. The result is kept.","Lyssnar… {0} %":"Listening… {0} %","Låttexten passas in efter sången… {0} %":"Fitting the lyrics to the singing… {0} %","Texten hör till en annan version av låten. Den passas in efter sången…":"These lyrics belong to another edition of the song. Fitting them to the singing…","Låttext": "Lyrics", "Låttext under spelet": "Lyrics while playing", "Välj LRC-fil": "Choose LRC file", "Sök på nätet": "Search online", "Ta bort texten": "Remove the lyrics", "Artist": "Artist", "Titel": "Title", "När låttext är på söker spelet själv på lrclib.net. Bara artist och titel skickas, aldrig ljudet. Texten sparas på den här enheten.": "With lyrics on, the game searches lrclib.net by itself. Only artist and title are sent, never the audio. The lyrics are saved on this device.", "Låttext: På": "Lyrics: On", "Låttext: Av": "Lyrics: Off", "söker…": "searching…", "hittad": "found", "saknas": "none found", "Scen: {0}": "Scene: {0}", "Artist: {0}": "Artist: {0}", "Scen": "Scene", "Ingen låttext. Lägg till en LRC-fil eller sök på nätet.": "No lyrics. Add an LRC file or search online.", "Låttext från låtfilen: {0} rader.": "Lyrics from the song file: {0} lines.", "Låttext från LRC-fil: {0} rader.": "Lyrics from an LRC file: {0} lines.", "Låttext från LRCLIB: {0} rader.": "Lyrics from LRCLIB: {0} lines.", "Söker…": "Searching…", "Ingen synkad låttext hittades som passar titeln och låtens längd.": "No synchronized lyrics were found that match the title and the length of the song.", "Sökningen misslyckades. Kontrollera nätet och försök igen.": "The search failed. Check the connection and try again.", "Skriv låtens titel först.": "Enter the song title first.", "Filen innehåller ingen synkad låttext.": "The file holds no synchronized lyrics.", "Sångaren på scenen följer låttexten.": "The singer on stage follows the lyrics.", "Välj låten också, eller lägg till LRC-filen på låtens sida.": "Choose the song as well, or add the LRC file on the song page."});
 const drumPace=(on,dur)=>Array.isArray(on)&&dur>0?on.length/dur:0; // for automatic stages in a concert
 Object.assign(EN,{"Vem spelar?":"Who plays?","Spelare {0}":"Player {0}","Jag spelar":"I play","Vi turas om":"We take turns","Lägg till spelare":"Add player","Turordning":"Order of play","Alla spelar varje låt":"Everybody plays every song","En låt var, i tur och ordning":"One song each in turn","Familjeläge: barnscener, och ingen kan förlora mitt i låten":"Family mode: Kids stages, and nobody can fail in the middle of a song","Spelarens namn":"Name of the player","Nivå från listan":"Level from the list","{0} spelar":"{0} plays","Lämna över kontrollen. {0} trycker på Spela nu.":"Hand over the controls. {0} presses Play now.","per låt":"per song","Delad seger: {0}":"Shared win: {0}","{0} vinner!":"{0} wins!","Ingen fick några poäng.":"Nobody got any points.","Starta festen":"Start the party","{0} låt · {1}":"{0} song · {1}","Poäng per låt, eftersom alla inte spelat lika många.":"Points per song, as not everybody has played equally many.","Konsert {0}": "Concert {0}","{0} (kopia)":"{0} (copy)","Kopiera":"Copy","Scen per låt":"Stage per song","Automatisk scen":"Automatic stage","Nivå per låt":"Level per song","Scener för hela listan":"Stages for the whole list","Nivå för hela listan":"Level for the whole list", "Välj låtar": "Choose songs", "Inga sparade låtar än. Lägg till ljudfiler i stället.": "No saved songs yet. Add audio files instead.", "Tryck på låtarna i den ordning de ska spelas.": "Tap the songs in the order you want to play them.", "Utan namn": "No name", "Kunde inte läsas": "Could not be read", "Väntar på analys": "Waiting for analysis", "Scen": "Stage", "Flytta upp": "Move up", "Flytta ner": "Move down", "Lägg till låtar, välj scen och nivå för varje låt och spela dem i en följd.": "Add songs, choose a stage and a level for each one, and play them in a row.", "Analyserar i förväg: {0} av {1} klara": "Analysing ahead: {0} of {1} ready", "{0} låtar · {1}": "{0} songs · {1}", "Bästa konsert {0}": "Best concert {0}", "Startar när analysen är klar…": "Starts when the analysis is done…", "Starta konserten": "Start the concert", "Läser in {0} av {1}…": "Reading {0} of {1}…", "Kunde inte läsas: {0}": "Could not be read: {0}", "Ingen av låtarna kan spelas.": "None of the songs can be played.", "Kunde inte spelas": "Could not be played", "Längsta kombo {0}": "Longest combo {0}", "Låt {0} av {1}": "Song {0} of {1}", "Gör scenen klar…": "Setting the stage…", "Börjar om {0} s": "Starts in {0} s", "Din bästa konsert hittills!": "Your best concert yet!", "{0} av {1} låtar": "{0} of {1} songs", "Publiken gick hem": "The crowd went home", "Avslutad i förtid": "Ended early", "Tryck igen för att ta bort spellistan. Låtarna finns kvar i Mina låtar.": "Press again to delete the setlist. The songs stay in My songs.", "Ny": "New", "Välj bland mina låtar": "Choose from my songs", "Lägg till ljudfiler": "Add audio files", "Lägg till valda": "Add chosen songs", "Avsluta konserten": "End the concert", "Spela nu": "Play now", "Spela konserten igen": "Play the concert again", "Spellista": "Setlist", "Spellistans namn": "Setlist name", "Min vanliga scen": "My usual stage", "Slumpad scen": "Random stage", "Metal, band": "Metal, band", "Barn: Klubb": "Kids: Club", "Barn: Studio": "Kids: Studio", "Barn: Strand": "Kids: Beach", "Barn: Rymden": "Kids: Space", "Min vanliga nivå": "My usual level"});
 /* ================= Concert mode (concert.js) ================= */
@@ -8101,7 +8214,7 @@ if(!VS_ROLE&&!STUDIO_TEST&&window.BBConcert){
       if(s.demo){const d=DEMOS[s.demo],[rec,ready]=await Promise.all([lib.get(d.id).catch(()=>null),demoAnalysis(d)]);await loadSong(demoBuffer(s.demo),d.name,{quiet:true,demo:true,demoKey:s.demo,custom:rec?.custom,customCharts:rec?.customCharts,chartGrid:rec?.chartGrid,raw:ready?.raw,weak:ready?.weak})}
       else{const r=await find(s);if(!audible(r))throw Error('missing audio');await loadSong(()=>decode(r),r.name,{quiet:true,id:r.id,raw:analysed(r)?r.onsets:null,weak:r.weak||null,custom:r.custom,customCharts:r.customCharts,chartGrid:r.chartGrid})}
       if(!selectedChart(S.diff).length)throw Error('no notes at this level')},
-    begin(){game.mode='song';beginSong(false).then(()=>{if(concert.live&&!game.on&&game.mode==='song'){show('menu');game.mode='menu'}})}
+    begin(){game.mode='song';stopPart();beginSong(false).then(()=>{if(concert.live&&!game.on&&game.mode==='song'){show('menu');game.mode='menu'}})}
   });
   $('bConcert').onclick=()=>{if(lanVs?.active)return;ensureCtx();concert.open()};$('bParty').onclick=()=>{if(lanVs?.active)return;ensureCtx();concert.party()};
 }else $('bConcert').hidden=$('bParty').hidden=true;
@@ -8179,11 +8292,10 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInsta
 addEventListener('appinstalled',()=>{$('bInstall').hidden=true;$('songname').textContent=T('Installerad! Starta MIDI-Beat från hemskärmen.')});
 $('bInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('bInstall').hidden=true};
 if(!VS_ROLE&&!STUDIO_TEST&&!window.BBNative&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')&&document.querySelector('link[rel=manifest]')){
-  // After an update the first visit still runs on scripts the previous version had saved. Load once more when the new ones are in place, but only
-  // on an untouched start screen: never under somebody's hands and never during a song.
-  const sw=navigator.serviceWorker,had=!!sw.controller;let touched=false;for(const e of ['pointerdown','keydown'])addEventListener(e,()=>{touched=true},{once:true,capture:true});
-  sw.addEventListener?.('controllerchange',()=>{if(had&&!touched&&document.querySelector('#start.on')&&!sessionStorage.getItem('bb_updated')){sessionStorage.setItem('bb_updated','1');location.reload()}});
-  sw.register('sw.js',{updateViaCache:'none'}).then(r=>r?.update?.()).catch(()=>{}); // ask now; browsers otherwise look for a new version when they feel like it
+  // Pages before M54 loaded themselves again when a new worker took over, with the menu already up. So a new worker waits (sw.js) until no page is
+  // open, or until a page that can live with the change says so: this one. It never loads itself again; see also the check after brand.js.
+  const take=w=>{if(!w)return;const tell=()=>{if(w.state==='installed')w.postMessage('take')};tell();w.addEventListener('statechange',tell)};
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{take(r.waiting);take(r.installing);r.addEventListener?.('updatefound',()=>take(r.installing));return r.update?.()}).catch(()=>{}); // ask now; browsers otherwise look for a new version when they feel like it
 }
 
 // Inställningar
@@ -8248,23 +8360,37 @@ function padShowState(now){
 /** The drums of the song as beats for the drummer's hands, in the clock the stage moves by. */
 let drumPart=null;
 function drumSticks(){
-  if(drumPart?.run===game.runId&&drumPart.raw===game.raw)return drumPart.list;const raw=game.raw,run=game.playback;drumPart={run:game.runId,raw,list:null};
+  if(drumPart?.run===game.runId&&drumPart.raw===game.raw)return drumPart.list;const raw=game.raw,run=game.playback;drumPart={run:game.runId,raw,list:null,notes:null};
   if(!Array.isArray(raw)||!run||game.free||game.calRun||game.lesson||!window.BBTimeline||adultStyle()!=='ibiza'&&(adultStyle()!=='metal'||metalAct()!=='band'))return null;
-  const name=['kick','snare','snare','hat','hat','tom1','floor','crash'],L=run.b-run.a,pace=songPace().clock,hits=[],part=raw.filter(o=>o.t>=run.a&&o.t<run.b).map(o=>{let w=classify(o).map(c=>name[c.ins]).filter(Boolean);if(o._ride)w=w.map(x=>x==='crash'?'ride':x);return [o.t-run.a,w]});
-  for(let n=0;n<(run.loops||1)&&(!n||Number.isFinite(L));n++)for(const [t,w] of part){const ph=(((t+(n?n*L:0))/run.rate-(game.beat0R||0))/(game.beatR||.5)+640)*pace;for(const x of w)hits.push([ph,x])}
-  hits.sort((a,b)=>a[0]-b[0]);return drumPart.list=BBTimeline.sticks(hits,Math.max(.2,.1/(game.beatR||.5)*pace));
+  const name=['kick','snare','snare','hat','hat','tom1','floor','crash'],L=run.b-run.a,pace=songPace().clock,hits=[],notes=[],part=raw.filter(o=>o.t>=run.a&&o.t<run.b).map(o=>{let w=classify(o).map(c=>name[c.ins]).filter(Boolean);if(o._ride)w=w.map(x=>x==='crash'?'ride':x);return [o.t-run.a,w]});
+  for(let n=0;n<(run.loops||1)&&(!n||Number.isFinite(L));n++)for(const [t,w] of part){const ph=(((t+(n?n*L:0))/run.rate-(game.beat0R||0))/(game.beatR||.5)+640)*pace;notes.push(ph);for(const x of w)hits.push([ph,x])}
+  drumPart.notes=notes.sort((a,b)=>a-b);hits.sort((a,b)=>a[0]-b[0]);return drumPart.list=BBTimeline.sticks(hits,Math.max(.2,.1/(game.beatR||.5)*pace));
 }
 /* Lyrics (lyrics.js). With the song: {v,src:'file'|'lrc'|'net'|'none'|'off',lines,title,artist}. They also tell the singer when to sing, shown or not. */
 const LYRIC_SRC={file:'Låttext från låtfilen: {0} rader.',lrc:'Låttext från LRC-fil: {0} rader.',net:'Låttext från LRCLIB: {0} rader.'};
 const lyricsOn=()=>S.lyrics!==false;
-function lyricToggleUI(){const l=game.lyrics?.buf===game.buf?game.lyrics:null,n=!!l?.lines,state=!lyricsOn()||game.songRec?.demo?'':lyricHunt?.buf===game.buf&&lyricHunt.busy?'söker…':n?'hittad':l?.src==='none'&&l.tried?'saknas':'';
+/* A text of another edition that has not been fitted yet. Until it has, it is shown as it is: the beginning is nearly always right. */
+const lyricDraft=()=>{const l=game.lyrics;return l?.buf===game.buf&&l.draft&&l.ok===0&&!l.failed&&lyricsOn()?l.draft:null};
+/** The loading screen stays until such a text has been fitted, at most 45 seconds; a slow search is not waited for more than 4. True if it waited. */
+async function lyricsFirst(buf){
+  if(VS_ROLE||!lyricsOn()||game.songRec?.demo||!window.BBLyrics||game.mode!=='load')return false;const t0=performance.now();
+  startVocals();for(;;){
+    const l=game.lyrics?.buf===buf?game.lyrics:null,t=performance.now()-t0,draft=!!lyricDraft();if(game.buf!==buf||game.mode!=='load'||t>45e3)break;
+    if(!(draft||t<4e3&&(!l||l.src==='none'&&l.asked)))break;
+    if(draft&&game.songRec?.id)loadOnce(true);if(draft)$('loadS').textContent=T('Låttexten passas in efter sången… {0} %',Math.round(100*(vocalJob?.p||0)));
+    await new Promise(r=>setTimeout(r,60))}
+  return true;
+}
+function lyricToggleUI(){const l=game.lyrics?.buf===game.buf?game.lyrics:null,n=!!l?.lines,state=!lyricsOn()||game.songRec?.demo?'':lyricHunt?.buf===game.buf&&lyricHunt.busy||lyricDraft()?'söker…':n?'hittad':l?.draft||l?.src==='none'&&l.tried?'saknas':'';
   for(const id of ['bLyricToggle','bDuelLyric']){const b=$(id),t=T(lyricsOn()?'Låttext: På':'Låttext: Av')+(state?' · '+T(state):'');if(b.textContent!==t)b.textContent=t;b.classList.toggle('sel',lyricsOn());b.setAttribute('aria-pressed',String(lyricsOn()))}}
-function lyricUI(msg=''){lyricToggleUI();const l=game.lyrics?.buf===game.buf?game.lyrics:null,n=l?.lines?.filter(x=>x[1]).length||0;$('lyricInfo').textContent=msg||T(n?LYRIC_SRC[l.src]||LYRIC_SRC.lrc:'Ingen låttext. Lägg till en LRC-fil eller sök på nätet.',n);$('bLyricOff').hidden=!n;$('lyricFind').hidden=$('bLyricNet').hidden=$('lyricNote').hidden=!!n}
+function lyricUI(msg=''){lyricToggleUI();const l=game.lyrics?.buf===game.buf?game.lyrics:null,n=l?.lines?.filter(x=>x[1]).length||0;$('lyricInfo').textContent=msg||T(lyricDraft()?'Texten hör till en annan version av låten. Den passas in efter sången…':n?LYRIC_SRC[l.src]||LYRIC_SRC.lrc:'Ingen låttext. Lägg till en LRC-fil eller sök på nätet.',n);$('bLyricOff').hidden=!n;$('lyricFind').hidden=$('bLyricNet').hidden=$('lyricNote').hidden=!!n}
 async function songLyrics(buf,rec){
   const L=window.BBLyrics;if(!L||VS_ROLE||game.lyrics?.buf===buf)return;let r=null,x=null;
   if(rec.id)try{r=await lib.get(rec.id);x=r?.lyrics;if(r&&x?.v!==1){const d=r.parts?.length?r.parts[0].bytes:r.data,t=d?L.read(d):{};x={v:1,src:t.lines?'file':'none',lines:t.lines||null,title:t.title||'',artist:t.artist||''};await lib.patch(rec.id,{lyrics:x})}}catch(e){console.warn('Lyrics unavailable',e)}
   if(game.buf!==buf)return;const lines=x?.lines?L.clean(x.lines,buf.duration):null;
-  game.lyrics={buf,src:x?.src||'none',lines:lines?.length?lines:null,title:x?.title||'',artist:x?.artist||'',tried:x?.tried||0,run:null,plan:null};
+  game.lyrics={buf,src:x?.src||'none',lines:lines?.length?lines:null,title:x?.title||'',artist:x?.artist||'',tried:x?.tried||0,draft:x?.draft||null,len:x?.len||0,ok:x?.ok,run:null,plan:null};
+  // Found before the game could tell another edition from the right one: asked for once more.
+  if(x?.src==='net'&&x.ok===undefined&&lyricsOn()&&navigator.onLine!==false&&!rec.demo)Object.assign(game.lyrics,{src:'none',lines:null,tried:0});
   const q=L.guess(r?.chartMeta?.name||rec.name,{title:x?.title||'',artist:x?.artist||r?.chartMeta?.artist||''});$('lyricArtist').value=q.artist;$('lyricTitle').value=q.title;lyricUI();autoLyrics(rec);
 }
 /* Lyrics are looked for by the game itself, as long as they are switched on: while a new song is being built, otherwise when a song without them is opened.
@@ -8280,37 +8406,43 @@ async function askLyrics(q,buf,sure){
 function huntLyrics(buf,name,data=null,meta=null,known=null){
   const L=window.BBLyrics;if(!L||VS_ROLE||!lyricsOn()||navigator.onLine===false)return null;if(lyricHunt?.buf===buf)return lyricHunt;
   const tags=known||(data?L.read(data):{});if(tags.lines)return null;const q=L.guess(meta?.name||name,{title:tags.title||'',artist:tags.artist||meta?.artist||''});if(!L.known(q))return null;
-  const h=lyricHunt={buf,busy:true,done:null};h.done=askLyrics(q,buf,true).then(x=>({lines:x?.lines||null}),e=>{console.warn('Lyrics search',e);return null}).finally(()=>{h.busy=false});return h;
+  const h=lyricHunt={buf,busy:true,done:null};h.done=askLyrics(q,buf,true).then(x=>({lines:x?.lines||null,draft:x?.draft||null,len:x?.len||0}),e=>{console.warn('Lyrics search',e);return null}).finally(()=>{h.busy=false});return h;
 }
 async function autoLyrics(rec){
   const l=game.lyrics,buf=game.buf;if(!l||l.buf!==buf||l.lines||l.src!=='none'||l.asked||rec.demo||Date.now()-l.tried<LYRIC_AGAIN)return;
   const h=huntLyrics(buf,rec.name,null,null,{title:$('lyricTitle').value,artist:$('lyricArtist').value});if(!h)return;l.asked=true;lyricToggleUI();
   const r=await h.done;if(game.buf!==buf||game.lyrics!==l)return;if(!r)l.asked=false;if(lyricHunt===h)lyricHunt=null;
   // Something chosen by hand in the meantime stays.
-  if(r&&l.src==='none'&&!l.lines){l.tried=Date.now();await setLyrics(r.lines?'net':'none',r.lines);return}
+  if(r&&l.src==='none'&&!l.lines){l.tried=Date.now();await setLyrics(r.lines||r.draft?'net':'none',r.lines,r);return}
   lyricUI();
 }
 for(const id of ['bLyricToggle','bDuelLyric'])$(id).onclick=()=>{S.lyrics=!lyricsOn();saveS();lyricUI();if(lyricsOn()&&game.lyrics?.buf===game.buf&&game.songRec)autoLyrics(game.songRec)};
 /** Keeps new lyrics (or none) with the song and tells the singer. */
-async function setLyrics(src,lines){
-  const l=game.lyrics,buf=game.buf,id=game.songRec?.id;if(!l||l.buf!==buf)return;Object.assign(l,{src,lines,run:null,plan:null});
-  if(id)await lib.patch(id,{lyrics:{v:1,src,lines,title:l.title,artist:l.artist,...(src==='none'&&l.tried?{tried:l.tried}:{})}}).catch(e=>console.warn('Lyrics not saved',e));
-  if(game.buf!==buf)return;lyricUI();if(game.on)return; // in a running song only the lines appear; the singer follows them the next time
-  if(!lines&&!game.vocals?.lyrics)return;game.vocals=null;startVocals();
+async function setLyrics(src,lines,{draft=null,len=0,ok=0}={}){
+  const l=game.lyrics,buf=game.buf,id=game.songRec?.id;if(!l||l.buf!==buf)return;Object.assign(l,{src,lines,draft:lines?null:draft,len,ok,run:null,plan:null});
+  const saved=keep(id,{lyrics:{v:1,src,lines,title:l.title,artist:l.artist,...(src==='net'?{ok,len,...(l.draft?{draft}:{})}:{}),...(src==='none'&&l.tried?{tried:l.tried}:{})}});
+  if(!game.on)await saved;if(game.buf!==buf)return;lyricUI();if(game.on)return; // in a running song only the lines appear; the singer follows them the next time
+  if(!lines&&!l.draft&&!game.vocals?.lyrics)return;game.vocals=null;startVocals();
+}
+/** Moves the lines when the song has been cut, extended or starts at another time than the text; a text from another edition is shown only if this succeeds. */
+async function fitLyrics(buf,list){
+  const l=game.lyrics;if(l?.buf!==buf||l.src!=='net'||l.ok!==0||!(l.lines||l.draft))return;
+  const was=l.lines,r=await BBLyrics.fitAside(l.draft||was,list,buf.duration,{draft:!!l.draft,len:l.len});if(game.lyrics!==l||l.src!=='net'||l.ok!==0)return;if(!r&&!was)l.tried=Date.now();
+  await setLyrics(r||was?'net':'none',r||was,{ok:1});
 }
 $('bLyricFile').onclick=()=>$('lyricFile').click();$('bLyricOff').onclick=()=>setLyrics('off',null);
 $('lyricFile').onchange=async e=>{const f=e.target.files[0],buf=game.buf;e.target.value='';if(!f||!buf)return;const l=f.size<=BBLyrics.LIMIT.file?BBLyrics.parse(await f.text(),buf.duration):null;if(game.buf!==buf)return;if(l)setLyrics('lrc',l);else lyricUI(T('Filen innehåller ingen synkad låttext.'))};
 $('bLyricNet').onclick=async()=>{
   const b=$('bLyricNet'),buf=game.buf,q={title:$('lyricTitle').value.trim(),artist:$('lyricArtist').value.trim()};if(!buf||b.disabled)return;if(!q.title){lyricUI(T('Skriv låtens titel först.'));return}
   b.disabled=true;lyricUI(T('Söker…'));let msg='';
-  try{const x=await askLyrics(q,buf);if(game.buf===buf){if(x){await setLyrics('net',x.lines);return}msg=T('Ingen synkad låttext hittades som passar titeln och låtens längd.')}}
+  try{const x=await askLyrics(q,buf);if(game.buf===buf){if(x){await setLyrics('net',x.lines||null,x);return}msg=T('Ingen synkad låttext hittades som passar titeln och låtens längd.')}}
   catch(e){console.warn('Lyrics search',e);msg=T('Sökningen misslyckades. Kontrollera nätet och försök igen.')}
   finally{b.disabled=false}
   if(game.buf===buf)lyricUI(msg);
 };
 /** Paints the line that belongs to time t (seconds since the run began) in el; only what has changed is written. */
 function lyricPaint(el,t,run){
-  const l=game.lyrics,x=S.lyrics!==false&&l?.lines&&l.buf===game.buf&&run&&t!==null?BBLyrics.at(l.run===run?l.plan:(l.run=run,l.plan=BBLyrics.plan(l.lines,run,l.buf.duration)),t):null;
+  const l=game.lyrics,lines=l?.lines||lyricDraft(),x=S.lyrics!==false&&lines&&l.buf===game.buf&&run&&t!==null?BBLyrics.at(l.run===run?l.plan:(l.run=run,l.plan=BBLyrics.plan(lines,run,l.buf.duration)),t):null;
   if(!x){if(!el.hidden){el.hidden=true;el.style.opacity=0}return}
   if(el.hidden){el.hidden=false;el.replaceChildren();el.rows=new Map()}const seen=el.rows,put=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}};put(el,'opacity',x.alpha.toFixed(2));
   for(const [i,e] of seen)if(!x.rows.some(r=>r.i===i&&r.text===e.textContent)){e.remove();seen.delete(i)}
@@ -10115,11 +10247,13 @@ transformed.y+=qHop.y;`)
     if(changed)a.markNear();
     nearInfo={visible:nearCand.length,chosen:keep,budget,minSize:keep?+nearScore[nearCand[keep-1]].toFixed(3):0};
   }
+  // Reduced motion on the device (also set by some battery savers): everybody dances in place, nobody jumps or runs.
+  const gentle=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
   function update(phase,energy,motion,force=false){
-    if(!active)return;
+    if(!active)return;const calm=!!gentle?.matches;
     lastArgs=[phase,energy,motion];
     const vc=renderCamera();vc.updateMatrixWorld(true);
-    const ph=motion?phase:0,shot=E.cameraShot||1,menuZ=E.menuVisual||shot!==1?Math.round((E.cameraZ??cam.position.z)*2)/2:0,clock=highJumpClock(ph,!!E.menuVisual,motion&&E.menuVisual?menuCrowdJump():null,game.beatR),stamp=[ph,energy,motion,NL,quality,shot,E.menuVisual?1:0,menuZ,shot===1&&!custom?'':viewKey(vc),clock.age,clock.seed,nearBudget(),a.mesh.instanceMatrix.version,custom&&!E.menuVisual?game.combo:0].join('/');
+    const ph=motion?phase:0,shot=E.cameraShot||1,menuZ=E.menuVisual||shot!==1?Math.round((E.cameraZ??cam.position.z)*2)/2:0,clock=calm?{age:10,seed:0,duration:.5}:highJumpClock(ph,!!E.menuVisual,motion&&E.menuVisual?menuCrowdJump():null,game.beatR),stamp=[ph,energy,motion,calm,NL,quality,shot,E.menuVisual?1:0,menuZ,shot===1&&!custom?'':viewKey(vc),clock.age,clock.seed,nearBudget(),a.mesh.instanceMatrix.version,custom&&!E.menuVisual?game.combo:0].join('/');
     a.uniforms.uLabJumpAge.value=motion?clock.age:10;a.uniforms.uLabJumpSeed.value=clock.seed;a.uniforms.uLabJumpDuration.value=clock.duration;
     if(!force&&stamp===prev)return;prev=stamp;
     a.layout();a.mesh.updateWorldMatrix(true,false);
@@ -10152,7 +10286,7 @@ transformed.y+=qHop.y;`)
     total=0;triangles=0;
     if(custom){
       for(const b of batches){b.m.count=0;b.m.visible=false}
-      custom.begin(ph,energy,E.menuVisual?0:game.combo||0,motion);
+      custom.begin(ph,energy,E.menuVisual?0:game.combo||0,motion,calm);
       for(const {p,i} of people)if(a.nearData[i]&&p.k)custom.add(p,i,cachedMatrices,cachedColors,nearScore[i]<ultraTier().far);
       custom.end();total=custom.count;triangles=custom.triangles;
       if(gallery){const thin=ultraTier().crowd<=180,e=vc.matrixWorld.elements,view=[thin,Math.round(vc.fov/4),Math.round(vc.aspect*4),...[12,13,14].map(k=>Math.round(e[k]/2)),...[8,9,10].map(k=>Math.round(e[k]*8))].join();
@@ -10438,7 +10572,7 @@ function hearSong(t){
   N.song.cheer=(game.runId||0)*1000+Math.floor((game.combo||0)/50); // every fifty in a row
   if(typeof analyser==='undefined'||!analyser?.context?.createAnalyser||!game.on){N.listen(null);return}
   try{if(songEar?.from!==analyser){const node=analyser.context.createAnalyser();node.fftSize=2048;node.smoothingTimeConstant=.45;node.minDecibels=-85;node.maxDecibels=-15;analyser.connect(node);songEar={from:analyser,node,bytes:new Uint8Array(node.frequencyBinCount),t}}
-    if(game.paused)return;const e=songEar;e.node.getByteFrequencyData(e.bytes);N.listen(e.bytes,e.node.context.sampleRate/e.node.fftSize,t-e.t,game.runId||0);N.follow?.(timelineCue());N.song.drums=drumSticks();N.song.soft=!lightningEnabled();e.t=t}catch(_){N.listen(null)}
+    if(game.paused)return;const e=songEar;e.node.getByteFrequencyData(e.bytes);N.listen(e.bytes,e.node.context.sampleRate/e.node.fftSize,t-e.t,game.runId||0);N.follow?.(timelineCue());N.song.drums=drumSticks();N.song.notes=drumPart?.run===game.runId?drumPart.notes:null;N.song.soft=!lightningEnabled();e.t=t}catch(_){N.listen(null)}
 }
 function performersPlay(){
   if(game.free||game.calRun||!game.src||!ctx||!analyser?.getFloatTimeDomainData)return true;
@@ -10716,14 +10850,14 @@ function makeMetalLabVisuals(E){
   const quaternius09=makeQuaternius09(E,crowd04,null,()=>{if(highAvailable()&&ENVS[envNow]?.built===E&&game.on){/* active atlas syncs itself; next frame applies the updated pose */}});
   function setQuality(q){
     quality=q;const enhanced=['lite','high','ultra'].includes(q);
-    crowd04.setQuality(q,Math.max(0,djClock()),game.meter||0,!reduce.matches);finish12.setQuality(q);arena08.setQuality(q);quaternius09.setQuality(q,Math.max(0,djClock()),game.meter||0,!reduce.matches);
+    crowd04.setQuality(q,Math.max(0,djClock()),game.meter||0,true);finish12.setQuality(q);arena08.setQuality(q);quaternius09.setQuality(q,Math.max(0,djClock()),game.meter||0,true);
     E.audience.uniforms.uLabVisual.value=enhanced?1:0;guitarist.setQuality(q);rig13.setQuality(q);
     for(const m of adultNoteMats){m.emissiveIntensity=.31;m.roughness=.37;}
   }
   function tick(ph,energy){
     if(!['lite','high','ultra'].includes(quality))return;
     E.audience.uniforms.uLabBeat.value=reduce.matches?0:ph;
-    if(quaternius09.active)quaternius09.update(ph,energy,!reduce.matches);else crowd04.tick(ph,energy,!reduce.matches);
+    if(quaternius09.active)quaternius09.update(ph,energy,true);else crowd04.tick(ph,energy,true);
     finish12.tick(ph,energy,!reduce.matches);arena08.tick(ph,energy,!reduce.matches);
   }
   function setCrowdStyle(style){quaternius09.setPreference(style);setQuality(quality);}
@@ -10881,7 +11015,7 @@ function makeLabVisuals(E){
     pools.forEach((p,i)=>{p.material.opacity=.13+energy*.10+.035*Math.sin(motion*.3+i)});
     washes.forEach(({m,sign,j})=>{m.rotation.z=-sign*(.34+j*.62+Math.sin(motion*.18+j)*.10);m.material.opacity=.16+energy*.13+pulse*.09+venueShowUniform.value*.06});
     roadTex.repeat.copy(hwTexN.repeat);roadTex.offset.copy(hwTexN.offset);dashAlt.repeat.copy(dashTex.repeat);dashAlt.offset.copy(dashTex.offset);
-    venue02.tick(phase,energy,!reduceMotion.matches);if(quaternius09.active)quaternius09.update(phase,energy,!reduceMotion.matches);else crowd04.tick(phase,energy,!reduceMotion.matches);finish04.tick(phase,energy,!reduceMotion.matches);cinema07.tick(phase,energy,!reduceMotion.matches);arena08.tick(phase,energy,!reduceMotion.matches);
+    venue02.tick(phase,energy,!reduceMotion.matches);if(quaternius09.active)quaternius09.update(phase,energy,true);else crowd04.tick(phase,energy,true);finish04.tick(phase,energy,!reduceMotion.matches);cinema07.tick(phase,energy,!reduceMotion.matches);arena08.tick(phase,energy,!reduceMotion.matches);
   }
   function setCrowdStyle(style){quaternius09.setPreference(style);setQuality(quality);}
   bindHighway();return {root,venue02,crowd04,finish04,cinema07,arena08,quaternius09,setCrowdStyle,padDetails,bindHighway,setQuality,tick,figure,originalDJ,litDJ,roadTex};
@@ -11038,8 +11172,8 @@ function makeStageAccents15(E,base){
 function makeIbizaLabVisuals15(E){
   const crowd04=makeCrowd06(E),finish15=makeIbizaFinish15(E),reduce=matchMedia('(prefers-reduced-motion: reduce)');let quality='original';
   const quaternius09=makeQuaternius09(E,crowd04,null,()=>{if(highAvailable()&&ENVS[envNow]?.built===E&&game.on){/* active atlas syncs itself; next frame applies the updated pose */}});
-  function setQuality(q){quality=q;const en=game.meter||0,ph=Math.max(0,djClock());crowd04.setQuality(q,ph,en,!reduce.matches);finish15.setQuality(q);quaternius09.setQuality(q,ph,en,!reduce.matches);E.audience.uniforms.uLabVisual.value=adultEnhanced15(q)?1:0;for(const m of adultNoteMats){m.emissiveIntensity=.31;m.roughness=.37;}}
-  function tick(ph,en){if(!adultEnhanced15(quality))return;E.audience.uniforms.uLabBeat.value=reduce.matches?0:ph;if(quaternius09.active)quaternius09.update(ph,en,!reduce.matches);else crowd04.tick(ph,en,!reduce.matches);}
+  function setQuality(q){quality=q;const en=game.meter||0,ph=Math.max(0,djClock());crowd04.setQuality(q,ph,en,true);finish15.setQuality(q);quaternius09.setQuality(q,ph,en,true);E.audience.uniforms.uLabVisual.value=adultEnhanced15(q)?1:0;for(const m of adultNoteMats){m.emissiveIntensity=.31;m.roughness=.37;}}
+  function tick(ph,en){if(!adultEnhanced15(quality))return;E.audience.uniforms.uLabBeat.value=reduce.matches?0:ph;if(quaternius09.active)quaternius09.update(ph,en,true);else crowd04.tick(ph,en,true);}
   function setCrowdStyle(style){quaternius09.setPreference(style);setQuality(quality);}
   return {root:finish15.root,crowd04,finish15,quaternius09,setQuality,tick,setCrowdStyle,bindHighway(){E.audience.layout();}};
 }
@@ -11505,7 +11639,7 @@ function makeMenuVisuals16(E){
   }
   let quality='original';
   function setQuality(next){quality=next;const on=next!=='original';root.visible=on;decor.visible=on;if(menuFloor)menuFloor.material=on?shadedMenuFloor:oldMenuFloor;oldMenuEQ.forEach(({o,visible})=>o.visible=on?false:visible);lights.forEach(p=>p.visible=on);for(const {p,old,m} of pairs)p.material=on?m:old;crowd04.setQuality(on?'lite':'original');placeShadows();q.setQuality(on?next:'original',0,.36,!reduce.matches);E.audience.uniforms.uLabVisual.value=on?1:0;rig?.setQuality(next);finish?.setQuality(next);guitar?.setQuality(next);modelDJ.setQuality(next);}
-  function tick(ph,e,motion){if(quality==='original')return;const moving=motion&&!reduce.matches;wallEQ?.tick(ph,e,moving);const a=E.audience.uniforms;a.uLabBeat.value=moving?ph:0;if(q.active)q.update(ph,e,moving);modelDJ.tick(moving?ph:0,e);guitar?.tick(ph,e,guitarMenuMotion(moving));lights.forEach((p,i)=>p.material.opacity=.16+e*.10+(moving?.025*Math.sin(ph*.42+i):0));}
+  function tick(ph,e,motion){if(quality==='original')return;const moving=motion&&!reduce.matches;wallEQ?.tick(ph,e,moving);const a=E.audience.uniforms;a.uLabBeat.value=moving?ph:0;if(q.active)q.update(ph,e,motion);modelDJ.tick(moving?ph:0,e);guitar?.tick(ph,e,guitarMenuMotion(moving));lights.forEach((p,i)=>p.material.opacity=.16+e*.10+(moving?.025*Math.sin(ph*.42+i):0));}
   setQuality('original');return {setQuality,tick,modelDJ,q,root,guitar,wallEQ};
 }
 
@@ -11618,7 +11752,7 @@ function nativeHighSource(path){
 // One performer per adult venue; only the chosen venue's is downloaded.
 function ultraPerformerIds(){const id=adultStyle();return id==='metal'&&metalAct()==='band'?window.BBUltraNeon?.band(metalLead())||['metal']:[id]}
 function ultraPerformersReady(){return ultraPerformerIds().every(id=>window.BBUltraPerformers?.[id])}
-function loadUltraPerformer(){const style=adultStyle(),crowd=window.BBUltraCrowd?.[style]?null:optionalUltraSource('ultra-crowd-'+style+'.js').catch(e=>console.warn('Ultra crowd unavailable; the Detailed crowd is used',e));const beside=style!=='ibiza'||window.BBUltraPerformers?.percussion?null:optionalUltraSource('ultra-performer-percussion'+(ultraProfile==='desktop'?'':'-lite')+'.js').catch(e=>console.warn('Percussionist unavailable; the DJ plays alone',e));const jobs=[crowd,beside].concat(ultraPerformerIds().filter(id=>!window.BBUltraPerformers?.[id]).map(id=>optionalUltraSource('ultra-performer-'+id+(ultraProfile==='desktop'?'':'-lite')+'.js'))).filter(Boolean);let done=0;const step=()=>{if(!$('sceneLoading').hidden)sceneStep(.7+.2*++done/jobs.length)};for(const j of jobs)j.then(step,()=>{});return Promise.all(jobs)}
+function loadUltraPerformer(){const style=adultStyle(),crowd=window.BBUltraCrowd?.[style]?null:optionalUltraSource('ultra-crowd-'+style+'.js').catch(e=>console.warn('Ultra crowd unavailable; the Detailed crowd is used',e));const beside=style!=='ibiza'||window.BBUltraPerformers?.percussion?null:optionalUltraSource('ultra-performer-percussion'+(ultraProfile==='desktop'?'':'-lite')+'.js').catch(e=>console.warn('Percussionist unavailable; the DJ plays alone',e));const wear=!['neon','ibiza'].includes(style)||window.BBUltraWear?.[style]?null:optionalUltraSource('ultra-wear-'+style+'.js').catch(e=>console.warn('Second top unavailable; the DJ keeps the first',e));const jobs=[crowd,beside,wear].concat(ultraPerformerIds().filter(id=>!window.BBUltraPerformers?.[id]).map(id=>optionalUltraSource('ultra-performer-'+id+(ultraProfile==='desktop'?'':'-lite')+'.js'))).filter(Boolean);let done=0;const step=()=>{if(!$('sceneLoading').hidden)sceneStep(.7+.2*++done/jobs.length)};for(const j of jobs)j.then(step,()=>{});return Promise.all(jobs)}
 function optionalUltraSource(path){
  return new Promise((resolve,reject)=>{const el=document.createElement('script'),timer=setTimeout(()=>done(Error(path+' timed out')),45000),done=e=>{clearTimeout(timer);el.remove();e?reject(e):resolve()};el.src='graphics/'+path+(window.BBNative?'':assetQuery(path));el.onload=()=>{if(!window.BBNative)assetFresh(path);done()};el.onerror=()=>done(Error(path));document.head.appendChild(el)})
 }
@@ -11876,7 +12010,7 @@ function renderFrame(now){
     tickIntroCount(sv,ahead);
     const uv=trackUV(sv,game.beat0R,game.beatR,spdU,hwGroup.userData);hwTex.repeat.set(1,uv.repeat);hwTex.offset.y=uv.offset;hwTexN.repeat.copy(hwTex.repeat);hwTexN.offset.copy(hwTex.offset);dashTex.repeat.copy(hwTex.repeat);dashTex.offset.copy(hwTex.offset);
     while(game.ev<game.events.length&&game.events[game.ev].t<=st+.02){const ev=game.events[game.ev++];bigText(ev.txt,'',/^\d$/.test(ev.txt));if(ev.lbl)$('stepLbl').textContent=ev.lbl}
-    if(hasExtra(game.extraRun,'hold')){advanceHolds(st);if(game.failed)return;for(const n of holdActive)drawHold(n,sv,spdU,targetZ,pads,true)}
+    if(game.holds){advanceHolds(st);if(game.failed)return;for(const n of holdActive)drawHold(n,sv,spdU,targetZ,pads,true)}
     while(game.next<game.notes.length&&game.notes[game.next].st)game.next++;
     for(let i=game.next;i<game.notes.length;i++){
       const n=game.notes[i];if(n.t-sv>ahead)break;if(n.st)continue;
@@ -11939,7 +12073,7 @@ function renderFrame(now){
     renderKidsMenu(t,mph);
   }
 }
-if(VS_ROLE)sceneUncover();else sceneCover('boot');
+if(VS_ROLE)sceneUncover();else if(!$('sceneLoading').hidden)sceneCover('boot');
 requestAnimationFrame(frame);
 /* ---- Förladdning ("shader precache"): three.js bygger shaders och laddar upp texturer först när något ritas första gången,
    vilket ger ett ryck mitt i spelet. Här byggs allt i förväg: noter, partiklar, ringar, bokstäver och alla miljöer. ---- */
@@ -12042,7 +12176,8 @@ if(!VS_ROLE&&window.BBLan&&window.BBLanVersus){
   const songBytes=r=>(r.parts?.length?r.parts.map(p=>bbBytes(p.bytes)):r.data?[bbBytes(r.data)]:[]);
   const info=m=>{$('lanInfo').textContent=m;$('lanInfo').hidden=!m};
   lanVs=window.BBLanVersus.create({
-    lang:()=>S.lang,t:T,name:()=>getNick()||T('Spelare'),num:scoreNum,time:mmss,show,message:m=>game.on&&game.paused?pauseMessage(m):info(m),diff:()=>S.diff,setDiff,score:()=>game.score,demos:()=>Object.keys(DEMOS).filter(k=>!DEMOS[k].legacy),
+    lang:()=>S.lang,seen:()=>S.lanSeen===true,setSeen:v=>{S.lanSeen=!!v;saveS()},free:()=>!document.hidden&&!game.on&&!songStarting&&!vsHost?.active&&['menu','lib'].includes(document.querySelector('.scr.on')?.id),wake:()=>ensureCtx(),
+    t:T,name:()=>getNick()||T('Spelare'),num:scoreNum,time:mmss,show,message:m=>game.on&&game.paused?pauseMessage(m):info(m),diff:()=>S.diff,setDiff,score:()=>game.score,demos:()=>Object.keys(DEMOS).filter(k=>!DEMOS[k].legacy),
     rules:()=>withLanRules(()=>{const r=songModeRules(game,S);return displayExtraRun(r.extra,r.challenge,r.factor)}),
     valid:d=>withLanRules(()=>!!runtimeNotes(selectedChart(d),{...game.seg,loops:1},S.lanes).length),
     song:async()=>{
@@ -12132,7 +12267,7 @@ if(STUDIO_TEST){
   };
   parent.__bbStudioTest.ready();
 }
-window.__bb={perfLog,concert:()=>concert?.state,lyrics:()=>game.lyrics,rules:{judge,holdInputs,laneFx:()=>laneFxReady(),setCameraMode,autoGameShot,cameraDirector},renderStats:()=>({...renderedStats}),cameraFade:{share:()=>game.mode==='game'?highVenueCache?.copy.uniforms.keep.value||0:menuFade.keep,ready:()=>menuFade.ready,shot:()=>renderedStats.shot,cut(shot){if(game.mode==='game')Object.assign(cameraDirector,{shot,kind:null,until:game.lastSt+9,next:1e9});else menuCameraDirector.start=ctx.currentTime-11},choose:m=>setCameraMode(m)},setUltraLevel:n=>{visualBudget.venueLevel=n},graphicsStatus:()=>({requested:S.graphics,ultra:{active:ultraOn()&&(game.mode==='game'?highGame:neonMenu?.highPack)?.mode==='ultra'||kidsUltraOn()&&!!(game.mode==='game'?kidsUltraGame:kidsUltraMenu)?.group?.visible,failed:ultraFailed,profile:ultraProfile,level:visualBudget.venueLevel,hdr:!!(ultraFx||highVenueCache?.ultraFx)?.hdr},highReady:highAssetsReady,loading:highLoadingVisible(),loaded:loadedHighSources.size,loadIssue:highLoadIssue,menuHigh:ADULT()&&highAvailable()&&!!neonMenu?.highVisual&&!!neonMenu.highPack?.root.visible,kidsMenu:!!kidsHighMenu?.active||!!kidsUltraMenu?.group?.visible,kidsGame:!!kidsHighGame?.active||!!kidsUltraGame?.group?.visible,adultAssets:loadedHighSources.size,split:!!highVenueCache?.cached&&!(ADULT()?highSplitDisabled:kidsSplitDisabled),targetDefault:R.getRenderTarget()===null}),singleNotes,expertNeedsQuick,runtimeNotes,runScrollSpeed,blindHidesNote,addMeter,selectedChart,buildHighway,laneBlob,laneCol,getGem,MB,ctx:()=>ctx,ensureNeonMenu,crowd,startGame, startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
+window.__bb={perfLog,sideFx,audience:()=>({scene:ENVS[envNow]?.built?.g,flat:ENVS[envNow]?.built?.audience?.uniforms,kids:kidsUltraGame}),concert:()=>concert?.state,lyrics:()=>game.lyrics,rules:{judge,holdInputs,laneFx:()=>laneFxReady(),setCameraMode,autoGameShot,cameraDirector},renderStats:()=>({...renderedStats}),cameraFade:{share:()=>game.mode==='game'?highVenueCache?.copy.uniforms.keep.value||0:menuFade.keep,ready:()=>menuFade.ready,shot:()=>renderedStats.shot,cut(shot){if(game.mode==='game')Object.assign(cameraDirector,{shot,kind:null,until:game.lastSt+9,next:1e9});else menuCameraDirector.start=ctx.currentTime-11},choose:m=>setCameraMode(m)},setUltraLevel:n=>{visualBudget.venueLevel=n},graphicsStatus:()=>({requested:S.graphics,ultra:{active:ultraOn()&&(game.mode==='game'?highGame:neonMenu?.highPack)?.mode==='ultra'||kidsUltraOn()&&!!(game.mode==='game'?kidsUltraGame:kidsUltraMenu)?.group?.visible,failed:ultraFailed,profile:ultraProfile,level:visualBudget.venueLevel,hdr:!!(ultraFx||highVenueCache?.ultraFx)?.hdr},highReady:highAssetsReady,loading:highLoadingVisible(),loaded:loadedHighSources.size,loadIssue:highLoadIssue,menuHigh:ADULT()&&highAvailable()&&!!neonMenu?.highVisual&&!!neonMenu.highPack?.root.visible,kidsMenu:!!kidsHighMenu?.active||!!kidsUltraMenu?.group?.visible,kidsGame:!!kidsHighGame?.active||!!kidsUltraGame?.group?.visible,adultAssets:loadedHighSources.size,split:!!highVenueCache?.cached&&!(ADULT()?highSplitDisabled:kidsSplitDisabled),targetDefault:R.getRenderTarget()===null}),singleNotes,expertNeedsQuick,runtimeNotes,runScrollSpeed,blindHidesNote,addMeter,selectedChart,buildHighway,laneBlob,laneCol,getGem,MB,ctx:()=>ctx,ensureNeonMenu,crowd,startGame, startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
 }
 </script>
 </body>

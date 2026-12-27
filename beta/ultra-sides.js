@@ -82,7 +82,7 @@ function metal(E,menu){
   // In front of the raised panels, behind everything that hangs there.
   // Hung on the walls themselves, which follow the shape of the screen.
   for(const w of walls){const s=Math.sign(w.position.x),m=new THREE.Mesh(new THREE.PlaneGeometry(70,h),mat);m.name='ultra-graffiti-side';m.position.set(-s*.455,h/2-(menu?0:6),dz+22);m.rotation.y=-s*Math.PI/2;w.add(m);parts.push(m)}
-  if(!menu){const old=E.g.getObjectByName('lab-metal-industrial-backdrop');const m=new THREE.Mesh(new THREE.PlaneGeometry(37,18),wallMaterial(size,{z0:dz,torchY:0,first:0,scale:.9,back:true}));m.position.set(0,10.2,-53.30);if(old)m.renderOrder=old.renderOrder;g.add(m)}
+  if(!menu){const old=E.g.getObjectByName('lab-metal-industrial-backdrop');const m=new THREE.Mesh(new THREE.PlaneGeometry(37,18),wallMaterial(size,{z0:dz,torchY:0,first:0,scale:.9,back:true}));m.position.set(0,10.2,(root.BBUltraMetal?.REAR??-53)-.30);if(old)m.renderOrder=old.renderOrder;g.add(m)}
   E.g.add(g);return {set visible(v){for(const p of parts)p.visible=v}};
 }
 /* ---------- Ibiza: beach bars ---------- */

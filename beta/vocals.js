@@ -52,15 +52,16 @@ let file=null;const model=()=>file||=root.fetch('vocals/model.bin').then(r=>{if(
 async function channels(buf){let b=buf;
   if(buf.sampleRate!==44100){const o=new root.OfflineAudioContext(Math.min(2,buf.numberOfChannels),Math.ceil(buf.duration*44100),44100),s=o.createBufferSource();s.buffer=buf;s.connect(o.destination);s.start();b=await o.startRendering()}
   return [0,1].map(c=>b.getChannelData(Math.min(c,b.numberOfChannels-1)).slice())}
-/* One song at a time. busy() is asked five times a second; while it says true (somebody is playing) the worker stands still. */
+/* One song at a time. busy() is asked five times a second; while it says true (somebody is playing) the worker stands still,
+ * and at 'gentle' it works a quarter of the time. */
 function analyse(buf,{busy=()=>false,progress=()=>{}}={}){
   let worker=null,timer=0,over=false,settle=null,part=null,list=null,seen=0;const stop=()=>{over=true;root.clearInterval(timer);worker?.terminate();worker=null};
   const promise=(async()=>{const wait=async()=>{while(!over&&busy())await new Promise(r=>root.setTimeout(r,200))};
     await wait();const weights=await model();await wait();if(over)return null;const [L,R]=await channels(buf);await wait();if(over)return null;
-    return await new Promise((res,rej)=>{let held=false;worker=new root.Worker('vocals/worker.js?v='+VERSION);
+    return await new Promise((res,rej)=>{let held=false,turn=0;worker=new root.Worker('vocals/worker.js?v='+VERSION);
       settle=res;worker.onerror=e=>rej(new Error(e.message||'vocal worker'));
       worker.onmessage=({data:d})=>{if(d.error)rej(new Error(d.error));else if(d.done)res(segments(d));else{if(d.mix){part||={mix:[],voice:[],step:d.step,start:d.start};part.mix.push(...d.mix);part.voice.push(...d.voice)}progress(d.progress)}};
-      const watch=()=>{const h=!!busy();if(h!==held)worker?.postMessage({hold:held=h})};timer=root.setInterval(watch,200);
+      const watch=()=>{const b=busy(),h=b==='gentle'?turn++%4>0:!!b;if(h!==held)worker?.postMessage({hold:held=h})};timer=root.setInterval(watch,200);
       worker.postMessage({model:weights,L,R},[L.buffer,R.buffer]);watch()})})().finally(stop);
   /* What is known so far: phrases, and up to which second. The last second is left out, a word there may not be finished. */
   const known=()=>{if(!part)return {list:[],until:0};if(seen!==part.mix.length){seen=part.mix.length;list=segments(part)}return {list,until:Math.max(0,part.start+seen*part.step-1)}};

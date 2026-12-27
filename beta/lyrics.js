@@ -73,13 +73,45 @@ const query=q=>'?track_name='+encodeURIComponent(q.title)+(q.artist?'&artist_nam
 const plain=s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/\b(feat|ft)\b.*$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 /** Is there a title worth asking about? Not for recordings named by a machine. */
 const known=q=>{const t=plain(q.title);return q.artist?!!t:t.length>1&&!/^(new |img|vid|dsc|untitled|unknown|audio|track|recording|voice|sound|file|output|mix|inspelning|ljud|spar|rec|aud|ptt|whatsapp)?[a-z]{0,2} ?[\d ]*$/.test(t)};
-/** The best answer that fits in title and length, or null. Another length means another recording, whose times do not fit. */
+/** The best answer that fits in title and length, or null. Another length means another recording, whose times do not fit. An answer can also claim this
+ * length and still carry the times of a longer edition: then it sings on after the end of the song. When nothing fits, the lines of the edition that is
+ * nearest in length come back as a draft {draft,len}: fit() may find out what was cut, once the game has heard where somebody sings. */
 function choose(answers,q,dur,sure=false){
-  let best=null;for(const a of Array.isArray(answers)?answers.slice(0,100):[]){if(!a||typeof a.syncedLyrics!=='string'||!Number.isFinite(a.duration))continue;const off=Math.abs(a.duration-dur),x=plain(a.trackName),y=plain(q.title);if(off>3||!x||!(x===y||x.includes(y)||y.includes(x)))continue;
+  let best=null,near=null;for(const a of Array.isArray(answers)?answers.slice(0,100):[]){if(!a||typeof a.syncedLyrics!=='string'||!Number.isFinite(a.duration))continue;const off=Math.abs(a.duration-dur),whole=parse(a.syncedLyrics),last=whole?.filter(v=>v[1]).pop()?.[0]??0,x=plain(a.trackName),y=plain(q.title);if(!whole||!x||!(x===y||x.includes(y)||y.includes(x)))continue;
     const who=plain(a.artistName),me=plain(q.artist);if(me&&who&&!who.includes(me)&&!me.includes(who))continue;
+    if(off>3||last>dur+.5){if(me&&who&&x===y&&last<a.duration+.5&&off<=150&&(!near||off<near.off))near={off,draft:whole,len:a.duration,title:tidy(a.trackName),artist:tidy(a.artistName||'')};continue}
     // Nobody has looked at this answer: without an artist to compare, title and length must agree exactly.
     if(sure&&!me&&(x!==y||off>1.5))continue;const lines=parse(a.syncedLyrics,dur);if(!lines)continue;const score=off+(x===y?0:.8);if(!best||score<best.score)best={score,lines,title:tidy(a.trackName),artist:tidy(a.artistName||'')}}
-  return best;
+  return best||near;
+}
+/* ---------- Another edition: a radio edit, a longer opening ---------- */
+/* Costs in seconds of agreement. CUT, ADD: something was taken out or put in. MISS: a line is sung where nobody is heard (shouts are easily missed),
+ * EXTRA: somebody is heard where no line is. SLIDE: how far the whole text may lie wrong. GAIN: what a correction of times that could be right must bring. */
+const FIT=Object.freeze({STEP:.1,CUT:7,ADD:14,MISS:.55,EXTRA:.6,REST:.12,EDGE:1,SLIDE:12,LEAST:2,LENGTH:10,GAIN:7,SURE:.6});
+/** Lays lines from another edition over the places where somebody is heard, heard: [[from,to]] from BBVocals. The shift between the two may only change where a
+ * piece was cut out or put in; the cheapest way through the song wins. draft: these times are known to be wrong, and only a convincing fit is good enough.
+ * Gives new lines, or null = leave them as they are (draft: there are none). Measured in tools/test-lyrics.cjs. */
+function fit(lines,heard,dur,{draft=false,len=0}={}){
+  const o=FIT,S=o.STEP,n=Math.ceil(dur/S);if(!heard?.length||!(lines?.length>1)||!(n>100)||n>12000)return null;
+  const end=lines[lines.length-1][0]+4,ph=phrases(lines,end),M=Math.ceil(end/S)+2,sung=new Uint8Array(M),first=new Float32Array(M),vo=new Uint8Array(n),up=new Float32Array(n);
+  const edge=(a,t)=>{const i=Math.round(t/S);for(let k=-3;k<=3;k++)if(i+k>=0&&i+k<a.length)a[i+k]=Math.max(a[i+k],1-Math.abs(k)/4)},fill=(a,x,y)=>{for(let i=Math.max(0,Math.round(x/S));i<y/S&&i<a.length;i++)a[i]=1};
+  for(const [a,b] of ph){fill(sung,a,b);edge(first,a)}for(const [a,b] of heard){fill(vo,a,b);edge(up,a)}
+  const lo=-Math.round(o.SLIDE/S),hi=Math.max(-lo,Math.ceil((Math.max(end,len)-dur+o.SLIDE)/S)),K=hi-lo+1,least=o.LEAST/S,from=new Int16Array(n*K),R=new Int16Array(K);if(K>3000)return null;
+  const gain=(i,j)=>{const s=j>=0&&j<M&&sung[j];return S*(s?vo[i]?1:-o.MISS:vo[i]?-o.EXTRA:o.REST)+(s?o.EDGE*first[j]*up[i]:0)};
+  let cur=new Float32Array(K),nx=new Float32Array(K),still=-1e9;for(let k=0;k<K;k++)cur[k]=-Math.min(3,Math.abs(k+lo)*S*.3);
+  for(let s=-10;s<=10;s++){let v=0;for(let i=0;i<n;i++)v+=gain(i,i+s);still=Math.max(still,v)}
+  for(let i=0;i<n;i++){let a=-1,b=-1;for(let k=K-1;k>=0;k--){R[k]=b;if(b<0||cur[k]>cur[b])b=k}
+    for(let k=0;k<K;k++){let v=cur[k],f=k;const c=R[k];if(a>=0&&k-a>=least&&cur[a]-o.CUT>v){v=cur[a]-o.CUT;f=a}if(c>=0&&c-k>=least&&cur[c]-o.ADD>v){v=cur[c]-o.ADD;f=c}nx[k]=v+gain(i,i+k+lo);from[i*K+k]=f;if(a<0||cur[k]>cur[a])a=k}
+    [cur,nx]=[nx,cur]}
+  // Nothing faded out at the end: then the cuts add up to the difference in length.
+  if(len)for(let k=0;k<K;k++)if(Math.abs((k+lo)*S-(len-dur))<1.5)cur[k]+=o.LENGTH;
+  let k=0;for(let i=1;i<K;i++)if(cur[i]>cur[k])k=i;const top=cur[k],shift=new Int16Array(n);for(let i=n-1;i>=0;i--){shift[i]=k+lo;k=from[i*K+k]}
+  if(!draft&&top-still<o.GAIN)return null;
+  const out=[];let good=0,all=0,heardAll=0;for(const v of vo)heardAll+=v;
+  for(let i=0;i<n;){let j=i;while(j<n&&shift[j]===shift[i])j++;const a=i*S,b=j*S,s=shift[i]*S;let p=0;
+    for(const [t,x] of lines){const u=t-s;if(!x){if(u>a&&u<b)out.push([u,x]);continue}while(ph[p][0]!==t)p++;const w=Math.max(a,u),z=Math.min(b,ph[p][1]-s);if(z-w<(ph[p][1]-t)*.6)continue;out.push([w,x]);for(let q=Math.round(w/S);q<z/S&&q<n;q++){all++;good+=vo[q]}}
+    i=j}
+  return draft&&(good<all*o.SURE||good<heardAll*o.SURE)?null:clean(out,dur);
 }
 /* ---------- When is it sung, when is it shown ---------- */
 /** How long a line takes to sing is a guess from its length; the next line is the limit. [[from,to,text]] in song time. */
@@ -103,5 +135,10 @@ function at(p,t){
   for(let i=Math.max(0,c-2);i<=c+1&&i<p.length;i++){const d=i-pos,a=Math.abs(d);if(p[i].text&&a<2)rows.push({i,text:p[i].text,d,alpha:a<1?1-(1-SHOW.DIM)*a:SHOW.DIM*(2-a)})}
   return {alpha,rows};
 }
-return {LIMIT,SHOW,clean,parse,read,guess,query,known,choose,phrases,voices,plan,at};
+/** fit() in a thread of its own, this same file, so that no picture is late if a song is being played. Without threads it is done here. */
+const here=typeof document!=='undefined'?document.currentScript?.src:null;
+function fitAside(...a){return new Promise(res=>{let w=null;const done=v=>{w?.terminate();res(v)},self=()=>done(fit(...a));if(!here||typeof Worker==='undefined')return self();
+  try{w=new Worker(here);w.onmessage=e=>e.data?.fitted===undefined?self():done(e.data.fitted);w.onerror=e=>{e.preventDefault?.();self()};w.postMessage({fit:a})}catch(e){self()}})}
+if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')globalThis.onmessage=e=>{if(e.data?.fit)postMessage({fitted:fit(...e.data.fit)})};
+return {LIMIT,SHOW,clean,parse,read,guess,query,known,choose,FIT,fit,fitAside,phrases,voices,plan,at};
 });
