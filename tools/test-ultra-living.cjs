@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// The band is four people: each feels the beat in an own way, rests on one leg, takes small steps and looks at the others; struck cymbals rock.
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),www=path.join(__dirname,'../app/src/main/assets/www');
+globalThis.THREE=require(path.join(www,'three.min.js'));globalThis.window=globalThis;globalThis.atob||=s=>Buffer.from(s,'base64').toString('binary');const T=THREE,V=(...a)=>new T.Vector3(...a);
+globalThis.BBUltraPerformer=require(path.join(www,'ultra-performer.js'));const N=globalThis.BBUltraNeon=require(path.join(www,'ultra-neon.js')),B=require(path.join(www,'ultra-band.js'));
+for(const i of N.BAND)require(path.join(www,'graphics/ultra-performer-'+i+'-lite.js'));
+BBUltraPerformer.restyle(0);const b=B.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal}),who=Object.keys(b.players),FPS=30,BPM=120,q=new T.Quaternion();
+const pitch=d=>{const f=V(0,0,1).applyQuaternion(d.worldQ(d.bones.head,q));return Math.asin(-f.y)},cym=b.group.getObjectByName('ultra-drums').userData.cymbals,rest=Object.fromEntries(Object.entries(cym).map(([n,o])=>[n,o.quaternion.clone()]));
+const head=Object.fromEntries(who.map(k=>[k,[]])),hips=Object.fromEntries(who.map(k=>[k,[]])),steps={},heels={},pairs=new Set(),rock={};let alone=0,looks=0,last={};
+for(let i=0;i<FPS*150;i++){const t=i/FPS,ph=t*BPM/60;b.tick(ph,.8,t,true);const w=who.filter(k=>b.players[k].social.w>.6);
+  if(w.length===2){pairs.add(w.sort().join('+'));looks++;for(const k of w)assert(Number.isFinite(b.players[k].social.yaw))}assert(w.length<3,'two at a time');if(w.length===1)alone++;
+  for(const k of who){const d=b.players[k];head[k].push(pitch(d));hips[k].push(d.group.position.x);if(d.feet){const f=d.feet.r;if(last[k]&&d.air<.001&&f.distanceTo(last[k])>.002)steps[k]=(steps[k]||0)+1;last[k]=f.clone();const beat=Math.abs(ph-Math.round(ph))<.02,mid=Math.abs(ph-Math.floor(ph)-.5)<.04;for(const q of 'lr'){const h=d.feet[q].y-d.info['foot_'+q].head.y;if(d.air<.001&&h<.075){const z=heels[k]||={on:[],off:[]};if(beat)z.on.push(h);if(mid)z.off.push(h)}}}}
+  for(const n in cym)rock[n]=Math.max(rock[n]||0,cym[n].quaternion.angleTo(rest[n]))}
+// Likeness of two head movements over the whole run; the same head twice would give 1.
+const like=(a,c)=>{const n=a.length,m=x=>x.reduce((s,v)=>s+v,0)/n,A=m(a),C=m(c);let x=0,y=0,z=0;for(let i=0;i<n;i++){x+=(a[i]-A)*(c[i]-C);y+=(a[i]-A)**2;z+=(c[i]-C)**2}return x/Math.sqrt(y*z)};
+for(let i=0;i<who.length;i++)for(let j=i+1;j<who.length;j++){const r=like(head[who[i]],head[who[j]]);assert(r<.80,`${who[i]} and ${who[j]} nod alike: ${r.toFixed(2)}`)}
+for(const k of ['singer','guitarist','bassist']){const h=hips[k],span=Math.max(...h)-Math.min(...h);assert(span>.12&&span<.45,k+' moves on the spot: '+span.toFixed(2));assert(steps[k]>20,k+' takes steps')}
+// A free heel is on the floor on the beat and up between the beats.
+for(const k of ['singer','guitarist']){const up=x=>x.filter(h=>h>.012).length/x.length,z=heels[k];assert(up(z.off)>.18&&up(z.on)<up(z.off)*.6,`${k} stamps the beat: up ${up(z.on).toFixed(2)} on it, ${up(z.off).toFixed(2)} between`)}
+assert(pairs.size>=2&&looks>60,'they look at each other: '+[...pairs]);
+assert(rock.crash2>.05&&rock.crash2<.35,'crash rocks '+rock.crash2);assert(rock.ride>.02&&rock.ride<.15,'ride '+rock.ride);assert.equal(rock.crash1,0,'only what is struck');assert(rock.hat<.04);
+for(let i=0;i<FPS*6;i++)b.tick(300,0,150+i/FPS,false);for(const n in cym)assert(cym[n].quaternion.angleTo(rest[n])<1e-3,n+' comes to rest');
+// The shader knows the instrument and the arms; folds sit at the joints of cloth and leave the garment number alone.
+const U=b.players.guitarist.material.uniforms;assert.equal(U.held.value,1);assert.equal(b.players.singer.material.uniforms.held.value,0);const o=V().setFromMatrixPosition(b.gtr.matrixWorld).applyMatrix4(U.prop.value);assert(o.length()<1e-3,'instrument at its own origin');
+for(const k of who){const s=b.players[k].mesh.geometry.attributes.surf.array,G=new Set();let deep=0;for(let i=0;i<s.length;i+=4){G.add(s[i+2]%8);if(s[i+2]>=8){assert.equal(s[i],40,'only cloth folds');if(s[i+2]>150)deep++}}assert([...G].every(g=>g<(k==='singer'?7:5)));if(k!=='singer')assert(deep>20,k+' folds at the joints '+deep)}
+// The singer's skirt: closed all the way around, over shorts that end above its hem in every pose, held by the hips and both thighs.
+{const d=b.players.singer,A=d.mesh.geometry.attributes,S=A.surf.array,W=A.skinWeight.array,B=A.skinIndex.array,P=A.position.array,by=n=>Object.values(d.info).length&&d.mesh.skeleton.bones.findIndex(x=>x.name===n);let n=0,lo=9,hi=0,L=0,R=0;const round=new Set();
+  for(let i=0;i<S.length/4;i++)if(S[i*4+2]===5){n++;lo=Math.min(lo,P[i*3+1]);hi=Math.max(hi,P[i*3+1]);round.add(Math.floor((Math.atan2(P[i*3],P[i*3+2]-.022)/Math.PI+1)*18)%36);assert.equal(W[i*4]+W[i*4+1]+W[i*4+2]+W[i*4+3],255);for(let k=0;k<4;k++){if(B[i*4+k]===by('thigh_l'))L+=W[i*4+k];if(B[i*4+k]===by('thigh_r'))R+=W[i*4+k]}}
+  assert(n>500&&round.size===36,'the skirt goes all the way around '+round.size);assert(lo<.70&&hi>.95,'over the shorts '+lo);assert(L&&Math.abs(L/R-1)<.1,'both legs carry it');assert([...Array(S.length/4).keys()].some(i=>S[i*4+2]===6&&S[i*4]===0&&P[i*3+1]>.4&&P[i*3+1]<.6),'bare knees')}
+// Torn jeans: the guitarist and the bassist only, each hole on the front of a leg, skin of their own behind it.
+for(const k of who){const d=b.players[k],u=d.material.uniforms,on=u.rips.value.filter(r=>r.w>0);assert.equal(on.length,{guitarist:4,bassist:3}[k]||0,k);for(const r of on)assert(Math.abs(r.x)>.05&&Math.abs(r.x)<.25&&r.y>.35&&r.y<.8,k+' hole at '+r.x+' '+r.y);if(on.length)assert(u.ripSkin.value.x>u.ripSkin.value.z&&u.ripSkin.value.x>.25,k+' skin')}
+// Trousers crease around the knees and nowhere else.
+for(const k of who){const d=b.players[k],A=d.mesh.geometry.attributes,K=d.info.calf_l.head;let knee=0;for(let i=0;i<A.surf.count;i++){const v=A.surf.array[i*4+2];if(v%8!==2)continue;const far=Math.abs(A.position.array[i*3+1]-K.y);if(far>.16)assert(v<8,k+' creases '+far+' from the knee');else if(v>80)knee++}if(k!=='singer')assert(knee>20,k+' knees')}
+// The guitarist's beard: hangs from the chin, leaves the lips free, moves with the jaw, and the model still fits 16-bit triangles.
+{const d=b.players.guitarist,A=d.mesh.geometry.attributes,n0=BBUltraPerformers.guitarist.vertices,n=A.position.count,P=A.position.array,[,my,mz]=BBUltraPerformers.guitarist.mouth;assert(n>n0&&n<65536&&(n-n0)/24<=640,'locks '+(n-n0)/24);let low=9,lips=0,jaw=0,top=0;const face=Object.keys(A).filter(k=>k.startsWith('f_'));
+  for(let i=n0;i<n;i++){const y=P[i*3+1]-my;low=Math.min(low,y);if(Math.abs(P[i*3])<.012&&Math.abs(y+.002)<.004&&P[i*3+2]>mz)lips++;if(face.some(k=>A[k].array.slice(i*4,i*4+3).some(Boolean)))jaw++;top=Math.max(top,y);assert.equal(A.skinWeight.array.slice(i*4,i*4+4).reduce((a,x)=>a+x),255)}
+  assert(low<-.12&&low>-.26,'length '+low);assert(top<.05,'below the nose '+top);assert(lips<20,'lips free '+lips);assert(jaw>(n-n0)*.5,'moves with the face');for(const i of d.mesh.geometry.index.array)assert(i<n)}
+// A wrist between forearm and hand takes half of the turn, on every model, and no skin loses weight to it.
+for(const k of who){const d=b.players[k],A=d.mesh.geometry.attributes,names=d.mesh.skeleton.bones.map(x=>x.name),W=A.skinWeight.array,B=A.skinIndex.array;for(const s of 'lr'){const n=names.indexOf('wrist_'+s);let on=0;for(let i=0;i<W.length;i++)if(W[i]&&B[i]===n)on++;assert(on>40,k+' wrist '+on);const w=d.bones['wrist_'+s].quaternion,h=d.bones['hand_'+s].quaternion,I=h.clone().identity();assert(Math.abs(2*w.angleTo(I)-h.angleTo(I))<.02,k+' half the turn')}
+  for(let i=0;i<W.length;i+=4)assert.equal(W[i]+W[i+1]+W[i+2]+W[i+3],255)}
+// Seen from afar too: no triangle of the simplified models joins two garments that the full model keeps apart (the band of the skirt and its tartan).
+{const d=b.players.singer,m=d.mesh,S=m.geometry.attributes.surf.array,kinds=I=>{const o=new Set();for(let i=0;i<I.length;i+=3)o.add([0,1,2].map(k=>S[I[i+k]*4+2]%8).sort().join(''));return o},full=kinds(m.userData.full.array);
+  const eye={projectionMatrix:{elements:Array(16).fill(1)},matrixWorldInverse:m.matrixWorld.clone().identity()};eye.matrixWorldInverse.elements[14]=-20;let last=m.userData.full.count;
+  for(const zoom of [30,14,6]){eye.projectionMatrix.elements[5]=zoom;m.onBeforeRender({getRenderTarget:()=>({height:200})},null,eye);const I=m.geometry.index;assert(I.count<=last);last=I.count;for(const k of kinds(I.array))assert(full.has(k),'garments '+k+' joined')}assert(last<m.userData.full.count*.6,'simplified');m.geometry.setIndex(m.userData.full)}
+// Bare legs in every outfit: nothing of the trousers is left, and the knees are shaded.
+{const d=b.players.singer,A=d.mesh.geometry.attributes,S=A.surf.array,P=A.position.array,T=A.tone.array,K=d.info.calf_l.head;let lo=255,hi=0;for(let i=0;i<A.surf.count;i++){assert(S[i*4+2]%8!==2,'no trousers');if(S[i*4+2]===6&&Math.abs(P[i*3+1]-K.y)<.05&&P[i*3+2]>K.z){lo=Math.min(lo,T[i*4]);hi=Math.max(hi,T[i*4])}}assert(lo<hi*.85,'shaded knee '+lo+' '+hi)}
+// The singer and the guitarist turn to each other for a moment, eyes to eyes, with the microphone at the singer's lips, and then go on.
+{const c=B.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal}),at={},toward=(x,y)=>{const p=c.players[x],q=c.players[y],H=p.bones.head,e=H.matrixWorld.elements,f=V().set(e[8],0,e[10]).normalize(),d=V().setFromMatrixPosition(q.bones.head.matrixWorld).sub(V().setFromMatrixPosition(H.matrixWorld)).setY(0).normalize();return f.dot(d)};let seen=0,mic=9;
+  for(let i=0;i<=70*16;i++){const ph=i/16;c.tick(ph,.8,ph/2,true);c.group.updateMatrixWorld(true);const both=Math.min(toward('singer','guitarist'),toward('guitarist','singer'));if(ph>27&&ph<29||ph>59&&ph<61){assert(both>.80,'face to face at '+ph+': '+both.toFixed(2));seen++;mic=Math.min(mic,V().setFromMatrixPosition(c.mic.matrixWorld).distanceTo(V().setFromMatrixPosition(c.players.singer.bones.head.matrixWorld)))}if(ph>23&&ph<24||ph>37&&ph<38)assert(both<.6,'and back again '+both.toFixed(2))}
+  assert(seen>40);assert(mic<.30,'microphone at the lips '+mic);
+  // When the song lifts they leave it and jump.
+  const was={...N.song};Object.assign(N.song,{live:true,rise:false,since:99});N.song.since=1;for(let i=0;i<64;i++){c.tick(26+i/32,.8,70+i/64,true);assert(!c.players.singer.social.duet&&!c.players.guitarist.social.duet,'the lift comes first')}assert.equal(c.acts[0].current,'jump');for(const k in N.song)if(!(k in was))delete N.song[k];Object.assign(N.song,was)}
+// The DJs: each an own way of feeling the beat, weight that goes from leg to leg, arms that shade the body.
+{const P=globalThis.BBUltraPerformer,H={};for(const id of ['neon','ibiza','metal']){require(path.join(www,'graphics/ultra-performer-'+id+'-lite.js'));const d=P.create(id),a=P.djAct(d,N.GEAR),roll=[];H[id]=[];for(let i=0;i<FPS*90;i++){const t=i/FPS;a.tick(t*2,.8,t,true);H[id].push(pitch(d));roll.push(d.bones.pelvis.quaternion.z)}
+    assert(Math.max(...roll)>.02&&Math.min(...roll)<-.02,id+' rests on both legs in turn');assert.equal(d.material.uniforms.held.value,0);assert.equal(d.id,id)}
+  // The same plan of work at the same time, so the heads are alike in the large; what differs is the beat itself.
+  const fine=x=>x.map((v,i)=>v-(x[i-8]??v)),r=[['neon','ibiza'],['neon','metal'],['ibiza','metal']].map(([a,c])=>like(fine(H[a]),fine(H[c])));assert(Math.max(...r)<.95,'the DJs nod alike '+r)}
+console.log('PASS: four people, looks between',[...pairs].join(', '),'| crash rocks',(rock.crash2*57.3).toFixed(0)+'°');
+{ // Now and then the singer wears the long black trousers instead of the skirt: the whole leg, no skirt left over, and back again. By lot about every third time.
+  const P=globalThis.BBUltraPerformer;for(const f of [N.BAND[0]]){P.restyle(1);const d=P.create(f),n=()=>{const S=d.mesh.geometry.attributes.surf.array,c={};for(let i=2;i<S.length;i+=4)c[S[i]%8]=(c[S[i]%8]||0)+1;return c},skirted=d.mesh.geometry;assert(n()[5]&&n()[6]&&!n()[2]);
+    P.restyle(1,false,true);const long=d.mesh.geometry;assert(long!==skirted&&n()[2]>200&&!n()[5]&&!n()[6],'trousers '+JSON.stringify(n()));assert.equal(d.mesh.userData.full,long.index);const e=P.create(f);assert(e.mesh.geometry.index.count===d.mesh.geometry.index.count,'made in trousers');e.dispose();
+    P.restyle(1);assert.equal(d.mesh.geometry,skirted);let on=0;for(let i=0;i<300;i++){P.restyle();on+=d.mesh.geometry===long}assert(on>60&&on<150,'by lot '+on);d.dispose();P.restyle(0)}}

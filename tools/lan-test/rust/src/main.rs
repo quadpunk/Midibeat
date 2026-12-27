@@ -18,6 +18,10 @@ fn main() {
                 l.call("host", if v.is_empty() { "Test" } else { v });
                 say("port", &l.port.to_string())
             }
+            "open" => {
+                l.call("open", if v.is_empty() { "Test" } else { v });
+                say("port", &l.port.to_string())
+            }
             "join" => l.call("joinAddress", &format!("127.0.0.1:{v}")),
             "joinFound" => l.call("join", v),
             "text" => l.call("send", &String::from_utf8(B64.decode(v).unwrap()).unwrap()),

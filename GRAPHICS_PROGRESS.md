@@ -1,3 +1,47 @@
+## M59
+
+[x] Metal stage rebuilt: `platform()` in `ultra-band.js` (cabinets by `cabinet()` in `ultra-metal.js`, stairs, deck to `REAR`, riser for the whole kit). Bass push of the speakers: `bass()` in `ultra-neon.js`, kind 2 in `ultra-metal.js`.
+[x] Artists: `sway` and `glide` in `singAct()`, `swing` in `guitarAct()`, second tops (`TOPS`, `swapTop()` in `ultra-performer.js`, files `ultra-wear-*.js`), headscarf (`bandana()` in `build-performer.py`), beard (`BEARDED`), boots, flat hand of the DJs (`lay()` in `djAct()`).
+[x] Crowd hair at load time (`bake()` in `ultra-dance.js`, `cut` in `look()`), the waiting hall (`wait()` in `crowd-audio.js`, `crowdWaiting()` in `index.html`).
+[ ] Review in motion on phone and TV; listen to the hall before a song on real speakers.
+
+## M57
+
+[x] Vocals and bass as parts to play, first trained weights (test version).
+[ ] Fully trained weights; when they come, raise `BBParts.VERSION` so that saved notes are made again.
+[x] Pointing moment for guitarist and bassist (`point` in `ultra-band.js`), the singer's trousers (`TROUSERS` in `ultra-performer.js`), hit rings in Simplified and Versus (`laneFxPlain()` in `index.html`), lyrics nearer the lanes and fitted to the singing (`fit()` in `lyrics.js`).
+[ ] Review on phone, tablet and TV, above all the frame rate with hit rings in Simplified on a weak device.
+
+## M56
+
+[x] Duet look between singer and guitarist (`duet()` in `ultra-band.js`), the singer's complexion (`COMPLEXION` in `ultra-performer.js`).
+[ ] Review in motion on phone and TV.
+
+## M55
+
+[x] One loading screen per start after an update; tested from an older version with the old page still cached. Singer's striped top replaced.
+[ ] Check an update on a physical phone.
+
+## M54
+
+[x] Owner's M51 to M53 merged with the DJs' movement, stamping heels and smaller bass. Beard (approved by the owner), torn jeans, tartan skirt, creases at the knees only.
+[ ] Review in motion on phone and TV.
+
+## M53
+
+[x] Single steps and one boot on web updates.
+[ ] Review on physical phone and TV.
+
+## M52
+
+[x] Skin tint, narrow stance, accent knee bend, planted steps.
+[ ] Review in motion on phone and TV.
+
+## M51
+
+[x] Individual facial timing and focus, head follow-through, vocal phrasing and finger easing.
+[ ] Review in motion on phone and TV.
+
 # Graphics progress
 
 Task status is in `GRAPHICS_ROADMAP.md`. This file is the milestone log.

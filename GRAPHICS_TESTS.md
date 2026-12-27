@@ -1,4 +1,165 @@
+## M64 local checks
+
+Vocals, 14 songs kept apart from the training: 67.2 % of the notes start within 0.05 s (61.7 % before) and 78.1 % within 0.1 s (76.2 %). Eight instrumentals: 0 to 3 notes a minute.
+
+## M63 local checks
+
+Second listening with 90, 80 and 70 % of the limits, on songs kept apart from the training: the three vocal parts below 60 notes a minute all reach it with about the same share of right notes, and three mixes without vocals stay below 35. `test-parts.cjs` covers the rule.
+
+## M62 local checks
+
+Bass limit that follows the song, on 14 songs kept apart from the training: 77.3 % of the notes start within 0.05 s (77.4 % before). `test-parts.cjs` holds the limit in place. In mixes without a bass part more low notes are made up than before.
+
+## M61 local checks
+
+`test-parts.cjs`: fixed gate, instant and missing note off, and a person's presses, told apart. `test-parts-hold-midi-browser.cjs`: known kit, unknown pads found out before and during a song, choosing by hand. Simulated MIDI only, no physical kit.
+
+## M60 local checks
+
+`test-parts-hold-browser.cjs`: too few notes asks first (both answers and the back key), long vocal notes give points while held, letting go too early or too late is a miss, on time is not, and hold notes can be turned off. `test-parts.cjs`: length of the notes and the limits of 60 and 80 a minute.
+Not done: physical devices, MIDI pads.
+
+## M59 local checks
+
+Chromium with software WebGL; no physical phone, tablet or TV. `run-tests.cjs`: all passed. Also passed: `test-ultra-clearance-browser`, `test-percussion-browser`, `test-menu-small-browser`, `test-ultra-venues`, `test-startup`, `test-cold-boot`, `test-update-browser`. New: `test-artist-wardrobe.cjs` (no bare skin under a hoodie, no striped clothes, hair and hats in the crowd, the singers' arms and hips, the rocking bass) and the hall before a song in `test-crowd-audio.cjs`. Two faults were found and corrected: the hips swung too fast between pictures, and the bassist's fingers left the strings while the bass rocked.
+Vocals and bass on 14 songs the engine was not trained on, average for a start within 0.05 s: bass 77 % (40 to 96 %), vocals 62 % (32 to 79 %; 76 % within 0.1 s). Bass in distorted music and vocals that glide are the weakest.
+The speakers were looked at in all three venues at three points of the beat. The crowd's sounds were tested in code, not listened to.
+
+## M58 local checks
+
+`test-lyrics-browser.cjs` (PART=edition): the loading screen waits for the text; played before it is ready, the text is shown, moves during the song, and is written to the library afterwards. A real shortened song was also tried with the real search and the real analysis: 13 s longer loading on this computer, and 40 s into the song when started at once. Not tried on a physical phone.
+
+## M57 local checks
+
+`test-parts.cjs` and `test-parts-browser.cjs`: vocals and bass from audio to lanes with the trained weights.
+
+Vocals and bass, note starts on songs the engine was not trained on (F score, within 50 ms): bass 76 % on average over eight songs (43 to 91 %), vocals 61 % over seven songs (76 % within 100 ms). Weakest with a droning bass and with soft or doubled voices.
+
+`run-tests.cjs` was run while the computer was overloaded: `test-menu-small-browser.cjs` and `test-ultra-clearance-browser.cjs` timed out there and passed when run again on their own.
+
+Chromium with software WebGL; no physical phone, tablet or TV. `test-ultra-moments.cjs`: both guitarists reach out forward with a long arm and the finger along it. `test-ultra-living.cjs`: the trousers. `test-play-rules-browser.cjs` (PART=high or low): hit rings in Simplified, Adult and Kids, gone from the drawing afterwards. `test-lyrics.cjs`: other editions, moved, cut and unrelated text. `test-lyrics-browser.cjs` (PART=edition): a shortened song in the real game, kept, and an answer from an older version asked for again; PART=solo: distance to the lanes on four screens.
+
+## M56 local checks
+
+Chromium with software WebGL; no physical phone, tablet or TV. New in `test-ultra-living.cjs`: singer and guitarist face each other during the duet, microphone at the lips, and go back. `test-ultra-stage.cjs` counts the duet apart from the planned actions. `test-artist-skin.cjs`: the bassist has the singer's tone, the Neon DJ is a shade darker.
+
+## M55 and M54 local checks
+
+Chromium with software WebGL; no physical phone, tablet or TV. The real M51 and M53 were updated to M55 with neon in High (3D): one loading screen per start, new scripts from the next start at the latest. `test-update-old-browser.cjs` is new and repeats this with a page and worker made to behave like the old ones. `test-ultra-living.cjs` also covers skirt, beard, torn jeans, creases at the knees only and the wrist. `test-artist-skin.cjs` leaves out the singer's bare legs, which were trousers in the model.
+
+## M53 local checks
+
+Chromium 141 with software WebGL. Empty browser profile had one page load and one cover dismissal. Offline restart passed. Simulated A/B/C update loaded new scripts and performer without a second boot. Prior delayed update reproduced the second navigation. No physical Android or TV checks.
+At 120 BPM the stance test counted at most one horizontal movement per shoe per pose for nine poses per lead. The motion check at 124 BPM measured at most 11.8 mm per frame for the vocalist at 30 fps. Transition sweep ran before the final timing tweak. No new assets.
+
+- PASS artist-focus
+- PASS artist-skin
+- PASS artist-stance
+- PASS dj-face
+- PASS ultra-footing
+- PASS ultra-hands
+- PASS ultra-living
+- PASS ultra-moments
+- PASS ultra-motion
+- PASS ultra-percussion
+- PASS ultra-performers
+- PASS ultra-stage
+- PASS ultra-transitions
+- PASS startup, cold boot, offline restart, update browser, logo, high cache, public files and version
+
+## M52 local checks
+
+Chromium 141 software WebGL previews in docs/ultra/m52-*.png. Skin comparison left original and right tinted. Stage preview is an isolated band render. Tests include 18 model variants and both lead singers. Physical device performance unmeasured.
+
+- PASS artist-focus
+- PASS artist-skin
+- PASS artist-stance
+- PASS dj-face
+- PASS ultra-footing
+- PASS ultra-hands
+- PASS ultra-living
+- PASS ultra-moments
+- PASS ultra-motion
+- PASS ultra-percussion
+- PASS ultra-performers
+- PASS ultra-stage
+- PASS ultra-transitions
+
+## M51 local checks
+
+Chromium 141 software WebGL. Isolated preview renders in docs/ultra/m51-*.png. Physical device performance unmeasured.
+
+- PASS tools/test-artist-focus.cjs
+- PASS tools/test-dj-anatomy.cjs
+- PASS tools/test-dj-face.cjs
+- PASS tools/test-graphics-integrated.cjs
+- PASS tools/test-high-cache.cjs
+- PASS tools/test-midi-devices.cjs
+- PASS tools/test-midi-led-profiles.cjs
+- PASS tools/test-midi-reconnect.cjs
+- PASS tools/test-render-policy.cjs
+- PASS tools/test-scene-aspect.cjs
+- PASS tools/test-timeline.cjs
+- PASS tools/test-tv.cjs
+- PASS tools/test-ultra-browser.cjs
+- PASS tools/test-ultra-crowd.cjs
+- PASS tools/test-ultra-footing.cjs
+- PASS tools/test-ultra-hands.cjs
+- PASS tools/test-ultra-hero.cjs
+- PASS tools/test-ultra-ibiza.cjs
+- PASS tools/test-ultra-kids.cjs
+- PASS tools/test-ultra-lane.cjs
+- PASS tools/test-ultra-living.cjs
+- PASS tools/test-ultra-metal.cjs
+- PASS tools/test-ultra-moments.cjs
+- PASS tools/test-ultra-motion.cjs
+- PASS tools/test-ultra-percussion.cjs
+- PASS tools/test-ultra-performers.cjs
+- PASS tools/test-ultra-stage.cjs
+- PASS tools/test-ultra-transitions.cjs
+- PASS tools/test-ultra.cjs
+- PASS tools/test-versus.cjs
+- PASS tools/test-vocals.cjs
+
 # Graphics tests
+
+## M51: DJs, stamping heels, smaller bass, skin
+
+- `test-ultra-living` now also demands that the DJs differ in their nods and rest on both legs in turn, and that a free heel is up between the beats and down on them. `test-ultra-hands` (contact with the controls within the same limits), `-footing`, `-motion`, `-percussion`, `-stage`, `-moments` pass.
+- Cost of the band against M49, 640x400, software WebGL: runs varied from +1 to +33 % in drawing on a busy machine; the +33 % was an earlier skin that computed noise at every distance and was dropped. The pores are worked out only close up.
+- Not verified on a phone, tablet or TV.
+
+## M50: livelier artists
+
+- New `tools/test-ultra-living.cjs`: no two heads in the band move alike (correlation under 0.80), the three in front move 12 to 45 cm sideways and take steps, looks are between two at a time, a struck crash rocks and comes to rest, only cloth folds.
+- `test-ultra-footing`, `-motion`, `-hands`, `-moments`, `-stage` pass with unchanged limits. They caught two faults on the way: a hip that fell 5 cm in one picture after a jump, and toes through the floor. `test-ultra-stage` reads the garment number modulo 8, since the fold strength is now kept above it.
+- Cost of the band alone, 640x400, software WebGL, old and new taking turns (median of six rounds): script 1.01 to 1.18 ms, drawing 85.6 to 92.2 ms (+8 %), draw calls 31 to 36 (the four cymbals). Relative cost only, not a device measurement.
+- Not verified on a phone, tablet or TV.
+
+## M49: audience with reduced motion
+
+Owner's log from a TBX211 tablet (Mali-G57 MC2, 4 GB, Android 14): `reducedMotion: true`, Neon in High (3D) at 58.2 fps over a whole song, venue 29 fps, level 5-6; menu 24-28 fps. The still audience came from the reduced-motion rule, not from the savings levels. `tools/test-reduced-motion-browser.cjs` (new): the audience follows the beat and changes pose in Neon, Metal, Ibiza, Kids and Simplified, nobody jumps with reduced motion, and they still jump without it. Cost of the moving crowd: 2.5 % of the game's script time at the lowest level (CPU profile in the container, 15 s); the same people are drawn either way. Not yet seen on the tablet.
+
+`tools/test-menu-touch-browser.cjs` (new): full rows with and without Join a player, an icon on every button, no bar, and the scroll mark comes and goes; adult and Kids.
+
+
+## M48: players nearby
+
+`tools/test-lan-browser.cjs` plays the new way through between two browsers over real sockets: hidden until chosen, invited, a slow yes, a whole match, a no, a second call right after a no, and off again. Two processes with the Windows program's own code found and called each other over real multicast DNS on one computer. The Android class was compiled against stand-ins for the system's classes; there is no Android SDK here. Not tested: two physical devices, a hotspot, and whether the settings pages open on every phone.
+
+
+## M47: natural movement
+
+`tools/test-ultra-transitions.cjs` (`--report`, `--only NAME`) runs every performer for three to six minutes of song at 60 pictures a second and measures every action and every change between two actions. Highest value over all performers, before and after:
+
+| | before | after | limit |
+|---|---|---|---|
+| Turn of a hand | 3607 °/s | 745 °/s | 760 |
+| Change of speed within 1/30 s (elbow, hand, head, knee) | 24.9 m/s | under 5 m/s | 6.5 |
+| Longest folded wrist (more than 78°) in one kind of action | 109 s | under 1 s | 1.2 |
+
+The same test checks the flat hand, the microphone (out of sight when it changes hands, only to a voice, never in menus), the hanging bass, and that the sticks are on the drums when a note comes. In `test-ultra-motion` the landing now counts as part of the jump, because the knees give way further; the limits are unchanged. Looked at in separate previews in software WebGL. Not tested on a physical phone, TV or Windows computer.
+
 
 ## M46: menus on a small phone (2026-12-26, software Chromium)
 

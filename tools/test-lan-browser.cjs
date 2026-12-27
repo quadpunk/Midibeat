@@ -12,9 +12,9 @@ function wav(sec=14,sr=22050){const n=sec*sr,b=Buffer.alloc(44+n*2);b.write('RIF
     const d={nick};
     const {ctx,p,errors}=await page({browser:{newContext:async o=>{const c=await app.browser.newContext(o);
       await c.exposeFunction('__lanSay',(k,v)=>{
-        if(k==='host'){d.net.next('port').then(port=>{d.port=port});d.net.say('host')}else if(k==='find')setTimeout(()=>{const h=two.find(x=>x!==d);if(h?.port)d.p.evaluate(n=>__bbLan('found',n),h.nick).catch(()=>{})},200);
+        if(['host','open','find','join','stop'].includes(k))d.role=k;if(k==='look'){d.look=setInterval(()=>{const h=two.find(x=>x!==d);if(d.role!=='host')return clearInterval(d.look);if(h?.role==='open'&&h.port){clearInterval(d.look);d.p.evaluate(n=>__bbLan('near',n),h.nick).catch(()=>{})}},150);return}if(k==='settings'){d.asked=v;return}if(k==='host'||k==='open'){d.port=0;d.net.next('port').then(port=>{d.port=port});d.net.say('host')}else if(k==='find')setTimeout(()=>{const h=two.find(x=>x!==d);if(h?.port)d.p.evaluate(n=>__bbLan('found',n),h.nick).catch(()=>{})},200);
         else if(k==='join')d.net.say('join',two.find(x=>x!==d).port);else if(k==='send')d.net.say('text',b64(v));else if(k==='sendData'){sentData+=v.length*.75;d.net.say('data',v)}else d.net.say(k)});
-      await c.addInitScript(()=>{const f=k=>(v='')=>{__lanSay(k,String(v))};window.BBLan=Object.fromEntries(['host','find','join','joinAddress','accept','drop','stop','send','sendData'].map(k=>[k,f(k)]))});
+      await c.addInitScript(()=>{const f=k=>(v='')=>{__lanSay(k,String(v))};window.BBLan=Object.fromEntries(['host','find','join','joinAddress','accept','drop','stop','send','sendData','open','look','settings'].map(k=>[k,f(k)]))});
       const make=c.newPage.bind(c);c.newPage=async()=>{await c.addInitScript(n=>localStorage.setItem('bb_profile',JSON.stringify({nick:n})),nick);return make()};return c}},url:app.url},{lang,graphics:'low',engine:'classic',diff:'easy'},{viewport});
     p.setDefaultTimeout(20000);Object.assign(d,{ctx,p,errors,net:peer(nick==='Alex'?guest:out,(t,v)=>{if(t!=='port')p.evaluate(([t,v])=>window.__bbLan?.(t,v),[t,t==='text'?un(v):v]).catch(()=>{})})});
     await p.evaluate(()=>document.getElementById('stVirt').click());await p.locator('#menu.on').waitFor();two.push(d);return d}
@@ -55,10 +55,22 @@ function wav(sec=14,sr=22050){const n=sec*sr,b=Buffer.alloc(44+n*2);b.write('RIF
     // A bundled song, and a no from the host
     await a.p.evaluate(()=>{__bb.game.mode='menu';show('menu');document.getElementById('bDemo').click();document.querySelector('[data-demo=short]').click()});await a.p.locator('#song.on').waitFor();await click(a,'#bLanHost');await click(b,'#bLanJoin');await b.p.getByRole('button',{name:'Kim',exact:true}).click();
     await a.p.getByRole('button',{name:'No',exact:true}).click();await b.p.getByText('Spelaren tackade nej.').waitFor();await shot(b,'find');await b.p.getByRole('button',{name:'Kim',exact:true}).click();await a.p.getByRole('button',{name:'Let in'}).click();await b.p.locator('#lanReady').waitFor();assert.equal(sentData,0);
+    // Visible in the menus: off until chosen, then the other one can call. Yes, no, and quiet after a no.
+    await click(b,'#bLanBack');await a.p.locator('#song.on').waitFor();await click(b,'#bLanJoin');assert.equal(await b.p.evaluate(()=>!!JSON.parse(localStorage.getItem('bb_settings')).lanSeen),false,'nobody is shown without asking');
+    await b.p.locator('#lanAway summary').click();await b.p.getByRole('button',{name:'Välj wifi'}).click();assert.equal(b.asked,'wifi');await shot(b,'away');await click(b,'#lanSeen');assert.equal(await b.p.locator('#lanSeen').getAttribute('aria-pressed'),'true');await click(b,'#bLanBack');await b.p.locator('#menu.on').waitFor();
+    const call=async()=>{await click(a,'#bLanHost');await a.p.getByRole('button',{name:'Alex',exact:true}).waitFor()};await call();await shot(a,'near');await a.p.getByRole('button',{name:'Alex',exact:true}).click();
+    await b.p.getByText('Kim vill spela mot dig').waitFor();await shot(b,'called');await b.p.waitForTimeout(700); // thinking it over does not lose the connection
+    await b.p.getByRole('button',{name:'Spela',exact:true}).click();await Promise.all(two.map(d=>d.p.locator('#lanReady').waitFor()));assert.equal(b.role,'open','the same connection');
+    await ready();await Promise.all(two.map(d=>d.p.waitForFunction(()=>__bb.game.on&&!__bb.game.paused)));assert.equal(await a.p.evaluate(()=>__bb.game.dur),await b.p.evaluate(()=>__bb.game.dur));
+    await b.p.evaluate(()=>{pauseGame();document.getElementById('bQuit').click()});await b.p.locator('#menu.on').waitFor();await a.p.evaluate(()=>{pauseGame();document.getElementById('bEndNow').click()});await a.p.locator('#lanRes',{hasText:'lost the connection'}).waitFor();await click(a,'#bMenu2');await a.p.locator('#song.on').waitFor();
+    await b.p.waitForTimeout(900);await call();await a.p.getByRole('button',{name:'Alex',exact:true}).click();await b.p.getByRole('button',{name:'Nej',exact:true}).click();await b.p.locator('#menu.on').waitFor();await a.p.getByText('Alex cannot play right now.').waitFor();
+    await b.p.waitForTimeout(500);await a.p.getByRole('button',{name:'Alex',exact:true}).click();await a.p.waitForTimeout(300);await a.p.getByText('Alex cannot play right now.').waitFor();assert.equal(await b.p.locator('#menu.on').count(),1,'no second question right after a no');await click(a,'#bLanBack');
+    await click(b,'#bLanJoin');await click(b,'#lanSeen');await click(b,'#bLanBack');await b.p.waitForTimeout(900);assert.equal(b.role,'stop','off again: nothing is open');
+    await click(a,'#bLanHost');await click(b,'#bLanJoin');await b.p.getByRole('button',{name:'Kim',exact:true}).click();await a.p.getByRole('button',{name:'Let in'}).click();await b.p.locator('#lanReady').waitFor();
     // The other device disappears without a word
     b.net.close();await a.p.locator('#song.on #lanInfo',{hasText:'lost'}).waitFor();
     for(const d of two)assert.deepEqual(d.errors,[]);
-    console.log('PASS two devices: temporary song, one start, shared pause, result, rematch, leaving, own copy, demo song, no, lost connection');
+    console.log('PASS two devices: temporary song, one start, shared pause, result, rematch, leaving, own copy, demo song, no, visible players, lost connection');
   }catch(e){for(const [i,d] of two.entries()){console.log(d.nick,JSON.stringify(await st(d).catch(()=>0)),await d.p.evaluate(()=>[document.querySelector('.scr.on')?.id,document.querySelector('.scr.on')?.innerText.slice(0,300)]).catch(()=>0),d.errors);await d.p.screenshot({path:(dir||require('node:os').tmpdir())+'/fail'+i+'.png'}).catch(()=>{})}throw e}
   finally{for(const d of two)d.net.close();await app.close();fs.rmSync(out,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exit(1)});

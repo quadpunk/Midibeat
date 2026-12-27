@@ -62,6 +62,7 @@ function*measure(net,L,R,progress=()=>{}){
 }
 const wasmBytes=()=>Uint8Array.from(atob(WASM),c=>c.charCodeAt(0));
 if(typeof module==='object'&&module.exports){module.exports={engine,measure,fourier,wasmBytes};return}
+root.BBVoiceNet={engine,fourier,wasmBytes}; // the same separation, used by sing/worker.js
 /* Messages: {model} once, {L,R} to begin, {hold:true|false} while a song is being played. Work is cut in short slices, so
  * a hold takes effect at once and nothing runs during play. */
 let net=null,job=null,hold=false,timer=0;

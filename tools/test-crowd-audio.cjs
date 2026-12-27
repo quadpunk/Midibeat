@@ -32,5 +32,12 @@ async function sync(){a.sync();await wait();await wait()}
  retry.sync();await wait();await wait();assert.equal(attempts,1);assert.equal(active().length,0);
  retry.sync();await wait();assert.equal(attempts,1);now+=3999;retry.sync();await wait();assert.equal(attempts,1);
  now+=1;retry.sync();await wait();await wait();assert.equal(attempts,2);assert.equal(active().length,1);assert(current().loop);retry.stop();
+ // The hall before the song: varied, never more than a few at once, silent as soon as the band has got going.
+ {const {warm}=require('../app/src/main/assets/www/crowd-audio.js'),made=[];let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,node=kind=>({kind,frequency:param(),playbackRate:{value:1},connect(b){this.bus=b},disconnect(){},start(w,from){this.from=from;made.push(this)},stop(t){this.until=t}});
+  const c2={state:'running',currentTime:0,destination:{},createGain:()=>({gain:param(),connect(){},disconnect(){}}),createStereoPanner:()=>({pan:{value:0},connect(){},disconnect(){}}),createOscillator:()=>node('whistle'),createBufferSource:()=>node('clip')},st={eligible:true,reactions:true,volume:1};let t=0;
+  const h=create({context:()=>c2,state:()=>st,clock:()=>t,random:rnd,decode:async(c,url)=>({duration:6,url})}),live=()=>made.filter(n=>!n.ended);
+  const run=async(sec,level)=>{for(let i=0;i<sec*10;i++){t+=100;c2.currentTime=t/1000;for(const n of made)if(!n.ended&&n.until<=c2.currentTime){n.ended=true;n.onended?.()}h.wait(level);await wait();assert(live().length<=4)}};
+  await run(40,1);assert(made.length>14&&made.length<45,made.length+' sounds in 40 s');assert(made.some(n=>n.kind==='whistle'));assert(new Set(made.filter(n=>n.buffer).map(n=>n.buffer.url)).size>=3,'different recordings');for(const n of made.filter(n=>n.buffer))assert(n.from>=0&&n.from<6);assert(warm.gain<=gain.load,'quieter than the cheer');
+  const n0=made.length;await run(4,0);assert.equal(live().length,0,'silent once the song is under way');await run(5,0);assert.equal(made.length,n0);st.volume=0;await run(5,1);assert.equal(made.length,n0,'muted');st.volume=1;st.reactions=false;await run(5,1);assert.equal(made.length,n0)}
  console.log('PASS: menu retry after failed load, quiet menu loop, varied load cues, success/fail once, mute, suspended gesture, navigation and stale decode cleanup');
 })().catch(e=>{console.error(e);process.exit(1)});

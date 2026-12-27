@@ -1,3 +1,135 @@
+## 1.1.99 – Milestone M64
+
+- Vocals: more of the notes are right and they come 20 ms earlier, where the singing begins. The vocals are listened to once more for songs analysed earlier; the bass is not.
+
+## 1.1.99 – Milestone M63
+
+- Vocals and bass: when the first listening finds too few notes, the game listens a little less strictly until there are enough. A song without vocals stays without them. The limit for bass is now 70 notes a minute instead of 80.
+
+## 1.1.99 – Milestone M62
+
+- Bass (test version): songs where the bass is hard to tell from the guitars get far more of their notes. How sure the engine has to be now follows the song. The bass is listened to once more for songs analysed earlier; the vocals are not.
+
+## 1.1.99 – Milestone M61
+
+- Hold notes in the vocals are turned off automatically for pads that cannot tell when they are let go. Known drum modules (Roland, Alesis, Yamaha) are recognised by name; all other pads are measured from the presses. The song screen says why, and the button turns them on again for that device.
+- Connecting pads: which pad to hit now stands above the picture. With the guide open it was below the screen.
+
+## 1.1.99 – Milestone M60
+
+- Vocals (test version) have hold notes by default, for words that are drawn out: hit the note, keep holding and let go at the ring. Holding earns points; letting go too early or too late is a miss and breaks the streak. Hold notes on the song screen turns them off.
+- Vocals and bass: when fewer than 60 vocal notes or 80 bass notes a minute (on Hard) are found, the game says so and asks whether to play anyway.
+
+## 1.1.99 – Milestone M59
+
+- While a new song is analysed (drums, lyrics, vocals or bass) the game says that this only takes longer the first time.
+- The Metal singer no longer wears a choker.
+- Bass (test version): further trained; it makes up fewer notes that are not in the song. Vocals and bass are listened to once more for songs analysed earlier.
+- Metal stage: a row of speaker cabinets up to the stage floor instead of the front lights, stairs at both sides, the deck goes all the way to the wall, and the drummer sits further back on a raised platform that holds the whole kit.
+- Large speakers in Metal, Neon and Ibiza push with the bass on the beat, as in Simplified.
+- The singers have a new move: arms straight out to the sides, rocking up and down while the hips swing. While singing, one hand keeps the microphone.
+- The male singer has a headscarf and a half-long beard. The guitarist has work boots. The bassist sometimes rocks the bass up and down in time.
+- The singer turns the shoulders a little less toward the guitarist, and the drummer's wrists are straighter.
+- The Neon DJ sometimes wears a dark hoodie, and has slightly wider hips and a slightly smaller bust. The Ibiza DJ has hoodies and sweaters, and lays a hand flat on the equipment now and then.
+- No more striped clothes, on the artists or in the crowd.
+- Crowd in High: more caps and hats, cropped hair and mohawks instead of nearly the same hair on everybody.
+- Before a song and during its first seconds the crowd is heard with varied whistles, claps and cheers. It follows the setting for effects and the crowd volume.
+
+## 1.1.99 – Lyrics ready with the song, milestone M58
+
+- When the lyrics have to be fitted to the singing, the loading screen says so and stays until it is done. In M57 this went on unseen after the loading, stopped when Play was pressed, and no lyrics were shown.
+- If it takes too long, or the lyrics are searched for by hand and the song is started at once, the text is shown as it is from the start and moves to its place during the song.
+- Vocals and bass: the Play button shows how far the listening has come and cannot be used, in any way, before the notes are there.
+
+## 1.1.99 – Vocals and bass, milestone M57
+
+- New, a test version: choose Vocals or Bass instead of Drums for an own song. The game listens to the song on the device and makes a chart from what it hears; the melody goes left and right over the lanes, with every difficulty. Nothing is offered when nobody sings. Notes can still land wrong, and the engine is still being trained.
+- Lyrics that belong to another edition of the song (a radio edit, a longer version, another start) are fitted to the singing in the file. Text that already fits is left alone, and if the game is not sure no text is shown. Texts saved earlier are fetched and checked once more.
+- Lyrics stand closer to the lanes, about as high as the hit and streak words.
+- Simplified (2D) and Versus: the pads answer every hit with a ring and sparks, in Adult and Kids, as High already did.
+- Metal: the guitarist and the bassist can stretch out an arm and point at the audience.
+- Metal: the singer sometimes wears her long black trousers instead of the skirt.
+
+## 1.1.99 – Eye to eye, milestone M56
+
+- Metal: the light on the artists is a little darker.
+- Metal: about every 32 beats the singer and the guitarist turn to each other for a moment, smile and step a little closer. The singer keeps singing if there are words.
+- The Metal singer's skin is a little darker and warmer, the same all over, the bassist has the same tone and the Neon DJ is a shade darker.
+
+## 1.1.99 – One loading screen, milestone M55
+
+- Web version: after an update the game could load, show the menu for a moment and then load once more. The new version now waits until the game is started the next time, or takes over silently when the page can live with it.
+- Web version: a new page never starts with scripts saved by an older version.
+- Metal: the singer's bare knees have a kneecap with soft shadows around it, and the skirt shades the thighs. From afar the waistband of the skirt no longer gets a white jagged edge.
+- Metal: the singer's striped top is replaced by a black one with a lightning print.
+
+## 1.1.99 – Beard, torn jeans and a tartan skirt, milestone M54
+
+- Metal: the guitarist has a full beard of real locks. It moves with the jaw and the smile and rests lightly on the chest.
+- Metal: the guitarist and the bassist wear torn jeans, with frayed edges, white threads and skin behind the holes.
+- Metal: the singer wears a short pleated skirt in red and black tartan, bare legs and black boots. The skirt follows the hips and thighs.
+- All performers: a bent wrist keeps its thickness instead of folding into a notch, and the picking hands of the guitarist and the bassist point further down across the strings.
+- All performers: trousers are smooth on the thighs and calves and crease around the knees only.
+- Footwork, stance, skin tones, gaze and the quicker first launch (M51 to M53) are combined with the DJs' own ways of moving, the stamping heels and the smaller bass.
+- No changes to charts, timing, score or input.
+
+## 1.1.99 – M53 – Footwork and first launch
+
+- Choreography now picks a fixed stance per eight beats and a new roaming offset every sixteen. Each shoe combines width and travel in one step. The band prepares for the stage monitor a pose ahead. Slightly longer steps soften the hips.
+- First launch after a web update could show a second loader when the service worker took over after the menu was ready. Build-tagged scripts and styles now load directly across worker changes. High models are cached for the requesting build. No reload after the boot cover closes.
+- A legacy cache can still require one refresh during boot. Progress carries over. If a legacy update arrives late, reopen once to use the latest scripts.
+- Cache stamp refreshed. No gameplay, score, input or audio timing changes.
+
+## 1.1.99 – M52: skin, stance and knees
+
+- Skin tones vary around the inner elbow, elbow tip, underside of the arms, wrists, shoulders and exposed knees. Applied at model creation using vertex colours, with no new textures or draw calls.
+- Standing band members and the Ibiza percussionist step into a closer stance for selected phrases. The feet settle before a monitor pose.
+- Up to 14 mm of additional knee give on musical accents in model space, eased out for jumps, monitor poses and deep crouches. Seated drummer and DJs behind decks retain their own leg animation.
+- No changes to gameplay, timing or input. Cache revision updated.
+
+## 1.1.99 – M51: Artist expression
+
+- All nine 3D performers start with individual blink and expression timings. They hold their gaze more steadily while concentrating.
+- A glance towards a bandmate leads the head turn. Fretting, drumming and mixing have their own eye targets. Head motion follows the upper back with a small delay and a tilt over the supporting leg.
+- Both singers ease their fingers into and out of pointing and horns gestures. Singing faces (including DJs) vary short and sustained mouth shapes inside the existing vocal cues. This is stylised phrasing, not phoneme recognition.
+- No changes to charts, gameplay, input timing, models or shaders.
+
+## 1.1.99 – DJs too, and stamping heels, milestone M51
+
+- DJs: each of the three feels the beat in an own way, rests on one leg at a time with the hips against the shoulders, breathes more clearly and bends the knees before the first jump. Arms shade the body. The fingers still meet the controls. The same goes for the hand drummer in Ibiza.
+- Metal: when an artist stands with one heel lifted, the heel often stamps the beat while the toes stay on the floor. The bassist takes every other beat.
+- Metal: the bass is 14 % smaller.
+- All performers: skin with slightly warmer and paler patches, and pores with a finer shine that show when the camera is close.
+
+## 1.1.99 – Four people on stage, milestone M50: livelier artists
+
+- Metal: each artist now feels the music in an own way. The guitarist is on every beat, the bassist heavy and a little behind it, the drummer on the backbeat, the singer looser and toward the audience. Before, all of them nodded at exactly the same moment. Strings, drums, claps and jumps still land on the beat.
+- Metal: weight rests on one leg at a time, with a bent knee, a lifted heel and hips against the shoulders. Small steps, clearer breathing, bent knees before the first jump, and hips that carry a body leaning back.
+- Metal: at the start of a new part two of them sometimes look at each other, nod and smile. Never the one who is singing.
+- Instruments: the fretting fingers change shape with the chords and run in the lead parts, the wrist turns with the stroke, the guitars ride a little in their straps and struck cymbals rock. The singer's free hand rests between the phrases and the microphone follows the voice.
+- All performers: duller hair in locks, folds in the cloth at elbows, knees, hips and waist, and a clearer difference between denim, cotton and leather. In the metal band arms and instruments also shade the body behind them.
+
+## 1.1.99 – Audience with reduced motion, milestone M49
+
+- The audience stood completely still on devices that ask for reduced motion (seen on an Android 14 tablet). It now dances calmly in place in every scene, in Simplified (2D) and High (3D): no jumps, mosh pit or raised cheers. Camera, fog, confetti, lasers and streak lightning stay toned down as before.
+- Main menu: High scores and Achievements share a row again in the apps, and Party mode and Join a player have their own icons instead of a filled square. The two and Concert mode also got their own colours in Kids.
+- Touch screens and TV: no scrollbar beside the content. A thin mark shows where you are while you scroll and fades away. With a mouse the bar is as before.
+
+## 1.1.99 – Versus nearby, milestone M48: players nearby, and playing without Wi-Fi
+
+- Two devices: a player can choose to be visible to players nearby (main menu → Join a player → Visible to players nearby). Off from the start. The one who invites then sees the name and can call; the other one answers Play or No. After a no the same player cannot ask again for two minutes. A device is only visible in the main menu and My songs, never during a song or while the game is in the background.
+- Two devices: Play without Wi-Fi shows how to share a mobile hotspot and opens the right page of the system's settings. Back in the game the devices look for each other again.
+
+## 1.1.99 – Natural movement, milestone M47: every change between two actions softened, the DJ sings, the bass hangs loose
+
+- The Windows program now carries the version of the game. The file details of the exe came from `windows/Cargo.toml`, which the version tool had never updated, so they still said 1.1.86. `tools/set-version.py` now stamps it, and its check fails if they differ.
+- DJ: the right hand lies flat on the platter while the left one turns the knobs; the other platter moves are flat too, and hands on the mixer hang less from the wrist.
+- DJ: now and then takes a microphone from behind the table, sings a little and puts it back. When the voice in the song is known, only to a voice. Never in the menus.
+- Metal: in quiet parts the bassist lets go of the bass, which hangs neck down in its strap and swings, and claps overhead. The guitarist's instrument sinks a little in the same way.
+- Metal: the drummer clicks the sticks together overhead only in a pause without notes, and has them back on the drums before the next one.
+- All performers: movements speed up and slow down instead of starting at full speed; a hand turns the short way instead of spinning; wrists and elbows stay within what a body can do; a jump has a real flight and a landing in the knees. The drummer holds the stick properly on the ride cymbal and gets time to cross the kit.
+- Kids: the hosts glide from one number into the next.
+
 ## 1.1.99 – milestone M46: menus that can be read on a small phone
 
 - Menus used to shrink until everything fitted. On a small phone the text in the settings became about 4 pixels high. Now they shrink only a little, and scroll when there is more; a soft lower edge shows it.

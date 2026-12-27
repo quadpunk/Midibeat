@@ -54,6 +54,10 @@ if (web / "vocals").exists():
     for path in ("worker.js", "model.bin", "LICENSE-SPLEETER.txt"):
         if not (web / "vocals" / path).is_file():
             problems.append("Incomplete vocal detection component: " + path)
+if (web / "parts").exists():
+    for path in ("worker.js", "sing.bin", "bass.bin", "LICENSE-PARTS.txt"):
+        if not (web / "parts" / path).is_file():
+            problems.append("Incomplete part reading component: " + path)
 if (web / "adtof").exists():
     for path in ("engine.js", "adtof-f16.json", "LICENSE-ADTOF.txt"):
         if not (web / "adtof" / path).is_file():

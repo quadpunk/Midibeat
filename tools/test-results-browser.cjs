@@ -3,7 +3,9 @@
 //   node tools/test-results-browser.cjs [OUT_DIR for screenshots]
 'use strict';
 const assert=require('node:assert/strict'),{open,page}=require('./ultra-page.cjs'),out=process.argv[2];
-const inside=(p,sel)=>p.evaluate(sel=>[...document.querySelectorAll(sel)].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>innerWidth+1||b.left<-1||b.bottom>innerHeight+1||b.top<-1)}).map(e=>e.id||e.textContent),sel);
+// Everything is on the screen, or in a panel that scrolls (low screens) and then wholly visible once it is scrolled to.
+const inside=(p,sel)=>p.evaluate(sel=>[...document.querySelectorAll(sel)].filter(e=>{let b=e.getBoundingClientRect(),t=0,l=innerHeight;if(!b.width)return false;const s=e.closest('.panel[data-scroll]');if(s&&(b.bottom>s.getBoundingClientRect().bottom+1||b.top<s.getBoundingClientRect().top-1)){const was=s.scrollTop;e.scrollIntoView({block:'nearest',behavior:'instant'});b=e.getBoundingClientRect();({top:t,bottom:l}=s.getBoundingClientRect());s.scrollTop=was}
+  return b.right>innerWidth+1||b.left<-1||b.bottom>Math.min(l,innerHeight)+1||b.top<Math.max(t,0)-1}).map(e=>e.id||e.textContent),sel);
 const shot=(p,n)=>out?p.screenshot({path:out+'/'+n+'.png'}):null;
 async function run(app,name,settings,viewport,reducedMotion){
   const ctx0={viewport,reducedMotion},{ctx,p,errors}=await page(app,settings,ctx0);

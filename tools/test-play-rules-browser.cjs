@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // In the real game, Adult and Kids alike: a pad pressed where there is no note costs the streak and a little groove, the groove meter stands in the
-// same place, High graphics answers a hit on the lane, and Automatic camera shows several views however late it was chosen.
+// same place, both High and Simplified graphics answer a hit on the lane, and Automatic camera shows several views however late it was chosen.
 'use strict';
 const assert=require('node:assert/strict'),{open,page,play}=require('./ultra-page.cjs');
 async function rules(app,theme){
@@ -34,5 +34,15 @@ async function rules(app,theme){
   }
   assert.deepEqual(errors,[]);await ctx.close();return r.place;
 }
-(async()=>{const app=await open();try{const [a,k]=await Promise.all([rules(app,'adult'),rules(app,'kids')]);assert.deepEqual(k,a,'the groove meter stands in the same place');
-  console.log('PASS: stray presses, groove meter place, hit answers and automatic camera, Adult and Kids')}finally{await app.close()}})().catch(e=>{console.error(e);process.exit(1)});
+/* Simplified: the hit answers there too, without the streak effects, and is gone from the drawing a moment later. */
+async function plain(app,theme){
+  const {ctx,p,errors}=await page(app,{theme,env:'space',graphics:'low'});await play(p);
+  const r=await p.evaluate(()=>{const g=window.__bb.game,{judge,laneFx}=window.__bb.rules,keep={notes:g.notes,next:g.next},T=30;laneFx();const fx=window.__bb.gameScene.getObjectByName('ultra-lane-fx'),f=laneFx();
+    f.tick(5000,.016,0,true);const idle=f.hits.visible;g.notes=[{t:T,lane:0,ins:0,v:1}];g.next=0;g.combo=49;judge(0,T,100,'t','touch',0);f.tick(5000.02,.016,50,true);const out={idle,hit:f.hits.visible,rails:f.rails.visible,combo:g.combo};f.tick(5001,.016,50,true);out.after=f.hits.visible;Object.assign(g,{...keep,combo:0});return {...out,fx:!!fx}});
+  assert.deepEqual(r,{idle:false,hit:true,rails:false,combo:50,after:false,fx:true},'Simplified '+theme);assert.deepEqual(errors,[]);await ctx.close();
+}
+// PART=high or PART=low runs one half on its own.
+(async()=>{const part=process.env.PART,app=await open();try{
+  if(part!=='low'){const [a,k]=await Promise.all([rules(app,'adult'),rules(app,'kids')]);assert.deepEqual(k,a,'the groove meter stands in the same place')}
+  if(part!=='high')await Promise.all([plain(app,'adult'),plain(app,'kids')]);
+  console.log('PASS: '+(part||'')+' stray presses, groove meter place, hit answers in High and Simplified, automatic camera, Adult and Kids')}finally{await app.close()}})().catch(e=>{console.error(e);process.exit(1)});

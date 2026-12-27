@@ -34,7 +34,7 @@ m.set(false);assert.deepStrictEqual([deck,rig,late,score,crowd].map(o=>o.layers.
 { // Outfits: four, changed by everybody at once, never the same twice in a row, and outfit 0 is the model's own colours.
   const U=d.mesh.material.uniforms,look=()=>JSON.stringify([U.dye.value,U.pattern.value]),looks=[0,1,2,3].map(n=>{P.restyle(n);return look()});assert.strictEqual(new Set(looks).size,4,'four outfits '+id);
   P.restyle(0);assert(U.dye.value.every(v=>v.x===1&&v.y===1&&v.z===1)&&U.pattern.value.x===0);for(let i=0;i<40;i++){const o=P.outfit;assert.notStrictEqual(P.restyle(),o)}
-  const s=g.attributes.surf.array,parts=new Set();for(let i=2;i<s.length;i+=4)parts.add(s[i]);assert.deepStrictEqual([...parts].sort(),[0,1,2,3,4],'garments marked')}
+  const s=g.attributes.surf.array,parts=new Set();for(let i=2;i<s.length;i+=4)parts.add(s[i]%8);assert.deepStrictEqual([...parts].sort(),[0,1,2,3,4],'garments marked')}
 console.log('ok',id+lite,data.vertices,'vertices,',data.triangles,'triangles');}
 // The metal band: instruments are really held and really hit, for both the full and the phone models.
 const B=c.BBUltraBand;
@@ -51,7 +51,8 @@ for(const lite of ['','-lite'])for(const lead of N.LEADS){
     const lb=b.low.position,la=new T.Vector3(1,0,0).applyQuaternion(b.low.quaternion),lh=loc(b.players.bassist,'hand_l').sub(lb);assert(lh.clone().addScaledVector(la,-lh.dot(la)).length()<.24&&loc(b.players.bassist,'hand_r').distanceTo(lb)<.36,'bass is held and plucked');
     for(const d of Object.values(b.players)){const f=d.material.uniforms.face.value;assert([f.x,f.y,f.z,f.w].every(v=>v>-.01&&v<1.4));if(f.y>.9)blinks++}
     if(i>64&&i%8===0)for(const h of 'lr'){const key=B.hits(Math.floor(ph/4),h)[(i/8)%16];if(key==='.')continue;const m={h:'hat',s:'snare',t:'tom1',u:'tom2',f:'floor',c:'crash1',k:'crash2',d:'ride'}[key];assert(drum.tips[h].distanceTo(new T.Vector3(...B.KIT[m]))<.05,'stick lands on '+m+' '+drum.tips[h].distanceTo(new T.Vector3(...B.KIT[m])));strokes++}}
-  assert(blinks>10,'eyes blink');assert(top>.07&&top-low>.25&&low>-.45,'the arm winds round beside the head '+[top,low]);assert(strokes>150&&close<.22,'strokes '+strokes+' mouth distance '+close);assert.strictEqual(acts.size,new Set(sing.plan).size+new Set(gtr.plan).size,'every band action is played');
+  assert(blinks>10,'eyes blink');assert(top>.07&&top-low>.25&&low>-.45,'the arm winds round beside the head '+[top,low]);assert(strokes>150&&close<.22,'strokes '+strokes+' mouth distance '+close);{const n=acts.size;for(const x of [...acts])if(/duet$/.test(x))acts.delete(x);assert.equal(n-acts.size,1,'the guitarist turns to the singer now and then')}assert.strictEqual(acts.size,new Set(sing.plan).size+new Set(gtr.plan).size,'every band action is played');
   for(let i=0;i<300;i++){t+=.02;b.tick(64,0,t,false)}const p0=Object.values(b.players).map(d=>loc(d,'hand_l'));for(let i=0;i<40;i++){t+=.02;b.tick(64,0,t,false)}Object.values(b.players).forEach((d,i)=>assert(loc(d,'hand_l').distanceTo(p0[i])<.02,'band settles when the music stops'));
   console.log('ok band'+lite,lead,strokes,'strokes on target')}
 console.log('PASS ultra stage:',draws,'new draws,',seen.size,'DJ actions');
+for(const d of Object.values(B.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal}).players))assert(d.material.uniforms.level.value>.65&&d.material.uniforms.level.value<.9,'Metal light is held back');

@@ -6,5 +6,8 @@ s=p.read_text();stamp=f'{time.time_ns()}-{os.environ.get("GITHUB_RUN_ID","local"
 s,n=re.subn(r"(const V=PREFIX\+'[^']+?)(?:-build-[^']+)?';",lambda m:m[1]+'-build-'+stamp+"';",s)
 assert n==1;p.write_text(s)
 # The same stamp in the addresses of the graphics files (assetQuery in index.html).
-q=p.with_name('index.html');h,m=re.subn(r"const ASSET_REV='[^']*'",f"const ASSET_REV='{stamp}'",q.read_text(encoding='utf-8'));assert m==1;q.write_text(h,encoding='utf-8')
+q=p.with_name('index.html');h,m=re.subn(r"const ASSET_REV='[^']*'",f"const ASSET_REV='{stamp}'",q.read_text(encoding='utf-8'));assert m==1
+# Tag the initial scripts and styles too. A previous worker may still control this navigation.
+h=re.sub(r'(<(?:script src|link rel="stylesheet" href)="[a-zA-Z0-9_./-]+\.(?:js|css))(?:\?build=[^"]*)?"',lambda m:m[1]+'?build='+stamp+'"',h)
+q.write_text(h,encoding='utf-8')
 print('Cache build:',stamp)

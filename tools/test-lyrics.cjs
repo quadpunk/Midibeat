@@ -25,7 +25,7 @@ assert.deepEqual(L.read(new Uint8Array(0)),{title:'',artist:'',lines:null});
 assert.deepEqual(L.guess('03. Some Band - A Song (Official Video)'),{title:'A Song',artist:'Some Band'});assert.deepEqual(L.guess('x',{title:'T',artist:'A'}),{title:'T',artist:'A'});assert.equal(L.query({title:'a&b',artist:'c d'}),'?track_name=a%26b&artist_name=c%20d');
 const q={title:'A Song',artist:'Some Band'},ans=(o={})=>({trackName:'A Song',artistName:'Some Band',duration:200,syncedLyrics:text,...o});
 assert.deepEqual(L.choose([ans({duration:190}),ans({artistName:'Other'}),ans({syncedLyrics:null}),ans({trackName:'Quite different'}),ans({duration:202}),ans({duration:200.4,trackName:'A Söng (feat. X)'})],q,200)?.lines,want);
-assert.equal(L.choose([ans({duration:190}),ans({artistName:'Other'}),ans({plainLyrics:'x',syncedLyrics:''}),null,3],q,200),null);assert.equal(L.choose({error:1},q,200),null);
+{const c=L.choose([ans({duration:190}),ans({artistName:'Other'}),ans({plainLyrics:'x',syncedLyrics:''}),null,3],q,200);assert(!c.lines&&c.len===190&&c.draft,'another length is only a draft')}assert.equal(L.choose([ans({artistName:'Other'}),ans({plainLyrics:'x',syncedLyrics:''}),null,3],q,200),null);assert.equal(L.choose({error:1},q,200),null);
 // Looked for by the game itself: without an artist both title and length must agree exactly, and names given by machines are not asked about.
 assert(L.choose([ans()],{title:'A Song',artist:''},201,true));assert.equal(L.choose([ans()],{title:'A Song',artist:''},202,true),null);assert.equal(L.choose([ans({trackName:'A Song Again'})],{title:'A Song',artist:''},200,true),null);assert(L.choose([ans()],{title:'A Song',artist:''},202));assert(L.choose([ans({trackName:'A Song Again'})],q,202,true));
 for(const [title,artist,yes] of [['Track 01','',false],['Recording 3','',false],['20240101 1200','',false],['a','',false],['Hello','',true],['99 Luftballons','',true],['1979','A Band',true]])assert.equal(L.known({title,artist}),yes,title);
@@ -38,4 +38,19 @@ const slow=L.plan(lines,{a:10,b:20,rate:.5,loops:2},80);assert.equal(mid(slow,1)
 for(let i=1;i<slow.length;i++)assert(slow[i].from>=slow[i-1].to-1e-9);
 // The singer: up just before the first word, up through short pauses, down in the instrumental part.
 const s=V.plan(L.voices(lines,80));for(const [t,up] of [[8,false],[9.8,true],[13,true],[16,true],[30,false],[59.8,true],[70,false]])assert.equal(V.at(s,t).mic,up,'microphone at '+t);
+{ // Another edition. A text whose lines go on after the end of the song is not for this file, whatever length it claims; it becomes a draft.
+  const V=require(require('node:path').join(__dirname,'../app/src/main/assets/www/vocals.js')),lines=[];let seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let t=20;t<270;){lines.push([+t.toFixed(2),'La la la la la la '+lines.length]);t+=3+rnd()*2.5;if(lines.length%8===0){lines.push([+t.toFixed(2),'']);t+=6+rnd()*14}}
+  const lrc=lines.map(([t,s])=>`[${String(Math.floor(t/60)).padStart(2,'0')}:${(t%60).toFixed(2).padStart(5,'0')}]${s}`).join('\n'),q={title:'A Song',artist:'Band'},a=(duration,o={})=>({trackName:'A Song',artistName:'Band',duration,syncedLyrics:lrc,...o});
+  assert(L.choose([a(284)],q,284).lines);const c=L.choose([a(239),a(284),a(300)],q,239,true);assert(!c.lines&&c.draft.length===lines.length&&c.len===284);assert.equal(L.choose([a(284,{artistName:'Other'})],q,239),null);assert.equal(L.choose([a(284)],{title:'A Song',artist:''},239),null);
+  const sung=L.phrases(lines,284).map(([x,y])=>[x+.1*rnd(),y-.2]),cut=(l,a,b)=>l.flatMap(([x,y,...r])=>y<=a?[[x,y,...r]]:x>=b?[[x-b+a,y-b+a,...r]]:x<a&&y>b?[[x,y-b+a,...r]]:x<a?[[x,a,...r]]:y>b?[[a,y-b+a,...r]]:[]).filter(x=>x[1]-x[0]>.4);
+  // Already right: hands off, also when every tenth phrase is missed. Nobody heard: the same.
+  assert.equal(L.fit(lines,sung,284),null);assert.equal(L.fit(lines,sung.filter((x,i)=>i%10),284),null);assert.equal(L.fit(lines,[],284),null);
+  const near=(got,want,part)=>{const n=want.filter(w=>got.some(g=>g[1]===w[1]&&Math.abs(g[0]-w[0])<.6)).length;assert(n>=want.length*part,n+' of '+want.length)};
+  // Everything six seconds late.
+  near(L.fit(lines,sung.map(([x,y])=>[x+6,y+6]),290).filter(x=>x[1]),lines.filter(x=>x[1]).map(([t,s])=>[t+6,s]),.95);
+  // 45 seconds taken out: the lines before stay, those inside go, those after move.
+  const A=lines[22][0]-.4,C=A+45,out=L.fit(c.draft,cut(sung,A,C),239,{draft:true,len:284}),want=lines.filter(x=>x[1]&&(x[0]<A||x[0]>C)).map(([t,s])=>[t>C?t-45:t,s]);near(out.filter(x=>x[1]),want,.93);assert(out.filter(x=>x[1]).length<=want.length+2&&out.every(x=>x[0]<239));
+  // A voice that has nothing to do with the text is not good enough for a draft.
+  assert.equal(L.fit(c.draft,[[3,5],[100,103],[180,181]],239,{draft:true,len:284}),null);assert.deepEqual(V.segments({mix:[],voice:[],step:.1}),[])}
 console.log('PASS: LRC, tags in MP3, FLAC, Ogg and MP4, damaged files, matching, lines and singer');

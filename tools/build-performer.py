@@ -308,6 +308,7 @@ def performer(id,mix,colors,style,lite=False,crowd=False):
     m_=G.shape[1];cen=np.repeat(G.reshape(-1,3),4,0);nn=normals(locks.P,locks.Q)
     if ((locks.P-cen)*nn).sum()<0:locks.Q=locks.Q[:,[0,3,2,1]]
     parts.append(locks)
+    if style.get('bandana'):parts.extend(bandana(parts,eyeL,colors))
     # jacket: clothing shell with real thickness, creases at the elbow and waist, ribbed hem and cuffs
     waist=J['pelvis'][1]+.25;shell=quads('helper-tights')
     def garment(keep,off,col,mat,folds,seed,rounds=1,line=None):
@@ -320,7 +321,8 @@ def performer(id,mix,colors,style,lite=False,crowd=False):
         d=np.linalg.norm(np.stack([np.abs(p[:,0])-el[0],p[:,1]-el[1]],1),axis=1);elbow=np.exp(-(d/.75)**2);a=np.abs(p[:,0]);along=(a*.72-p[:,1]*.70)
         w=np.exp(-((p[:,1]-waist-.55)/.55)**2)*(a<sh[0]);return elbow*.045*np.sin(along*15+noise(p,1.4,s)*2.5)+w*.040*np.sin(p[:,1]*13+noise(p,1.1,s+1)*3)+.020*noise(p,2.6,s+2)
     opening=lambda c:(vneck>0)&(c[:,2]>neck[2]-.25)&(np.abs(c[:,0])<np.clip((c[:,1]-(neck[1]-vneck))*.62,0,.95))
-    jacket=garment((lambda c:(tank(c)>-.55)&(c[:,1]<neck[1]+.3)) if tank else lambda c:(c[:,1]>waist+crop)&(np.abs(c[:,0])<sx)&(c[:,1]<neck[1]+(-.12 if short else 9))&~opening(c),jacketOff,colors['jacket'],'cloth',jacketFold,1,1 if lite or style.get('ink') else 2,tank)
+    if style.get('extra'):tank=lambda p:np.minimum(np.minimum(p[:,1]-waist+.10,sx-.02-np.abs(p[:,0])),np.where(np.abs(p[:,0])<1.6,neck[1]+.02-.30*np.clip((p[:,2]-neck[2])/.8,0,1)-p[:,1],9))
+    jacket=garment((lambda c:(tank(c)>-.55)&(c[:,1]<neck[1]+.3)&(c[:,1]>waist-.6)) if tank else lambda c:(c[:,1]>waist+crop)&(np.abs(c[:,0])<sx)&(c[:,1]<neck[1]+(-.12 if short else 9))&~opening(c),jacketOff,colors['jacket'],'cloth',jacketFold,1,1 if lite or style.get('ink') else 2,tank)
     a=np.abs(jacket.P[:,0]);y=jacket.P[:,1];z=jacket.P[:,2]
     cuff=a>(sx-.16 if short else abs(wrist[0])-.34);hem=(y<waist+crop+.30)&(a<sh[0]+.3)
     n=normals(jacket.P,jacket.Q);rib=np.sin(np.where(cuff,np.arctan2(y-wrist[1],z-wrist[2])*18,np.arctan2(jacket.P[:,0],z)*70))
@@ -343,6 +345,7 @@ def performer(id,mix,colors,style,lite=False,crowd=False):
     cx=neck+np.array([0,-.22,.02]);prof=[(.80,-.22),(.78,.05),(.72,.34),(.70,.46),(.66,.47),(.65,.30),(.66,.0)]
     col=lathe(prof,40,cx,[0,1,-.16],'spine_03',colors['jacket'],'cloth');col.P[:,2]=cx[2]+(col.P[:,2]-cx[2])*.92;t=np.arctan2(col.P[:,0],col.P[:,2]-cx[2]);col.P[:,1]-=.26*np.exp(-(t/.42)**2)*(col.P[:,1]>cx[1])
     if not short:parts.append(garb(col,1))
+    if style.get('extra'):return extraTop(id,style,P,J,jacket,[p for p in parts if int(round((p.M[0]-int(p.M[0]))*40))==1],garment,jacketOff,jacketFold,colors,neck,waist)
     # trousers and shoes
     ankle=J['foot_l'][1]
     def trouserFold(p,s):k=np.exp(-((p[:,1]-J['calf_l'][1])/.8)**2)+.8*np.exp(-((p[:,1]-ankle-.5)/.6)**2);return k*.04*np.sin(p[:,1]*11+noise(p,1.2,s)*3)+.015*noise(p,2.2,s)
@@ -356,6 +359,25 @@ def performer(id,mix,colors,style,lite=False,crowd=False):
             for i in range(len(T)):V_+=[A0*[1,0,1]+[0,lo,0]+d*T[i]*L+sdv*(ws[i]*x[k])+np.array([0,h0[i]+(h1[i]-h0[i])*(.5+.5*yy[k]),0]) for k in range(n)]
             q=[[i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k] for i in range(len(T)-1) for k in range(n)];q=[[a_,d_,c_,b_] for a_,b_,c_,d_ in q]
             m=rigid('foot_'+sd,V_,q,col,mat);f=np.repeat(smoothstep(.55,.80,T),n);m.W[:,BONES.index('foot_'+sd)]=1-f;m.W[:,BONES.index('ball_'+sd)]=f;return m
+        if style.get('boots'):
+            # Work boots: high round toe, thick lugged sole with a heel, a shaft over the trouser leg, laces in metal eyelets
+            f=np.array([J['calf_'+sd][0]-A0[0],0,J['calf_'+sd][2]-A0[2]])/(J['calf_'+sd][1]-A0[1]);top_=1.25;wb=wd*1.10+np.array([0]+[.03]*10+[0]);hb=np.array([.66,.86,1.06,1.22,1.18,1.02,.84,.74,.70,.62,.50,.36])
+            parts.append(garb(loft(wb,np.full(12,.14),hb,colors['shoe'],'leather',.80),3));parts.append(garb(loft(wb*1.06+.030,np.zeros(12),np.array([.30]*5+[.27,.25,.25,.25,.25,.24,.22]),colors['sole'],'cloth',.45),4))
+            for i in range(9):
+                t_=[-.30,-.16,-.02,.12,.44,.60,.76,.92,1.05][i];w_=float(np.interp(t_,T,wb))*1.06+.048;c_=A0*[1,0,1]+[0,lo+.055,0]+d*t_*L;b_=[c_+sdv*(x*w_)+d*(z*.045*L)+np.array([0,y*.055,0]) for x in (-1,1) for y in (-1,1) for z in (-1,1)]
+                m=rigid('foot_'+sd,b_,[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],np.array(colors['sole'])*.7,'cloth');q_=smoothstep(.55,.80,np.array([t_]*8));m.W[:]=0;m.W[:,BONES.index('foot_'+sd)]=1-q_;m.W[:,BONES.index('ball_'+sd)]=q_;parts.append(garb(m,4))
+            sg_=np.sign(A0[0]);shaft=garment(lambda c:(np.sign(c[:,0])==sg_)&(c[:,1]>ankle-.14)&(c[:,1]<ankle+top_+.12),lambda p:.300+.05*smoothstep(ankle+.7,ankle+top_,p[:,1]),colors['shoe'],'leather',lambda p,s:.028*np.sin(p[:,1]*15+noise(p,1.3,s)*2.4)*np.exp(-((p[:,1]-ankle-.38)/.36)**2),12,1)
+            parts.append(garb(shaft,3));P_=shaft.P
+            def ring_(y):
+                q=P_[np.abs(P_[:,1]-y)<.16];c0=(q.min(0)+q.max(0))/2;c0[1]=y;return c0,(q[:,0].max()-q[:,0].min())/2,(q[:,2].max()-q[:,2].min())/2
+            c0,rx_,rz_=ring_(ankle+top_-.02);col_=lathe([(.93,-.12),(1.05,-.10),(1.10,0),(1.05,.09),(.93,.10)],18 if lite else 32,c0,[0,1,0],'calf_'+sd,np.array(colors['shoe'])*1.35,'leather');col_.P=c0+(col_.P-c0)*[rx_,1,rz_];parts.append(garb(col_,3))
+            for i in range(7):
+                if i<3:t_=.62-.13*i;c_=A0*[1,0,1]+[0,lo+float(np.interp(t_,T,hb))+.012,0]+d*t_*L;w_=.17;bo='foot_'+sd
+                else:y_=ankle+.22+(i-3)*.27;c_,rx_,rz_=ring_(y_);c_=c_+d*(rz_+.012);w_=.17;bo='calf_'+sd
+                for a_,b_ in ((-1,1),(1,-1)):
+                    dy=np.array([0,.06,0]) if i>2 else d*-.05*L;p0,p1=c_+sdv*(a_*w_)-dy,c_+sdv*(b_*w_)+dy;ax_=p1-p0;parts.append(garb(lathe([(.0,0),(.022,0),(.022,np.linalg.norm(ax_)),(.0,np.linalg.norm(ax_))],5 if lite else 6,p0,ax_,bo,(.30,.27,.22),'cloth'),4))
+                for a_ in (-1,1):e_=c_+sdv*(a_*(w_+.02))-d*.02;parts.append(lathe([(.0,.03),(.036,.022),(.040,0)],6 if lite else 10,e_,d+np.array([0,.5 if i<3 else 0,0]),bo,colors['metal'],'metal'))
+            continue
         parts.append(garb(loft(wd,np.full(12,.10),hg,colors['shoe'],'leather',.80),3));parts.append(garb(loft(wd*1.09+.012,np.zeros(12),np.array([.20]*7+[.19,.18,.18,.17,.16]),colors['sole'],'cloth',.55),4))
     def neckband(y0,h,lift,col,mat):
         # a band that follows the neck, with the neck's own bone weights
@@ -405,6 +427,85 @@ def performer(id,mix,colors,style,lite=False,crowd=False):
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/f'ultra-performer-{id}{"-lite" if lite else ""}.js').write_text('/* CC0 1.0. Derived from the MakeHuman base mesh, targets and rig (makehumancommunity.org); clothing, hair and equipment are original MIDI-Beat geometry. Built by tools/build-performer.py */\n(globalThis.BBUltraPerformers||={})['+json.dumps(id)+']='+json.dumps({**meta,'data':base64.b64encode(raw).decode()},separators=(',',':'))+';\n')
     print(id,'lite' if lite else 'full',len(P1),'vertices',len(tris),'triangles',round(len(raw)/1024),'KB raw',round(len(z)/1024),'KB gzip, height',meta['height'])
+def bandana(parts,eye,colors):
+    """A folded scarf tied round the head over the hair, knotted at the back with two loose ends. Hair under it is pressed in to its inside."""
+    col=np.array(colors['bandana'],float);dot=np.array((.66,.62,.54));n=80;t=np.arange(n)*2*math.pi/n;hairy=[p for p in parts if int(p.M[0])==MAT['hair']]
+    face=np.concatenate([p.P for p in parts if int(p.M[0])==MAT['skin']]);face=face[(face[:,1]>eye[1]+.2)&(np.abs(face[:,0])<1.2)];cz=(face[:,2].min()+face[:,2].max())/2
+    level=lambda a:eye[1]+.50-.10*(1-np.cos(a))/2
+    def polar(P_):return np.arctan2(P_[:,0],P_[:,2]-cz),np.hypot(P_[:,0],P_[:,2]-cz)
+    def radius(P_,q):
+        a,r=polar(P_);ok=np.abs(P_[:,1]-level(a))<.16;a,r=a[ok],r[ok];o=np.zeros(n)
+        for i in range(n):
+            m=np.abs((a-t[i]+math.pi)%(2*math.pi)-math.pi)<.09
+            if m.any():o[i]=np.quantile(r[m],q)
+        return o
+    R0=np.maximum(radius(face,1.)+.035,radius(np.concatenate([p.P for p in hairy]),.80)+.02+.07*(1-np.cos(t))/2)
+    for _ in range(10):R0=np.maximum(R0*.35,.5*R0+.25*(np.roll(R0,1)+np.roll(R0,-1)))
+    R0=np.maximum(R0,radius(face,1.)+.02);at=lambda a:np.interp(a%(2*math.pi),np.append(t,2*math.pi),np.append(R0,R0[0]))
+    for p in hairy:
+        a,r=polar(p.P);h=np.abs(p.P[:,1]-level(a));k=smoothstep(.48,.24,h);want=np.minimum(r,at(a)-.03-.05*(1-np.cos(a))/2);f=1+(want/np.maximum(r,1e-6)-1)*k;p.P[:,0]*=f;p.P[:,2]=cz+(p.P[:,2]-cz)*f
+    # Profile from the lower to the upper edge: two soft folds, then back down along the inside.
+    prof=[(-.155,-.03),(-.150,.022),(-.095,.046),(-.045,.030),(.005,.048),(.060,.030),(.110,.044),(.150,.020),(.155,-.03)];V_,C_=[],[]
+    for i,a in enumerate(t):
+        for j,(h,o) in enumerate(prof):
+            r=R0[i]+o+.006*math.sin(a*7+j*1.3);V_.append((math.sin(a)*r,level(a)+h*1.3+.012*math.sin(a*3+.6),cz+math.cos(a)*r));C_.append(dot if (j==2 and i%4==0) or (j==4 and i%4==2) or (j==6 and i%4==0) else col*(.62 if j in(3,5) else 1))
+    m_=len(prof);band=rigid('head',V_,[[i*m_+j,((i+1)%n)*m_+j,((i+1)%n)*m_+(j+1)%m_,i*m_+(j+1)%m_] for i in range(n) for j in range(m_)],col,'cloth');band.C=np.array(C_)
+    out=[band];kn=np.array([0,level(math.pi),cz-at(math.pi)-.07]);H_=np.concatenate([p.P for p in hairy]);H_=H_[np.abs(H_[:,0])<.45];V_,s1,s2=[],8,6
+    for i in range(s2+1):
+        for k in range(s1):b,a=math.pi*i/s2,2*math.pi*k/s1;V_.append(kn+[.10*math.cos(b),.085*math.sin(b)*math.sin(a),.075*math.sin(b)*math.cos(a)])
+    out.append(rigid('head',V_,[[i*s1+k,i*s1+(k+1)%s1,(i+1)*s1+(k+1)%s1,(i+1)*s1+k] for i in range(s2) for k in range(s1)],col*.9,'cloth'))
+    for sg,L in ((-1,.95),(1,.78)):
+        V_=[];K=9
+        for i in range(K):
+            u=i/(K-1);c=kn+[sg*(.05+.26*u),-.04-L*u,0];c[2]=min(kn[2]-.02,H_[np.abs(H_[:,1]-c[1])<.22][:,2].min()-.05);w=.05+.085*min(1,u*2.2);w*=1 if i<K-1 else .15
+            for x,z in((-1,.014),(1,.014),(1,-.014),(-1,-.014)):V_.append(c+[x*w,.02*x*sg*u,z+.03*math.sin(x+u*5)])
+        out.append(rigid('head',V_,[[i*4+k,i*4+(k+1)%4,(i+1)*4+(k+1)%4,(i+1)*4+k] for i in range(K-1) for k in range(4)],col,'cloth'))
+    for m in out: # faces outwards
+        N_=normals(m.P,m.Q);c=np.array([0,0,0.]) if m is band else None
+        if m is band:flip=(N_[4::m_]*np.stack([np.sin(t),0*t,np.cos(t)],1)).sum()<0
+        else:v=np.einsum('ij,ij->i',m.P[m.Q[:,0]]-m.P.mean(0),np.cross(m.P[m.Q[:,1]]-m.P[m.Q[:,0]],m.P[m.Q[:,2]]-m.P[m.Q[:,0]])).sum();flip=v<0
+        if flip:m.Q=m.Q[:,[0,3,2,1]]
+    return out
+def extraTop(id,style,P,J,jacket,tops,garment,off,fold,colors,neck,waist):
+    """A second top for a performer, saved on its own (ultra-wear-<id>.js) and put on by the game instead of the first: the body with its cuffs (garment 1),
+    what makes it a hoodie (5: hood lying on the back and a pocket, 7: the strings) and what makes it a sweater (6: a ribbed round collar)."""
+    parts=list(tops[:3]);JP,JN=jacket.P,softNormals(jacket);dark=np.array(colors['jacket'],float)
+    def near(p):return ((JP[None]-p[:,None])**2).sum(2).argmin(1)
+    def worn(m):m.W=np.stack([jacket.W[near(m.P[i:i+1])[0]] for i in range(len(m.P))]);return m
+    def loop(cen,out,up,ra,rb,seg,dip,col):
+        n=len(cen);V_=[];C_=[]
+        for i in range(n):
+            for k in range(seg):
+                a=2*math.pi*k/seg;q=1-dip[i]*math.exp(-(((a-2.05+math.pi)%(2*math.pi)-math.pi)/.55)**2);V_.append(cen[i]+out[i]*math.cos(a)*ra[i]*q+up[i]*math.sin(a)*rb[i]*q);C_.append(np.array(col)*(1-.62*(1-q)/.42))
+        Q_=[[i*seg+k,i*seg+(k+1)%seg,((i+1)%n)*seg+(k+1)%seg,((i+1)%n)*seg+k] for i in range(n) for k in range(seg)];m=rigid('spine_03',V_,Q_,col,'cloth');m.C=np.array(C_);return m
+    n=56;t=np.arange(n)*2*math.pi/n;b=(1-np.cos(t))/2;out=np.stack([np.sin(t),0*t,np.cos(t)],1);up=np.tile([0,1.,0],(n,1))
+    def lay(g,h,rounds=6):
+        j=near(g);c=g+JN[j]*((h-((g-JP[j])*JN[j]).sum(1)))[:,None]
+        for _ in range(rounds):c=.5*c+.25*(np.roll(c,1,0)+np.roll(c,-1,0))
+        return c
+    ra=.15+.10*b+.16*b**3;rb=.17+.12*b+.36*b**3
+    g=neck+np.stack([np.sin(t)*(.84+.22*b),-.92*(1-b)**2.2-.10-.42*b**3,np.cos(t)*(.86+.18*b)],1)
+    cen=lay(g,ra*.55);hood=loop(cen,out,up,ra,rb,22,.42*smoothstep(.05,.45,b),dark);hood.P+=normals(hood.P,hood.Q)*(.035*np.sin(hood.P[:,0]*9+noise(hood.P,1.6,5)*3)*smoothstep(neck[2],neck[2]-1,hood.P[:,2]))[:,None];parts.append(garb(worn(hood),5))
+    def front(x,y):q=JP[(np.abs(JP[:,0]-x)<.20)&(np.abs(JP[:,1]-y)<.20)];return q[:,2].max()
+    for sg in (-1,1):
+        y0=neck[1]-.98;ys=np.linspace(y0,y0-1.35-.12*(sg>0),12);xs=sg*(.20+.10*np.linspace(0,1,12)**.7);zs=np.array([front(x,y) for x,y in zip(xs,ys)]);zs[0]+=.16;zs[1]+=.06
+        path=np.stack([xs,ys,zs+.055],1);path[1:-1]=.5*path[1:-1]+.25*(path[:-2]+path[2:]);seg=7;V_=[c+np.array([math.cos(a)*.034,0,math.sin(a)*.034]) for c in path for a in np.arange(seg)*2*math.pi/seg]
+        m=rigid('spine_03',V_,[[i*seg+k,(i+1)*seg+k,(i+1)*seg+(k+1)%seg,i*seg+(k+1)%seg] for i in range(11) for k in range(seg)],colors.get('string',(.62,.61,.58)),'cloth');parts.append(garb(worn(m),7))
+        e=path[-1];parts.append(garb(worn(lathe([(.0,.02),(.042,.02),(.040,-.15),(.0,-.16)],8,e,[0,1,0],'spine_03',colors['metal'],'metal')),7))
+    # The pocket: a second layer of the same cloth, cut slanted at both openings
+    pock=lambda p:np.minimum(np.minimum(p[:,1]-waist-.34,waist+1.52-p[:,1]),np.minimum(1.06-np.abs(p[:,0]),1.62-np.abs(p[:,0])*.78-(p[:,1]-waist-.34)*.78+.22))*np.where(p[:,2]>neck[2]-.1,1,-1)
+    m=garment(lambda c:(c[:,1]>waist+.1)&(c[:,1]<waist+1.9)&(np.abs(c[:,0])<1.4)&(c[:,2]>neck[2]-.2),lambda p:off(p)+.075,dark*.93,'cloth',fold,1,1,pock);parts.append(garb(m,5))
+    # Round collar for the sweater
+    gc=neck+np.stack([np.sin(t)*.80,-.50*(1-b)**2.0+.02,np.cos(t)*.80],1);cc=lay(gc,.02);parts.append(garb(worn(loop(cc,out,up,np.full(n,.085),np.full(n,.17),12,np.zeros(n),dark*.92)),6))
+    n0=0;PP,NN,QQ,WW,CC,MM=[],[],[],[],[],[]
+    for m in parts:PP.append(m.P);NN.append(normals(m.P,m.Q));QQ.append(m.Q+n0);WW.append(m.W);CC.append(m.C);MM.append(m.M);n0+=len(m.P)
+    P1,N1,Q1,W1,C1,M1=map(np.concatenate,(PP,NN,QQ,WW,CC,MM));tris=np.concatenate([Q1[:,[0,1,2]],Q1[:,[0,2,3]]]);tris=tris[(tris[:,0]!=tris[:,1])&(tris[:,1]!=tris[:,2])&(tris[:,0]!=tris[:,2])];ao=occlusion(P1,N1);W1=W1[:,:len(BONES)]
+    ix=np.argsort(-W1,1)[:,:4];w=np.take_along_axis(W1,ix,1);w/=np.maximum(w.sum(1,keepdims=True),1e-9);wq=np.round(w*255).astype(int);wq[:,0]+=255-wq.sum(1)
+    body=P[quads('body')].reshape(-1,3)[:,1];floor=body.min()-.12;scale=style['height']/(body.max()-floor);P1=(P1-[0,floor,0])*scale;lo,hi=P1.min(0),P1.max(0)
+    raw=np.round((P1-lo)/(hi-lo)*65535).astype('<u2').tobytes()+np.round(N1*127).astype('i1').tobytes()+np.round(np.clip(C1,0,1)*255).astype('u1').tobytes()+np.round(np.clip(M1,0,6)*40).astype('u1').tobytes()+np.round(ao*255).astype('u1').tobytes()+ix.astype('u1').tobytes()+wq.astype('u1').tobytes()+tris.astype('<u2').tobytes()
+    meta=dict(id=id,vertices=len(P1),triangles=len(tris),min=lo.round(6).tolist(),max=hi.round(6).tolist(),face=dict(count=0,scale=0,names=list(FACE)))
+    OUT.mkdir(parents=True,exist_ok=True);(OUT/f'ultra-wear-{id}.js').write_text('/* CC0 1.0. A second top for the '+id+' DJ: original MIDI-Beat geometry on the MakeHuman base mesh. Built by tools/build-performer.py --only '+id+'-top */\n(globalThis.BBUltraWear||={})['+json.dumps(id)+']='+json.dumps({**meta,'data':base64.b64encode(raw).decode()},separators=(',',':'))+';\n')
+    print(id,'extra top',len(P1),'vertices',len(tris),'triangles',round(len(raw)/1024),'KB raw')
 def occlusion(P,N):
     """Cheap per-vertex ambient occlusion: how much of the surrounding surface sits above the tangent plane."""
     cell=.55;r=1.1;out=np.zeros(len(P));sub=np.random.default_rng(4).choice(len(P),min(len(P),6000),replace=False);S,SN=P[sub],N[sub]
@@ -414,7 +515,7 @@ def occlusion(P,N):
 
 face={'eyes/*-eye-scale-incr':.45,'head/head-oval':.45,'mouth/mouth-angles-up':.35}
 CAST=dict(
- neon=({'macrodetails/caucasian-female-young':.40,'macrodetails/african-female-young':.25,'macrodetails/asian-female-young':.35,'macrodetails/universal-female-young-averagemuscle-averageweight':.35,'macrodetails/universal-female-young-averagemuscle-minweight':.65,'macrodetails/height/female-young-averagemuscle-averageweight-maxheight':.30,**face,'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions':.5,'breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness':.50,'chin/chin-width-decr':.35,'nose/nose-width2-decr':.4,'nose/nose-scale-vert-decr':.2,'cheek/*-cheek-bones-incr':.45,'nose/nose-point-up':.35,'eyes/*-eye-corner2-up':.45,'mouth/mouth-cupidsbow-incr':.4,'mouth/mouth-lowerlip-volume-incr':.4},
+ neon=({'macrodetails/caucasian-female-young':.40,'macrodetails/african-female-young':.25,'macrodetails/asian-female-young':.35,'macrodetails/universal-female-young-averagemuscle-averageweight':.35,'macrodetails/universal-female-young-averagemuscle-minweight':.65,'macrodetails/height/female-young-averagemuscle-averageweight-maxheight':.30,**face,'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions':.5,'breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness':.42,'hip/hip-scale-horiz-incr':.34,'chin/chin-width-decr':.35,'nose/nose-width2-decr':.4,'nose/nose-scale-vert-decr':.2,'cheek/*-cheek-bones-incr':.45,'nose/nose-point-up':.35,'eyes/*-eye-corner2-up':.45,'mouth/mouth-cupidsbow-incr':.4,'mouth/mouth-lowerlip-volume-incr':.4},
   dict(skin=(.66,.49,.40),blush=(.68,.42,.37),lips=(.52,.24,.25),lid=(.34,.22,.22),nail=(.12,.55,.62),hair=(.085,.060,.085),tip=(.10,.42,.52),iris=(.40,.24,.13),jacket=(.075,.075,.085),rib=(.075,.075,.085),trousers=(.115,.125,.155),shoe=(.10,.10,.12),sole=(.62,.63,.66),phones=(.045,.047,.055),metal=(.50,.52,.57),glow=(.15,.85,1.0)),
   dict(height=1.70,hair='bob',sleeve=-.12,neck=1.30,scoop=.80,crop=1.05,part=.22,vol=1.0,
    face=dict(age=0,model=.55,shadow=(.16,.40,.46),shadowA=.40,shadowH=.080,shimmer=.9,smudge=.12,eyeliner=.80,linercol=(.05,.05,.07),wing=.13,wingglow=(.10,.85,.95),marks=[('dots',(.22,.62,.68),1.)],flush=.26,freckles=.10,moles=[(.21,.10,.011)],lipcover=.70,lipgloss=.80,lash=.9,brow=dict(lift=.212,arch=.062,angle=-.008,thick=.040,start=.135,dark=.85)))),
@@ -434,16 +535,16 @@ CAST=dict(
  # the metal band
  singer=({'macrodetails/caucasian-female-young':.7,'macrodetails/asian-female-young':.3,'macrodetails/universal-female-young-averagemuscle-averageweight':.55,'macrodetails/universal-female-young-maxmuscle-averageweight':.20,'macrodetails/universal-female-young-averagemuscle-minweight':.25,'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions':.5,'breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness':.45,'eyes/*-eye-scale-incr':.4,'head/head-oval':.3,'chin/chin-width-decr':.2,'cheek/*-cheek-bones-incr':.65,'cheek/*-cheek-inner-decr':.25,'nose/nose-width2-decr':.45,'nose/nose-point-up':.25,'eyes/*-eye-corner2-up':.35,'mouth/mouth-lowerlip-volume-incr':.55,'mouth/mouth-upperlip-volume-incr':.45,'mouth/mouth-cupidsbow-incr':.5},
   dict(skin=(.70,.565,.505),blush=(.68,.42,.38),lips=(.27,.035,.055),lid=(.12,.09,.10),nail=(.06,.05,.06),hair=(.040,.022,.028),tip=(.40,.035,.032),brow=(.060,.036,.036),iris=(.42,.52,.60),jacket=(.075,.072,.078),rib=(.075,.072,.078),trousers=(.075,.072,.082),shoe=(.06,.06,.065),sole=(.12,.12,.125),phones=(.05,.05,.05),metal=(.5,.5,.52),glow=(1.,.25,.12)),
-  dict(height=1.72,hair='long',sleeve=-.12,neck=1.60,scoop=.84,crop=1.15,part=.12,vol=1.3,phones=False,seed=21,fade=(.10,.42),mix=.8,choker=.40,
+  dict(height=1.72,hair='long',sleeve=-.12,neck=1.60,scoop=.84,crop=1.15,part=.12,vol=1.3,phones=False,seed=21,fade=(.10,.42),mix=.8,
    face=dict(age=.04,model=.75,shadow=(.17,.10,.12),shadowA=.66,shadowH=.098,smudge=.50,shimmer=.35,eyeliner=.95,wing=.13,freckles=.50,moles=[(-.20,.11,.012)],flush=.22,tired=0,lipcover=.95,lipliner=.75,lipgloss=.80,lash=1.3,brow=dict(lift=.195,arch=.072,angle=.040,thick=.046,start=.110,hairs=190)))),
  # the other lead singer: the player chooses which of the two stands in front of the band
  vocalist=({'macrodetails/caucasian-male-young':.60,'macrodetails/asian-male-young':.40,'macrodetails/universal-male-young-averagemuscle-averageweight':.45,'macrodetails/universal-male-young-averagemuscle-minweight':.35,'macrodetails/universal-male-young-maxmuscle-averageweight':.20,'macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions':.6,'eyes/*-eye-scale-incr':.35,'head/head-oval':.25,'cheek/*-cheek-bones-incr':.75,'cheek/*-cheek-inner-decr':.35,'chin/chin-width-incr':.25,'chin/chin-prominent-incr':.25,'nose/nose-width2-decr':.35,'eyebrows/eyebrows-trans-down':.20,'mouth/mouth-lowerlip-volume-incr':.3},
-  dict(skin=(.66,.50,.42),blush=(.66,.42,.36),lips=(.54,.32,.29),lid=(.32,.23,.21),nail=(.06,.05,.06),hair=(.050,.044,.048),tip=(.30,.36,.42),brow=(.10,.075,.065),beard=(.13,.095,.080),beardtip=(.22,.17,.14),iris=(.28,.36,.36),jacket=(.085,.082,.088),rib=(.085,.082,.088),trousers=(.075,.072,.078),shoe=(.06,.06,.065),sole=(.13,.13,.135),phones=(.05,.05,.05),metal=(.5,.5,.52),glow=(1.,.25,.12)),
-  dict(height=1.80,hair='bob',sleeve=.06,neck=.85,part=.16,vol=.95,choppy=.75,fade=(.45,1.0),mix=.7,ink=True,phones=False,seed=83,earrings=((.060,(0,0)),),
-   face=dict(age=.22,model=.80,stern=.15,shadow=(.15,.11,.12),shadowA=.34,shadowH=.060,smudge=.45,eyeliner=.45,flush=.25,moles=[(.24,.02,.010)],beard=.34,full=.0,lipcover=.45,lipliner=.1,lipgloss=.5,browcut=.62,brow=dict(lift=.172,arch=.024,angle=.018,thick=.060,start=.098,hairs=200)))),
+  dict(skin=(.66,.50,.42),blush=(.66,.42,.36),lips=(.54,.32,.29),lid=(.32,.23,.21),nail=(.06,.05,.06),hair=(.050,.044,.048),tip=(.30,.36,.42),brow=(.10,.075,.065),beard=(.13,.095,.080),beardtip=(.22,.17,.14),bandana=(.26,.022,.022),iris=(.28,.36,.36),jacket=(.085,.082,.088),rib=(.085,.082,.088),trousers=(.075,.072,.078),shoe=(.06,.06,.065),sole=(.13,.13,.135),phones=(.05,.05,.05),metal=(.5,.5,.52),glow=(1.,.25,.12)),
+  dict(bandana=True,height=1.80,hair='bob',sleeve=.06,neck=.85,part=.16,vol=.95,choppy=.75,fade=(.45,1.0),mix=.7,ink=True,phones=False,seed=83,earrings=((.060,(0,0)),),
+   face=dict(age=.22,model=.80,stern=.15,shadow=(.15,.11,.12),shadowA=.34,shadowH=.060,smudge=.45,eyeliner=.45,flush=.25,moles=[(.24,.02,.010)],beard=1.,full=.26,lipcover=.45,lipliner=.1,lipgloss=.5,browcut=.62,brow=dict(lift=.172,arch=.024,angle=.018,thick=.060,start=.098,hairs=200)))),
  guitarist=({'macrodetails/caucasian-male-young':.85,'macrodetails/african-male-young':.15,'macrodetails/universal-male-young-averagemuscle-averageweight':.55,'macrodetails/universal-male-young-averagemuscle-minweight':.45,'macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions':.4,'chin/chin-height-incr':.3,'nose/nose-hump-incr':.3,'cheek/*-cheek-bones-incr':.8,'cheek/*-cheek-inner-decr':.45,'nose/nose-width2-incr':.25,'head/head-rectangular':.35,'chin/chin-width-incr':.45,'chin/chin-prominent-incr':.35,'eyebrows/eyebrows-trans-down':.35,'eyes/*-eye-eyefold-down':.3},
   dict(skin=(.63,.46,.37),blush=(.64,.40,.34),lips=(.52,.33,.29),lid=(.38,.26,.22),nail=(.10,.10,.11),hair=(.30,.20,.11),tip=(.76,.58,.34),brow=(.26,.17,.10),beard=(.30,.185,.10),beardtip=(.62,.44,.25),iris=(.34,.52,.66),jacket=(.17,.055,.05),rib=(.17,.055,.05),trousers=(.12,.14,.19),shoe=(.07,.07,.075),sole=(.55,.54,.52),phones=(.05,.05,.05),metal=(.5,.5,.52),glow=(1.,.25,.12)),
-  dict(height=1.84,hair='long',sleeve=.55,neck=.60,part=-.06,vol=1.0,beard=.75,phones=False,seed=33,
+  dict(boots=True,height=1.84,hair='long',sleeve=.55,neck=.60,part=-.06,vol=1.0,beard=.75,phones=False,seed=33,
    face=dict(age=.85,stern=.9,tired=.6,flush=.55,pores=1.4,freckles=.14,beard=1.,full=.55,scars=[([(-.34,1.00),(-.40,.72),(-.385,.42),(-.43,.20)],.015),([(.17,2.05),(.235,1.86),(.225,1.66)],.012),([(-.47,.84),(-.36,.62)],.009)],lipcover=.35,lipliner=.1,lipgloss=.45,brow=dict(lift=.150,arch=.010,angle=.028,thick=.066,start=.085,hairs=200)))),
  bassist=({'macrodetails/asian-female-young':.65,'macrodetails/caucasian-female-young':.35,'macrodetails/universal-female-young-averagemuscle-averageweight':.75,'macrodetails/universal-female-young-averagemuscle-minweight':.25,'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions':.5,'head/head-round':.25,'chin/chin-height-decr':.2,'cheek/*-cheek-bones-incr':.5,'cheek/*-cheek-volume-incr':.2,'nose/nose-scale-vert-decr':.35,'nose/nose-point-width-decr':.3,'eyes/*-eye-epicanthus-in':.35,'eyes/*-eye-corner2-up':.55,'mouth/mouth-lowerlip-volume-incr':.6,'mouth/mouth-upperlip-volume-incr':.35,'chin/chin-triangle':.4},
   dict(skin=(.68,.53,.44),blush=(.68,.43,.37),lips=(.56,.17,.17),lid=(.14,.12,.16),nail=(.08,.08,.10),hair=(.075,.050,.085),tips=((.84,.42,.60),(.84,.42,.60),(.36,.18,.56),(.20,.13,.36),(.16,.36,.58)),brow=(.16,.13,.12),iris=(.34,.22,.13),jacket=(.10,.098,.105),rib=(.10,.098,.105),trousers=(.06,.06,.068),shoe=(.09,.09,.095),sole=(.50,.49,.47),phones=(.05,.05,.05),metal=(.5,.5,.52),glow=(1.,.25,.12)),
@@ -454,5 +555,6 @@ CAST=dict(
   dict(height=1.83,hair='swept',sleeve=.06,neck=.80,vol=.8,beard=.9,ink=True,phones=False,seed=45,
    face=dict(age=.45,stern=.4,beard=1.,full=.80,marks=[('fingers',(.50,.46,.38),.88)],lipcover=.35,lipliner=.2,lipgloss=.52,pores=1.2,flush=.3,brow=dict(lift=.170,arch=.020,angle=.020,thick=.072,start=.090,hairs=200)))))
 for id,(mix,colors,style) in (CAST.items() if __name__=='__main__' else ()):
+    if id in ('neon','ibiza') and A.only in (None,id+'-top'):performer(id,mix,colors,{**style,'extra':True,'sleeve':1,'neck':0,'crop':0,'scoop':None,'print':None},True)
     if A.only and id!=A.only:continue
     for lite in (False,True):performer(id,mix,colors,style,lite)

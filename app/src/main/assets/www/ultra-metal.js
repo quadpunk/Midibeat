@@ -25,7 +25,11 @@ function iron(at){const s=root.BBUltraNeon.shared;return new THREE.ShaderMateria
     vec2 q=(abs(vO.y)>.6?vL.xz*vS.xz:abs(vO.x)>.6?vL.zy*vS.zy:vL.xy*vS.xy)/u;vec3 a=vC;float gloss=.25;
     if(vK.x>4.5&&vK.x<5.5){float row=floor(q.y/.34);vec2 b=vec2(q.x/.95+.5*mod(row,2.),q.y/.34),id=vec2(floor(b.x),row),e=abs(fract(b)-.5);float fw=fwidth(b.y),j=1.-smoothstep(.40,.46,max(e.x+.06,e.y))*(1.-smoothstep(.5,1.3,fw));
       a=mix(vec3(.20,.18,.165),mix(vec3(.30,.115,.075),vec3(.40,.19,.12),h1(id+vP.z*0.)),j);a*=.70+.45*ns(q*.8);a=mix(a,vec3(.045),smoothstep(.55,.95,ns(q*vec2(.35,.12)+7.))*.7);gloss=.05;}
-    else if(vK.x>1.5&&vK.x<2.5){vec2 w=q*9.;float fw=max(fwidth(w.x),fwidth(w.y)),weave=mix(.75+.25*sin(w.x*6.28)*sin(w.y*6.28),.8,smoothstep(.3,1.,fw));vec2 b=fract(vL.xy+.5)*2.,o=(fract(b)-.5);float r=length(o);a=vC*weave;a*=1.-.50*smoothstep(.43,.40,r);a+=vec3(.05,.052,.058)*smoothstep(.030,.012,abs(r-.415));a+=vec3(.07)*smoothstep(.12,.05,r);gloss=.03;}
+    else if(vK.x>1.5&&vK.x<2.5){vec2 w=q*9.;float fw=max(fwidth(w.x),fwidth(w.y)),weave=mix(.75+.25*sin(w.x*6.28)*sin(w.y*6.28),.8,smoothstep(.3,1.,fw));// Cones two abreast and as many high as stay round. On the beat they push outward under the cloth, as the speakers in Simplified do
+      // (speakerPressure in index.html), and a ring of pressure runs out from the middle. uBeat rests at .15 while nothing plays.
+      float up=max(2.,floor(2.*vS.y/vS.x+.5)),bp=fract(uPhase),on=step(.16,uBeat)*step(bp,.52)*(.35+.65*uEnergy),push=(.5+.5*cos(3.14159*bp/.52))*on;
+      vec2 o=fract((vL.xy+.5)*vec2(2.,up))-.5;float r0=length(o),bulge=pow(max(0.,1.-r0*r0*5.5),1.6);o*=1.-.24*push*bulge;float r=length(o),ring=.10+.75*bp;a=vC*weave;a*=1.-.50*smoothstep(.43,.40,r);
+      a+=vec3(.05,.052,.058)*smoothstep(.030,.012,abs(r-.415));a+=vec3(.07)*smoothstep(.12,.05,r);a*=1.+push*(1.5*bulge+.9*max(0.,o.y*2.6)*step(r,.415));a+=vec3(.16,.125,.10)*on*(1.-bp/.52)*smoothstep(.07,.0,abs(r0-ring))*step(r0,.5);gloss=.03;}
     else if(vK.x>5.5){float st=fract((q.x+q.y)*.55);a=mix(vec3(.62,.41,.05),vec3(.03),smoothstep(.48,.52,st));a*=.6+.5*ns(q*2.);}
     else{float rust=smoothstep(.45,.80,ns(q*vec2(.7,.5)+vP.z*.1)*.6+ns(q*3.1)*.4);a=mix(a,vec3(.23,.095,.04),rust*(vK.x>.5?.35:.62));gloss=mix(.45,.08,rust);
       // Rivets along the edges of larger plates
@@ -92,8 +96,14 @@ function blinders(list,size){const g=new THREE.InstancedBufferGeometry(),b=new T
   m.name='ultra-blinder';m.frustumCulled=false;m.renderOrder=3;return {mesh:m,level}}
 /* How bright are they? On a drop, and on the first beat of every fourth bar in strong music: never more than one swell in four beats, and none for players who asked for less motion. */
 function blinderLevel(ph,e,s){if(s?.since<2.4&&e>.2)return Math.min(1,s.since*6)*Math.exp(-Math.max(0,s.since-.35)*1.5);if(s?.quiet||s?.build>0||s?.next<6||e<.6)return 0;const b=((ph%16)+16)%16;return b>3.5?0:Math.min(1,b*7)*Math.exp(-Math.max(0,b-.2)*1.6)*.62*Math.min(1,(e-.6)/.2)}
+/* The rear wall in the game, and how far back the brick itself is: the stage reaches it. */
+const REAR=-57.6,wallZ=menu=>menu?-11.0:REAR-.75;
+/* One loudspeaker cabinet, worn corners and all; width and height are free. x,y: middle of its front, z: its front. */
+function cabinet(k,x,y,z,w,h,d,u){const bare=0x54575c;k.box([x,y,z-d/2],[w,h,d],0x141416,1);k.box([x,y,z+.01*u],[w-.28*u,h-.28*u,.05*u],0x3d3b39,2);for(const a of [-1,1])for(const e of [-1,1])k.box([x+a*(w/2-.07*u),y+e*(h/2-.07*u),z-.08*u],[.20*u,.20*u,.22*u],bare,1);k.box([x,y+h/2-.09*u,z+.03*u],[w-.24*u,.045*u,.03*u],0xb9a67c,1)}
+/* The hall's own light and surfaces for things that stand on the stage. */
+const surface=menu=>{const u=menu?.52:1,dz=menu?-6.1:-49;return iron({uA:{value:new THREE.Vector4(dz,dz-.85,(menu?4.7:6.25)-.1,u)},uWall:{value:menu?11.5:19}})};
 function build(E,menu){
-  const N=root.BBUltraNeon,parts=[],g=new THREE.Group(),u=menu?.52:1,dz=menu?-6.1:-49,hall=0,floor=menu?0:E.groundAt?.(-49)??-1.27,back=menu?-10.6:-53.0,walls=[];g.name='ultra-foundry';E.g.traverse(o=>{if(o.name==='neon-sidewall')walls.push(o)});
+  const N=root.BBUltraNeon,parts=[],g=new THREE.Group(),u=menu?.52:1,dz=menu?-6.1:-49,hall=0,floor=menu?0:E.groundAt?.(-49)??-1.27,back=menu?-10.6:REAR,walls=[];g.name='ultra-foundry';E.g.traverse(o=>{if(o.name==='neon-sidewall')walls.push(o)});
   const plaqueY=menu?4.7:6.25,at={uA:{value:new THREE.Vector4(dz,dz-.85,plaqueY-.1,u)},uWall:{value:menu?11.5:19}},mat=iron(at),theme={led:[0xff5a24,0xffffff,0xffa040,0xffb060],paint:c=>c},steel=0x2b2d31,bare=0x54575c,dark=0x17181b;
   const top=(menu?8.6:13.2),n=menu?5:7,add=(p,o)=>{p.add(o);parts.push(o);return o};
   for(const w of walls){const s=Math.sign(w.position.x)||1,side=new THREE.Group(),k=N.kit(side,theme),x=v=>-s*(.5+v*u);side.name='ultra-foundry-side';
@@ -131,7 +141,7 @@ function build(E,menu){
     k.box([s*12.4*u,floor+.45*u,dz+5.2*u],[.8*u,.9*u,.8*u],dark,0);k.cyl([s*12.4*u,floor+1.0*u,dz+5.2*u],.16*u,.35*u,bare,1);k.box([s*12.4*u,floor+.12*u,dz+5.2*u],[1.5*u,.24*u,1.5*u],0xffffff,6)}
   // Amplifier wall: two stacks of head and two cabinets a side, with worn corners and a lit panel; no maker's name.
   for(const s of [-1,1])for(let c=0;c<2;c++){const X=s*(7.5+c*3.15)*u,Z=back+(2.0-.25*c)*u,b0=floor+1.5*u;k.box([X,floor+.75*u,Z],[3.05*u,1.5*u,1.7*u],0x26282c,0);
-    for(let r=0;r<2;r++){const y=b0+(1.47+r*2.98)*u;k.box([X,y,Z],[2.90*u,2.90*u,1.35*u],0x141416,1);k.box([X,y,Z+.69*u],[2.62*u,2.62*u,.05*u],0x3d3b39,2);for(const a of [-1,1])for(const e of [-1,1])k.box([X+a*1.38*u,y+e*1.38*u,Z+.60*u],[.20*u,.20*u,.22*u],bare,1);k.box([X,y+1.36*u,Z+.71*u],[2.66*u,.045*u,.03*u],0xb9a67c,1)}
+    for(let r=0;r<2;r++){const y=b0+(1.47+r*2.98)*u;cabinet(k,X,y,Z+.68*u,2.90*u,2.90*u,1.35*u,u)}
     const y=b0+6.62*u;k.box([X,y,Z-.05*u],[2.75*u,1.05*u,1.1*u],0x141416,1);k.box([X,y+.16*u,Z+.51*u],[2.45*u,.46*u,.04*u],0x2f2d2b,2);k.box([X,y-.27*u,Z+.52*u],[2.45*u,.26*u,.05*u],0xb58a3a,1);for(let j=0;j<7;j++)k.cyl([X+(j-3.6)*.30*u,y-.27*u,Z+.57*u],.065*u,.08*u,0x0c0c0d,1,[Math.PI/2,0,0]);k.box([X+1.05*u,y-.27*u,Z+.56*u],[.10*u,.10*u,.04*u],0xff5a24,3)}
   // Lighting bar above the band
   const by=hall+(menu?7.4:12.1),bz=dz+(menu?1.2:4.2);for(const a of [-.32,.32])for(const b of [-.32,.32])k.box([0,by+a*u,bz+b*u],[24*u,.10*u,.10*u],bare,1);for(let j=0;j<24;j++){const a=(-12+j)*u,o=j%2?.32:-.32;for(const b of [-.32,.32])k.beam([a,by-o*u,bz+b*u],[a+u,by+o*u,bz+b*u],.05*u,.05*u,bare,1)}
@@ -159,5 +169,5 @@ function mount(E,{menu=false}={}){
   return {jetLevel,get parts(){return v?.parts||[]},set(on,level){if(level)vol=level.vol;if(on&&!v)v=build(E,menu);if(v)for(const p of v.parts)p.visible=on;if(on&&!hidden){hidden=new Map();mask()}else if(!on&&hidden){for(const [o,m] of hidden)o.layers.mask=m;hidden=null;last=null}},
     tick(ph,e,t,playing=true){if(!hidden)return;const dt=last===null?0:Math.max(0,Math.min(.1,t-last));last=t;v.at.uWall.value=Math.abs(v.walls[0]?.position.x||v.at.uWall.value);v.jet.fire.value=playing?jetLevel(ph,e,root.BBUltraNeon.song):0;v.jet.drop=root.BBUltraNeon.song.since<2.2;v.jet.mesh.visible=!v.lit||v.jet.fire.value>.01;v.lit=true;if(v.blind)v.blind.level.value=playing&&!calm?.matches&&!root.BBUltraNeon.song.soft?blinderLevel(ph,e,root.BBUltraNeon.song):0;v.heads.tick(ph,dt,vol*.95)}};
 }
-return {mount,jetLevel,blinderLevel};
+return {mount,jetLevel,blinderLevel,cabinet,surface,wallZ,REAR};
 });

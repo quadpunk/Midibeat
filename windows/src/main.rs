@@ -98,7 +98,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_initialization_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#bChartEdit,#bChartEdit+.small{display:none!important}';document.head.append(s)})")
         // F11 växlar helskärm.
         .with_initialization_script("addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();window.ipc.postMessage('fs')}},true)")
-        .with_initialization_script("window.BBLan=Object.fromEntries(['host','find','join','joinAddress','accept','drop','stop','send','sendData'].map(k=>[k,(v='')=>window.ipc.postMessage('lan '+k+' '+v)]))")
+        .with_initialization_script("window.BBLan=Object.fromEntries(['host','find','join','joinAddress','accept','drop','stop','send','sendData','open','look','settings'].map(k=>[k,(v='')=>window.ipc.postMessage('lan '+k+' '+v)]))")
         .with_ipc_handler({
             let proxy = events.create_proxy();
             move |r| {

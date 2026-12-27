@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.1.99-Ultra-M46-Readable-Menus
+# MIDI-Beat-v1.1.99-Ultra-M64-Better-Vocals
 
-Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
+Complete project, commit `78117af`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (201)
+## Added (237)
 
 - `FEATURE_ROADMAP.md`
 - `GRAPHICS_ARCHITECTURE.md`
@@ -49,12 +49,19 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/graphics/ultra-performer-singer.js`
 - `app/src/main/assets/www/graphics/ultra-performer-vocalist-lite.js`
 - `app/src/main/assets/www/graphics/ultra-performer-vocalist.js`
+- `app/src/main/assets/www/graphics/ultra-wear-ibiza.js`
+- `app/src/main/assets/www/graphics/ultra-wear-neon.js`
 - `app/src/main/assets/www/input-clock.js`
 - `app/src/main/assets/www/lan.js`
 - `app/src/main/assets/www/lyrics.js`
 - `app/src/main/assets/www/midi/guides.json`
 - `app/src/main/assets/www/midi/pad-show.js`
 - `app/src/main/assets/www/music/metal-menu.mp3`
+- `app/src/main/assets/www/parts.js`
+- `app/src/main/assets/www/parts/LICENSE-PARTS.txt`
+- `app/src/main/assets/www/parts/bass.bin`
+- `app/src/main/assets/www/parts/sing.bin`
+- `app/src/main/assets/www/parts/worker.js`
 - `app/src/main/assets/www/perf-log.js`
 - `app/src/main/assets/www/timeline.js`
 - `app/src/main/assets/www/ultra-band.js`
@@ -112,6 +119,18 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `docs/ultra/m16-camera-above.jpg`
 - `docs/ultra/m16-menus.jpg`
 - `docs/ultra/m17-fireworks.jpg`
+- `docs/ultra/m51-band.png`
+- `docs/ultra/m51-face.png`
+- `docs/ultra/m52-skin.png`
+- `docs/ultra/m52-stance.png`
+- `docs/ultra/m54-guitarist.png`
+- `docs/ultra/m54-jeans.png`
+- `docs/ultra/m54-singer.png`
+- `docs/ultra/m54-wrists.png`
+- `docs/ultra/m55-knees.png`
+- `docs/ultra/m55-singer-tops.png`
+- `docs/ultra/m56-eye-to-eye.png`
+- `docs/ultra/m56-skin.png`
 - `docs/ultra/menu-ibiza-main.jpg`
 - `docs/ultra/menu-ibiza-song.jpg`
 - `docs/ultra/menu-ibiza-start.jpg`
@@ -146,16 +165,24 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `tools/lan-test/rust/Cargo.toml`
 - `tools/lan-test/rust/src/main.rs`
 - `tools/package-milestone.py`
+- `tools/parts/export.py`
+- `tools/parts/kernel.c`
 - `tools/preview-band.cjs`
 - `tools/preview-crowd.cjs`
 - `tools/preview-face.cjs`
 - `tools/preview-performer.cjs`
+- `tools/preview-skin.cjs`
 - `tools/preview-stage.cjs`
 - `tools/profile-ultra.cjs`
 - `tools/read-perf-log.py`
 - `tools/run-tests.cjs`
 - `tools/swap-face-pictures.py`
+- `tools/test-artist-focus.cjs`
+- `tools/test-artist-skin.cjs`
+- `tools/test-artist-stance.cjs`
+- `tools/test-artist-wardrobe.cjs`
 - `tools/test-camera-fade-browser.cjs`
+- `tools/test-cold-boot.cjs`
 - `tools/test-concert-browser.cjs`
 - `tools/test-concert.cjs`
 - `tools/test-dj-face.cjs`
@@ -170,15 +197,21 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `tools/test-menu-beat.cjs`
 - `tools/test-menu-music-browser.cjs`
 - `tools/test-menu-small-browser.cjs`
+- `tools/test-menu-touch-browser.cjs`
 - `tools/test-midi-guide-browser.cjs`
 - `tools/test-neon-room-browser.cjs`
 - `tools/test-pad-show-browser.cjs`
 - `tools/test-pad-show.cjs`
+- `tools/test-parts-browser.cjs`
+- `tools/test-parts-hold-browser.cjs`
+- `tools/test-parts-hold-midi-browser.cjs`
+- `tools/test-parts.cjs`
 - `tools/test-party-browser.cjs`
 - `tools/test-percussion-browser.cjs`
 - `tools/test-perf-log-browser.cjs`
 - `tools/test-perf-log.cjs`
 - `tools/test-play-rules-browser.cjs`
+- `tools/test-reduced-motion-browser.cjs`
 - `tools/test-results-browser.cjs`
 - `tools/test-studio-browser.cjs`
 - `tools/test-timeline.cjs`
@@ -192,6 +225,7 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `tools/test-ultra-kids-browser.cjs`
 - `tools/test-ultra-kids.cjs`
 - `tools/test-ultra-lane.cjs`
+- `tools/test-ultra-living.cjs`
 - `tools/test-ultra-metal.cjs`
 - `tools/test-ultra-moments.cjs`
 - `tools/test-ultra-motion.cjs`
@@ -199,9 +233,11 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `tools/test-ultra-performers.cjs`
 - `tools/test-ultra-recovery-browser.cjs`
 - `tools/test-ultra-stage.cjs`
+- `tools/test-ultra-transitions.cjs`
 - `tools/test-ultra-venues.cjs`
 - `tools/test-ultra.cjs`
 - `tools/test-update-browser.cjs`
+- `tools/test-update-old-browser.cjs`
 - `tools/test-venue-halves.cjs`
 - `tools/test-versus-browser.cjs`
 - `tools/test-vocals.cjs`
@@ -212,7 +248,7 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (87)
+## Modified (89)
 
 - `.gitignore`
 - `CHANGELOG.md`
@@ -220,6 +256,7 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `THIRD_PARTY_LICENSES.md`
 - `app/src/main/AndroidManifest.xml`
 - `app/src/main/assets/www/THIRD_PARTY_LICENSES.md`
+- `app/src/main/assets/www/crowd-audio.js`
 - `app/src/main/assets/www/editor.html`
 - `app/src/main/assets/www/help.js`
 - `app/src/main/assets/www/icons/apple-touch-icon.png`
@@ -288,6 +325,7 @@ Complete project, commit `6e2b2f5`. Compared with Beta commit `0aad11a`.
 - `tools/check_public.py`
 - `tools/set-version.py`
 - `tools/sync-studio.py`
+- `tools/test-crowd-audio.cjs`
 - `tools/test-crowd-visible-3d.cjs`
 - `tools/test-graphics-integrated.cjs`
 - `tools/test-help-search.cjs`

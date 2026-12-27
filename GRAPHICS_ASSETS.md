@@ -6,6 +6,7 @@ Only sources with verified redistribution and modification rights are used. Exis
 |---|---|---|---|---|---|
 | `graphics/ultra-performer-{neon,ibiza,percussion,metal,singer,vocalist,guitarist,bassist,drummer}.js` and `-lite.js`: body, targets, expression units, teeth, rig, weights, colour masks | MakeHuman Community, github.com/makehumancommunity/mpfb2, `src/mpfb/data` | CC0 1.0 (LICENSE.md section C; no attribution required, given anyway) | Shape mix, clothing shells, hair, headphones, colours, occlusion and packing by `tools/build-performer.py` | 2.6 to 2.8 MB each, about 1.2 MB compressed; phone versions 0.9 MB, about 0.4 MB compressed | Ultra |
 | `graphics/ultra-crowd-{neon,ibiza,metal}.js`: crowd bodies, built by `tools/build-crowd.py`; clothes, hair and poses are original | MakeHuman Community, github.com/makehumancommunity/mpfb2, `src/mpfb/data` | CC0 1.0 (LICENSE.md section C; no attribution required, given anyway) | Shape mix, clothing shells, hair, headphones, colours, occlusion and packing by `tools/build-performer.py` | 2.6 to 2.8 MB each, about 1.2 MB compressed; phone versions 0.9 MB, about 0.4 MB compressed | Ultra |
+| `graphics/ultra-wear-{neon,ibiza}.js`: second tops of the DJs (hoodie, sweater), built by `tools/build-performer.py --only <id>-top`; the clothes are original geometry on the MakeHuman base mesh | MakeHuman Community, github.com/makehumancommunity/mpfb2, `src/mpfb/data` | CC0 1.0 (LICENSE.md section C) | Shape mix and skin weights reused; body, cuffs, hood, pocket, strings and collar are our own | 0.36 MB each | Ultra |
 | Dark glasses of the singers (`glasses` in `ultra-performer.js`) | Original shape, built by code; no brand or mark | Project license | None | No file |
 | Prints on the band shirts (`printSheet` in `ultra-performer.js`) | Original, drawn by code while the game runs; no band logos, no lettering, no runes | Project license | None | No file |
 | Face pictures inside `ultra-performer-*.js` (skin, make-up, freckles, stubble, scars, relief) | Original, painted by rules in `tools/face_paint.py`; no photographs | Project license | None | 0.03 to 0.2 MB each | Ultra |
@@ -24,7 +25,7 @@ Only sources with verified redistribution and modification rights are used. Exis
 MPFB program code is GPLv3. Only its CC0 data files are read; no code is copied or run.
 Sources checked but not used: `@pmndrs/assets` (package says CC0; individual files not verified).
 New assets and models must allow free, open-source publication, commercial use included: MIT, Apache, BSD, CC0, CC BY, OFL (owner's decision, 2026-12-25).
-Not under such terms, already in the game: ADTOF (CC BY-NC-SA, optional, may stay while the game is entirely free) and the menu soundtrack (own notice).
+Not under such terms, already in the game: ADTOF (CC BY-NC-SA, optional, may stay while the game is entirely free), the trained weights for vocals and bass (CC BY-NC-SA, `parts/LICENSE-PARTS.txt`, same condition) and the menu soundtrack (own notice).
 If a future asset does not allow changes, make an original one instead (owner's decision).
 
 ## Logo

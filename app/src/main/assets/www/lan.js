@@ -31,19 +31,32 @@ function create(host,net=root.BBLan){
   if(!net)return null;
   const $=id=>document.getElementById(id),tr=(a,b)=>host.lang()==='en'?b:a,now=()=>performance.now();
   /* phase: '' off · invite · ask · find · join · song · lobby · load · play · done */
-  let phase='',isHost=false,peer='',song=null,ours=null,me=null,them=null,clk=null,linked=false,rx=null,tx=null,note='',rooms=[],addr='',quietNet=false,timer=0,busy=0,remote=false,goTimer=0;
+  let phase='',isHost=false,peer='',song=null,ours=null,me=null,them=null,clk=null,linked=false,rx=null,tx=null,note='',rooms=[],addr='',quietNet=false,near=[],idle=false,went=false,asked='',lurking=0,timer=0,busy=0,remote=false,goTimer=0;
   const send=(k,o={})=>{if(linked)net.send(JSON.stringify({k,...o}))},on=()=>!!phase,playing=()=>phase==='load'||phase==='play';
   const seat=()=>({diff:host.diff(),ready:false,built:false,score:0,done:null});
   function set(p,msg=''){phase=p;note=msg;render()}
   function make(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!==null&&k!==undefined));return e}
   const button=(label,click,cls='')=>make('button',{type:'button',className:cls,textContent:label,onclick:click});
 
+  /* Without a router: one device shares its own network. The list of steps, and the way to the right page of the system's settings. */
+  const fold=(id,title,open,...kids)=>make('details',{id,open:$(id)?.open||open},make('summary',{textContent:title}),...kids);
+  const away=()=>fold('lanAway',tr('Spela utan wifi','Play without Wi-Fi'),false,make('ol',{className:'small lanSteps'},
+      make('li',{textContent:tr('Den ena slår på mobil hotspot (internetdelning) i sin enhet.','One of you turns on the mobile hotspot of the device.')}),make('li',{textContent:tr('Den andra ansluter till det nätet under wifi.','The other joins that network under Wi-Fi.')}),make('li',{textContent:tr('Kom tillbaka hit. Enheterna letar då efter varandra igen. Ingen mobildata används för spelet.','Come back here. The devices then look for each other again. The game uses no mobile data.')})),
+    net.settings?make('div',{className:'row'},button(tr('Slå på hotspot','Turn on hotspot'),()=>{went=true;net.settings('hotspot')},'alt'),button(tr('Välj wifi','Choose Wi-Fi'),()=>{went=true;net.settings('wifi')},'alt')):null);
+  const seen=()=>{if(!net.open||!host.setSeen)return null;const b=button(tr('Syns för spelare i närheten: ','Visible to players nearby: ')+(host.seen()?tr('På','On'):tr('Av','Off')),()=>{host.setSeen(!host.seen());render()},'alt');b.id='lanSeen';b.setAttribute('aria-pressed',String(!!host.seen()));
+    return make('div',{className:'lanSeenBox'},b,make('p',{className:'small',textContent:tr('På: andra med MIDI-Beat på samma nät ser ditt spelnamn medan du är i menyerna och kan bjuda in dig. Du svarar alltid ja eller nej.','On: others with MIDI-Beat on the same network see your player name while you are in the menus, and can invite you. You always answer yes or no.')}))};
+
   function render(){
     if(!phase||playing()||phase==='done')return hud();
     const box=$('lanBody'),keep=document.activeElement?.id;$('lanT').textContent=phase==='find'||(!isHost&&phase==='join')?tr('Anslut till spelare','Join a player'):tr('Versus på två enheter','Versus on two devices');
     const list=[],p=(t,c='')=>list.push(make('p',{className:c,textContent:t}));if(note)list.push(make('p',{className:'lanNote',textContent:note}));
-    if(phase==='invite'){p(tr('Väntar på en spelare på samma wifi…','Waiting for a player on the same Wi-Fi…'),'lanBig');p(tr('På den andra enheten: huvudmenyn → Anslut till spelare.','On the other device: main menu → Join a player.'));
-      if(addr)list.push(make('p',{className:'small'},tr('Hittar den inte hit? Skriv adressen ','Not found? Type the address '),make('b',{textContent:addr,translate:false})))}
+    if(phase==='invite'){p(tr('Väntar på en spelare på samma wifi…','Waiting for a player on the same Wi-Fi…'),'lanBig');
+      if(near.length){p(tr('Spelare i närheten. Tryck för att bjuda in:','Players nearby. Press to invite:'));list.push(make('div',{className:'lanRooms'},...near.map(r=>button(r,()=>call(r)))))}
+      p(tr('På den andra enheten: huvudmenyn → Anslut till spelare.','On the other device: main menu → Join a player.'));
+      if(addr)list.push(make('p',{className:'small'},tr('Hittar den inte hit? Skriv adressen ','Not found? Type the address '),make('b',{textContent:addr,translate:false})));list.push(away())}
+    else if(phase==='call')p(tr('Väntar på svar från {0}…','Waiting for {0} to answer…').replace('{0}',peer),'lanBig');
+    else if(phase==='called'){p(tr('{0} vill spela mot dig','{0} wants to play against you').replace('{0}',peer),'lanBig');if(asked)p(asked);
+      list.push(make('div',{className:'row'},button(tr('Spela','Play'),answer),button(tr('Nej','No'),decline,'alt')))}
     else if(phase==='ask'){p(tr('{0} vill spela mot dig','{0} wants to play against you').replace('{0}',peer),'lanBig');
       if(!song.demo)p(tr('Saknar den andra enheten låten får den en tillfällig kopia, som försvinner när ni är klara.','If the other device does not have the song it gets a temporary copy, gone when you are done.'),'small');
       list.push(make('div',{className:'row'},button(tr('Släpp in','Let in'),yes),button(tr('Nej','No'),no,'alt')))}
@@ -51,7 +64,7 @@ function create(host,net=root.BBLan){
       list.push(make('div',{className:'lanRooms'},...rooms.map(r=>button(r,()=>join(r)))));
       if(!rooms.length)p(tr('Den andra spelaren öppnar en låt, väljer Versus och sedan Två enheter.','The other player opens a song, picks Versus and then Two devices.'));
       const input=make('input',{id:'lanAddr',type:'text',inputMode:'decimal',maxLength:21,placeholder:'192.168.1.5:41234',autocomplete:'off',value:$('lanAddr')?.value||''});input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')joinAddress(input.value)};
-      const more=make('details',{open:!!$('lanAddr')?.closest('details')?.open||quietNet},make('summary',{textContent:tr('Anslut med adress','Join by address')}),make('div',{className:'row'},input,button(tr('Anslut','Join'),()=>joinAddress(input.value),'alt')));list.push(more)}
+      const more=make('details',{open:!!$('lanAddr')?.closest('details')?.open||quietNet},make('summary',{textContent:tr('Anslut med adress','Join by address')}),make('div',{className:'row'},input,button(tr('Anslut','Join'),()=>joinAddress(input.value),'alt')));list.push(more,away(),seen())}
     else if(phase==='join')p(linked?tr('Väntar på att {0} släpper in dig…','Waiting for {0} to let you in…').replace('{0}',peer||tr('spelaren','the player')):tr('Ansluter…','Connecting…'),'lanBig');
     else if(phase==='song'){const t=isHost?tx:rx,f=t?.total?Math.min(1,t.done/t.total):0;p(t?.total?(isHost?tr('Skickar låten…','Sending the song…'):tr('Tar emot låten…','Receiving the song…')):tr('Förbereder låten…','Preparing the song…'),'lanBig');
       list.push(make('div',{className:'lanBar',role:'progressbar',ariaValueNow:String(Math.round(f*100)),ariaValueMin:'0',ariaValueMax:'100'},make('i',{style:'width:'+f*100+'%'})));p(Math.round(f*100)+' %','small')}
@@ -64,7 +77,7 @@ function create(host,net=root.BBLan){
       const b=button(me.ready?tr('Väntar på {0}…','Waiting for {0}…').replace('{0}',peer):tr('Jag är redo','I am ready'),()=>{me.ready=!me.ready;tellMe();render();both()});b.id='lanReady';b.disabled=!ok;list.push(b);
       p(tr('Ni spelar med egna pads och egna inställningar. Avsnitt, tempo och extra lägen är den inbjudandes.','You both use your own pads and settings. Section, tempo and extra modes are the host’s.'),'small');
       if(song.temp)p(tr('Låten finns bara här medan ni spelar.','The song is only here while you play.'),'small')}
-    box.replaceChildren(...list);$('bLanBack').textContent=tr('Tillbaka','Back');if(keep&&box.contains($(keep)))$(keep).focus();
+    box.replaceChildren(...list.filter(Boolean));$('bLanBack').textContent=tr('Tillbaka','Back');if(keep&&box.contains($(keep)))$(keep).focus();
     host.show('lan');host.focus?.();
   }
   /* In the game: the other player's score, and at the end who won. */
@@ -77,19 +90,32 @@ function create(host,net=root.BBLan){
         make('span',{textContent:host.name()+' '+host.num(a.score)+'  –  '+host.num(b?b.score:them.score)+' '+peer}));
       const again=$('bAgain');again.textContent=tr('Ny match','New match');again.disabled=!linked;$('bMenu2').textContent=tr('Avsluta Versus','Leave Versus')}
   }
+  /* Visible to others: only when the player has turned it on, and only in the menus. The device that calls is told nothing but the name. */
+  const shut=new Map(); // who got a no a moment ago
+  function lurk(){clearTimeout(lurking);lurking=setTimeout(()=>{if(phase)return;const want=!!net.open&&!!host.seen?.()&&!!host.free?.();if(want===idle)return;idle=want;linked=false;if(want)net.open(host.name());else net.stop()},400)}
+  function announce(){idle=false;near=[];net.host(host.name());net.look?.()}
+  function call(r){peer=r;set('call');net.join(r)}
+  function recall(msg){linked=false;peer='';announce();set('invite',msg)}
+  function answer(){if(phase!=='called')return;host.wake?.();net.accept();idle=false;send('hello',{v:V,name:host.name()});set('join')}
+  function decline(){if(phase!=='called')return;shut.set(peer,now()+120000);send('no');hush('')}
+  function hush(msg){const had=linked;phase='';linked=false;peer=asked='';if(had)setTimeout(()=>{if(idle&&!phase)net.drop()},150);host.left(false,msg)}
+  /* Back from the system's settings: there may be another network now. */
+  function back(){if(document.hidden){lurk();return}if(went&&phase==='invite'){went=false;announce()}else if(went&&phase==='find'){went=false;rooms=[];quietNet=false;net.find();render()}lurk()}
+  document.addEventListener?.('visibilitychange',back);root.addEventListener?.('focus',back);
   const tellMe=()=>send('me',{diff:me.diff,ready:me.ready});
   function both(){if(isHost&&phase==='lobby'&&me.ready&&them.ready){send('load');load()}}
 
   async function invite(){
     if(busy)return;busy=1;try{const s=await host.song();if(s.error){host.message(s.error);return}
       if(JSON.stringify(s.info).length>12e6){host.message(tr('Låten är för stor för att skickas.','The song is too large to send.'));return}
-      isHost=true;song=s.info;ours=s.parts;song.temp=false;peer='';addr='';net.host(host.name());set('invite')}
+      isHost=true;song=s.info;ours=s.parts;song.temp=false;peer='';addr='';announce();set('invite')}
     catch(e){console.warn('Versus on two devices',e);host.message(tr('Låten kunde inte förberedas.','The song could not be prepared.'))}finally{busy=0}
   }
-  function find(msg=''){isHost=false;peer='';rooms=[];quietNet=false;net.find();set('find',msg)}
+  function find(msg=''){isHost=false;idle=false;peer='';rooms=[];quietNet=false;net.find();set('find',msg)}
   function join(r){peer=r;set('join');net.join(r)}
   function joinAddress(a){if(!/^\s*\d{1,3}(\.\d{1,3}){3}:\d{1,5}\s*$/.test(a)){note=tr('Adressen ser ut så här: 192.168.1.5:41234','An address looks like this: 192.168.1.5:41234');render();return}peer='';set('join');net.joinAddress(a.trim())}
-  function yes(){if(phase!=='ask')return;net.accept();send('welcome',{v:V,name:host.name()});them=seat();me=seat();tx=null;const {temp,...info}=song;send('song',{song:info});set('song')}
+  function yes(){if(phase!=='ask')return;net.accept();welcome()}
+  function welcome(){send('welcome',{v:V,name:host.name()});them=seat();me=seat();tx=null;const {temp,...info}=song;send('song',{song:info});set('song')}
   function no(){send('no');peer='';setTimeout(()=>net.drop(),150);set('invite')}
 
   /* Sending: four pieces on the way at a time, so neither device has to hold more than that. */
@@ -118,6 +144,10 @@ function create(host,net=root.BBLan){
 
   function message(m){
     if(!m||typeof m!=='object')return;const k=m.k;
+    if(!phase){if(k!=='call'||!idle)return;const who=cleanName(m.name)||tr('Spelare','Player'),why=m.v!==V?'version':!host.free()||(shut.get(who)||0)>now()?'busy':'';
+      if(why){send('no',{why});linked=false;setTimeout(()=>{if(idle&&!phase)net.drop()},150);return}isHost=false;song=null;peer=who;asked=text(m.song,80);return set('called')}
+    if(phase==='called')return;
+    if(phase==='call'){if(k==='hello'&&m.v===V){peer=cleanName(m.name)||peer;welcome()}else if(k==='no')recall(m.why==='version'?tr('Den andra enheten har en annan version av spelet.','The other device has another version of the game.'):tr('{0} kan inte spela just nu.','{0} cannot play right now.').replace('{0}',peer));return}
     if(isHost&&phase==='invite'){if(k!=='hello')return;if(m.v!==V){send('no',{why:'version'});setTimeout(()=>net.drop(),150);return}peer=cleanName(m.name)||tr('Gäst','Guest');return set('ask')}
     if(isHost&&phase==='ask')return;
     if(!isHost&&phase==='join'){if(k==='welcome'&&m.v===V){peer=cleanName(m.name)||tr('Spelare','Player');them=seat();me=seat();clk=clock();set('song')}else if(k==='no'){net.stop();linked=false;find(m.why==='version'?tr('Den andra enheten har en annan version av spelet.','The other device has another version of the game.'):tr('Spelaren tackade nej.','The player declined.'))}return}
@@ -137,15 +167,18 @@ function create(host,net=root.BBLan){
     if(k==='done'&&num(m.score,0,1e9)){them.done={score:m.score};them.score=m.score;them.ready=false;return hud()}
   }
   function event(type,detail){
-    if(!phase)return;
+    if(!phase&&!idle)return;
     if(type==='text'){let m=null;try{m=JSON.parse(detail)}catch(e){}message(m)}
     else if(type==='data'){try{piece(un64(detail))}catch(e){}}
-    else if(type==='open'){linked=true;if(!isHost){send('hello',{v:V,name:host.name()});render()}}
-    else if(type==='closed'){if(!linked)return;linked=false;if(phase==='ask'){peer='';set('invite')}else if(phase!=='invite')gone(false)}
-    else if(type==='error'){if(phase==='join')find(tr('Det gick inte att ansluta.','Could not connect.'));else if(phase==='invite')leave(tr('Enheten kunde inte öppna för en annan spelare. Är wifi på?','This device could not open for another player. Is Wi-Fi on?'))}
+    else if(type==='open'){linked=true;if(!phase)return;if(phase==='call')send('call',{v:V,name:host.name(),song:song.name.slice(0,80)});else if(!isHost){send('hello',{v:V,name:host.name()});render()}}
+    else if(type==='closed'){if(!linked)return;linked=false;if(!phase)return;if(phase==='called')hush(tr('{0} avbröt.','{0} cancelled.').replace('{0}',peer));else if(phase==='call')recall(tr('{0} svarade inte.','{0} did not answer.').replace('{0}',peer));else if(phase==='ask'){peer='';set('invite')}else if(phase!=='invite')gone(false)}
+    else if(type==='error'){if(!phase)idle=false;else if(phase==='call')recall(tr('Det gick inte att ansluta.','Could not connect.'));else if(phase==='join')find(tr('Det gick inte att ansluta.','Could not connect.'));else if(phase==='invite')leave(tr('Enheten kunde inte öppna för en annan spelare. Är wifi på?','This device could not open for another player. Is Wi-Fi on?'))}
     else if(type==='address'){addr=/^\d/.test(detail)?text(detail,24):'';if(phase==='invite')render()}
     else if(type==='hidden'){quietNet=true;if(phase==='invite'||phase==='find'){note=tr('Enheterna kan inte hitta varandra själva här. Använd adressen.','Devices cannot find each other here. Use the address.');render()}}
     else if(type==='found'&&phase==='find'){const r=String(detail);if(!rooms.includes(r)&&rooms.length<20)rooms.push(r);render()}
+    else if(type==='near'&&phase==='invite'){const r=String(detail);if(!near.includes(r)&&near.length<20)near.push(r);render()}
+    else if(type==='away'&&phase==='invite'){near=near.filter(r=>r!==String(detail));render()}
+    else if(type==='nosettings'&&(phase==='invite'||phase==='find')){note=tr('Öppna enhetens inställningar själv.','Open the settings of the device yourself.');render()}
     else if(type==='lost'&&phase==='find'){rooms=rooms.filter(r=>r!==String(detail));render()}
   }
   /* The other one is no longer there. A song being played is played to its end. */
@@ -155,7 +188,7 @@ function create(host,net=root.BBLan){
     leave((left?tr('{0} lämnade.','{0} left.'):tr('Anslutningen till {0} bröts.','The connection to {0} was lost.')).replace('{0}',peer||tr('spelaren','the player')))}
   /* Out of everything. A borrowed song is let go here. */
   function leave(msg='',go=true){
-    if(!phase)return;const borrowed=!isHost&&song?.temp,was=isHost;send('bye');phase='';const n=net;setTimeout(()=>{if(!phase)n.stop()},linked?150:0);linked=false;clearInterval(timer);clearTimeout(goTimer);
+    if(!phase)return;const borrowed=!isHost&&song?.temp,was=isHost;send('bye');phase='';const n=net;setTimeout(()=>{if(!phase){n.stop();idle=false;lurk()}},linked?150:0);linked=false;clearInterval(timer);clearTimeout(goTimer);
     song=ours=rx=tx=clk=null;them=me=null;$('lanHud').hidden=$('lanRes').hidden=true;$('lanBody').replaceChildren();
     if(!was)host.release(!!borrowed);if(go)host.left(was,msg)}
   root.__bbLan=event;
@@ -166,8 +199,9 @@ function create(host,net=root.BBLan){
     finished(score){if(!playing())return;clearInterval(timer);clearTimeout(goTimer);me.done={score};me.ready=false;send('done',{score});phase='done';hud()},
     again(){if(phase!=='done')return false;if(linked){them.ready=false;me.ready=false;set('lobby');tellMe()}return true},
     /* Another screen took over (an error, or the main menu). */
-    screen(id){if(on()&&['menu','start','lib','demo'].includes(id))leave('',false)},
-    back(){if(!on())return false;if(isHost||phase==='find'||phase==='lobby'||phase==='song')leave();else find();return true}}
+    screen(id){if(on()&&['menu','start','lib','demo'].includes(id))leave('',false);lurk()},
+    get visible(){return idle},lurk,
+    back(){if(!on())return false;if(phase==='called'){decline();return true}if(phase==='call'){recall('');return true}if(isHost||phase==='find'||phase==='lobby'||phase==='song')leave();else find();return true}}
 }
 root.BBLanVersus={create,readSong,clock,hashOf,cleanName};
 if(typeof module!=='undefined'&&module.exports)module.exports=root.BBLanVersus;

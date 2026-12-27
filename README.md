@@ -27,6 +27,7 @@ MIDI-Beat is a free rhythm game that turns your favourite songs into playable dr
 You can import and play any songs you legally own or have permission to use. Users are responsible for ensuring they have the necessary rights to the music they import.
 
 - Import your favourite songs and generate playable drum charts using AI or Classic drum analysis.
+- Play the vocals or the bass of your own songs instead of the drums (test version).
 - Import MIDI drum tracks and compatible rhythm game charts, or record your own notes.
 - Play built-in demo songs, including Glory Days, and practice tracks.
 - Use the original song drums, built-in drum sounds or your own samples.
@@ -53,7 +54,7 @@ MIDI, controller and local file support depend on the device and browser.
 ## Local multiplayer
 
 - **Same screen:** Challenge a friend in split-screen Versus with four pads each. Mix MIDI, gamepad, keyboard and touch, and give each player their own difficulty, controls and timing.
-- **Two devices:** On Android and Windows, play the same song against someone on the same Wi-Fi or hotspot. No account and no internet are needed.
+- **Two devices:** On Android and Windows, play the same song against someone on the same Wi-Fi or hotspot. Players who choose to be visible can be invited straight from the menus. No account and no internet are needed.
 
 Each player has their own score, streak and crowd meter. In split-screen, only Player 1's results and achievements are saved.
 
@@ -118,7 +119,7 @@ Switch freely between **Simplified (2D)**, for the lightest load, and **High (3D
 
 ## Lyrics
 
-Synchronized lyrics are shown beside the lanes: from the song file, from an LRC file, or from [LRCLIB](https://lrclib.net), which the game searches by itself while a song is built or opened. Only artist and title are sent, never the audio. The Lyrics button in the song menu turns off both the lyrics and the search. Lyrics belong to their authors and are kept on your device only.
+Synchronized lyrics are shown beside the lanes: from the song file, from an LRC file, or from [LRCLIB](https://lrclib.net), which the game searches by itself while a song is built or opened. Only artist and title are sent, never the audio. If the text belongs to another edition of the song, the game fits it to the singing, or shows none when it is not sure. The Lyrics button in the song menu turns off both the lyrics and the search. Lyrics belong to their authors and are kept on your device only.
 
 ## Concert mode
 

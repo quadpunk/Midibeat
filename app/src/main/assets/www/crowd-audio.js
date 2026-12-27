@@ -3,6 +3,10 @@
 'use strict';
 const clips={load:['load-cheering','load-clapping'],fail:['fail-boo','fail-disapproval','fail-clapping'],win:['success-applause','success-claps'],menu:['menu-ambience']};
 const gain={menu:.075,load:.17,fail:.17,win:.19};
+/* Before the band has got going the hall is not silent: claps, cheers and whistles, one at a time, each cut from another place of the recordings,
+ * at another speed and from another side of the room. The whistles are made here. warm (0-1) comes from the game: 1 before the song, falling to 0 as it takes off. */
+const warm={gain:.13,gap:[.9,2.6],cuts:[['load-clapping',1.6,2.8],['load-cheering',1.1,2.4],['success-applause',1.8,3.0],['success-claps',1.2,2.4],['load-cheering',.8,1.6]]};
+const whistles=[[[0,1500],[.16,2500],[.24,2450]],[[0,2300],[.10,2750],[.30,1650]],[[0,1900],[.12,2600],[.20,0],[.27,1900],[.42,2700],[.62,1500]],[[0,2500],[.09,0],[.14,2500],[.23,0],[.28,2550],[.50,2600]]];
 function create({context,state,fetcher=url=>fetch(url),decode,random=Math.random,clock=()=>performance.now()}){
  let audio=null,cache=new Map(),retryAt=new Map(),last={},cue=null,voice=null,pending=null,generation=0;
  function stopVoice(immediate=false){generation++;pending=null;const old=voice;voice=null;if(!old)return;const t=old.ctx.currentTime;
@@ -51,7 +55,29 @@ function create({context,state,fetcher=url=>fetch(url),decode,random=Math.random
     }catch(e){if(req)req.played=true;stopVoice(true)}
   })
  }
- return {request,sync,stop,get cue(){return cue?.kind||null}};
+ // ---- the wait before the song ----
+ let next=0,order=[],hum=[];
+ function hush(){for(const v of hum.splice(0))try{v.bus.gain.cancelScheduledValues(v.ctx.currentTime);v.bus.gain.setTargetAtTime(0,v.ctx.currentTime,.05);v.node.stop(v.ctx.currentTime+.3)}catch(e){}}
+ function sound(c,node,start,len,level,side,hold){
+  const bus=c.createGain(),pan=c.createStereoPanner?.(),end=()=>{try{node.disconnect();bus.disconnect();pan?.disconnect()}catch(e){}const i=hum.findIndex(v=>v.node===node);if(i>=0)hum.splice(i,1)};
+  bus.gain.value=0;node.connect(bus);if(pan){pan.pan.value=side;bus.connect(pan);pan.connect(c.destination)}else bus.connect(c.destination);
+  node.onended=end;start();const t=c.currentTime;bus.gain.setTargetAtTime(level,t,hold?.012:.12);bus.gain.setTargetAtTime(0,t+len-(hold?.03:.45),hold?.02:.16);node.stop(t+len+.25);hum.push({node,bus,ctx:c})
+ }
+ /** Called a few times a second by the game. level: 0 is silence. */
+ function wait(level){
+  const c=context(),s=state();if(c!==audio)sync();
+  if(!c||c.state!=='running'||!s.eligible||!s.reactions||!(level>0)){if(hum.length)hush();next=0;return}
+  const now=clock(),v=(Number.isFinite(s.volume)?Math.max(0,Math.min(1,s.volume)):1)*level;if(!v||now<next||hum.length>2)return;
+  next=now+1000*(warm.gap[0]+random()*(warm.gap[1]-warm.gap[0]));const side=random()*1.5-.75;
+  if(random()<.36&&c.createOscillator){const w=whistles[Math.min(whistles.length-1,Math.floor(random()*whistles.length))],o=c.createOscillator(),k=.88+.24*random(),t=c.currentTime,len=w[w.length-1][0]+.12;o.type='sine';let on=w[0][1];o.frequency.value=on*k;
+   for(const [at,f] of w)if(f){if(on)o.frequency.linearRampToValueAtTime?.(f*k,t+at+.001);else o.frequency.setValueAtTime?.(f*k,t+at);on=f}else{o.frequency.setValueAtTime?.(1,t+at);on=0}
+   sound(c,o,()=>o.start(),len,.030*v,side,true);return}
+  if(!order.length)order=warm.cuts.map((x,i)=>[random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const [file,a,b]=warm.cuts[order.pop()],len=a+random()*(b-a);
+  buffer(file).then(buf=>{const n=state();if(!buf||context()!==c||c.state!=='running'||!n.eligible||!n.reactions||next===0)return;const q=c.createBufferSource();q.buffer=buf;if(q.playbackRate)q.playbackRate.value=.90+.22*random();const from=Math.max(0,(buf.duration||len)-len*1.15-.3)*random();
+   try{sound(c,q,()=>q.start(0,from),len,warm.gain*v*(.65+.35*random()),side,false)}catch(e){}})
+ }
+ return {wait,request,sync,stop:()=>{next=0;hush();stop()},get cue(){return cue?.kind||null}};
 }
-return {create,clips,gain};
+return {create,clips,gain,warm};
 });

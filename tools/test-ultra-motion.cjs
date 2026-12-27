@@ -8,7 +8,7 @@ const T=c.THREE,N=c.BBUltraNeon,only=process.argv.includes('--report'),FPS=30,BP
 // Largest head turn (degrees) and hip step (mm) between two pictures. The energy value jitters as real music does.
 function run(name,d,tick,extra){let last=null,air=false,m={turn:0,at:0,hip:0,tilt:0};const q=new T.Quaternion(),loc=n=>d.local(d.bones[n],new T.Vector3());
   for(let i=0;i<FPS*36;i++){const t=i/FPS,ph=t*BPM/60;tick(ph,.6+.35*Math.sin(i*2.4),t,t<30||t>33);const now={h:d.worldQ(d.bones.head,q).clone(),p:loc('pelvis').add(d.group.position),x:extra?.quaternion.clone()};
-    if(last&&t>1){const a=now.h.angleTo(last.h)*57.3;if(a>m.turn){m.turn=a;m.at=ph}{const hop=now.p.clone().sub(last.p);if(d.air>0||air)hop.y=0;air=d.air>0;m.hip=Math.max(m.hip,hop.length()*1000)};if(extra)m.tilt=Math.max(m.tilt,now.x.angleTo(last.x)*57.3)}last=now}
+    if(last&&t>1){const a=now.h.angleTo(last.h)*57.3;if(a>m.turn){m.turn=a;m.at=ph}{const hop=now.p.clone().sub(last.p);const jumps=d.air>0||d.dip>.001;if(jumps||air)hop.y=0;air=jumps;m.hip=Math.max(m.hip,hop.length()*1000)};if(extra)m.tilt=Math.max(m.tilt,now.x.angleTo(last.x)*57.3)}last=now}
   out[name]=m;console.log(name.padEnd(10),'head',m.turn.toFixed(1)+'°/picture at beat',m.at.toFixed(2),'hip',m.hip.toFixed(1)+' mm',extra?'instrument '+m.tilt.toFixed(1)+'°':'')}
 for(const id of ['neon','ibiza']){load(`graphics/ultra-performer-${id}-lite.js`);const d=c.BBUltraPerformer.create(id),a=c.BBUltraPerformer.djAct(d,N.GEAR);run('dj '+id,d,(...x)=>a.tick(...x))}
 const everyone=[...N.BAND,'vocalist'];for(const id of everyone)load(`graphics/ultra-performer-${id}-lite.js`);

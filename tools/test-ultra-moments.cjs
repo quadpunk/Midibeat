@@ -30,6 +30,8 @@ const watch=(who,d,what,last,ph,limit)=>{for(const s of 'lr'){const h=loc(d,'han
   (seen[who]||=new Set()).add(what);const L=loc(d,'hand_l'),R=loc(d,'hand_r'),H=loc(d,'head');
   // u: beats since this action began.
   if(since[who]?.what!==what)since[who]={what,ph};const u=ph-since[who].ph;if(what==='clap'&&u>3&&Math.abs(ph-Math.round(ph))<.01){assert(L.distanceTo(R)<(who==='singer'?.24:.17)&&L.y>H.y&&R.y>H.y,who+' claps over the head on the beat '+L.distanceTo(R)+' '+(L.y-H.y));near.clap=(near.clap||0)+1}
+  // The guitarists point out over the audience: a long arm, forward and a little up, so that it shows from the hall.
+  if(what==='point'&&u>2&&u<5&&['guitarist','bassist'].includes(who)){const U=loc(d,'upperarm_r'),e=R.clone().sub(U),F=d.local(d.bones.index_03_r,new T.Vector3()).sub(R).normalize();assert(e.length()>.40&&e.z>.22&&e.y>0&&e.y<.35,who+' reaches out '+e.toArray().map(x=>x.toFixed(2)));assert(F.z>.55&&F.y>.1,who+' finger '+F.z+' '+F.y);near.point=(near.point||0)+1}
   // The singer claps against the hand that holds the microphone.
   if(what==='clap'&&u>3&&Math.abs(ph%1-.5)<.01)assert(L.distanceTo(R)>.30,'hands part between claps');
   if(what==='adjust'&&u>3)assert(L.distanceTo(H)<.30&&R.distanceTo(H)<.30,'both hands at the headphones '+L.distanceTo(H)+' '+R.distanceTo(H));
@@ -43,8 +45,8 @@ for(let i=0;i<32*320;i++){const ph=i/32;t+=1/64;song.quiet=ph%64<40;song.loud=!s
   // While the music lifts everybody is back at the instrument.
   if(ph%64>42&&ph%64<44){const g=b.gtr.position;assert(loc(b.players.bassist,'hand_r').distanceTo(b.low.position)<.40);assert(b.acts[1].current==='wind'||loc(b.players.guitarist,'hand_r').distanceTo(g)<.34);back++}
   if(b.acts[2].current==='click'&&ph-since.drummer.ph>2&&ph%1===0)assert(b.acts[2].tips.l.distanceTo(b.acts[2].tips.r)<.03,'sticks meet on the beat')}
-for(const [n,l] of Object.entries({singer:['clap','hair','cheer','fist','horns','bang','jump','ahead'],guitarist:['clap','hair','look','horns','bang'],bassist:['clap','hair','look','horns','bang'],drummer:['click','aim']}))for(const w of l)assert(seen[n].has(w),n+' '+w);
-assert(near.clap>60&&back>50,'claps '+near.clap);
+for(const [n,l] of Object.entries({singer:['clap','hair','cheer','fist','horns','bang','jump','ahead'],guitarist:['clap','hair','look','horns','point','bang'],bassist:['clap','hair','look','horns','point','bang'],drummer:['click','aim']}))for(const w of l)assert(seen[n].has(w),n+' '+w);
+assert(near.point>40,'points '+near.point);assert(near.clap>60&&back>50,'claps '+near.clap);
 { // Both singers jump with a winding arm on the drop, point straight at the audience, and swap places without leaving the microphone behind.
   c.BBVocals.stage={mic:false,since:9,left:9,voice:false};assert.deepEqual([...N.band('vocalist')],['vocalist','guitarist','bassist','drummer']);assert.equal(N.band('x')[0],'singer');const was=b.players.singer;
   for(const who of ['singer','vocalist']){b.front(who);const d=b.players.singer;assert.equal(d.mesh.name,'ultra-performer-'+who);assert(b.mic.parent===d.group&&d.group.parent.visible);let top=0,turn=0,old=null,prev=null,step=0;Object.assign(song,{live:true,quiet:false,loud:true,rise:false,build:0,next:99});

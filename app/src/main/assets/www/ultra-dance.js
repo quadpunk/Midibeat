@@ -42,28 +42,39 @@ function shove(m,beat,open,out){
 }
 /* How person i is dressed and stands. part ids: 0 skin, 1 arms, 2 legs, 3 top, 4 trousers, 5 shoes, 6 hair, 7 hat, 8 eyes, 9 phone. */
 const LOOK={
-  neon:{tops:[0,0,1,2,2,3,3,4],lower:[0x15161c,0x232a3a,0x3a4666,0x5a6070,0x4b2f58,0x6b5a48,0xb9b6ae],long:.35,legs:0},
-  ibiza:{tops:[0,0,1,1,2,3,5,5],lower:[0xd8c9ab,0xc8693f,0x2f7f86,0x24324f,0xe6e1d6,0x8a9a5b,0xd9a441],long:.10,legs:.18},
-  metal:{tops:[0,2,2,2,4,4,3,1],lower:[0x0d0d0f,0x15171d,0x1d2433,0x2b2b2e,0x3a2020,0x33352a],long:.32,legs:0}};
+  neon:{tops:[0,0,0,2,2,3,3,4],lower:[0x15161c,0x232a3a,0x3a4666,0x5a6070,0x4b2f58,0x6b5a48,0xb9b6ae],long:.35,legs:0,hat:.27,mohawk:.06,crop:.22},
+  ibiza:{tops:[0,0,0,2,2,3,5,5],lower:[0xd8c9ab,0xc8693f,0x2f7f86,0x24324f,0xe6e1d6,0x8a9a5b,0xd9a441],long:.10,legs:.18,hat:.30,mohawk:.03,crop:.22},
+  metal:{tops:[0,2,2,2,4,4,3,0],lower:[0x0d0d0f,0x15171d,0x1d2433,0x2b2b2e,0x3a2020,0x33352a],long:.32,legs:0,hat:.31,mohawk:.17,crop:.22}};
 const HAIR=[0x17110e,0x17110e,0x2a1a11,0x3d2514,0x5c3a1f,0x8b6236,0xc39a5c,0x6e2316],HATS=[0x141518,0xe9e6df,0xb3272d,0x23447c,0x2f5a3c,0xd8b13a];
+const DYED=[0xa81f2b,0x2c8a3e,0x2a55b8,0xc9a13c,0x17110e,0x8a2f9a],CREST=9;
 const pick=(list,h)=>list[Math.min(list.length-1,h*list.length|0)];
-function look(style,i){const L=LOOK[style]||LOOK.neon,h=k=>hash(i,k);
-  return {top:pick(L.tops,h(30)),lower:pick(L.lower,h(31)),hair:pick(HAIR,h(32)),hat:h(33)<.24,hatColor:pick(HATS,h(34)),sleeves:h(35)<L.long,legs:h(36)<L.legs,skin:h(37),
+function look(style,i){const L=LOOK[style]||LOOK.neon,h=k=>hash(i,k),hat=h(33)<L.hat,q=h(38),cut=hat?(q<.5?1:0):q<L.mohawk?2:q<L.mohawk+L.crop?1:0; // cut: 0 as modelled, 1 cropped, 2 mohawk
+ 
+  return {top:pick(L.tops,h(30)),lower:pick(L.lower,h(31)),hair:pick(cut===2?DYED:HAIR,h(32)),hat,cut,hatColor:pick(HATS,h(34)),sleeves:h(35)<L.long,legs:h(36)<L.legs,skin:h(37),
     // Feet: apart (metres to each side), one in front of the other, toes turned out, one knee eased.
     wide:-.035+.15*h(40)*h(41)+.03*h(42),step:(h(43)-.5)*.34,out:.05+.42*h(44),knee:(h(45)<.5?-1:1)*(h(46)<.6?h(47):0)}}
 const baked=new Map();
 function bin(t,A){const q=atob(t),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);return new A(u.buffer)}
 function bake(list){
   if(baked.has(list))return baked.get(list);
-  const T=root.THREE,total=list.reduce((n,d)=>n+d.vertices+8,0),clips=list[0].clips,height=Math.ceil(total*clips.length*ROWS/WIDTH),data=new Float32Array(WIDTH*height*4);let first=0;
+  const T=root.THREE,total=list.reduce((n,d)=>n+d.vertices+8+CREST*3,0),clips=list[0].clips,height=Math.ceil(total*clips.length*ROWS/WIDTH),data=new Float32Array(WIDTH*height*4);let first=0;
   const models=list.map(d=>{
-    const n=d.vertices+8,P=new Float32Array(n*3),q=bin(d.p,Int16Array),B=new Uint8Array(n*4),w=new Float32Array(n*4),C=new Float32Array(n*3).fill(.9),ids=new Float32Array(n*4),part=bin(d.part,Uint8Array),alt=bin(d.alt,Uint16Array);
+    const n=d.vertices+8+CREST*3,P=new Float32Array(n*3),q=bin(d.p,Int16Array),B=new Uint8Array(n*4),w=new Float32Array(n*4),C=new Float32Array(n*3).fill(.9),ids=new Float32Array(n*4),part=bin(d.part,Uint8Array),alt=bin(d.alt,Uint16Array);
     for(let i=0;i<q.length;i++)P[i]=q[i]/32767*2.6;
     B.set(bin(d.b,Uint8Array));bin(d.w,Uint8Array).forEach((v,i)=>w[i]=v/255);bin(d.c,Uint8Array).forEach((v,i)=>C[i]=v/255);
     // A small lit phone in the right hand; folded away in every other clip.
     const {at,up,side,bone}=d.hand,o=[up[1]*side[2]-up[2]*side[1],up[2]*side[0]-up[0]*side[2],up[0]*side[1]-up[1]*side[0]];
     for(let c=0;c<8;c++){const v=d.vertices+c,a=c&1?.043:-.043,b=c&2?.13:-.045,e=c&4?.007:-.007;for(let k=0;k<3;k++)P[v*3+k]=at[k]+side[k]*a+up[k]*b+o[k]*e;B[v*4]=bone;w[v*4]=1}
     const F=Array.from(bin(d.i,Uint16Array)),v=d.vertices;for(const f of [[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])F.push(v+f[0],v+f[1],v+f[2],v+f[0],v+f[2],v+f[3]);
+    // Hairstyles besides the modelled one (look().cut): cropped, with all hair drawn in to the scalp, and a mohawk, a crest along the middle of the head.
+    const crop=new Uint16Array(n).map((_,i)=>i),head=[];let top=0,front=-9,back=9;for(let i=0;i<v;i++)if(part[i]===0&&P[i*3+1]>1.5){head.push(i);top=Math.max(top,P[i*3+1])}
+    for(const i of head)if(P[i*3+1]>top-.10){front=Math.max(front,P[i*3+2]);back=Math.min(back,P[i*3+2])}
+    const mid=(front+back)/2,deep=(front-back)/2,scalp=i=>part[i]===0&&P[i*3+1]>top-.045-.11*Math.min(1,Math.max(0,(mid+deep*.35-P[i*3+2])/deep));
+    for(let i=0;i<v;i++)if(part[i]===6){let best=1e9;for(const j of head){const q=(P[i*3]-P[j*3])**2+(P[i*3+1]-P[j*3+1])**2+(P[i*3+2]-P[j*3+2])**2;if(q<best){best=q;crop[i]=j}}}
+    const c0=v+8,bone0=head.reduce((a,i)=>P[i*3+1]>P[a*3+1]?i:a,head[0]);
+    for(let k=0;k<CREST;k++){const a=.62+2.75*k/(CREST-1),y=Math.sin(a),z=Math.cos(a),high=(.050+.055*Math.sin(Math.PI*Math.min(1,(k+1)/CREST*1.1)))*(k%2?1:.72);
+      for(let e=0;e<3;e++){const i=c0+k*3+e,out=e===2?high:-.012;P[i*3]=e===2?0:e?.019:-.019;P[i*3+1]=top-.105+y*(.105+out);P[i*3+2]=mid+z*(deep+out);C.fill(e===2?.62:.30,i*3,i*3+3);for(let h=0;h<4;h++){B[i*4+h]=B[bone0*4+h];w[i*4+h]=w[bone0*4+h]}}}
+    for(let k=0;k<CREST-1;k++){const a=c0+k*3,b=a+3;F.push(a,b,b+2,a,b+2,a+2,a+1,a+2,b+2,a+1,b+2,b+1)}
     const M=bin(d.m,Int16Array),X=new Float32Array(n*3),N=new Float32Array(n*3),mean=new Float32Array(n*4);let rest=null,restN=null;
     const put=(row,x,nn)=>{for(let i=0;i<n;i++){const s=(Math.abs(nn[i*3])+Math.abs(nn[i*3+1])+Math.abs(nn[i*3+2]))||1;let a=nn[i*3]/s,b=nn[i*3+1]/s;if(nn[i*3+2]<0){const t=a;a=(1-Math.abs(b))*(t<0?-1:1);b=(1-Math.abs(t))*(b<0?-1:1)}
       const j=(row*total+first+i)*4;data[j]=x[i*3];data[j+1]=x[i*3+1];data[j+2]=x[i*3+2];data[j+3]=Math.round((a*.5+.5)*4095)*4096+Math.round((b*.5+.5)*4095)}};
@@ -73,8 +84,8 @@ function bake(list){
         for(let f=0;f<F.length;f+=3){const a=F[f]*3,b=F[f+1]*3,e=F[f+2]*3,ux=X[b]-X[a],uy=X[b+1]-X[a+1],uz=X[b+2]-X[a+2],vx=X[e]-X[a],vy=X[e+1]-X[a+1],vz=X[e+2]-X[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const j of [a,b,e]){N[j]+=nx;N[j+1]+=ny;N[j+2]+=nz}}
         put(c*ROWS+k,X,N);for(let i=0;i<avg.length;i++)avg[i]+=X[i]/KEYS;if(!rest){rest=X.slice();restN=N.slice();for(let i=0;i<n;i++){const l=Math.hypot(restN[i*3],restN[i*3+1],restN[i*3+2])||1;for(let k=0;k<3;k++)restN[i*3+k]/=l}}}
       put(c*ROWS+KEYS,avg,N)}
-    for(let i=0;i<n;i++)ids.set([first+i,part[i]===3?1:0,i<d.vertices?part[i]:9,first+(i<d.vertices?alt[i]:i)],i*4);first+=n;const at3=(x,s)=>new T.BufferAttribute(x,s);
-    return {triangles:F.length/3,far:new T.BufferAttribute(Uint16Array.from([...bin(d.far,Uint16Array),...F.slice(-36)]),1),index:new T.BufferAttribute(Uint16Array.from(F),1),position:at3(rest,3),normal:at3(restN,3),color:at3(C,3),qId:at3(ids,4)};
+    for(let i=0;i<n;i++)ids.set([first+i,first+crop[i],i<v?part[i]+(scalp(i)?.3:0):i<c0?9:6.3,first+(i<v?alt[i]:i)],i*4);first+=n;const at3=(x,s)=>new T.BufferAttribute(x,s);
+    return {triangles:F.length/3,far:new T.BufferAttribute(Uint16Array.from([...bin(d.far,Uint16Array),...F.slice(-36-(CREST-1)*12)]),1),index:new T.BufferAttribute(Uint16Array.from(F),1),position:at3(rest,3),normal:at3(restN,3),color:at3(C,3),qId:at3(ids,4)};
   });
   const tex=new T.DataTexture(data,WIDTH,height,T.RGBAFormat,T.FloatType);tex.minFilter=tex.magFilter=T.NearestFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
   const out={models,tex,total,height,clips};baked.set(list,out);return out;
@@ -86,19 +97,19 @@ function material(base,b,style,haze,still){
     const swap=(t,x,y)=>{if(!t.includes(x))throw Error('Crowd shader anchor missing: '+x);return t.replace(x,y)};
     if(still)sh.vertexShader='uniform vec2 uBob;\n'+swap(sh.vertexShader,'#include <project_vertex>',`{float hT=clamp(transformed.y/1.7,0.,1.2),bT=uBob.x+qA.w*.16;transformed.x+=uBob.y*qA.z*.085*hT*hT*sin(3.14159*bT);transformed.y-=uBob.y*.045*hT*(.5+.5*cos(6.28318*bT));}
 #include <project_vertex>`);
-    // At most 16 attributes are guaranteed, so several values share one. qId: vertex, is top, part, vertex to use under a hat.
+    // At most 16 attributes are guaranteed, so several values share one. qId: vertex, vertex to use with cropped hair, part (+.3: scalp, crest), vertex to use under a hat.
     sh.vertexShader=swap(sh.vertexShader,'attribute vec3 qNextPosition; attribute vec3 qNextNormal; attribute float qMix; attribute float qCloth; attribute vec3 qTint; attribute vec2 qHop;','');
     sh.vertexShader=`uniform highp sampler2D tDance; attribute vec4 qId; attribute vec4 qA; attribute vec4 qB; attribute vec4 qStance; attribute vec4 qLook; attribute vec3 qTint; varying float vLamp; varying vec4 vWear;
-#define qCloth qId.y
+#define qCloth (abs(qId.z-3.)<.5?1.:0.)
 #define qHop vec2(0.,qB.z)
 float dBit(float b){return mod(floor(qLook.w/b),2.);}
 vec3 dRGB(float c){return vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.))/255.;}
-vec4 dRow(float r){float i=r*${b.total}.+(dBit(1.)>.5?qId.w:qId.x),y=floor(i/${WIDTH}.);return texture2D(tDance,(vec2(i-y*${WIDTH}.,y)+.5)/vec2(${WIDTH}.,${b.height}.));}
+vec4 dRow(float r){float i=r*${b.total}.+(dBit(8.)>.5?qId.y:dBit(1.)>.5?qId.w:qId.x),y=floor(i/${WIDTH}.);return texture2D(tDance,(vec2(i-y*${WIDTH}.,y)+.5)/vec2(${WIDTH}.,${b.height}.));}
 vec3 dNorm(float w){float a=floor(w/4096.);vec2 e=vec2(a,w-a*4096.)/4095.*2.-1.;vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x<0.?-1.:1.,v.y<0.?-1.:1.);return normalize(v);}
 void dance(vec3 q,out vec3 p,out vec3 n){float b=q.x*${ROWS}.,k=floor(q.y),s=q.y-k;s=s*s*(3.-2.*s);vec4 a=dRow(b+k),c=dRow(b+mod(k+1.,${KEYS}.));vec3 m=dRow(b+${KEYS}.).xyz;p=m+(mix(a.xyz,c.xyz,s)-m)*q.z;n=mix(dNorm(a.w),dNorm(c.w),s);}
 `+sh.vertexShader;
     sh.vertexShader=swap(sh.vertexShader,'objectNormal=normalize(mix(normal,qNextNormal,qMix));',still?`vec4 dR=dRow(qA.x*${ROWS}.+qA.y);vec3 dP=mix(dR.xyz,dRow(qA.x*${ROWS}.+mod(qA.y+1.,${KEYS}.)).xyz,uBob.y*(.5+.5*sin(3.14159*(uBob.x+qA.w*.16)))),dN=dNorm(dR.w);objectNormal=dN;`:`vec3 dP,dN;dance(qA.xyz,dP,dN);if(qA.w<1.){vec3 oP,oN;dance(vec3(qB.xy,qA.z),oP,oN);dP=mix(oP,dP,qA.w);dN=mix(oN,dN,qA.w);}objectNormal=normalize(dN);`);
-    sh.vertexShader=swap(sh.vertexShader,'transformed=mix(position,qNextPosition,qMix);',`transformed=dP;vLamp=step(8.5,qId.z);if(vLamp>.5&&mod(qB.w,2.)<.5||abs(qId.z-7.)<.5&&dBit(1.)<.5)transformed=vec3(0.,.02,0.);
+    sh.vertexShader=swap(sh.vertexShader,'transformed=mix(position,qNextPosition,qMix);',`transformed=dP;vLamp=step(8.5,qId.z);if(vLamp>.5&&mod(qB.w,2.)<.5||abs(qId.z-7.)<.5&&dBit(1.)<.5||abs(qId.z-6.3)<.1&&dBit(16.)<.5)transformed=vec3(0.,.02,0.);
 vWear=vec4(position,abs(qId.z-3.)<.5?qLook.x:-1.);
 float legs=(abs(qId.z-2.)<.5||abs(qId.z-4.)<.5||abs(qId.z-5.)<.5)?1.:0.,down=clamp(1.-transformed.y/.90,0.,1.),sd=clamp(position.x/.05,-1.,1.),turn=-sd*qStance.z*smoothstep(0.,.6,down);
 if(legs>.5){vec2 r=transformed.xz-vec2(transformed.x-position.x+sd*.13,.0);transformed.xz+=vec2(r.x*cos(turn)-r.y*sin(turn),r.x*sin(turn)+r.y*cos(turn))-r;
@@ -108,6 +119,7 @@ transformed.x+=sd*qStance.x*down;transformed.z+=sd*qStance.y*down-max(0.,sd*qSta
 if(qId.z<2.5)vColor.rgb*=mix(vec3(.72,.68,.66),vec3(1.14,1.14,1.15),fract(qLook.w));
 if(abs(qId.z-1.)<.5&&dBit(2.)>.5)vColor.rgb=qFabric*.94;
 if(abs(qId.z-4.)<.5||abs(qId.z-2.)<.5&&dBit(4.)>.5&&position.y>.11)vColor.rgb=dRGB(qLook.y)*(.75+.5*qLuma);
+if(abs(qId.z-.3)<.1&&dBit(8.)>.5)vColor.rgb=mix(vColor.rgb,dRGB(qLook.z)*.8,dBit(16.)>.5?.45:.88);
 if(abs(qId.z-6.)<.5)vColor.rgb=dRGB(qLook.z)*(.7+1.2*qLuma);
 if(abs(qId.z-7.)<.5)vColor.rgb=dRGB(floor(qB.w/2.));`);
     sh.fragmentShader=swap('varying vec4 vWear;\n'+sh.fragmentShader,'#include <color_fragment>',`#include <color_fragment>
@@ -135,22 +147,23 @@ function create({list,people,material:base,palette,style,still=false}){
     const m=new T.InstancedMesh(g,mat,cap);m.name='ultra-crowd-'+k+(lod?'-far':'');m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor=dyn(3);m.count=0;group.add(m);return {m,qA,qB,qStance,qLook,qTint,n:0,triangles:idx.count/3}}));
   const N=Math.max(...people.map(x=>x.i))+1,now=new Int16Array(N).fill(-1),was=new Int16Array(N),since=new Float32Array(N),excited=new Uint8Array(N),looks=people.reduce((o,{i})=>(o[i]=look(style,i),o),[]),nearZ=Math.min(...people.map(x=>x.p.z));
   const mosh=still?-1:clips.indexOf('mosh'),spot={x:0,y:0,z:0,face:null},yaw=new Float32Array(N);let pit=new Map(),pitKey='',open=0,wide=false;
-  let ph=0,pitAt=0,pitStep=0,checked=false,level=0,on=true,last=0,lastCombo=0,event=null,count=0,triangles=0,serial=0;
+  let ph=0,pitAt=0,pitStep=0,checked=false,gentle=false,level=0,on=true,last=0,lastCombo=0,event=null,count=0,triangles=0,serial=0;
   /* The pit follows the places people have now (they change with the number of lanes). */
   function findPit(M){const key=people.reduce((s,{i})=>i%29?s:s+M[i*16+12]*(1+i%7)+M[i*16+14],0).toFixed(2);if(key===pitKey)return;pitKey=key;pit=pits(people.filter(x=>x.p.k).map(({i})=>({i,x:M[i*16+12],y:M[i*16+13],z:M[i*16+14]})));yaw.fill(0)}
   return {list,group,clips,sets,now,get pit(){return pit},get open(){return open},
     haze(l){const c=new T.Color(l.tint);smoke.value.set(c.r,c.g,c.b,l.haze);smoke.dark.value=l.dark*(still?.72:1);smoke.sun.value.fromArray(l.sun||[0,0,0]);smoke.sky.value.fromArray(l.sky||[0,0,0]);if(l.shade){smoke.tex.value=l.shade.tex.value;smoke.box.value=l.shade.box.value}},
     bob(phase,energy,motion){smoke.bob.value.set(((phase%64)+64)%64,motion?.45+.55*Math.min(1,energy):0)},
     turn:i=>(hash(i,6)-.5)*.75*hash(i,7), // most face the stage, a few are turned to a friend
-    begin(phase,energy,combo,motion){
+    begin(phase,energy,combo,motion,calm=false){ // calm: the quiet moves only, no jumps, cheers or mosh pit
+      gentle=calm;if(calm){combo=lastCombo=0;event=null}
       ph=phase;on=motion;if(ph<last-.5||ph>last+8){now.fill(-1);event=null}last=ph;
       if(combo!==lastCombo){if(combo&&Math.floor(combo/10)>Math.floor(lastCombo/10))event={kind:'cheer',at:ph,len:combo%50===0?8:4,share:combo%50===0?.92:.6,id:++serial};else if(combo<lastCombo&&lastCombo>=10)event={kind:'sigh',at:ph,len:3,share:.5,id:++serial};lastCombo=combo}
       level=Math.max(0,Math.min(1,energy+.3*Math.min(1,combo/50)));if(event&&ph>event.at+event.len+2)event=null;
-      if(mosh>0){const was=wide;wide=on&&level>(was?.50:.62);const db=Math.max(0,Math.min(1,ph-pitAt));pitAt=ph;open=on?Math.max(0,Math.min(1,open+(wide?db/3:-db/4))):0;pitStep=db}
+      if(mosh>0){const was=wide;wide=on&&!gentle&&level>(was?.50:.62);const db=Math.max(0,Math.min(1,ph-pitAt));pitAt=ph;open=on?Math.max(0,Math.min(1,open+(wide?db/3:-db/4))):0;pitStep=db}
       count=triangles=0;checked=false;for(const s of sets)s.n=0;
     },
     add(p,i,matrices,colors,far=false){
-      const s=sets[p.variant%4+(far?4:0)],j=s.n++,own=.12+.62*p.rank;excited[i]=level>own+(excited[i]?-.05:.02)?1:0;
+      const s=sets[p.variant%4+(far?4:0)],j=s.n++,own=.12+.62*p.rank;excited[i]=!gentle&&level>own+(excited[i]?-.05:.02)?1:0;
       let want=0,beat=ph;if(mosh>0&&!checked){checked=true;findPit(matrices)}const mate=mosh>0?pit.get(i):null,runs=mate&&mate.run>=0;
       if(on){const t=event?ph-event.at-(p.z-nearZ)*.05:-1,joins=event&&t>=0&&t<event.len&&hash(i,event.id+200)<event.share;want=choose(clips,i,p.rank,ph,level,!!excited[i],joins?event:null);if(runs&&open>.25)want=mosh;
         beat=ph-.03+(hash(i,8)+hash(i,9)-1)*.13+(hash(i,10)<.22?1:0)} // on the beat within about an eighth of a beat; some sway the other way
@@ -161,7 +174,7 @@ function create({list,people,material:base,palette,style,still=false}){
       const e=open*open*(3-2*open);
       if(still)s.qA.array.set([c,hash(i,15)*KEYS|0,(hash(i,10)<.22?-1:1)*(.6+.6*hash(i,11)),hash(i,8)-.5],j*4);
       s.qB.array.set([o,on?key(o):0,fly,l.hatColor*2+((f<.5?o:c)===phone?1:0)],j*4);s.qStance.array.set([l.wide,l.step,l.out,l.knee],j*4);
-      s.qLook.array.set([l.top,l.lower,l.hair,(l.hat?1:0)+(l.sleeves?2:0)+(l.legs?4:0)+l.skin*.98],j*4);
+      s.qLook.array.set([l.top,l.lower,l.hair,(l.hat?1:0)+(l.sleeves?2:0)+(l.legs?4:0)+(l.cut?8:0)+(l.cut===2?16:0)+l.skin*.98],j*4);
       const A=s.m.instanceMatrix.array,at=j*16;A.set(matrices.subarray(i*16,i*16+16),at);
       if(mate&&(e>0||yaw[i])){shove(mate,ph,e,spot);A[at+12]+=spot.x;A[at+13]+=spot.y;A[at+14]+=spot.z;
         if(runs){let d=(wide||e>.6?spot.face:0)-yaw[i];d-=Math.PI*2*Math.round(d/(Math.PI*2));const most=pitStep*2.4;yaw[i]+=Math.max(-most,Math.min(most,d));const C=Math.cos(yaw[i]),D=Math.sin(yaw[i]);for(const q of [0,4,8]){const x=A[at+q],z=A[at+q+2];A[at+q]=x*C+z*D;A[at+q+2]=z*C-x*D}}}

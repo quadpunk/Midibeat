@@ -53,7 +53,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
  try{
   for(const script of d.querySelectorAll('script')){
    if(script.type&&script.type!=='text/javascript'&&script.type!=='application/javascript')continue;
-   const src=script.getAttribute('src');evalScript(src?fs.readFileSync(path.join(root,src),'utf8'):script.textContent);
+   const src=script.getAttribute('src')?.split('?')[0];evalScript(src?fs.readFileSync(path.join(root,src),'utf8'):script.textContent);
    if(src==='three.min.js'){
     w.THREE.WebGLRenderer=class{
      constructor({canvas}){this.domElement=canvas;this.capabilities={isWebGL2:true};this.ratio=1;this.width=1;this.height=1;this.info={render:{calls:0,triangles:0}};this.shadowMap={}}

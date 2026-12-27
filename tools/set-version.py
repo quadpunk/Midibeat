@@ -9,7 +9,10 @@ rules={
  'app/build.gradle':[(r'(?m)^([ \t]*versionCode )\d+',rf'\g<1>{code}'),(r"(?m)^([ \t]*versionName )'[^']+'",rf"\g<1>'{name}-public'")],
  'app/src/main/assets/www/index.html':[(r"const BUILD='[^']+';",f"const BUILD='v{name}-public';"),(r'manifest\.webmanifest\?v=[^"]+',f'manifest.webmanifest?v={name}')],
  'app/src/main/assets/www/editor.html':[(r'MIDI-Beat · \d+\.\d+\.\d+',f'MIDI-Beat · {name}')],
- 'app/src/main/assets/www/sw.js':[(r"const V=PREFIX\+'[^']+';",lambda m: f"const V=PREFIX+'{name}-public" + (m[0].split("-build-",1)[1].split("'",1)[0].join(["-build-", ""]) if "-build-" in m[0] else "") + "';")]}
+ 'app/src/main/assets/www/sw.js':[(r"const V=PREFIX\+'[^']+';",lambda m: f"const V=PREFIX+'{name}-public" + (m[0].split("-build-",1)[1].split("'",1)[0].join(["-build-", ""]) if "-build-" in m[0] else "") + "';")],
+ # Windows shows the crate version as the file version and product version of the exe.
+ 'windows/Cargo.toml':[(r'(?m)\A(\[package\]\nname = "midi-beat"\nversion = )"[^"]+"',rf'\g<1>"{name}"')],
+ 'windows/Cargo.lock':[(r'(?m)^(name = "midi-beat"\nversion = )"[^"]+"',rf'\g<1>"{name}"')]}
 changed=[]
 for file,fixes in rules.items():
  p=root/file;old=p.read_text();new=old

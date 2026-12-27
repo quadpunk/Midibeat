@@ -19,6 +19,8 @@ const MAX_BEFORE_ACCEPT: usize = 2048;
 const ALIVE: Duration = Duration::from_secs(3);
 const SILENT: Duration = Duration::from_secs(12);
 const TYPE: &str = "_midibeat._tcp.local.";
+/// Players who are only in the menus and have chosen to be visible.
+const OPEN: &str = "_midibeat-open._tcp.local.";
 
 type Tell = Arc<dyn Fn(&str, &str) + Send + Sync>;
 
@@ -204,8 +206,14 @@ impl Lan {
 
     pub fn call(&mut self, what: &str, v: &str) {
         match what {
-            "host" => self.host(v),
-            "find" => self.find(),
+            "host" => self.host(v, TYPE),
+            "open" => self.host(v, OPEN),
+            "find" => {
+                self.stop();
+                self.search(TYPE, "found", "lost")
+            }
+            "look" if self.link.is_some() => self.search(OPEN, "near", "away"),
+            "settings" => settings(v, &self.tell),
             "join" => {
                 let to = self.found.lock().unwrap().get(v).copied();
                 self.go(to)
@@ -238,7 +246,7 @@ impl Lan {
         }
     }
 
-    fn host(&mut self, name: &str) {
+    fn host(&mut self, name: &str, kind: &str) {
         self.stop();
         let link = Link::new(self.tell.clone());
         let Ok(port) = link.host() else {
@@ -250,7 +258,7 @@ impl Lan {
         let short: String = name.trim().chars().take(15).collect();
         let short = if short.is_empty() { "MIDI-Beat".into() } else { short };
         let announced = ServiceDaemon::new().and_then(|d| {
-            let info = ServiceInfo::new(TYPE, &short, &format!("midibeat-{port}.local."), "", port, None::<HashMap<String, String>>)?.enable_addr_auto();
+            let info = ServiceInfo::new(kind, &short, &format!("midibeat-{port}.local."), "", port, None::<HashMap<String, String>>)?.enable_addr_auto();
             d.register(info)?;
             Ok(d)
         });
@@ -260,28 +268,29 @@ impl Lan {
         }
     }
 
-    fn find(&mut self) {
-        self.stop();
-        let Ok((d, events)) = ServiceDaemon::new().and_then(|d| d.browse(TYPE).map(|r| (d, r))) else {
+    /// Looks for one kind of player. The names come as `come`, and as `go` when they leave.
+    fn search(&mut self, kind: &'static str, come: &'static str, go: &'static str) {
+        let daemon = self.mdns.take().map_or_else(ServiceDaemon::new, Ok);
+        let Ok((d, events)) = daemon.and_then(|d| d.browse(kind).map(|r| (d, r))) else {
             return (self.tell)("hidden", "");
         };
         self.mdns = Some(d);
         let (tell, found) = (self.tell.clone(), Arc::new(Mutex::new(HashMap::new())));
         self.found = found.clone();
         thread::spawn(move || {
-            let name = |full: &str| full.strip_suffix(TYPE).unwrap_or(full).trim_end_matches('.').to_string();
+            let name = |full: &str| full.strip_suffix(kind).unwrap_or(full).trim_end_matches('.').to_string();
             while let Ok(e) = events.recv() {
                 match e {
                     ServiceEvent::ServiceResolved(i) => {
                         let Some(ip) = i.get_addresses_v4().into_iter().copied().map(IpAddr::V4).find(|a| local(*a)) else { continue };
                         let n = name(i.get_fullname());
                         found.lock().unwrap().insert(n.clone(), SocketAddr::new(ip, i.get_port()));
-                        tell("found", &n)
+                        tell(come, &n)
                     }
                     ServiceEvent::ServiceRemoved(_, full) => {
                         let n = name(&full);
                         if found.lock().unwrap().remove(&n).is_some() {
-                            tell("lost", &n)
+                            tell(go, &n)
                         }
                     }
                     _ => {}
@@ -312,6 +321,14 @@ impl Lan {
             l.close()
         }
         self.found.lock().unwrap().clear();
+    }
+}
+
+/// The page of Windows' settings where a hotspot is turned on or a Wi-Fi is chosen. Two fixed addresses, nothing from the page.
+fn settings(what: &str, tell: &Tell) {
+    let page = if what == "hotspot" { "ms-settings:network-mobilehotspot" } else { "ms-settings:network-wifi" };
+    if !cfg!(windows) || std::process::Command::new("explorer.exe").arg(page).spawn().is_err() {
+        tell("nosettings", "")
     }
 }
 

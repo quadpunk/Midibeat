@@ -2,8 +2,10 @@ package se.beatblobs.app;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
+import android.provider.Settings;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -20,11 +22,11 @@ import java.util.Map;
 
 /**
  * Versus on two devices: finds the other device on the local network and carries messages for the page (lan.js).
- * Runs only while the player has the invitation or search open, or plays such a match. Everything on Android's main thread
+ * Runs only while the player has the invitation or search open, plays such a match, or has chosen to be visible in the menus. Everything on Android's main thread
  * except the sockets in LanLink.
  */
 public final class LanBridge {
-    private static final String TYPE = "_midibeat._tcp";
+    private static final String TYPE = "_midibeat._tcp", OPEN = "_midibeat-open._tcp";
     private final Activity activity;
     private final WebView web;
     private final NsdManager nsd;
@@ -43,7 +45,13 @@ public final class LanBridge {
 
     /** Opens for one guest and announces the name on the local network. */
     @JavascriptInterface
-    public void host(String name) {
+    public void host(String name) { announce(name, TYPE); }
+
+    /** The same for a player who is only in the menus and has chosen to be visible. */
+    @JavascriptInterface
+    public void open(String name) { announce(name, OPEN); }
+
+    private void announce(String name, String type) {
         ui(() -> {
             stopNow();
             try {
@@ -53,7 +61,7 @@ public final class LanBridge {
                 if (nsd == null) return;
                 NsdServiceInfo i = new NsdServiceInfo();
                 i.setServiceName(shorten(name));
-                i.setServiceType(TYPE);
+                i.setServiceType(type);
                 i.setPort(port);
                 registered = new NsdManager.RegistrationListener() {
                     @Override public void onServiceRegistered(NsdServiceInfo info) { }
@@ -68,43 +76,62 @@ public final class LanBridge {
 
     /** Looks for hosts. Each one comes as "found" with its name, and "lost" when it goes away. */
     @JavascriptInterface
-    public void find() {
-        ui(() -> {
-            stopNow();
-            if (nsd == null) { tell("hidden", ""); return; }
-            searching = new NsdManager.DiscoveryListener() {
-                @Override public void onDiscoveryStarted(String type) { }
-                @Override public void onDiscoveryStopped(String type) { }
-                @Override public void onStartDiscoveryFailed(String type, int error) { ui(() -> { if (searching == this) searching = null; tell("hidden", ""); }); }
-                @Override public void onStopDiscoveryFailed(String type, int error) { }
-                @Override public void onServiceFound(NsdServiceInfo info) { ui(() -> { if (searching != this) return; waiting.add(info); resolve(); }); }
-                @Override public void onServiceLost(NsdServiceInfo info) { ui(() -> { if (found.remove(info.getServiceName()) != null) tell("lost", info.getServiceName()); }); }
-            };
-            try { nsd.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, searching); }
-            catch (RuntimeException e) { searching = null; tell("hidden", ""); }
-        });
+    public void find() { ui(() -> { stopNow(); search(TYPE, "found", "lost"); }); }
+
+    /** While hosting: looks for visible players, who come as "near" and "away". */
+    @JavascriptInterface
+    public void look() { ui(() -> { if (link != null && searching == null && nsd != null) search(OPEN, "near", "away"); }); }
+
+    private void search(String type, String come, String go) {
+        if (nsd == null) { tell("hidden", ""); return; }
+        searching = new NsdManager.DiscoveryListener() {
+            @Override public void onDiscoveryStarted(String t) { }
+            @Override public void onDiscoveryStopped(String t) { }
+            @Override public void onStartDiscoveryFailed(String t, int error) { ui(() -> { if (searching == this) searching = null; tell("hidden", ""); }); }
+            @Override public void onStopDiscoveryFailed(String t, int error) { }
+            @Override public void onServiceFound(NsdServiceInfo info) { ui(() -> { if (searching != this) return; waiting.add(info); resolve(come); }); }
+            @Override public void onServiceLost(NsdServiceInfo info) { ui(() -> { if (searching == this && found.remove(info.getServiceName()) != null) tell(go, info.getServiceName()); }); }
+        };
+        try { nsd.discoverServices(type, NsdManager.PROTOCOL_DNS_SD, searching); }
+        catch (RuntimeException e) { searching = null; tell("hidden", ""); }
     }
 
     // Older Android versions can only look up one address at a time.
     @SuppressWarnings("deprecation")
-    private void resolve() {
+    private void resolve(String come) {
         if (resolving || waiting.isEmpty() || nsd == null) return;
         resolving = true;
+        final NsdManager.DiscoveryListener by = searching;
         try {
             nsd.resolveService(waiting.poll(), new NsdManager.ResolveListener() {
-                @Override public void onResolveFailed(NsdServiceInfo info, int error) { ui(() -> { resolving = false; resolve(); }); }
+                @Override public void onResolveFailed(NsdServiceInfo info, int error) { ui(() -> next()); }
                 @Override public void onServiceResolved(NsdServiceInfo info) {
                     ui(() -> {
-                        resolving = false;
-                        if (searching != null && LanLink.local(info.getHost())) {
+                        if (searching != null && searching == by && LanLink.local(info.getHost())) {
                             found.put(info.getServiceName(), info);
-                            tell("found", info.getServiceName());
+                            tell(come, info.getServiceName());
                         }
-                        resolve();
+                        next();
                     });
                 }
+                // A search begun meanwhile has its own word for what it finds.
+                private void next() { resolving = false; resolve(searching == by ? come : come.equals("near") ? "found" : "near"); }
             });
         } catch (RuntimeException e) { resolving = false; }
+    }
+
+    /** The page of the system's settings where a hotspot is turned on or a Wi-Fi is chosen. The game changes nothing itself. */
+    @JavascriptInterface
+    public void settings(String what) {
+        ui(() -> {
+            Intent[] ways = "hotspot".equals(what)
+                ? new Intent[]{new Intent("android.settings.TETHER_SETTINGS"), new Intent().setClassName("com.android.settings", "com.android.settings.TetherSettings"), new Intent(Settings.ACTION_WIRELESS_SETTINGS)}
+                : new Intent[]{new Intent(Settings.ACTION_WIFI_SETTINGS), new Intent(Settings.ACTION_WIRELESS_SETTINGS)};
+            for (Intent i : ways) {
+                try { activity.startActivity(i); return; } catch (RuntimeException ignored) { } // not on this device: the next one
+            }
+            tell("nosettings", "");
+        });
     }
 
     /** A name that came with "found". */

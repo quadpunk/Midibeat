@@ -58,8 +58,11 @@ function analyse(buf,{busy=()=>false}={}){
  * [beat,where] per hand, never faster than a hand can go; null when there is too little to play. */
 function sticks(hits,gap=.2){
   const rank=w=>w==='hat'||w==='ride'?1:0; // a crash takes the place of the hi-hat struck with it
-  hits=[...hits].sort((x,y)=>x[0]-y[0]||rank(x[1])-rank(y[1]));const r=[],l=[],free=(h,b)=>!h.length||b-h[h.length-1][0]>=gap;let n=0,lead=0;
-  for(const [b,w] of hits){if(w==='kick')continue;const main=w==='snare'?l:w==='hat'||w==='ride'||w==='crash'?r:(lead^=1)?r:l,other=main===r?l:r,where=w==='crash'?(n++%2?'crash2':'crash1'):w;
+  hits=[...hits].sort((x,y)=>x[0]-y[0]||rank(x[1])-rank(y[1]));const r=[],l=[],free=(h,b)=>!h.length||b-h[h.length-1][0]>=gap;let n=0,lead=0,back=-9;
+  for(const [b,w] of hits){if(w==='kick')continue;const main=w==='snare'?l:w==='hat'||w==='ride'||w==='crash'?r:(lead^=1)?r:l,other=main===r?l:r,past=r[r.length-1],where=w!=='crash'?w:past&&b-past[0]<1.2&&['ride','floor','tom2'].includes(past[1])?'crash2':n++%2?'crash2':'crash1';
+    // The far cymbal: the hand leaves the hi-hat in time to get there, and takes its time back.
+    if(where==='crash2'){while(r.length&&r[r.length-1][1]==='hat'&&b-r[r.length-1][0]<.45)r.pop();back=b+.45}else if(w==='hat'&&b<back)continue;
+   
     if(free(main,b))main.push([b,where]);else if(w!=='hat'&&w!=='ride'&&free(other,b))other.push([b,where])}
   const span=hits.length?hits[hits.length-1][0]-hits[0][0]:0;return span>8&&(r.length+l.length)/span>.6&&r.length>7&&l.length>3?{r,l}:null;
 }
