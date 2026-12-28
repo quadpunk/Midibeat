@@ -448,7 +448,8 @@ function crowdFence(E,menu){
 }
 // The adult stage is built several times life size; these keep the crowd in proportion to the performers.
 /* Menu portrait: the performers fill whatever part of the screen the menu panel leaves free. Boxes are in the performers' own metres. */
-const HERO={'ultra-performance':{c:[0,1.30,.15],w:1.34,h:.86},'ultra-band-set':{c:[0,1.98,-.55],w:2.0,h:1.22}};
+// HEADS: world height at which the camera looks over the audience it stands in, also when the stage is low.
+const HEADS=3.05,HERO={'ultra-performance':{c:[0,1.30,.15],w:1.34,h:.86},'ultra-band-set':{c:[0,1.98,-.55],w:2.0,h:1.22}};
 function heroCamera(){
   const S=new THREE.Vector3(),k=new THREE.Vector3(),now={x:0,y:0,p:0,on:false};let last=null;
   /** free = largest empty areas [{x,y,w,h}] in CSS pixels. Returns a camera pose and view offset, or null when nothing useful fits. */
@@ -459,12 +460,13 @@ function heroCamera(){
     if(!best||best.p*2*hh<105){now.on=false;return null}
     // A new screen glides into place; the first one is simply there.
     const dt=last===null?0:Math.max(0,Math.min(.1,t-last)),e=now.on&&!still?1-Math.exp(-dt*3.6):1;last=t;for(const n of ['x','y','p'])now[n]+=(best[n]-now[n])*e;now.on=true;
-    const m=still?0:t,D=17,yaw=.13*Math.sin(m*.16)+.05*Math.sin(m*.071+1),up=-.022+.010*Math.sin(m*.11+2),fov=Math.max(9,Math.min(62,2*Math.atan(H/(2*D*now.p*(1+.03*Math.sin(m*.13))))*180/Math.PI));
+    const m=still?0:t,D=17,yaw=.13*Math.sin(m*.16)+.05*Math.sin(m*.071+1),up=Math.max(-.022,Math.asin(Math.max(-.3,Math.min(.3,(HEADS-S.y)/D))))+.010*Math.sin(m*.11+2),fov=Math.max(9,Math.min(62,2*Math.atan(H/(2*D*now.p*(1+.03*Math.sin(m*.13))))*180/Math.PI));
     return {x:S.x+Math.sin(yaw)*Math.cos(up)*D,y:S.y+Math.sin(up)*D,z:S.z+Math.cos(yaw)*Math.cos(up)*D,aimX:S.x,aimY:S.y,aimZ:S.z,fov,ox:W/2-now.x,oy:H/2-now.y,hw,hh};
   }};
 }
 const CROWD_SCALE={game:2.2,menu:1.25};
 function makeVenue(E,{dj,arena,crowd,menu=false,act,lead}={}){
+  const raise=!menu&&E.style==='metal'&&root.BBUltraNeon?.LOW?.raise||0,ground=on=>{if(raise&&E.raiseGround)E.raiseGround(on?raise:0)};ground(true); // the hall below is built on this floor
   const floor=E.g.getObjectByName('neon-hall-floor'),neon=E.style==='neon',ibiza=E.style==='ibiza';
   const key=dj?performerKey(dj.material,ibiza?0xffdcb4:neon?0xffe4cc:0xa88672,neon?0x86a8ff:ibiza?0x9fdcdc:0xb9c6e0):null;
   // Neon first (GRAPHICS_ROADMAP.md): Ibiza and Metal get HDR, grading and performer light, not venue changes yet.
@@ -478,9 +480,9 @@ function makeVenue(E,{dj,arena,crowd,menu=false,act,lead}={}){
   const sunset=ibiza&&root.BBUltraNeon?sunsetSky(E,menu,l=>crowd?.setHaze?.(l)):null;
   const people=crowdLight(E,crowd?.material,E.audience?.mesh?.material,menu?-6:-49);
   let active=false,level=desktop[0];const wash=(CROWD_LIGHT[E.style]||CROWD_LIGHT.neon).slice(1,3).map(c=>new THREE.Color(c).toArray());
-  const remake=root.BBUltraNeon&&E.style==='metal'?root.BBUltraNeon.mountMetal(E,{menu,act,lead}):root.BBUltraNeon&&root.BBUltraPerformers?.[E.style]?root.BBUltraNeon[neon?'mount':'mountPerformer'](E,{menu}):null;remake?.set(false);
+  const remake=root.BBUltraNeon&&E.style==='metal'?root.BBUltraNeon.mountMetal(E,{menu,act,lead}):root.BBUltraNeon&&ibiza&&(root.BBUltraPerformers?.ibiza||root.BBUltraPerformers?.neon)?root.BBUltraNeon.mountIbiza(E,{menu,act}):root.BBUltraNeon&&root.BBUltraPerformers?.[E.style]?root.BBUltraNeon[neon?'mount':'mountPerformer'](E,{menu}):null;remake?.set(false);ground(false);
   return {mirror,dust,smoke,fence,key,remake,get active(){return active},
-    set(on,next){active=on;if(next)level=next;key?.set(on);remake?.set(on,level);people.set(on);crowd?.setModels?.(on&&remake?root.BBUltraCrowd?.[E.style]:null);E.audience?.setScale?.(on&&remake?CROWD_SCALE[menu?'menu':'game']:1);dust?.set(on?level.dust:0);smoke?.set(on&&remake?level.vol*1.5:0,!!(on&&remake));fence?.set(!!(on&&remake));sides?.set(!!(on&&remake));hall?.set(!!(on&&remake),level);sunset?.set(!!(on&&remake));if(on&&smoke)crowd?.setHaze?.(smoke.look);if(!on)mirror?.release()},
+    set(on,next){active=on;ground(!!(on&&remake));if(next)level=next;key?.set(on);remake?.set(on,level);people.set(on);crowd?.setModels?.(on&&remake?root.BBUltraCrowd?.[E.style]:null);E.audience?.setScale?.(on&&remake?CROWD_SCALE[menu?'menu':'game']:1);dust?.set(on?level.dust:0);smoke?.set(on&&remake?level.vol*1.5:0,!!(on&&remake));fence?.set(!!(on&&remake));sides?.set(!!(on&&remake));hall?.set(!!(on&&remake),level);sunset?.set(!!(on&&remake));if(on&&smoke)crowd?.setHaze?.(smoke.look);if(!on)mirror?.release()},
     tick(ph,e,t,moving=true,done=0,playing=moving,dur=0){if(!active)return;remake?.tick(ph,e,t,moving&&playing);hall?.tick(ph,e,t,moving&&playing,done>0&&dur>0?{moving,dur,left:dur*(1-done)}:null);const pulse=Math.pow(1-((ph%1+1)%1),3);key?.pulse(pulse);people.pulse(pulse*e);root.BBUltraPerformer?.light?.(E.style,wash,ph,e,t,moving&&playing);sunset?.tick(t,pulse*e,done,smoke?.look.shade);dust?.tick(t,e);if(smoke?.floor.visible){smoke.refresh();fence?.place()}if(smoke?.mesh.visible)smoke.tick(t,e);if(mirror)mirror.gain.value=1.5+.3*e;
       // Beam strength is owned by the Detailed venue; scale what it just wrote.
       const b=arena?.beamUniforms;if(b)b.uGain.value*=.55+.75*level.vol;},

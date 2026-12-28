@@ -1,0 +1,22 @@
+MIDI-Beat note reading for vocals, bass and guitar
+==================================================
+
+The program code in this folder is part of MIDI-Beat (MIT, see the LICENSE of the game).
+
+The trained weights sing.bin, bass.bin and guitar.bin are MIDI-Beat's own, trained for this game, and are shared under
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+They may be used and changed free of charge, with credit and under the same licence, but not commercially.
+
+Credit is due to the authors of the freely licensed research collections used for the training. The recordings were mixed,
+processed and turned into numbers for the training; none of them is included in the game.
+
+- M4Singer: a Multi-Style, Multi-Singer and Musical Score Provided Mandarin Singing Corpus. L. Zhang et al., NeurIPS 2022.
+  CC BY-NC-SA 4.0. https://github.com/M4Singer/M4Singer
+- GTSinger: A Global Multi-Technique Singing Corpus with Realistic Music Scores for All Singing Tasks. Y. Zhang et al., NeurIPS 2024.
+  CC BY-NC-SA 4.0. https://github.com/AaronZ345/GTSinger
+- Slakh2100: Cutting Music Source Separation Some Slakh. E. Manilow, G. Wichern, P. Seetharaman, J. Le Roux, WASPAA 2019.
+  CC BY 4.0. https://github.com/ethman/Slakh
+
+The separation of the voice from the music is Spleeter by Deezer (MIT), see ../vocals/LICENSE-SPLEETER.txt.
+None of the authors named here endorses MIDI-Beat.

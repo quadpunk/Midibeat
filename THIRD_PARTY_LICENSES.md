@@ -12,6 +12,7 @@ does **not** override any of the licenses below.
 | Groove MIDI Dataset (Google LLC) | grooves.json and GMD excerpts in index.html | CC BY 4.0; LICENSE-GMD.txt and LICENSE-CC-BY-4.0.txt |
 | ADTOF model and adapter | adtof/adtof-f16.json, adtof/engine.js | CC BY-NC-SA 4.0; adtof/LICENSE-ADTOF.txt |
 | Spleeter 2stems vocal model (Deezer SA) | vocals/model.bin | MIT; vocals/LICENSE-SPLEETER.txt |
+| Note reading for vocals, bass and guitar (trained weights; credits to M4Singer, GTSinger and Slakh2100) | parts/sing.bin, parts/bass.bin, parts/guitar.bin | CC BY-NC-SA 4.0; parts/LICENSE-PARTS.txt |
 | Six demo recordings and companion analyses | demos/*.mp3, demos/*-analysis.json | CC0 1.0 (recordings); demos/DEMO-MUSIC-LICENSE.txt |
 | FutureAmbient_3 menu soundtrack | music/FutureAmbient_3.mp3 | Bundled soundtrack; music/MENU-MUSIC-LICENSE.txt |
 | Metal menu loop | music/metal-menu.mp3 | Original MIDI-Beat music, synthesised by tools/build-menu-rock.py without samples; same licence as the game code (MIT) |

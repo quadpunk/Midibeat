@@ -289,8 +289,11 @@ function hostPose(name,p,big){
 const KEYS=['x','y','lean','turn','tilt','open'];
 function hostDance(b,i,ph,dt,{live,groove,energy,t}){
   const u=b.userData,r=u.react,age=r?performance.now()/1000-r.t0:99,busy=age<(r?.type==='happy'?1.5:r?.type==='sad'?1.8:0),shake=r?.type==='oops'&&age<.6?Math.sin(age*40)*.22*(1-age/.6):0,list=HOST[i?'prod':'dj'],p=ph+(i?i*.02:0),block=Math.floor(p/8)+i*3;
-  const name=groove?['pump','hop','sway','clap'][block%4]:list[block%list.length],w=hostPose(name,p,energy),n=u.dance||(u.dance={h:[-1.1,.5,.95,1.1,.5,.95],x:0,y:0,lean:0,turn:0,tilt:0,open:1.15,name:''}),amp=live*(.72+.28*energy),breath=Math.sin(t*1.7+i);
+  const name=groove?['pump','hop','sway','clap'][block%4]:list[block%list.length],w=hostPose(name,p,energy),n=u.dance||(u.dance={h:[-1.1,.5,.95,1.1,.5,.95],x:0,y:0,lean:0,turn:0,tilt:0,open:1.15,name:'',num:name,was:null,mix:1}),amp=live*(.72+.28*energy),breath=Math.sin(t*1.7+i);
   const rest={x:0,y:.02*breath,lean:0,turn:.10*Math.sin(t*.5+i),tilt:.02*breath,open:1.15},k=1-Math.exp(-dt*20);n.name=live>.5?name:'rest';
+  // From one number into the next: the old one is danced on while the new one takes over.
+  if(n.num!==name){n.was=n.num;n.num=name;n.mix=0}n.mix=Math.min(1,n.mix+dt/.60);
+  if(n.was&&n.mix<1){const o=hostPose(n.was,p,energy),m=n.mix,v=1-m*m*m*(m*(m*6-15)+10);for(const q of KEYS)w[q]+=(o[q]-w[q])*v;for(const h of ['l','r'])w[h]=w[h].map((x,j)=>x+(o[h][j]-x)*v)}
   // A whole turn ends where it began, so the angle is folded back instead of unwinding.
   if(name!=='spin'&&n.turn>PI)n.turn-=PI*2;
   for(const q of KEYS)n[q]+=(rest[q]+(w[q]-rest[q])*(q==='turn'&&name==='spin'?live:amp)-n[q])*k;
@@ -318,11 +321,11 @@ function mount(E,{style,make}){
     set(next,level){if(next&&!v)v=build();if(!v)return;if(next){if(!menu){const w=make.width();v.at.uAisle.value=w;v.people.layout(w)}if(level){v.people?.share(level.crowd/300);if(v.beams){v.beams.gain.value=level.vol;v.beams.mesh.visible=level.vol>0}}}
       if(next===on)return;on=next;v.g.visible=on;v.dress(on);if(on){mask();if(!menu){E.hosts=v.hosts;E.meter=undefined}}else{for(const [o,m] of hidden)o.layers.mask=m;hidden=null;last=null;E.hosts=base.hosts;E.meter=base.meter}},
     /* ph: beats, e: groove meter 0..1, streak: notes in a row, party: the game's own celebration, play: is there music to move to? */
-    tick(ph,e,t,{moving=true,play=true,streak=0,party=false,still=false}={}){if(!on)return;const dt=last===null?0:Math.max(0,Math.min(.1,t-last)),go=moving&&!still;last=t;energy+=(e-energy)*Math.min(1,dt*4+(dt?0:1));N.tick(go?ph:0,energy,t,go);
-      const a=v.at;a.uPlay.value+=((go&&play?1:0)-a.uPlay.value)*(dt?Math.min(1,dt*3.5):1);a.uHands.value+=((party?1.4:Math.max(0,(energy-.35)*1.5))-a.uHands.value)*Math.min(1,dt*3);
+    tick(ph,e,t,{moving=true,play=true,streak=0,party=false,still=false}={}){if(!on)return;const dt=last===null?0:Math.max(0,Math.min(.1,t-last)),go=moving&&!still;last=t;energy+=(e-energy)*Math.min(1,dt*4+(dt?0:1));N.tick(moving?ph:0,energy,t,go); // still (reduced motion): small dances in place, no pulse, confetti or raised arms
+      const a=v.at;a.uPlay.value+=((moving&&play?still?.5:1:0)-a.uPlay.value)*(dt?Math.min(1,dt*3.5):1);a.uHands.value+=((still?0:party?1.4:Math.max(0,(energy-.35)*1.5))-a.uHands.value)*Math.min(1,dt*3);
       // Confetti: each new 25 notes in a row, and when the groove starts
       const step=Math.floor(streak/25);if(!still&&(step>combo||party&&!groove)){v.paper.age.value=0}combo=step;groove=party;v.paper.age.value+=go?dt:0;v.paper.mesh.visible=v.paper.age.value<6.5;
-      if(!menu)v.hosts.forEach((b,i)=>{make.hostTick(b,go?dt:0,t,0,i?'prod':'dj');if(!still)hostDance(b,i,Math.max(0,ph),dt,{live:a.uPlay.value,groove:party,energy:Math.min(1,energy),t})})}};
+      if(!menu)v.hosts.forEach((b,i)=>{make.hostTick(b,go?dt:0,t,0,i?'prod':'dj');hostDance(b,i,Math.max(0,ph),dt,{live:a.uPlay.value,groove:party&&!still,energy:Math.min(still?.3:1,energy),t})})}};
 }
 return {mount,LOOK,H,SZ,HOST,hostPose};
 });

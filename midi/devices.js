@@ -364,6 +364,9 @@ window.mbDevices={detect,startCal,answerCal,
   picture:id=>picture(byId.get(id)||byId.get('generic')),steps:id=>guideSteps(byId.get(id)||byId.get('generic')),candidates,
   // Factory notes of the model in use, until the player has connected the pads.
   startKey(lane){if(!H)return null;const s=current().start_pads;return s?s.channel+':'+s.notes[lane]:null},
+  // Drum modules send note off after a fixed time of their own, however long the pad is pressed. A name that fits several models counts when all of them do.
+  fixedGate(name){const d=detect([name]),all=d.id==='generic'?candidates([name]):[d],kit=x=>guideOf(x).picture.type==='kit'||['spd','samplepad'].includes(x.guide);
+    return all.length?all.every(kit):/\b(TD-?\d+\w*|VAD-?\d+|SPD-?\w+|DTX\w*|V-?Drums?|E-?Drums?|Drum Module|PercPad|SamplePad|Crimson|Nitro|Strike)\b/i.test(String(name||''))},
   isKit:()=>!!H&&guideOf(current()).picture.type==='kit',
   async learnInput(port){if(!H||!port)return false;const d=current(),p=LED[d.id];if(!p)return false;const next={id:String(port.id||''),name:String(port.name||''),complete:false,led:!!H.S.led};if(!next.id)return false;const old=probe||learned();if(old?.id===next.id&&(probe||old.complete&&!!old.led===!!H.S.led))return false;const switched=learning&&!!out&&outModel===p;probe=next;await connect();return !switched&&!!(H.S.led&&p.mode_sysex_prefix&&!p.same_notes)},
   finishLearn(){learning=false;if(!probe)return;H.S.ledInputs={...H.S.ledInputs,[current().id]:{...probe,complete:true},[deviceKey()]:{...probe,complete:true}};probe=null;H.saveS();connect();idle()},

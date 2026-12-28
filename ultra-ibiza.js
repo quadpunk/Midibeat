@@ -38,17 +38,17 @@ function beach(y,shore,near,u,stageZ,ground=null){
       c*=mix(1.,.42,smoothstep(14.,52.,p.y-uStage/uU));gl_FragColor=vec4(c,1.);}`}));
   m.position.set(0,y,mid);m.name='ultra-sand';m.renderOrder=8;m.frustumCulled=false;return m;
 }
-/* A sail between corner points: curved edges, sagging belly, seams. The sun shines through the cloth; at night the fixtures colour it. */
-function sail(corners,belly,seed){
-  const n=18,pos=[],uv=[],ix=[],[A,B,C,D]=corners.map(c=>new THREE.Vector3(...c)),mid=new THREE.Vector3().add(A).add(B).add(C).add(D).multiplyScalar(.25),p=new THREE.Vector3(),q=new THREE.Vector3();
+/* Sails between corner points, all drawn at once: curved edges, sagging belly, seams. The sun shines through the cloth; at night the fixtures colour it. */
+function sails(list){
+  const n=18,pos=[],uv=[],ix=[],seeds=[];for(const [corners,belly,seed] of list){const o=pos.length/3,[A,B,C,D]=corners.map(c=>new THREE.Vector3(...c)),mid=new THREE.Vector3().add(A).add(B).add(C).add(D).multiplyScalar(.25),p=new THREE.Vector3(),q=new THREE.Vector3();
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const s=i/n,t=j/n;p.copy(A).lerp(B,s);q.copy(D).lerp(C,s);p.lerp(q,t);
     // Edges curve inward between the corners, as cloth under tension does.
-    const e=Math.max(4*s*(1-s)*(1-2*Math.min(t,1-t))**3,4*t*(1-t)*(1-2*Math.min(s,1-s))**3);p.lerp(mid,.20*e);p.y-=belly*16*s*(1-s)*t*(1-t);pos.push(p.x,p.y,p.z);uv.push(s,t)}
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;ix.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'ultra-sail',side:THREE.DoubleSide,toneMapped:false,uniforms:uniforms({uSeed:{value:seed},uPhase:root.BBUltraNeon.shared.uPhase}),
-    vertexShader:'uniform float uTime,uSeed;varying vec2 vUv;varying vec3 vN,vW;void main(){vUv=uv;vec3 p=position;float f=uv.x*(1.-uv.x)*uv.y*(1.-uv.y)*16.;p+=normal*f*(.035*sin(uTime*1.3+uv.x*7.+uSeed)+.022*sin(uTime*2.3+uv.y*11.));vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`uniform float uSeed,uPhase;varying vec2 vUv;varying vec3 vN,vW;${LIGHT}${NOISE}
+    const e=Math.max(4*s*(1-s)*(1-2*Math.min(t,1-t))**3,4*t*(1-t)*(1-2*Math.min(s,1-s))**3);p.lerp(mid,.20*e);p.y-=belly*16*s*(1-s)*t*(1-t);pos.push(p.x,p.y,p.z);uv.push(s,t);seeds.push(seed)}
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=o+j*(n+1)+i;ix.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('seed',new THREE.Float32BufferAttribute(seeds,1));g.setIndex(ix);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'ultra-sail',side:THREE.DoubleSide,toneMapped:false,uniforms:uniforms({uPhase:root.BBUltraNeon.shared.uPhase}),
+    vertexShader:'uniform float uTime;attribute float seed;varying float uSeed;varying vec2 vUv;varying vec3 vN,vW;void main(){vUv=uv;uSeed=seed;vec3 p=position;float f=uv.x*(1.-uv.x)*uv.y*(1.-uv.y)*16.;p+=normal*f*(.035*sin(uTime*1.3+uv.x*7.+uSeed)+.022*sin(uTime*2.3+uv.y*11.));vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float uPhase;varying float uSeed;varying vec2 vUv;varying vec3 vN,vW;${LIGHT}${NOISE}
     void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);if(dot(N,V)<0.)N=-N;float back=max(0.,-dot(N,SUN)),front=max(0.,dot(N,SUN));
       float weave=.94+.06*ns(vUv*vec2(420.,420.)),seam=smoothstep(.47,.495,abs(fract(vUv.x*6.)-.5)),hem=1.-smoothstep(.0,.022,min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y))),fold=ns(vec2(vUv.x*5.+uSeed,vUv.y*13.));
       vec3 cloth=vec3(.88,.85,.78)*weave;float through=.22+.78*pow(max(0.,dot(-V,SUN)),3.);
@@ -150,7 +150,7 @@ function build(E,menu){
     // Speakers in slatted timber: a curved hang and a sub on the deck.
     const hx=s*2.72;for(let i=0,y=3.35,z=.35,t=.02;i<6;i++){k.at([hx,y,z],[t,-s*.10,0],()=>{k.box([0,0,0],[.74,.235,.40],0x3c342d,0);k.box([0,0,.205],[.66,.200,.012],0x2c2622,2);for(const e of [-1,1])k.box([e*.352,0,.02],[.030,.236,.44],pale,0);k.box([0,.112,.212],[.70,.012,.016],0x8d97aa,1)});t+=.016+i*.011;y-=.243*Math.cos(t);z-=.243*Math.sin(t)*.5}
     k.beam([s*2.33,4.55,-1.15],[hx,3.75,.35],.07,.07,wood,0);for(const e of [-1,1])k.beam([hx+e*.25,3.74,.35],[hx+e*.25,3.44,.35],.012,.012,0x8d97aa,1);
-    for(const [x,z] of [[2.72,.62],[3.62,.42]]){k.box([s*x,.40,z],[.84,.80,.66],0x453c33,0);k.box([s*x,.40,z+.336],[.74,.70,.012],0x2a2420,2);k.cyl([s*x,.40,z+.345],.30,.02,0x15110f,0,[Math.PI/2,0,0]);k.cyl([s*x,.40,z+.358],.10,.02,0x2c2825,0,[Math.PI/2,0,0]);for(const e of [-1,1])k.box([s*x+e*.40,.40,z+.02],[.035,.82,.68],pale,0);k.box([s*x,.815,z],[.88,.03,.70],pale,0)}
+    for(const [x,z] of [[2.72,.62],[3.62,.42]]){k.box([s*x,.40,z],[.84,.80,.66],0x453c33,0);k.box([s*x,.40,z+.336],[.74,.70,.012],0x2a2420,2);k.cyl([s*x,.40,z+.345],.30,.02,0x15110f,0,[Math.PI/2,0,0],-1);k.cyl([s*x,.40,z+.358],.10,.02,0x2c2825,0,[Math.PI/2,0,0],-1);for(const e of [-1,1])k.box([s*x+e*.40,.40,z+.02],[.035,.82,.68],pale,0);k.box([s*x,.815,z],[.88,.03,.70],pale,0)}
     // Scallop screens of driftwood beside the DJ, each blade edged with light.
     for(let i=0;i<9;i++){const a=.16+i*.125,l=1.25+.62*Math.sin((i+1)/10*Math.PI),x0=s*3.75,y0=.02,x1=x0+s*Math.sin(a)*l*1.05,y1=y0+Math.cos(a)*l;k.beam([x0+s*i*.035,y0,-.75-i*.012],[x1,y1,-.95-i*.012],.115,.035,i%2?0x6f604f:wood,0);k.beam([x0+(x1-x0)*.25+s*.03,y0+(y1-y0)*.25,-.76],[x1+s*.03,y1,-.925],.014,.014,LED,3,i*.11)}
     // Planters with agave
@@ -164,22 +164,22 @@ function build(E,menu){
   string([-2.35,5.05,-1.15],[2.35,5.05,-1.15],.35,13);string([-4.9,2.35,8],[4.9,2.35,8],.30,20);for(const s of [-1,1]){k.cyl([s*4.9,1.2-drop,8],.045,2.5+drop,wood,0);string([s*4.9,2.35,8],[s*4.9,2.35,14],.5,12);k.cyl([s*4.9,1.2-drop,14],.045,2.5+drop,wood,0)}
   k.build('ultra-cala',{round:10,ball:[8,6]});set.add(flames(torch,.42));
   // Sails: from the tall inner mast down to the outer posts.
-  for(const s of [-1,1]){set.add(sail([[s*2.35,5.0,-1.12],[s*6.35,3.42,-1.88],[s*6.6,2.18,1.75],[s*3.05,3.95,1.35]],.28,s*2+3));set.add(sail([[s*2.40,3.05,-1.45],[s*2.55,.55,-1.75],[s*5.95,.35,-2.0],[s*6.25,2.85,-1.95]],-.10,s+9))}
+  set.add(sails([-1,1].flatMap(s=>[[[[s*2.35,5.0,-1.12],[s*6.35,3.42,-1.88],[s*6.6,2.18,1.75],[s*3.05,3.95,1.35]],.28,s*2+3],[[[s*2.40,3.05,-1.45],[s*2.55,.55,-1.75],[s*5.95,.35,-2.0],[s*6.25,2.85,-1.95]],-.10,s+9]])));
   const rig=[];for(const s of [-1,1])for(let i=0;i<3;i++)rig.push({x:s*(1.35+i*.42),y:.17,z:-1.15-i*.12,u:s*(.35+i*.28),c:3,floor:true,size:.95});for(const s of [-1,1])rig.push({x:s*4.6,y:.17,z:.15,u:s*.9,c:0,floor:true,size:1});
-  const heads=N.moving(set,rig,N.THEMES.cala),fog=menu?null:N.mist([[-3.45,.3,1.75],[-2.25,.3,1.9],[2.25,.3,1.9],[3.45,.3,1.75]],2.8);if(fog)set.add(fog.mesh);
+  const heads=N.moving(set,rig,N.THEMES.cala,{sky:true}),air=N.haze({w:11,h:5.6,lamps:.42,top:.93,up:true,gain:.40});air.mesh.position.set(0,2.75,-1.75);set.add(air.mesh);const fog=menu?null:N.mist([[-3.45,.3,1.75],[-2.25,.3,1.9],[2.25,.3,1.9],[3.45,.3,1.75]],2.8);if(fog)set.add(fog.mesh);
   // Palms behind and beside the stage, then between the beach bars.
   const P=[],X=menu?9.5:19.5;for(const s of [-1,1]){for(const [x,z,h,a] of [[7.3,-1.9,3.9,.5],[8.6,-.4,4.6,-.7]])P.push([s*x*S,floor,stageZ+z*S,h*S,s>0?a:Math.PI-a]);for(let i=0;i<4;i++)if(menu||s>0||i>1)P.push([s*(X+5.2*u+(i%2)*1.5*u),menu?0:E.groundAt?.(stageZ+18+i*14.5)??0,stageZ+(menu?5:18)+i*(menu?3.4:14.5),(menu?4.2:10.5)+(i*7%3)*(menu?.5:1.4),s>0?2.6+i:.5-i])}
   for(const m of palms(P))g.add(m);
   const sky=menu?null:fireworks();if(sky)g.add(sky.mesh);
-  E.g.add(g);return {g,heads,set,sky,fog};
+  E.g.add(g);return {g,heads,air,set,sky,fog};
 }
 function mount(E,{menu=false}={}){
   if(E.style!=='ibiza'||!root.BBUltraNeon)return null;let v=null,hidden=null,last=null,vol=1;const calm=root.matchMedia?.('(prefers-reduced-motion: reduce)');
   const inside=(o,names)=>{for(;o;o=o.parent)if(names.includes(o.name))return true;return false};
   // Only what is visible now is noted, so objects already masked by the performer stay that performer's business.
   function mask(){const hide=o=>o.traverse(c=>{if(c.layers.mask&&!hidden.has(c)&&!inside(c,KEEP)){hidden.set(c,c.layers.mask);c.layers.mask=0}});E.g.traverse(o=>{if(RETIRED.includes(o.name))hide(o)});for(const c of E.stage.children)if(c.isMesh)hide(c);for(const c of E.g.children)if(c.isMesh&&!c.name)hide(c)}
-  return {night,get group(){return v?.g},set(on,level){if(level)vol=level.vol;if(on&&!v)v=build(E,menu);if(v)v.g.visible=on;v?.sky?.set(vol);if(!on)v?.sky?.clear();if(on&&!hidden){hidden=new Map();mask()}else if(!on&&hidden){for(const [o,m] of hidden)o.layers.mask=m;hidden=null;last=null}},
-    tick(ph,e,t,playing,song){if(!hidden)return;const gone=last===null?0:Math.max(0,t-last),dt=Math.min(.1,gone);last=t;v.fog?.tick(playing);v.heads.tick(ph,dt,vol*(.45+.75*night.value));
+  return {night,get group(){return v?.g},set(on,level){if(level)vol=level.vol;if(on&&!v)v=build(E,menu);if(v)v.g.visible=on;v?.sky?.set(vol);v?.air.set(vol);if(!on)v?.sky?.clear();if(on&&!hidden){hidden=new Map();mask()}else if(!on&&hidden){for(const [o,m] of hidden)o.layers.mask=m;hidden=null;last=null}},
+    tick(ph,e,t,playing,song){if(!hidden)return;const gone=last===null?0:Math.max(0,t-last),dt=Math.min(.1,gone);last=t;v.fog?.tick(playing);v.heads.tick(ph,dt,vol*(.45+.75*night.value));v.air.set(vol,.55+.9*night.value);
       if(v.sky){if(!song||calm?.matches)v.sky.clear();else if(song.moving)v.sky.tick(ph,Math.min(.4,gone),song.left,song.dur)}}};
 }
 const api={mount,night,flames,fireworks,showLength};return api;

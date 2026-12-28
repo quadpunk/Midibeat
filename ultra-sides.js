@@ -63,9 +63,9 @@ const cache={},F=v=>'('+v.toFixed(2)+')'; // brackets: a minus sign may stand in
 function texture(size){if(cache[size])return cache[size];const e=root.document.createElement('canvas');e.width=size*2;e.height=size;paint(e.getContext('2d'),size*2,size);const t=new THREE.CanvasTexture(e);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return cache[size]=t}
 const shared=()=>root.BBUltraNeon.shared;
 /* The wall is lit by what hangs on it: torches every nine units and red light from the stage end. */
-function wallMaterial(size,{z0,torchY,first,scale,back=false}){return new THREE.ShaderMaterial({name:'ultra-graffiti',toneMapped:false,uniforms:{uBeat:shared().uBeat,uEnergy:shared().uEnergy,uTime:shared().uTime,map:{value:texture(size)}},
+function wallMaterial(size,{z0,torchY,first,scale,back=false}){return new THREE.ShaderMaterial({name:'ultra-graffiti',toneMapped:false,uniforms:{uBeat:shared().uBeat,uEnergy:shared().uEnergy,uTime:shared().uTime,uRoom:shared().uRoom,map:{value:texture(size)}},
   vertexShader:'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`uniform sampler2D map;uniform float uBeat,uEnergy,uTime;varying vec3 vP;
+  fragmentShader:`uniform sampler2D map;uniform float uBeat,uEnergy,uTime,uRoom;varying vec3 vP;
   void main(){float a=${back?'vP.x':'vP.z*sign(vP.x)'},y=vP.y;vec2 q=vec2(a,y)/vec2(${F((21*scale))},${F((10.5*scale))});float row=floor(q.y);
     // Each row is shifted, so the pattern does not repeat straight above itself.
     vec2 uv=vec2(q.x+row*.37,q.y);vec3 c=texture2D(map,uv).rgb;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.86)*1.05;
@@ -74,7 +74,7 @@ function wallMaterial(size,{z0,torchY,first,scale,back=false}){return new THREE.
     ${back?`float g=exp(-pow((abs(vP.x)-9.)/6.5,2.))*exp(-pow((y-6.)/6.,2.));l+=vec3(.62,.36,.30)*g*pulse+vec3(.50,.49,.50)*exp(-pow(vP.x/7.,2.)-pow((y-9.)/5.,2.))*.6;`
     :`float k=clamp(floor((vP.z-${F(first)})/9.+.5),0.,5.),dz=vP.z-${F(first)}-k*9.,dy=y-${F(torchY)},f=.92+.08*sin(uTime*7.4+k*2.7+sign(vP.x));
     l+=vec3(.92,.80,.66)*f*exp(-(dz*dz+dy*dy*.8)/${F((11*scale*scale))})+vec3(.46,.30,.28)*pulse*exp(-max(0.,vP.z-${F(z0)})/11.)*.55;`}
-    l*=(.25+.75*smoothstep(-.5,${F((4*scale))},y))*(1.-.80*smoothstep(${F((9*scale))},${F((19*scale))},y));gl_FragColor=vec4(c*l*${back?'.95':'1.55'},1.);}`})}
+    l*=(.25+.75*smoothstep(-.5,${F((4*scale))},y))*(1.-.80*smoothstep(${F((9*scale))},${F((19*scale))},y));gl_FragColor=vec4(c*l*${back?'.95*(.08+.92*uRoom)':'1.55*(.50+.50*uRoom)'},1.);}`})}
 function metal(E,menu){
   const g=new THREE.Group(),dz=menu?-6.1:-49;g.name='ultra-graffiti';const small=(root.innerWidth||1280)*(root.devicePixelRatio||1)<1100||root.matchMedia?.('(pointer: coarse)')?.matches,size=small?512:1024;
   const walls=[],parts=[g];E.g.traverse(o=>{if(o.name==='neon-sidewall')walls.push(o)});E.g.updateMatrixWorld(true);
@@ -82,7 +82,7 @@ function metal(E,menu){
   // In front of the raised panels, behind everything that hangs there.
   // Hung on the walls themselves, which follow the shape of the screen.
   for(const w of walls){const s=Math.sign(w.position.x),m=new THREE.Mesh(new THREE.PlaneGeometry(70,h),mat);m.name='ultra-graffiti-side';m.position.set(-s*.455,h/2-(menu?0:6),dz+22);m.rotation.y=-s*Math.PI/2;w.add(m);parts.push(m)}
-  if(!menu){const old=E.g.getObjectByName('lab-metal-industrial-backdrop');const m=new THREE.Mesh(new THREE.PlaneGeometry(37,18),wallMaterial(size,{z0:dz,torchY:0,first:0,scale:.9,back:true}));m.position.set(0,10.2,-53.30);if(old)m.renderOrder=old.renderOrder;g.add(m)}
+  if(!menu){const old=E.g.getObjectByName('lab-metal-industrial-backdrop');const m=new THREE.Mesh(new THREE.PlaneGeometry(37,18),wallMaterial(size,{z0:dz,torchY:0,first:0,scale:.9,back:true}));m.position.set(0,10.2,(root.BBUltraMetal?.REAR??-53)-.30);if(old)m.renderOrder=old.renderOrder;g.add(m)}
   E.g.add(g);return {set visible(v){for(const p of parts)p.visible=v}};
 }
 /* ---------- Ibiza: beach bars ---------- */

@@ -45,3 +45,6 @@ const icon=(scale=1,bg='',small=false)=>wrap(640,640,(bg?`<rect x="-320" y="-320
 function place(el,svg){if(!el||el.querySelector('svg'))return;const name=document.createElement('span');name.className='logoName';name.textContent=el.textContent;el.textContent='';el.append(name);el.insertAdjacentHTML('beforeend',svg);el.classList.add('logoPic')}
 return {mark,row,stack,studio,icon,place};
 });
+
+// Marker for the first bundle with build-tagged core asset URLs.
+if(typeof window!=='undefined')window.BBTaggedAssets=true;

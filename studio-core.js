@@ -434,22 +434,34 @@ async function startVocals(){
   const V=window.BBVocals,buf=game.buf,rec=game.songRec;
   if(vocalJob&&vocalJob.buf!==buf){vocalJob.api?.stop();vocalJob=null}
   if(buf&&rec&&!VS_ROLE){await songLyrics(buf,rec);if(game.buf!==buf)return}
-  if(!V||!buf||!rec||VS_ROLE||!ultraOn()){vocalInfo();return}
-  if(game.lyrics?.lines){if(vocalJob){vocalJob.api?.stop();vocalJob=null}vocalFound(buf,BBLyrics.voices(game.lyrics.lines,buf.duration));game.vocals.lyrics=true;vocalInfo(T('Sångaren på scenen följer låttexten.'));return}
-  if(game.vocals?.buf===buf){vocalFound(buf,game.vocals.list);return}
-  vocalInfo();if(vocalJob)return;
+  // Lyrics from the net are checked once against the places where somebody is heard: the file may be another edition than the text.
+  const l=game.lyrics?.buf===buf?game.lyrics:null,check=l?.src==='net'&&l.ok===0;
+  if(!V||!buf||!rec||VS_ROLE||!ultraOn()&&!check){vocalInfo();return}
+  if(l?.lines){if(vocalJob&&!check){vocalJob.api?.stop();vocalJob=null}vocalFound(buf,BBLyrics.voices(l.lines,buf.duration));game.vocals.lyrics=true;vocalInfo(T('Sångaren på scenen följer låttexten.'));if(!check)return}
+  if(game.heard?.buf===buf){vocalHeard(buf,game.heard.list);return}
+  if(!check&&game.vocals?.buf===buf){vocalFound(buf,game.vocals.list);return}
+  if(!l?.lines)vocalInfo();if(vocalJob)return;
   const demo=rec.demo?V.DEMOS[rec.demoKey]:null;if(demo){vocalFound(buf,demo);return}
-  const job=vocalJob={buf,api:null};
+  const job=vocalJob={buf,api:null,p:0,first:game.mode==='load'};
   try{
     const saved=rec.id?(await lib.get(rec.id))?.vocals:null;if(vocalJob!==job)return;
-    if(saved?.v===V.VERSION&&Array.isArray(saved.list)){vocalFound(buf,saved.list);return}
+    if(saved?.v===V.VERSION&&Array.isArray(saved.list)){vocalHeard(buf,saved.list);return}
     if(navigator.deviceMemory<3)return; // too little memory for a network beside the game
-    job.api=V.analyse(buf,{busy:()=>game.on||game.mode==='load',progress:p=>{if(vocalJob===job&&game.buf===buf)vocalInfo(T('Lyssnar efter sången, till sångaren på scenen… {0} %',Math.round(p*100)))}});
-    const list=await job.api.promise;if(!list||vocalJob!==job)return;
-    vocalFound(buf,list);if(rec.id)await lib.patch(rec.id,{vocals:{v:V.VERSION,list}});
+    // Stands still while somebody plays. Only when the lyrics wait for it does it go on, a quarter of the time.
+    job.api=V.analyse(buf,{busy:()=>game.on&&!game.paused?lyricDraft()?'gentle':true:game.mode==='load'&&!job.first,progress:p=>{job.p=p;if(vocalJob===job&&game.buf===buf&&!game.lyrics?.lines)vocalInfo(T('Lyssnar efter sången, till sångaren på scenen… {0} %',Math.round(p*100)))}});
+    lyricToggleUI();const list=await job.api.promise;if(!list||vocalJob!==job)return;
+    keep(rec.id,{vocals:{v:V.VERSION,list}});vocalJob=null;vocalHeard(buf,list);
   }catch(e){console.warn('Vocal analysis unavailable',e);if(vocalJob===job)vocalInfo()}
-  finally{if(vocalJob===job)vocalJob=null}
+  finally{if(vocalJob===job){vocalJob=null;if(l&&l.ok===0&&game.heard?.buf!==buf)l.failed=true}lyricToggleUI()}
 }
+/** Saves with the song, but never while somebody plays: the record holds the whole sound file and is slow to write. */
+const kept={};async function keep(id,values){
+  if(!id)return;if(kept[id]){Object.assign(kept[id],values);return}
+  if(game.on){const v=kept[id]={...values};while(game.on)await new Promise(r=>setTimeout(r,500));delete kept[id];values=v}
+  await lib.patch(id,values).catch(e=>console.warn('Not saved with the song',e));
+}
+/** Somebody has been heard: the lyrics are laid in their right place, and without lyrics the singer follows this. */
+function vocalHeard(buf,list){if(game.buf!==buf)return;game.heard={buf,list};if(!game.lyrics?.lines)vocalFound(buf,list);fitLyrics(buf,list)}
 /* What the singer should do in this picture; null = unknown. */
 // The menu music has no vocals: hands and hair only, mouth closed.
 const MENU_CUE=Object.freeze({mic:false,voice:false,since:99,left:99,hush:true});

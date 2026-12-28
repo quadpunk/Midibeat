@@ -3,43 +3,149 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BBUltraBand=api})(typeof globalThis!=='undefined'?globalThis:this,root=>{
 'use strict';
 const THREE=root.THREE;if(!THREE)return {};
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{ease,clamp,accent}=root.BBUltraPerformer||{},side={l:1,r:-1},TOP=1.10,RISER=.34;
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),{ease,clamp,accent,soft,travel,clapping:claps,winding:winds,palm,facing,aim,unfold,blend,leaps,JUMPS,anyJump,chance}=root.BBUltraPerformer||{},side={l:1,r:-1},TOP=1.10,RISER=.64,BEAT=-2.30;
 const fract=x=>x-Math.floor(x);
 /* Resting (count-in, silence, after the song): weight from foot to foot and a look around, never frozen.
- * Shared body language: beat nod, sway, breathing and a stance that keeps the feet planted. */
-function mover(d,{stance=.12,y=0,turn=0,seated=false,prop=null}={}){
-  let last=null;const c={live:0,e:.5,bang:0,jump:0,prop:0,low:0,sway:.03,yaw:0,pitch:.05,lean:.05};
+ * Shared body language: beat nod, sway, breathing and a stance that keeps the feet planted.
+ * Only the body is personal. Hands, sticks and jumps keep to the beat itself.
+ * stamp: beats between two stamps of a free heel. late: beats behind the music. beats: how hard each beat of the bar is felt. pace: beats on one leg. roam: metres of wandering. */
+const MANNER={guitarist:{stamp:1,seed:.31,late:.07,nod:.97,beats:[1,.72,.92,.80],sway:1.15,hip:1,pace:6,roam:.08,breath:1.6},bassist:{stamp:2,seed:.67,late:.01,nod:.84,beats:[1,.16,.88,.16],sway:1.1,hip:1.15,pace:8,roam:.07,breath:1.25},singer:{stamp:1,seed:.12,late:.05,nod:.85,beats:[1,.45,.85,.60],sway:.90,hip:1.1,pace:5,roam:.12,breath:1.45},drummer:{stamp:1,seed:.88,late:-.05,nod:.95,beats:[.55,1,.55,1],sway:1,hip:0,pace:8,roam:0,breath:1.9},percussion:{stamp:1,seed:.44,late:.06,nod:.95,beats:[1,.6,.85,.75],sway:1.15,hip:1,pace:6,roam:0,breath:1.4},other:{stamp:1,seed:.5,late:0,nod:1,beats:[1,1,1,1],sway:1,hip:.6,pace:8,roam:0,breath:1.5}};
+const felt=(ph,B)=>{const n=Math.floor(ph),at=j=>B[((j%4)+4)%4];return accent(ph)*(at(n)+(at(n+1)-at(n))*ease(clamp((ph-n-.45)/.30)))};
+/* The body moves from the hips: the pelvis goes first and each joint above it follows the one below, LINK seconds later. */
+const LINK=.045,JOINTS=4;
+/* No two bars alike: a small difference in posture and in how much is given, drawn anew for every second bar. k: which difference, -1..1. */
+const vary=(ph,seed,k)=>chance(Math.floor(Math.max(0,ph)/8+seed),seed*60+k)*2-1;
+/* One eighth of strumming, 1 up to -1 down: a quick stroke down that meets the strings exactly on the eighth, then an unhurried way back up. */
+const DOWN=.32;
+function stroke(ph){const x=ph*2+DOWN/2,n=Math.floor(x),f=x-n;return {n,s:f<DOWN?Math.cos(Math.PI*f/DOWN):-Math.cos(Math.PI*(f-DOWN)/(1-DOWN)),up:f<DOWN?0:ease((f-DOWN)/(1-DOWN))}}
+/* How hard an eighth is played: the beat above the offbeat, one bar above another, and now and then hardly more than a brush. */
+const force=(n,seed)=>(n%2?.70:1)*(.86+.28*chance(Math.floor(n/16),seed+3))*(chance(n,seed)<.14&&n%8?.42:1);
+/* A drumstick between two strokes, 0..1..0: thrown back by the drum, slower and slower to the top, then faster and faster down. */
+const TURN=.54,stick=u=>u<TURN?1-Math.pow(1-u/TURN,2):1-Math.pow((u-TURN)/(1-TURN),2);
+/* In some phrases the hair goes round and round instead. */
+const spins=(ph,seed)=>chance(Math.floor(Math.max(0,ph)/8)+seed*7,97)<.40;
+/* Headbanging: down fast to its lowest on the beat, back up a little slower. */
+const plunge=x=>{const f=x-Math.floor(x);return .5+.5*Math.cos(Math.PI*2*(f<.58?f/1.16:.5+(f-.58)/.84))};
+/* A look at a band mate for a few beats round the start of a new part, with a nod and a smile back. The one who sings is left alone. */
+const PAIRS=[['guitarist','bassist'],['bassist','drummer'],['guitarist','singer'],['bassist','singer'],['drummer','guitarist']],SEAT={singer:[0,-.61],guitarist:[1.28,-.64],bassist:[-1.28,-.64],drummer:[0,BEAT]};
+function company(ph,moving,busy){if(!moving)return null;const part=Math.floor((ph+2)/16),at=ph+2-part*16;if(part<1||at>5)return null;const list=PAIRS.filter(p=>!p.some(busy));if(!list.length||chance(part,71)>.78)return null;const p=list[Math.floor(chance(part,72)*list.length)];return {p,at}}
+/* The singer and the guitarist turn to each other for six beats, about every 32nd: the whole upper body, a step of the hips closer, a smile. Also in the middle of a verse;
+ * the microphone stays at the lips. In the part after the singer's foot on the monitor, so nobody takes an extra step; never when the song lifts, for then they jump. Clear of the looks above, which lie round the start of a part. How far into it, or null. */
+const DUET=6;
+function duet(ph,moving){const part=Math.floor(ph/32),at=ph-part*32-24.6,s=root.BBUltraNeon?.song;return moving&&!(s?.live&&(s.rise||s.since>=0&&s.since<4.5))&&ph>0&&at>=0&&at<DUET&&chance(part,73)<.85?at:null}
+/* A moment that would have come during the duet is left out altogether, not begun half-way when they turn back. */
+const spared=(d,m0,k)=>{if(d.social.duet)k.mute=m0;else if(m0!==k.mute)k.mute=null;return d.social.duet||m0&&m0===k.mute?null:m0};
+const feel=(d,w)=>{const k=d.social?.w||0,eye=Math.max(k,d.social?.to||0);return eye<.02?w:{...w,focus:eye,gy:(w.gy||0)*(1-eye),smile:Math.max(w.smile||0,.62*k),brow:(w.brow||0)+.18*k,frown:(w.frown||0)*(1-k),grit:(w.grit||0)*(1-k),blink:(w.blink||0)*(1-k),gx:(w.gx||0)*(1-eye)+Math.sign(d.social.yaw)*(.29*eye-.15*k)}};
+function mover(d,{stance=.12,y=0,turn=0,seated=false,prop=null,who='other'}={}){
+  const M=MANNER[who],walk={l:{x:0,z:0,n:0,u:1,a:[0,0],b:[0,0]},r:{x:0,z:0,n:0,u:1,a:[0,0],b:[0,0]}},social=d.social={yaw:0,w:0,nod:0,to:0,duet:false};
+  let last=null,lastPh=0,bps=2;const chain=[];const c=Object.assign({whip:0,whirl:0,pace:1,breathe:0,recoil:0,dig:0,vy:0,vp:0,vt:0,vn:1,hip:0,shift:0,tap:0,face:0,ox:0,oz:0,follow:0,tilt:0},{live:0,e:.5,bang:0,jump:0,prop:0,low:0,sway:.03,yaw:0,pitch:.05,lean:.05});
   /* Both shoes stay where they were put, whatever the hips do; the hips come down as far as the longer leg needs. In a jump the feet follow, toes down. */
   const feet={l:V(),r:V()},P=d.group.position,mid=d.info.pelvis.head;d.feet=feet;d.air=0;
+  // The leg that carries nothing bends: its heel leaves the floor, the toes stay.
+  /* Most of the time that heel stamps the beat: down on it, up between, the toes stay where they are. stamp: every beat, or every other. */
+  let now=0;const tap=()=>{const b=now/M.stamp,f=b-Math.floor(b),u=Math.pow(Math.max(0,Math.sin(Math.PI*f)),M.stamp>1?.45:.65);return 1-c.tap*(1-u)};
+  const heel=q=>.42*tap()*clamp((-side[q]*c.shift-.35)/.65)*(1-c.jump)*(q==='l'?1-clamp(c.prop*4):1);
+  // How far the ankle must come up for the tip of this very shoe to stay on the floor.
+  let toe=0;{const g=d.mesh.geometry.attributes.position,A=d.info.foot_l.head;if(!seated)for(let i=0;i<g.count;i++)if(g.getY(i)<.03&&g.getX(i)>0)toe=Math.max(toe,g.getZ(i)-A.z)}
+  const tiptoe=q=>{const p=heel(q);return toe*Math.sin(p)-d.info.foot_l.head.y*(1-Math.cos(p))};
+  const lift=s=>.05*Math.sin(Math.PI*s.u);
+  /* Small steps, one shoe at a time and never in the air. The body follows the feet. */
+  // One fixed destination per eight-beat pose. Travel only every other pose.
+  // A change in the music's energy must not restart a step mid-phrase.
+  let pose=-1,gx=0,gz=0,target=0;
+  function wander(ph,dt,on,free,narrow){
+    const block=Math.floor(Math.max(0,ph)/8);
+    if(block!==pose){
+      pose=block;
+      // Settle on the home marks in the pose BEFORE a monitor lift.
+      // After a lift the returning foot already counts as its step.
+      const monitor=who==='singer'?block%4===1:who==='guitarist'?block%8===5:who==='bassist'&&block%8===3;
+      if(monitor||c.prop>0){on=false;narrow=false}
+      const b=Math.floor(block/2);
+      gx=on&&free?M.roam*(chance(b,M.seed*40)*2-1):0;
+      gz=on&&free?-M.roam*chance(b,M.seed*70):0;
+      target=narrow?1:0;
+    }
+    for(const q of 'lr'){const s=walk[q];if(s.u<1){s.u=Math.min(1,s.u+dt/(s.a[2]===s.b[2]?.44:.70));const k=ease(s.u);s.x=s.a[0]+(s.b[0]-s.a[0])*k;s.z=s.a[1]+(s.b[1]-s.a[1])*k;s.n=s.a[2]+(s.b[2]-s.a[2])*k}}
+    // Move the leading shoe first, combining the new width and offset.
+    // Avoid starting a delayed sidestep just as the next pose begins.
+    if(walk.l.u===1&&walk.r.u===1&&free&&c.jump<.02&&c.prop===0&&dt&&ph-block*8<5){
+      const lead=gx>(walk.l.x+walk.r.x)/2?'l':'r';
+      for(const q of lead==='l'?'lr':'rl'){
+        const s=walk[q];
+        if(s.n===target&&Math.hypot(gx-s.x,gz-s.z)<=.035)continue;
+        s.u=0;s.a=[s.x,s.z,s.n];s.b=[gx,gz,target];break;
+      }
+    }
+    soft(c,'ox',(walk.l.x+walk.r.x)/2,5,dt);soft(c,'oz',(walk.l.z+walk.r.z)/2,5,dt)}
   function stand(air){const cy=Math.cos(turn),sy=Math.sin(turn),need={};d.air=air;
-    for(const q of 'lr'){const A=d.info['foot_'+q].head,G=d.legs[q],x=A.x+side[q]*(G.l1+G.l2)*Math.sin(stance)-mid.x,z=A.z-mid.z,F=feet[q].set(d.homeX+mid.x+x*cy+z*sy,A.y+y+air*1.25,mid.z-x*sy+z*cy),H=d.local(d.bones['thigh_'+q],V()).add(P),R=(G.l1+G.l2)*.990;
+    for(const q of 'lr'){const A=d.info['foot_'+q].head,G=d.legs[q],s=walk[q],x=(A.x+side[q]*(G.l1+G.l2)*Math.sin(stance*(1-1.22*s.n)))*(1-.70*(d.leap?.near||0))-mid.x,z=A.z-mid.z,F=feet[q].set(d.homeX+mid.x+x*cy+z*sy+s.x+1.22*(d.leap?.shift||0),A.y+y+air*1.25+tiptoe(q)+lift(s),mid.z-x*sy+z*cy+s.z),H=d.local(d.bones['thigh_'+q],V()).add(P),R=(G.l1+G.l2)*.990;
       // The left shoe goes up on the monitor in an arc and stays there, sole flat against its slope.
       if(q==='l'&&prop&&c.prop>0){const k=ease(clamp((c.prop-.22)/.78)),h=ease(clamp(c.prop/.66));F.x+=(prop[0]-F.x)*k;F.y+=(prop[1]-F.y)*h+.07*Math.sin(Math.PI*k);F.z+=(prop[2]-F.z)*k} // up first, then forward
-      need[q]=H.y-F.y-Math.sqrt(Math.max(.01,R*R-(H.x-F.x)**2-(H.z-F.z)**2))}
-    const m=(need.l+need.r+Math.sqrt((need.l-need.r)**2+.0002))/2;P.y-=(m+Math.sqrt(m*m+.00005))/2+.085*c.low;
-    for(const q of 'lr')d.plant(q,feet[q].clone().sub(P),turn+side[q]*.10,air*3.2-(q==='l'?.62*ease(clamp((c.prop-.25)/.55)):0))}
-  return {c,step(ph,e,t,moving,w){const dt=last===null?0:clamp(t-last,0,.12);last=t;const k=1-Math.exp(-dt*3.4),mix=(a,b)=>a+(b-a)*(dt?k:0);
-    c.live=mix(c.live,moving?1:0);for(const n of ['yaw','pitch','lean','bang'])c[n]=mix(c[n],w[n]||0);c.sway=mix(c.sway,w.sway??.03);c.e=mix(c.e,clamp(e));c.jump+=((w.jump&&moving?1:0)-c.jump)*(1-Math.exp(-dt*(w.jump?7:9)));
-    c.prop=clamp(c.prop+(w.prop&&moving?dt/.90:-dt/.80));c.low+=((w.low&&moving?1:0)-c.low)*(1-Math.exp(-dt*3.4));
+      need[q]=H.y-F.y+(1-clamp(air*20))*(lift(s)+(.7+.3*c.tap)*tiptoe(q))-Math.sqrt(Math.max(.01,R*R-(H.x-F.x)**2-(H.z-F.z)**2))}
+    const m=(need.l+need.r+Math.sqrt((need.l-need.r)**2+.0002))/2;P.y-=(m+Math.sqrt(m*m+.00005))/2+.085*c.low+c.pulse;
+    for(const q of 'lr')d.plant(q,feet[q].clone().sub(P),turn+side[q]*.10,air*3.2+heel(q)-(q==='l'?.62*ease(clamp((c.prop-.25)/.55)):0))}
+  return {c,step(ph,e,t,moving,w){const first=last===null,dt=first?0:clamp(t-last,0,.12);last=t;if(dt>.004&&ph>lastPh&&ph-lastPh<1)bps+=(clamp((ph-lastPh)/dt,.8,4)-bps)*.1;lastPh=ph;d.tempo=bps;const k=1-Math.exp(-dt*3.4),go=(n,to,W=6.4)=>soft(c,n,to,W,dt);
+    c.live+=((moving?1:0)-c.live)*k;for(const n of ['yaw','pitch','lean','bang'])go(n,w[n]||0,n==='lean'&&w.lean<-.3?4.6:6.4);go('hip',moving?w.hips||0:0,4);go('sway',w.sway??.03);c.e+=(clamp(e)-c.e)*k;go('whip',moving?w.whip||0:0,3.2);if(c.whip<.02)c.pace=bps>2.4?.5:1;d.loose=c.whip;go('whirl',w.whirl&&d.hairAmount>.6?1:0,3);
+    // Set both shoes down on their marks before reaching for the monitor.
+    const ready=w.prop&&moving&&walk.l.u===1&&walk.r.u===1&&!walk.l.n&&!walk.r.n
+      &&Math.hypot(walk.r.x,walk.r.z)<=.035&&Math.hypot(walk.l.x,walk.l.z)<=.035;
+    c.prop=clamp(c.prop+(ready?dt/.90:-dt/.80));go('low',w.low&&moving?1:0);
     // Jumping: up between the beats, down on them, as the DJs do.
-    const air=c.jump*.125*Math.pow(Math.abs(Math.sin(Math.PI*ph)),1.6); // the knees take the landing
-    const L=c.live*(.5+.5*c.e),idle=1-c.live,look=c.yaw+idle*.30*Math.sin(t*.55+d.homeX*2),drop=accent(ph),bang=c.bang*L,sway=c.sway*Math.sin(ph*Math.PI*.5)*L+idle*.022*Math.sin(t*.9+d.homeX*3),breath=Math.sin(t*1.5)*.007,bob=seated?0:.018*drop*L,nod=bang*(drop*.55-.16);
-    d.group.position.x=d.homeX+sway;d.group.position.y=y-bob*(1-.4*c.jump)+air;
-    d.turn('pelvis',0,turn+sway*.8,-sway);d.turn('spine_01',c.lean*.4,c.yaw*.1,sway*.7);d.turn('spine_02',c.lean*.35+breath+nod*.25,c.yaw*.12,sway*.7);d.turn('spine_03',c.lean*.25+breath+nod*.35,c.yaw*.13,sway*.4);
-    d.turn('neck_01',c.pitch*.4+nod*.55,look*.3,-sway);d.turn('head',c.pitch*.6+nod*.85,look*.45,-sway);
-    if(!seated)stand(air);
+    const J=d.leap||={x:0},leap=leaps(J,!!(w.jump&&moving),ph,1/bps,dt,w.side||0);go('jump',d.leap.on?1:0,13);const air=Math.max(0,leap),land=Math.max(0,-leap);d.dip=land; // the knees take the landing
+    // The weight rests on one leg at a time; the hips go out over it and tip, the shoulders answer the other way.
+    const bp=ph-M.late,L=c.live*(.5+.5*c.e),idle=1-c.live,I=M.seed*9,leg=Math.floor((ph+M.seed*16)/M.pace)%2?1:-1;
+    now=ph;go('tap',moving&&!w.jump&&!w.prop&&chance(Math.floor((ph+M.seed*16)/M.pace),M.seed*90)<.78?1:0,5);
+    if(!seated){
+      // Narrow for a quiet phrase or rest. Stagger the phrases by role.
+      const phrase=Math.floor(Math.max(0,ph)/8);
+      const calm=!moving||e<.38||root.BBUltraNeon?.song?.quiet;
+      const part=who==='guitarist'?phrase%8===4:phrase%4===(who==='singer'?0:who==='bassist'?1:2);
+      const narrow=(calm||part)&&(w.bang||0)<.6&&!w.prop&&!w.jump&&!w.low&&c.prop<.01&&Math.abs(w.lean||0)<.25;
+      go('shift',(moving?(w.prop||c.prop>.05?-.8:w.jump?0:w.low?leg*.4:leg):.55*Math.sin(t*.34+I))*M.hip,2.5);wander(ph,dt,moving&&!w.prop,!w.jump&&c.prop<.01,narrow)}
+    social.w+=(social.to-social.w)*(1-Math.exp(-dt*5));const S=(c.shift*(1-.7*c.hip)+1.35*c.hip*Math.sin(bp*Math.PI*.5))*(1-c.jump), // hip: the hips swing far out from side to side, two beats each way
+      sw=social.w,near=soft(c,'face',social.duet?Math.sign(social.yaw):0,4.6,dt),upper=near*(who==='guitarist'?.35:who==='singer'?.58:1),hips=who==='singer'?.70:1,keep=who==='singer'?.20*near:0,yaw=c.yaw+(social.yaw-c.yaw)*sw,crouch=.14*c.jump*(1-c.jump);d.dip+=crouch; // knees bend before the first jump too
+    const look=yaw+idle*.30*Math.sin(t*(.45+.2*M.seed)+I),drop=felt(bp,M.beats),early=felt(bp+LINK*bps,M.beats),mood=(.82+.18*Math.sin(ph*.17+I))*c.vn,bang=c.bang*L*M.nod*mood*(1-.6*sw),sway=c.sway*M.sway*Math.sin(bp*Math.PI*.5)*L+idle*(seated?.013:.022)*Math.sin(t*(.58+.3*M.seed)+I),breath=Math.sin(t*M.breath+I)*(.008+.010*idle)-.055*c.breathe-.13*c.recoil,H=c.whip*L*(.55+.45*c.e)*Math.min(1,1.78/(bps*c.pace)),hx=bp*c.pace,ht=hx*Math.PI*2,hs=H*(1-c.whirl),hr=H*c.whirl,dive=q=>hs*(plunge(hx+q*c.pace)*1.25-.40),ring=q=>hr*Math.cos(ht+q),roll=q=>hr*Math.sin(ht+q),bob=(seated?0:.024*early*L*mood)+(seated?.010:.030)*H*plunge(hx+.10*c.pace),nod=bang*(1-.8*c.whip)*(drop*.52-.15)+social.nod*sw,push=bang*(early*.52-.15)+social.nod*sw; // the chest gives the accent, the head lands it on the beat
+    d.group.position.set(d.homeX+sway+c.ox+J.shift+.062*S+.085*near,y-bob*(1-c.jump)-land-crouch+air,(seated?0:-.10*c.lean+c.oz));
+    // The upper back starts the accent. The head trails slightly and recovers
+    // through neutral. Keep the offset bounded during jumps and social cues.
+    c.follow+=(nod-c.follow)*(1-Math.exp(-dt*18));
+    const trail=clamp(c.follow-nod,-.085,.085)*(1-sw)*(1-c.jump);
+    go('tilt',(.055*S+.035*Math.sin(t*.91+I)*L)*(1-sw),5);
+    const from=[sway+.062*S,yaw,c.lean];for(let j=0;j<=JOINTS;j++){const at=chain[j]||=from.slice();for(let i=0;i<3;i++)at[i]=j&&!first?at[i]+((chain[j-1][i])-at[i])*(1-Math.exp(-dt/LINK)):from[i]}
+    const [,s1,s2,s3,s4]=chain,free=1-sw,drag=(at,h)=>(from[0]-at[0])/h; // drag: the chest is still where the hips were a moment ago, and the head where the chest was
+    for(const [n,to] of [['vy',.075*vary(ph,M.seed,1)],['vp',.045*vary(ph,M.seed,2)],['vt',.060*vary(ph,M.seed,3)],['vn',1+.16*vary(ph,M.seed,4)]])go(n,moving?to:n==='vn'?1:0,2.2);
+    go('breathe',w.breathe||0,9);go('recoil',w.recoil||0,w.recoil>c.recoil?16:5);go('dig',w.dig||0,w.dig>c.dig?26:7);
+    d.turn('pelvis',0,turn+sway*.8+.07*S+.30*hips*near,-sway+.085*S);d.turn('spine_01',s1[2]*.4+.12*dive(.13)+.05*ring(.6),s1[1]*.1-.03*S+.10*hips*near,sway*.7-.055*S+drag(s3,.45)+.05*roll(.6));d.turn('spine_02',s2[2]*.35+breath+push*.25+.17*dive(.10)+.08*ring(.45),s2[1]*.12-.03*S+.12*upper+.02*c.dig,sway*.7-.060*S+.08*roll(.45));d.turn('spine_03',s3[2]*.25+breath+push*.35+.20*dive(.07)+.10*ring(.3),s3[1]*.13-.02*S+.12*upper+.035*c.dig,sway*.4-.030*S+.10*roll(.3));
+    // Shoulders: up with a deep breath, the strumming one down into the stroke, and a slow drift of their own in between.
+    for(const q of 'lr'){const o=q==='r'?1:0,drift=.022*Math.sin(t*(.63+.21*o)+I+o*2.1);d.turn('clavicle_'+q,0,q==='r'?.050*c.dig:0,side[q]*(.070*c.breathe+drift-(o?.060*c.dig:0)))}
+    const gaze=look+(s4[1]-yaw)*free,P0=c.pitch+c.vp;d.turn('neck_01',P0*.4*free+nod*.55-.05*c.recoil+.42*dive(0)+.10*hr+.30*ring(0),(gaze+c.vy*free)*.3-.22*near+keep*.35,-sway+.02*S+c.tilt*.27+.30*roll(0));d.turn('head',P0*.6*free+nod*.85+trail-.09*c.recoil+.03*c.breathe+.38*dive(-.04)+.08*hr+.26*ring(-.35),(gaze+c.vy*free)*.45-.34*near+keep*.65,-sway+.025*S-drag(s2,.9)+(c.tilt+c.vt*free)*.73+.26*roll(-.35));
+    if(!seated){
+      // A soft knee pulse on selected accents. Lower the pelvis after
+      // solving its reach limit, then plant both feet at the same targets.
+      const bend=clamp(1-c.jump*3)*(1-c.low)*(1-c.prop)*(1-clamp(Math.abs(air)*100));
+      const groove=.5+.5*Math.sin(ph*.71+I);
+      c.pulse=.018*bend*L*early*groove;
+      stand(air);
+    }
     d.bones.Root.updateMatrixWorld(true);return L}};
 }
 /* A hand that leaves the instrument for a moment (see moments() in ultra-performer.js): wrist, finger direction, back of the hand, elbow, fingers.
- * The clap meets exactly on the beat. */
-const FREE={clap:'lr',fist:'r',horns:'r',hair:'r',wind:'r'};
+ * The clap: see clapping() there. */
+const FREE={clap:'lr',fist:'r',horns:'r',hair:'r',wind:'r',point:'r'};
 function raised(d,q,what,ph){const s=side[q],k=d.info.upperarm_l.head.y/1.475,hit=accent(ph,5);
-  if(what==='clap')return {p:V(s*(.045+.17*Math.pow(Math.sin(Math.PI*ph),2)),1.80*k,.17),d:V(-s*.10,.98,.10),b:V(s*.96,.10,.10),o:V(s,-.3,-.1),c:[.08,.09,.11,.14],t:.2};
-  if(what==='hair'){const u=ease(clamp(((ph%4+4)%4-.8)/2)),h=d.local(d.bones.head,V());return {p:h.add(V(s*(.165+.02*u),.07+.03*Math.sin(u*Math.PI),.15-.13*u)),d:V(-s*.62,.70,-.25),b:V(s*.62,.30,.72),o:V(s,-.35,.10),c:[.22,.24,.27,.32],t:.2}}
-  // The DJ's winding arm: a turn a beat over the shoulder, highest as the feet leave the floor.
-  if(what==='wind'){const a=ph*Math.PI*2;return {p:V(s*(.45+.18*Math.sin(a)),(1.60-.17*Math.cos(a))*k,.22+.05*Math.cos(a)),d:V(s*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),o:V(s,-.3,-.1),c:[1.25,1.28,1.30,1.32],t:1.1}}
+  if(what==='clap'){const c=claps(ph,s,d.tempo);return {p:c.o.add(V(s*palm(d),1.86*k,.17)),d:c.d,b:c.b,o:V(s,-.3,-.1),c:[0,.01,.03,.06].map(x=>x+c.curl),t:.2,f:c.flat}}
+  if(what==='hair'){const u=ease(clamp(((ph%8+8)%8-.8)/2.4)),h=d.local(d.bones.head,V());return {p:h.add(V(s*(.165+.02*u),.07+.03*Math.sin(u*Math.PI),.15-.13*u)),d:V(-s*.62,.70,-.25),b:V(s*.62,.30,.72),o:V(s,-.35,.10),c:[.22,.24,.27,.32],t:.2}}
+  // The DJ's winding arm, over the shoulder.
+  if(what==='wind'){const a=ph*winds(d,true);return {p:V(s*(.45+.18*Math.sin(a)),(1.60-.17*Math.cos(a))*k,.22+.05*Math.cos(a)),d:V(s*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),o:V(s,-.3,-.1),c:[1.25,1.28,1.30,1.32],t:1.1}}
   if(what==='horns')return {p:V(s*.40,(1.72+.07*hit)*k,.14),d:V(s*.08,.98,.14),b:V(s*.10,0,-1),o:V(s,-.3,0),c:[.04,.92,.92,.05],t:.75};
+  // A straight arm and one finger out over the audience, slowly from one side to the other, with a small push on the beat.
+  if(what==='point'){const a=Math.sin(ph*.55),v=V(s*(.62+.30*a),.36+.03*hit,.70).normalize(),I=d.info,A=I['upperarm_'+q].head,E=I['lowerarm_'+q].head,l=A.distanceTo(E)+E.distanceTo(I['hand_'+q].head);return {p:d.local(d.bones['upperarm_'+q],V()).addScaledVector(v,l*(.955+.015*hit)),d:v,b:V(-v.x*.35,1,-.42),o:V(s*.4,-1,-.2),c:[.02,.95,1.0,1.02],t:.9}}
   return {p:V(s*.36,(1.60+.18*hit)*k,.16),d:V(s*.05,1,.12),b:V(s*.1,0,-1),o:V(s,-.2,0),c:[.95,.95,.95,.95],t:.7}}
+/* One hand's leave from the instrument: away and back at a natural pace, from one gesture straight into the next. at() answers null while the
+ * hand is at work, else the pose of the moment and w, how far away from the instrument it is. */
+function leave(T=.60){const c={x:0,v:0,what:null,was:null,over:1};c.at=(d,q,what,dt,ph,pose=raised)=>{if(what&&c.what!==what){c.was=c.x>0?c.what:null;c.what=what;c.over=0}c.over=clamp(c.over+dt/.55);travel(c,what?1:0,T,dt);if(!c.x)return null;
+    const g=pose(d,q,c.what,ph);if(c.was&&c.over<1){const a=pose(d,q,c.was,ph),v=1-ease(c.over);blend(g.d,g.b,a.d,a.b,v);for(const k of 'po')g[k].lerp(a[k],v);g.c=g.c.map((x,i)=>x+(a.c[i]-x)*v);g.t+=(a.t-g.t)*v}g.w=c.x;return g};return c}
 /* ---------- instruments ---------- */
 function outline(points,depth,bevel){const s=new THREE.Shape();points.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2});g.translate(0,0,-depth/2);return g}
 /* Local frame: +x along the neck, +y up across the strings, +z out of the face. Metres. Original body shape. */
@@ -57,7 +163,7 @@ function guitar(kit,theme,bass=false){
 }
 function microphone(kit,theme){const g=new THREE.Group(),k=kit(g,theme);k.cyl([0,-.075,0],.0135,.15,0x17181c,0);k.cyl([0,.004,0],.020,.016,0x8d9098,1);k.ball([0,.030,0],.027,0x9a9da6,2);k.cyl([0,.022,0],.0275,.006,0xc8ccd4,1);k.build('ultra-mic');return g}
 /* Kit positions relative to the drummer's stool (metres, floor at 0, audience toward +z). Drummer's right hand is at -x. */
-const KIT={hat:[.40,.86,.42],snare:[.20,.67,.44],tom1:[.13,.90,.66],tom2:[-.19,.90,.66],floor:[-.44,.68,.40],crash1:[.56,1.17,.72],crash2:[-.52,1.20,.76],ride:[-.66,.96,.44]};
+const KIT={hat:[.44,.90,.42],snare:[.20,.67,.44],tom1:[.13,.90,.66],tom2:[-.19,.90,.66],floor:[-.44,.68,.40],crash1:[.56,1.17,.72],crash2:[-.52,1.20,.76],ride:[-.66,.96,.44]};
 function drums(kit,theme){
   const g=new THREE.Group();g.name='ultra-drums';const k=kit(g,theme),shell=0x5a0f0d,chrome=0xc8ccd4,skin=0xd8d2c6,X=Math.PI/2;
   const drum=(p,r,h,rot=[0,0,0])=>k.at(p,rot,()=>{k.cyl([0,-h/2,0],r,h,shell,0);k.cyl([0,-.004,0],r*1.02,.014,chrome,1);k.cyl([0,-h+.004,0],r*1.02,.014,chrome,1);k.cyl([0,.001,0],r*.95,.008,skin,0);for(let i=0;i<8;i++){const a=i*Math.PI/4;k.box([Math.cos(a)*r*1.015,-h/2,Math.sin(a)*r*1.015],[.012,h*.80,.012],chrome,1)}});
@@ -65,8 +171,9 @@ function drums(kit,theme){
   // Twin kick drums facing the audience, each with an original ember-ring emblem.
   for(const x of [.27,-.31])k.at([x,.29,.86],[X,0,0],()=>{k.cyl([0,0,0],.275,.40,shell,0);for(const y of [-.19,.19])k.cyl([0,y,0],.288,.026,chrome,1);k.cyl([0,.202,0],.262,.008,0x131316,0);k.torus([0,.208,0],.165,.012,0xff4a22,3);for(let i=0;i<5;i++){const a=i*1.2566-X;k.beam([Math.cos(a)*.155,.208,Math.sin(a)*.155],[Math.cos(a+2.513)*.155,.208,Math.sin(a+2.513)*.155],.007,.006,0xd8dce4,3)}});
   drum(KIT.snare,.178,.14,[.10,0,0]);drum(KIT.tom1,.150,.20,[.34,0,-.10]);drum(KIT.tom2,.165,.22,[.34,0,.10]);drum(KIT.floor,.205,.38);for(const a of [0,2.1,4.2])k.box([KIT.floor[0]+Math.cos(a)*.21,.24,KIT.floor[2]+Math.sin(a)*.21],[.012,.48,.012],chrome,1);stand(.20,.44,.52);
-  const cym=(p,r,tilt)=>{stand(p[0],p[2]+.02,p[1]-.01);k.at(p,tilt,()=>{k.cyl([0,0,0],r,.005,0xc89a48,1);k.cyl([0,.004,0],r*.62,.005,0xd8ac58,1);k.cyl([0,.011,0],r*.22,.018,0xd8ac58,1);k.cyl([0,.03,0],.012,.024,0x17181c,0)})};
-  cym(KIT.crash1,.225,[.26,0,.16]);cym(KIT.crash2,.235,[.26,0,-.16]);cym(KIT.ride,.265,[.16,0,-.18]);cym(KIT.hat,.175,[0,0,0]);k.cyl([KIT.hat[0],KIT.hat[1]-.022,KIT.hat[2]],.175,.005,0xc89a48,1);
+  // Each cymbal is a thing of its own, hung in its middle, so that it can swing when it is struck.
+  const cym=(n,r,tilt)=>{const p=KIT[n],o=new THREE.Group(),c=kit(o,theme);stand(p[0],p[2]+.02,p[1]-.01);c.cyl([0,0,0],r,.005,0xc89a48,1);c.cyl([0,.004,0],r*.62,.005,0xd8ac58,1);c.cyl([0,.011,0],r*.22,.018,0xd8ac58,1);c.build('ultra-cymbal');o.position.set(...p);o.rotation.set(...tilt);o.userData.rest=o.quaternion.clone();k.at(p,tilt,()=>k.cyl([0,.03,0],.012,.024,0x17181c,0));(g.userData.cymbals||={})[n]=o;g.add(o)};
+  cym('crash1',.225,[.26,0,.16]);cym('crash2',.235,[.26,0,-.16]);cym('ride',.265,[.16,0,-.18]);cym('hat',.175,[0,0,0]);k.cyl([KIT.hat[0],KIT.hat[1]-.022,KIT.hat[2]],.175,.005,0xc89a48,1);
   k.cyl([0,.48,-.02],.17,.09,0x141416,0);k.cyl([0,.22,-.02],.018,.44,chrome,1);
   k.build('ultra-drums');return g;
 }
@@ -74,76 +181,98 @@ function drums(kit,theme){
 /* The voice in the song decides (BBVocals.stage, see vocals.js): microphone up from just before the first word to the end of the phrase,
  * short breaths included; lowered in instrumental parts, where the singer headbangs, claps, holds the microphone out to the crowd or
  * catches breath. Without an analysis the fixed two-bar plan runs as before. */
-const SONG=['verse','point','verse','raise'],SOLO=['bang','horns','cheer','bang','clap','fist','groove','ahead'],LOWERED=new Set(['jump','ahead','bang','horns','rest','clap','cheer','fist','groove','hair']);
+const SONG=['verse','point','verse','raise','glide','point','verse','raise'],SOLO=['bang','sway','cheer','bang','clap','skip','horns','fist','ahead','hop'],LOWERED=new Set([...JUMPS,'sway','ahead','bang','horns','rest','clap','cheer','fist','groove','hair']);
 function singAct(d,mic,voice=()=>root.BBVocals?.stage||null){
   // Two-bar phrases: verse, scream over the crowd, crowd point, headbang, scream with the free arm thrown out.
-  const plan=['verse','point','verse','bang','scream','raise','verse','bang'],m=mover(d,{stance:.17,y:0,prop:[.13,.276,.380]}),h={p:V(.25,1.0,.2),d:V(.2,-1,.2),b:V(1,0,0),o:V(1,-.6,-.4),c:.4},mo=d.info.mouth;let last=null,lift=1,jaw=0,open=0,clapping=0,winding=0;
+  const plan=['verse','point','verse','bang','scream','raise','glide','bang'],m=mover(d,{who:'singer',stance:.17,y:0,prop:[.13,.276,.380]}),h={p:V(.25,1.0,.2),d:V(.2,-1,.2),b:V(1,0,0),o:V(1,-.6,-.4),c:.4},mo=d.info.mouth;let last=null,rose=false,rising='jump',lift=1,jaw=0,open=0,clapping=0,winding=0;
   // Where the microphone hangs when it is not at the lips: position and direction of the handle.
-  const moment=root.BBUltraPerformer.moments('singer'),low={p:V(-.34,1.02,.26),d:V(-.15,-.75,.60)},tmp=V(),q=new THREE.Quaternion(),kh=d.info.upperarm_l.head.y/1.475;
-  return {plan,current:'verse',get lift(){return 1-ease(lift)},tick(ph,e,t,moving){const dt=last===null?0:clamp(t-last,0,.12),first=last===null;last=t;const v=moving?voice():null,block=Math.floor(Math.max(0,ph)/8),k=1-Math.exp(-dt*5);
+  const moment=root.BBUltraPerformer.moments('singer'),low={p:V(-.34,1.02,.26),d:V(-.15,-.75,.60)},tmp=V(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),kh=d.info.upperarm_l.head.y/1.475;
+  const fingers=[.3,.3,.3,.3],point=[.05,.78,.86,.9],horns=[.04,.92,.92,.05],relax=[-.065,0,.045,.085];
+  const hang={x:1,v:0},free={},low3={},K={air:0,quick:0,slow:0,clap:0,wind:0,rest:0,loud:0,wing:0,pump:0,fling:0};return {plan,current:'verse',get lift(){return 1-lift},tick(ph,e,t,moving){const dt=last===null?0:clamp(t-last,0,.12),first=last===null;last=t;const v=moving?voice():null,block=Math.floor(Math.max(0,ph)/8),k=1-Math.exp(-dt*5);
     // A long, loud phrase gets its scream in the fourth block; a pause of under a bar is just a lowered hand.
     // In the instrumental parts the song's own quiet and lift choose what the free hand does.
     // On the drop, and while the song lifts after a quiet passage, the singer jumps with the DJ's winding arm.
-    const N=root.BBUltraNeon,m0=moment(ph,moving),extra=moving&&N?.song?.live&&N.song.since<4.5&&N.song.since>=0?'rise':m0,own=!moving?'rest':!v?plan[block%plan.length]:v.mic?(block%8===7&&e>.55&&v.voice?'scream':SONG[block%SONG.length]):v.since<1.2||v.left<.9?'groove':SOLO[block%SOLO.length],name=this.current=moving&&extra&&(LOWERED.has(own)||!v&&own!=='scream')&&(!v||v.left>1.2)?extra==='rise'?'jump':extra:own;
-    const pose={verse:{pitch:-.04,yaw:.22*Math.sin(ph*.39),lean:.10,bang:.35},point:{pitch:-.10,yaw:.35,lean:.12,bang:.25},bang:{pitch:.22,yaw:0,lean:.24,bang:.95},scream:{pitch:-.34,yaw:0,lean:-.10,bang:.15},raise:{pitch:-.16,yaw:-.12,lean:.02,bang:.4},rest:{pitch:.06,yaw:.1,lean:.03},
-      clap:{pitch:-.10,yaw:.20*Math.sin(ph*.2),lean:.02,bang:.30,sway:.05},cheer:{pitch:-.05,yaw:-.18,lean:.16,bang:.20,sway:.04},fist:{pitch:-.08,yaw:.12,lean:.06,bang:.50},groove:{pitch:.05,yaw:.55*Math.sin(ph*.13+1),lean:.05,bang:.35,sway:.06},hair:{pitch:.04,yaw:.18,lean:.02,bang:.05,sway:.04},horns:{pitch:-.08,yaw:-.10,lean:.08,bang:.45},jump:{pitch:-.02,yaw:.06,lean:.05,bang:.20,jump:1,sway:.01},ahead:{pitch:-.06,yaw:.14,lean:.13,bang:.30,sway:.03}}[name];
+    const N=root.BBUltraNeon,m0=spared(d,moment(ph,moving),K),extra=moving&&N?.song?.live&&N.song.since<4.5&&N.song.since>=0?'rise':m0,own=!moving?'rest':d.social.duet?(!v||v.mic?'verse':'groove'):!v?plan[block%plan.length]:v.mic?(block%8===7&&e>.55&&v.voice?'scream':SONG[block%SONG.length]):v.since<1.2||v.left<.9?'groove':SOLO[block%SOLO.length],name=this.current=moving&&extra&&!d.social.duet&&(LOWERED.has(own)||!v&&own!=='scream')&&(!v||v.left>1.2)?extra==='rise'||extra==='jump'?rising=rose?rising:anyJump(ph):extra:own;rose=extra==='rise'||extra==='jump';
+    // sway and glide: arms straight out to the sides, rocking up and down, down on every other beat, while the hips swing. In glide the singer sings, so the microphone stays at the lips.
+    const pose={sway:{pitch:-.05,yaw:.14*Math.sin(ph*.39),lean:.02,bang:.10,hips:1,sway:0},glide:{pitch:-.05,yaw:.18,lean:.04,bang:.12,hips:.85,sway:0},verse:{pitch:-.04,yaw:.22*Math.sin(ph*.39),lean:.10,bang:.35},point:{pitch:-.10,yaw:.35,lean:.12,bang:.25},bang:{pitch:.12,yaw:0,lean:.20,bang:.80,whip:1,whirl:spins(ph,1)},scream:{pitch:-.34,yaw:0,lean:-.10,bang:.15},raise:{pitch:-.16,yaw:-.12,lean:.02,bang:.4},rest:{pitch:.06,yaw:.1,lean:.03},
+      clap:{pitch:-.10,yaw:.20*Math.sin(ph*.2),lean:.02,bang:.30,sway:.05},cheer:{pitch:-.05,yaw:-.18,lean:.16,bang:.20,sway:.04},fist:{pitch:-.08,yaw:.12,lean:.06,bang:.50},groove:{pitch:.05,yaw:.55*Math.sin(ph*.13+1),lean:.05,bang:.35,sway:.06},hair:{pitch:.04,yaw:.18,lean:.02,bang:.05,sway:.04},horns:{pitch:-.08,yaw:-.10,lean:.08,bang:.45},jump:{pitch:-.02,yaw:.06,lean:.05,bang:.20,jump:1,sway:.01},skip:{pitch:-.02,yaw:0,lean:.06,bang:.20,jump:1,side:.13,sway:.01},hop:{pitch:-.04,yaw:.05,lean:.05,bang:.20,jump:1,sway:.01},ahead:{pitch:-.06,yaw:.14,lean:.13,bang:.30,sway:.03}}[name];
     // Every fourth part one shoe goes up on the monitor, like a captain at the rail.
-    if(moving&&STEADY.has(name)&&Math.floor(Math.max(0,ph)/8)%4===2){pose.prop=1;pose.lean=(pose.lean||0)+.07;pose.sway=.02}
+    if(moving&&!d.social.duet&&STEADY.has(name)&&Math.floor(Math.max(0,ph)/8)%4===2){pose.prop=1;pose.lean=(pose.lean||0)+.07;pose.sway=.02}
+    // Air first: a deep breath just before a phrase. On a loud word the chest is thrown back, and the microphone goes with the head.
+    const soon=!moving||LOWERED.has(name)&&!v?0:v?(v.breath<.42?1:0):ph%8>7.35?1:0;soft(K,'air',soon,soon?11:7,dt);
+    const shout=open*(name==='scream'?1:clamp((e-.45)*1.6));soft(K,'quick',shout,15,dt);soft(K,'slow',shout,2.6,dt);pose.breathe=K.air;pose.recoil=clamp(K.quick-K.slow);
     const L=m.step(ph,e,t,moving,pose);
     // The hand travels at a steady pace and eases in and out: quick up (in place as the word comes), unhurried down.
-    const goal=LOWERED.has(name)?1:0;lift=first?goal:goal<lift?Math.max(goal,lift-dt/.36):Math.min(goal,lift+dt/.70);const out=ease(lift);
-    // Syllables on the eighths while the microphone is up; held open on the scream; closed between the words when the voice is known.
-    open+=((!v||v.voice?1:0)-open)*(first?1:1-Math.exp(-dt*16));const sing=(name==='scream'?.95:Math.max(0,Math.sin(fract(ph*2)*Math.PI))*(.45+.4*(Math.floor(ph*2)%3===0)))*open;const word=(1-out)*open*L;jaw=moving&&!v?.hush?Math.max(sing*(1-out)*L,name==='cheer'||name==='fist'?.30*accent(ph)*L:0):0;
-    d.express(t,{...{verse:{frown:.22,brow:.25*Math.max(0,Math.sin(ph*.8))},point:{smile:.45,brow:.45},bang:{frown:.55,blink:.5},scream:{frown:.8,blink:.30},raise:{smile:.60,brow:.50},rest:{smile:.40},clap:{smile:.65,brow:.40},cheer:{smile:.55,brow:.60},fist:{frown:.35,smile:.30},groove:{smile:.35,brow:.10},hair:{smile:.35,brow:.15},horns:{smirk:.45,brow:.12},jump:{smile:.45,brow:.35},ahead:{smile:.30,brow:.40,smirk:.2}}[name],jaw:jaw*.42,sing:moving&&!v?.hush?word*(name==='scream'?.62:.18+.30*sing+.12*e):0,smirk:name==='rest'||name==='groove'?.45:0});
+    const goal=LOWERED.has(name)?1:0;lift=first?(hang.x=goal):travel(hang,goal,goal<hang.x?.40:.74,dt);const out=lift;
+    // Vary the syllable length while the microphone is up; held open on the scream; closed between the words when the voice is known.
+    open+=((!v||v.voice?1:0)-open)*(first?1:1-Math.exp(-dt*16));const sing=(name==='scream'?.95:root.BBUltraPerformer.articulation(ph,e))*open;const word=(1-out)*open*L;jaw=moving&&!v?.hush?Math.max(sing*(1-out)*L,name==='cheer'||name==='fist'?.30*accent(ph)*L:0,.22*K.air*(1-open)*L):0;
+    d.express(t,feel(d,{...{sway:{smile:.50,brow:.25,blink:.25},glide:{smile:.25,brow:.40,blink:.20},verse:{frown:.22,brow:.25*Math.max(0,Math.sin(ph*.8))},point:{smile:.45,brow:.45},bang:{frown:.55,blink:.5},scream:{frown:.8,blink:.30},raise:{smile:.60,brow:.50},rest:{smile:.40},clap:{smile:.65,brow:.40},cheer:{smile:.55,brow:.60},fist:{frown:.35,smile:.30},groove:{smile:.35,brow:.10},hair:{smile:.35,brow:.15},horns:{smirk:.45,brow:.12},jump:{smile:.45,brow:.35},skip:{smile:.60,brow:.35},hop:{smile:.55,brow:.40},ahead:{smile:.30,brow:.40,smirk:.2}}[name],jaw:jaw*.42,sing:moving&&!v?.hush?word*(name==='scream'?.62:.18+.30*sing+.12*e):0,smirk:name==='rest'||name==='groove'?.45:0}));
     const beat=.05*Math.cos(ph*Math.PI*2)*L,hit=accent(ph,5)*L;
-    // Overhead clap: the hands meet exactly on the beat. The swing is added after the easing, so it never lags.
-    clapping+=((name==='clap'?1:0)-clapping)*(first?1:k);winding+=((name==='jump'?1:0)-winding)*(first?1:k);const turn=ph*Math.PI*2,wind=winding*L;const swing=.17*Math.pow(Math.sin(Math.PI*ph),2)*clapping*L;
+    // Overhead clap: the free hand meets the one that holds the microphone. The path is added after the easing, so it never lags.
+    const ease3=soft(K,'rest',name==='verse'?1-(v?open:.5+.5*Math.sin(ph*.39)):0,2.2,dt),loud=soft(K,'loud',word,7,dt);clapping=soft(K,'clap',name==='clap'?1:0,9,dt);winding=soft(K,'wind',name==='jump'?1:0,9,dt);const turn=ph*winds(d,winding>.01),half=ph*Math.PI,wind=winding*L,wing=soft(K,'wing',name==='sway'||name==='glide'?1:0,6,dt),flap=wing*L*Math.cos(half),applaud=clapping*L,cl=claps(ph,1,d.tempo),cr=claps(ph,-1,d.tempo);
     // Microphone in the right hand: its head rides just in front of the lips, whatever the head does.
     const H=d.bones.head,hp=d.local(H,V()),hq=d.worldQ(H,q).clone(),lips=V(mo[0],mo[1],mo[2]).sub(d.info.head.head).applyQuaternion(hq).add(hp),fwd=V(0,0,1).applyQuaternion(hq);
     // Lowered, the arm hangs and the fist closes round the microphone as round a rail: thumb and head of the microphone forward, wrist straight.
     // The first three numbers are the head of the microphone, the last three point to its tail.
-    const lowTo={clap:[-.075,1.92,.12,0,-.55,.83],cheer:[-.30,(1.46+beat*.4)*kh,.60,0,-.80,-.60],fist:[-.31,1.00*kh,.31,0,-.66,-.75],groove:[-.31,(1.00+beat*.3)*kh,.31,0,-.66,-.75],jump:[-.34,(1.16+beat*.6)*kh,.41,0,-.94,-.34],ahead:[-.31,.98*kh,.31,0,-.60,-.80]}[name]||[-.31,.90*kh,.28,0,-.45,-.89],lk=first?1:k;
-    low.p.lerp(tmp.set(lowTo[0],lowTo[1],lowTo[2]),lk);low.d.lerp(tmp.set(lowTo[3],lowTo[4],lowTo[5]),lk).normalize();
-    const down=V(-.36,-.62,.70).applyQuaternion(hq).normalize(),head=lips.clone().addScaledVector(fwd,.038);head.lerp(low.p,out);head.x-=swing*out;down.lerp(low.d,out).normalize();
-    const grip=head.clone().addScaledVector(down,.115),back=V(-.85,.05,.45).lerp(tmp.set(-1,0,.05),out);back.addScaledVector(down,-back.dot(down)).normalize();const dir=back.clone().cross(down).normalize();
-    d.reach('r',grip.clone().addScaledVector(dir,-.088).addScaledVector(back,.030),V(-.85,-.8,-.1).lerp(tmp.set(-.60,-.35,-1+.9*clapping),out),dir,back);d.hand('r',[.78,.80,.84,.88],.75);
+    const lowTo={sway:[-.67,1.27*kh,.20,-.10,-.95,-.10],clap:[-.075,1.92,.12,0,-.55,.83],cheer:[-.30,(1.46+beat*.4)*kh,.60,0,-.80,-.60],fist:[-.31,1.00*kh,.31,0,-.66,-.75],groove:[-.31,(1.00+beat*.3)*kh,.31,0,-.66,-.75],jump:[-.34,1.10*kh,.41,0,-.94,-.34],skip:[-.38,1.10*kh,.34,0,-.94,-.34],hop:[-.38,1.10*kh,.34,0,-.94,-.34],ahead:[-.31,.98*kh,.31,0,-.60,-.80]}[name]||[-.31,.90*kh,.28,0,-.45,-.89],unit=()=>tmp.copy(low.d).normalize();
+    if(first){low.p.set(lowTo[0],lowTo[1],lowTo[2]);low.d.set(lowTo[3],lowTo[4],lowTo[5]).normalize()}else{['x','y','z'].forEach((a,i)=>{soft(low.p,a,lowTo[i],8.5,dt);soft(low.d,a,lowTo[i+3],8.5,dt)})}
+    const down=V(-.36-.10*Math.sin(ph*.39),-.62+.30*loud,.70+.10*loud).applyQuaternion(hq).normalize(),head=lips.clone().addScaledVector(fwd,.038+.012*loud+.022*clamp(K.quick-K.slow));head.lerp(low.p,out);const pumping=soft(K,'pump',JUMPS.includes(name)?1:0,9,dt)*L*(d.leap?.pump||0);head.y+=(.15*flap+(name==='jump'?.22:.46)*pumping)*out;head.x-=.06*pumping*out;down.lerp(unit(),out).normalize();
+    const grip=head.clone().addScaledVector(down,.115),back=V(-.85,.05,.45).lerp(tmp.set(-1,0,.05),out).lerp(tmp.set(-.15,.25,-1),wing*out);back.addScaledVector(down,-back.dot(down)).normalize();
+    if(applaud*out>.001){const w=applaud*out,T=q2.identity().slerp(facing(cr.d,cr.b,q3).multiply(facing(V(.06,.99,.12),V(-.99,.06,0)).invert()),w);down.applyQuaternion(T);back.applyQuaternion(T);grip.addScaledVector(cr.o,w*kh);head.copy(grip).addScaledVector(down,-.115)}
+    const dir=back.clone().cross(down).normalize();
+    d.reach('r',grip.clone().addScaledVector(dir,-.088).addScaledVector(back,.030),V(-.85,-.8,-.1).lerp(tmp.set(-.90+.30*K.fling,-.35-.60*K.fling,-.55+.45*clapping+.30*K.fling),out),dir,back);d.hand('r',[.78,.80,.84,.88],.75+1.1*applaud);
     mic.position.copy(head);mic.quaternion.setFromUnitVectors(tmp.set(0,-1,0),down);
-    const w={verse:{p:V(.40,1.02+beat*.5,.30),d:V(.15,.10,1),b:V(.35,.9,-.1),o:V(1,-.8,-.3),c:.32},point:{p:V(.50,1.42+beat,.44),d:V(.35,.30,1),b:V(.2,1,-.3),o:V(1,-.5,0),c:.12},bang:{p:V(.30,.94,.20),d:V(-.2,-.75,.6),b:V(.8,.2,.5),o:V(1,-.2,-.6),c:.45},scream:{p:V(.56,1.10+beat,-.02),d:V(.55,-.62,.45),b:V(.45,.25,-.85),o:V(.3,-.4,-1),c:.10},raise:{p:V(.36,1.86+beat,.12),d:V(.08,1,.05),b:V(.1,0,-1),o:V(1,-.2,0),c:.92},rest:{p:V(.28,.92,.08),d:V(.05,-1,.12),b:V(1,0,.1),o:V(.8,-.4,-.7),c:.30},
-      clap:{p:V(.045,1.74,.17),d:V(-.10,.98,.10),b:V(.96,.10,.10),o:V(1,-.3,-.1),c:.10},cheer:{p:V(.27,1.52,.06),d:V(-.42,.86,.12),b:V(.45,.30,-.80),o:V(1,-.2,-.2),c:.22},fist:{p:V(.30,1.60+.20*hit,.16),d:V(.05,1,.12),b:V(.1,0,-1),o:V(1,-.2,0),c:.95},groove:{p:V(.29,.93+beat*.4,.10),d:V(.05,-1,.14),b:V(1,0,.1),o:V(.8,-.4,-.7),c:.30},jump:{p:V(.40,1.60*kh,.22),d:V(.10,.95,.15),b:V(0,.15,-1),o:V(1,-.35,-.1),c:1.0},ahead:{p:V(.27,1.43*kh+beat*.5,.60),d:V(.04,.06,1),b:V(-.10,1,-.10),o:V(1,-.6,0),c:.12},hair:name==='hair'?raised(d,'l','hair',ph):null,horns:name==='horns'?raised(d,'l','horns',ph):null}[name];if(name==='hair')w.c=.26;if(name==='horns')w.c=.5;
-    const r=dt?1-Math.exp(-dt*(name==='fist'?11:5)):1;h.p.lerp(w.p,r);h.d.lerp(w.d,r).normalize();h.b.lerp(w.b,r).normalize();h.o.lerp(w.o,r);h.c+=(w.c-h.c)*r;d.reach('l',tmp.copy(h.p).add(V(swing+.21*Math.sin(turn)*wind,-.17*Math.cos(turn)*wind,.05*Math.cos(turn)*wind)),h.o,h.d.clone().add(V(.45*Math.sin(turn)*wind,0,0)).normalize(),h.b);d.hand('l',name==='point'||name==='ahead'?[.05,.78,.86,.9]:name==='horns'?[.04,.92,.92,.05]:h.c,.3+h.c*.5,.2);
+    const thrown={p:V(.33,1.08*kh,.32),d:V(-.12,.90,.30),b:V(.45,.20,-.85),o:V(.62,-1,-.25),c:1.0},side_={p:V(.67,1.30*kh,.18),d:V(.94,.10+.30*flap,.28),b:V(-.06,1,-.12),o:V(.5,-.8,-.5),c:.07},w={sway:side_,glide:side_,verse:{p:V(.40,1.02+beat*.5,.30),d:V(.15,.10,1),b:V(.35,.9,-.1),o:V(1,-.8,-.3),c:.32},point:{p:V(.50,1.42+beat,.44),d:V(.35,.30,1),b:V(.2,1,-.3),o:V(1,-.5,0),c:.12},bang:{p:V(.30,.94,.20),d:V(-.2,-.75,.6),b:V(.8,.2,.5),o:V(1,-.2,-.6),c:.45},scream:{p:V(.56,1.10+beat,-.02),d:V(.55,-.62,.45),b:V(.45,.25,-.85),o:V(.3,-.4,-1),c:.10},raise:{p:V(.36,1.86+beat,.12),d:V(.08,1,.05),b:V(.1,0,-1),o:V(1,-.2,0),c:.92},rest:{p:V(.28,.92,.08),d:V(.05,-1,.12),b:V(1,0,.1),o:V(.8,-.4,-.7),c:.30},
+      clap:{p:V(palm(d),1.78,.19),d:cl.d,b:cl.b,o:V(1,-.3,-.1),c:.04+cl.curl},cheer:{p:V(.27,1.52,.06),d:V(-.42,.86,.12),b:V(.45,.30,-.80),o:V(1,-.2,-.2),c:.22},fist:{p:V(.30,1.60+.20*hit,.16),d:V(.05,1,.12),b:V(.1,0,-1),o:V(1,-.2,0),c:.95},groove:{p:V(.29,.93+beat*.4,.10),d:V(.05,-1,.14),b:V(1,0,.1),o:V(.8,-.4,-.7),c:.30},skip:thrown,hop:thrown,jump:{p:V(.40,1.60*kh,.22),d:V(.10,.95,.15),b:V(0,.15,-1),o:V(1,-.35,-.1),c:1.0},ahead:{p:V(.27,1.43*kh+beat*.5,.60),d:V(.04,.06,1),b:V(-.10,1,-.10),o:V(1,-.6,0),c:.12},hair:name==='hair'?raised(d,'l','hair',ph):null,horns:name==='horns'?raised(d,'l','horns',ph):null}[name];if(ease3>.01&&name==='verse'){w.p.lerp(V(.30,.94,.12),ease3*.85);w.d.lerp(V(.05,-.8,.45),ease3*.85).normalize();w.b.lerp(V(1,.15,.1),ease3*.85).normalize();w.c+=.10*ease3}if(name==='hair')w.c=.26;if(name==='horns')w.c=.5;
+    const fling=soft(K,'fling',name==='skip'||name==='hop'?1:0,9,dt)*L*(d.leap?.pump||0);if(first){h.p.copy(w.p);h.o.copy(w.o);h.c=w.c}const pace=name==='fist'||name==='hair'?11:8.5;for(const a of 'xyz'){soft(h.p,a,w.p[a],pace,dt);soft(h.o,a,w.o[a],8,dt)}soft(h,'c',w.c,10,dt);unfold(aim(free,w.d,w.b,pace,dt).q,h.d,h.b);if(applaud>.001)blend(h.d,h.b,cl.d,cl.b,applaud);d.reach('l',tmp.copy(h.p).addScaledVector(cl.o,applaud*kh).add(V(.21*Math.sin(turn)*wind+.08*fling,-.17*Math.cos(turn)*wind+.16*flap+.50*fling,.05*Math.cos(turn)*wind-.10*fling)),h.o,h.d.clone().add(V(.45*Math.sin(turn)*wind,0,0)).normalize(),h.b);
+    // Let the index lead and the little finger settle last, even when a
+    // gesture is interrupted. Keep the microphone grip independent.
+    const shape=name==='point'||name==='ahead'?point:name==='horns'?horns:null;
+    const loose=name==='rest'||name==='groove'||name==='verse'||name==='sway'||name==='glide';
+    for(let i=0;i<4;i++){
+      const target=shape?shape[i]:clamp(h.c+(loose?relax[i]:0));
+      fingers[i]+=(target-fingers[i])*(first?1:1-Math.exp(-dt*(18-i*2)));
+    }
+    d.hand('l',fingers,.3+h.c*.5,.2,Math.min(1,applaud*1.15)*cl.flat);
   }};
 }
-const CLOSE=1.3;
+const CLOSE=1.3,CHORDS=[[.50,.55,.57,.64],[.64,.55,.46,.70],[.44,.55,.66,.52],[.58,.55,.70,.48]],LICKS=[[.24,.28,.34,.29],[.34,.31,.27,.24],[.27,.27,.34,.31],[.31,.24,.28,.34]];
 function guitarAct(d,gtr,bass=false){
+  // The whole bass a little smaller than it was drawn; hands and strap follow through at().
+  const SIZE=bass?.86:1;gtr.scale.setScalar(SIZE);
   // The strap runs from the upper horn over the left shoulder and down the back, following spine and guitar.
   const SEG=30,geo=new THREE.BufferGeometry(),pos=new THREE.BufferAttribute(new Float32Array(SEG*6),3),idx=[];for(let i=0;i<SEG-1;i++)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);
   geo.setAttribute('position',pos);geo.setIndex(idx);const belt=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x1d120d,side:THREE.DoubleSide,fog:false}));belt.name='ultra-strap';belt.frustumCulled=false;d.group.add(belt);
   const rest=[[.06,1.27,.185],[.105,1.42,.165],[.125,1.545,.075],[.115,1.565,-.02],[.06,1.45,-.15],[-.08,1.25,-.17],[-.20,1.09,-.10]].map(p=>V(p[0],p[1],bass&&p[2]>0?p[2]+.045:p[2]).multiplyScalar(d.info.upperarm_l.head.y/1.475)),pts=[V(),...rest.map(()=>V()),V()],curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),bp=V(),bq=new THREE.Quaternion();
   function strap(at){const B=d.bones.spine_03,h=d.info.spine_03.head;d.local(B,bp);d.worldQ(B,bq);pts[0].copy(at(bass?.205:.150,.185,-.012));rest.forEach((r,i)=>pts[i+1].copy(r).sub(h).applyQuaternion(bq).add(bp));pts[pts.length-1].copy(at(bass?-.33:-.285,bass?.12:.205,-.015));
     for(let i=0;i<SEG;i++){const u=i/(SEG-1),c=curve.getPoint(u),t=curve.getTangent(u),o=V(c.x-bp.x,0,c.z-bp.z),w=t.cross(o).normalize().multiplyScalar(.024);pos.setXYZ(i*2,c.x+w.x,c.y+w.y,c.z+w.z);pos.setXYZ(i*2+1,c.x-w.x,c.y-w.y,c.z-w.z)}pos.needsUpdate=true}
-  const m=mover(d,{stance:.20,turn:-.10,prop:[bass?.31:.15,.276,.410]}),plan=bass?['groove','walk','low','bang','prop','leap','walk','high']:['riff','high','wind','bang','lead','lean','prop','low'],moment=root.BBUltraPerformer.moments(bass?'bassist':'guitarist'),off={l:0,r:0},doing={l:null,r:null},was={l:null,r:null},over={l:1,r:1};let last=null,ride=0,fret=.34,tilt=.36,center=V();
+  const m=mover(d,{who:bass?'bassist':'guitarist',stance:.175,turn:-.10,prop:[bass?.31:.15,.276,.410]}),plan=bass?['groove','walk','low','bang','prop','leap','swing','high']:['riff','high','wind','bang','lead','lean','prop','low'],moment=root.BBUltraPerformer.moments(bass?'bassist':'guitarist'),away={l:leave(),r:leave()},K={tilt:.36,ride:0,slack:0,swing:0,g0:.55,g1:.55,g2:.55,g3:.55},loose={x:0,v:0},hangs=bass?1:.42;let last=null,fret=.34,center=V(),ring={x:0,v:0};
   // Hand q between its place on the strings and a moment in the air: out in front of the instrument and up, never through it.
-  const hand=(q,dt,what,ph,p,o,dir,back,curl,th,spread=0)=>{const on=!!what&&FREE[what]?.includes(q);if(on&&doing[q]!==what){was[q]=off[q]>0?doing[q]:null;doing[q]=what;over[q]=0}over[q]=clamp(over[q]+dt/.50);off[q]=clamp(off[q]+(on?dt/.55:-dt/.50));const w=ease(off[q]);if(w>0){const g=raised(d,q,doing[q],ph);if(was[q]&&over[q]<1){const a=raised(d,q,was[q],ph),v=1-ease(over[q]);for(const k of 'pdbo')g[k].lerp(a[k],v);g.c=g.c.map((x,i)=>x+(a.c[i]-x)*v);g.t+=(a.t-g.t)*v} // from one gesture straight into the next
-    p.lerp(g.p,w);p.z+=.15*Math.sin(Math.PI*w);p.x+=side[q]*.06*Math.sin(Math.PI*w);o.lerp(g.o,w);dir.lerp(g.d.normalize(),w).normalize();back.lerp(g.b.normalize(),w);back.addScaledVector(dir,-back.dot(dir)).normalize();curl=curl.map((c,i)=>c+(g.c[i]-c)*w);th+=(g.t-th)*w;spread*=1-w}d.reach(q,p,o,dir,back);d.hand(q,curl,th,spread)};
-  return {plan,current:'riff',tick(ph,e,t,moving){const dt=last===null?0:clamp(t-last,0,.12);last=t;const extra=moment(ph,moving),name=!moving?'rest':extra==='rise'?(bass?'leap':'wind'):plan[Math.floor(Math.max(0,ph)/8)%plan.length],free=extra&&extra!=='rise'?extra:name==='wind'?name:null;this.current=free||name;
-    const inward=bass?1:-1,L=m.step(ph,e,t,moving,free?{clap:{pitch:-.10,yaw:inward*.10,lean:.02,bang:.25,sway:.06},hair:{pitch:.04,yaw:-inward*.15,lean:.02,bang:.05,sway:.04},horns:{pitch:-.10,yaw:0,lean:.06,bang:.40},look:{pitch:.04,yaw:inward*.85,lean:.06,bang:.35,sway:.05},wind:{pitch:-.02,yaw:.06,lean:.05,bang:.20,sway:.01,jump:1}}[free]:{groove:{pitch:.12,yaw:-.22,lean:.06,bang:.45,sway:.05},walk:{pitch:.24,yaw:.30,lean:.02,bang:.30,sway:.06},riff:{pitch:.20,yaw:.22,lean:.10,bang:.55},lead:{pitch:.30,yaw:.38,lean:-.06,bang:.12,sway:.05},bang:{pitch:.20,yaw:0,lean:.26,bang:1.1},rest:{pitch:.10,yaw:.1,lean:.04},
+  const hand=(q,dt,what,ph,p,o,dir,back,curl,th,spread=0)=>{const g=away[q].at(d,q,what&&FREE[what]?.includes(q)?what:null,dt,ph),w=g?.w||0;let flat=0;if(g){
+    p.lerp(g.p,w);p.z+=.15*Math.sin(Math.PI*w);p.x+=side[q]*.06*Math.sin(Math.PI*w);o.lerp(g.o,w);blend(dir,back,g.d,g.b,w);curl=curl.map((c,i)=>c+(g.c[i]-c)*w);th+=(g.t-th)*w;spread*=1-w;flat=(g.f||0)*w}d.reach(q,p,o,dir,back);d.hand(q,curl,th,spread,flat)};
+  /* Both hands off: the instrument hangs in its strap, neck down, and swings a little. It drops as the hands leave and is caught as they come back. */
+  function letGo(on,dt,ph,L){travel(loose,on?1:0,on?.80:.62,dt);const goal=loose.x*(.055*Math.sin(ph*Math.PI*.5)*L)+(1-loose.x)*(.030*Math.sin((ph-.35)*Math.PI*.5)*L-.55*(d.dip||0))+(on?-.10:.06)*loose.v*.35;for(let n=Math.ceil(dt*120),h=n?dt/n:0;n>0;n--){ring.v+=((goal-ring.x)*46-ring.v*6.5)*h;ring.x+=ring.v*h}return loose.x*hangs}
+  return {plan,get loose(){return loose.x*hangs},current:'riff',tick(ph,e,t,moving){const dt=last===null?0:clamp(t-last,0,.12);last=t;const pair=d.social.duet,extra=spared(d,moment(ph,moving),K),name=(away.r.x||winds(d,false),!moving)?'rest':pair?'duet':extra==='rise'?(bass?'leap':'wind'):plan[Math.floor(Math.max(0,ph)/8)%plan.length],free=extra&&extra!=='rise'?extra:name==='wind'?name:null;this.current=free||name;
+    const pickAt=stroke(ph),f0=force(pickAt.n,bass?5:9),hard=f0+(force(pickAt.n+1,bass?5:9)-f0)*pickAt.up,dig=moving?(bass?.6:1)*accent(ph,4.5)*hard:0;
+    const inward=bass?1:-1,L=m.step(ph,e,t,moving,Object.assign(free?{clap:{pitch:-.10,yaw:inward*.10,lean:.02,bang:.25,sway:.06},hair:{pitch:.04,yaw:-inward*.15,lean:.02,bang:.05,sway:.04},horns:{pitch:-.10,yaw:0,lean:.06,bang:.40},look:{pitch:.04,yaw:inward*.85,lean:.06,bang:.35,sway:.05},wind:{pitch:-.02,yaw:.06,lean:.05,bang:.20,sway:.01,jump:1},point:{pitch:-.02,yaw:.24*Math.sin(ph*.55),lean:.13,bang:.25,sway:.03}}[free]:{groove:{pitch:.12,yaw:-.22,lean:.06,bang:.45,sway:.05},walk:{pitch:.24,yaw:.30,lean:.02,bang:.30,sway:.06},swing:{pitch:.10,yaw:.06,lean:.04,bang:.60,sway:.02},riff:{pitch:.20,yaw:.22,lean:.10,bang:.55},lead:{pitch:.30,yaw:.38,lean:-.06,bang:.12,sway:.05},bang:{pitch:.12,yaw:0,lean:.22,bang:.80,whip:1,whirl:spins(ph,bass?2:3)},rest:{pitch:.10,yaw:.1,lean:.04},
       // One shoe on the monitor; the neck of the instrument high; low and wide with the hair flying.
-      prop:{pitch:.12,yaw:-.10,lean:.16,bang:.55,sway:.03,prop:1},high:{pitch:-.12,yaw:.20,lean:-.10,bang:.12,sway:.04},low:{pitch:.26,yaw:0,lean:.30,bang:.95,low:1,sway:.02},
+      duet:{pitch:.03,yaw:0,lean:.03,bang:.40,sway:.05},prop:{pitch:.12,yaw:-.10,lean:.16,bang:.55,sway:.03,prop:1},high:{pitch:-.12,yaw:.20,lean:-.10,bang:.12,sway:.04},low:{pitch:.18,yaw:0,lean:.26,bang:.80,low:1,sway:.02,whip:.75},
       // The leap: off the floor between the beats. The lean: far back, the neck almost upright, slowly from side to side.
-      leap:{pitch:.06,yaw:0,lean:.10,bang:.25,sway:.01,jump:1},lean:{pitch:-.16,yaw:.16*Math.sin(ph*.39),lean:-.38,bang:.10,sway:.075}}[name]);
-    d.express(t,free?{clap:{smile:.75,brow:.40},hair:{smile:.35,brow:.15},horns:{smirk:.45,brow:.12},look:{smile:.80,brow:.35},wind:{smile:.45,brow:.35}}[free]:{riff:{frown:.40,grit:bass?0:.30*accent(ph),smirk:bass?.55:0,gy:-.08},lead:{grit:.45+.40*Math.max(0,Math.sin(ph*.35)),brow:.45,blink:.45+.35*Math.sin(ph*.7)},bang:{frown:.35,grit:.80},groove:bass?{smirk:.85,brow:.10}:{smile:.45,brow:.12},walk:{smile:.12,smirk:bass?.6:.2,frown:.20,gy:-.14},rest:bass?{smirk:.6}:{smile:.30},prop:{grit:.45,brow:.25,smirk:.3},high:{brow:.50,grit:.30+.35*Math.max(0,Math.sin(ph*.35)),blink:.40},low:{frown:.45,grit:.65},leap:{smile:.40,brow:.35},lean:{brow:.45,blink:.45,grit:.25*Math.max(0,Math.sin(ph*.35))}}[name]);
+      leap:{pitch:.06,yaw:0,lean:.10,bang:.25,sway:.01,jump:1,side:Math.floor(ph/8)%16>7?bass?.12:.10:0},lean:{pitch:-.16,yaw:.16*Math.sin(ph*.39),lean:-.38,bang:.10,sway:.075}}[name],{dig}));
+    d.express(t,feel(d,free?{clap:{smile:.75,brow:.40},hair:{smile:.35,brow:.15},horns:{smirk:.45,brow:.12},look:{smile:.80,brow:.35},wind:{smile:.45,brow:.35},point:{smile:.60,brow:.35}}[free]:{riff:{frown:.40,grit:bass?0:.30*accent(ph),smirk:bass?.55:0,gx:.15,gy:-.18,focus:.88},lead:{grit:.45+.40*Math.max(0,Math.sin(ph*.35)),brow:.45,blink:.45+.35*Math.sin(ph*.7)},bang:{frown:.35,grit:.80},swing:{smile:.70,brow:.35},groove:bass?{smirk:.85,brow:.10}:{smile:.45,brow:.12},walk:{smile:.12,smirk:bass?.6:.2,frown:.20,gx:.18,gy:-.21,focus:.9},rest:bass?{smirk:.6}:{smile:.30},duet:{smile:.70,brow:.30},prop:{grit:.45,brow:.25,smirk:.3},high:{brow:.50,grit:.30+.35*Math.max(0,Math.sin(ph*.35)),blink:.40},low:{frown:.45,grit:.65},leap:{smile:.40,brow:.35},lean:{brow:.45,blink:.45,grit:.25*Math.max(0,Math.sin(ph*.35))}}[name]));
     // The guitar hangs from the body: it follows the lower spine, so hands and strings always move together.
-    const S=d.bones.spine_01,sp=d.local(S,V()),sq=d.worldQ(S,new THREE.Quaternion()).clone(),n=V(.905,tilt+=(({lead:.52,high:.86,lean:1.0,prop:.46,low:.24}[name]||.36)-tilt)*(dt?1-Math.exp(-dt*4):1),.06).normalize(),f=V(-.02,.14,1);f.addScaledVector(n,-f.dot(n)).normalize();const u=f.clone().cross(n).normalize();
-    for(const v of [n,f,u])v.applyQuaternion(sq);ride+=((name==='lean'?1:0)-ride)*(dt?1-Math.exp(-dt*3.4):1);center.copy(sp).add(V(bass?-.12:-.05-.03*ride,bass?.020:.022+.055*ride,bass?.195:.205).applyQuaternion(sq));gtr.position.copy(center);gtr.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(n,u,f));
-    const at=(x,y,z)=>center.clone().addScaledVector(n,x).addScaledVector(u,y).addScaledVector(f,z);
-    // Left hand: chord shapes change every other beat; the lead part climbs the neck.
-    const steps=[.44,.38,.49,.34],goal=bass?(moving?(name==='walk'?[.47,.42,.37,.32][Math.floor(ph)%4]:[.47,.47,.40,.44][Math.floor(ph/2)%4]):.45):name==='lead'||name==='high'||name==='lean'?.24+.10*(.5+.5*Math.sin(ph*Math.PI*.5)):moving?steps[Math.floor(ph/2)%4]:.42;fret+=(goal-fret)*(dt?1-Math.exp(-dt*14):1);
+    const S=d.bones.spine_01,sp=d.local(S,V()),sq=d.worldQ(S,new THREE.Quaternion()).clone(),swing=soft(K,'swing',name==='swing'?1:0,3.2,dt),lift=swing*L*Math.sin((ph-.5)*Math.PI),tilt=.27*lift+soft(K,'tilt',{lead:.52,high:.86,lean:1.0,prop:.46,low:.24,duet:.50,swing:.45}[name]||.36,7.5,dt),slack=letGo(!!free&&FREE[free]==='lr',dt,ph,L),n=V(.905-.20*slack,tilt*(1-Math.min(1,slack))-.78*slack+ring.x,.06+.13*slack).normalize(),f=V(-.02,.14,1);f.addScaledVector(n,-f.dot(n)).normalize();const u=f.clone().cross(n).normalize();
+    for(const v of [n,f,u])v.applyQuaternion(sq);const ride=soft(K,'ride',name==='lean'?1:0,6.5,dt);center.copy(sp).add(V((bass?-.12:-.05-.03*ride)-.035*slack,(bass?.020:.022+.055*ride)-.075*slack+.045*lift,(bass?.195:.205)+.012*slack).applyQuaternion(sq));gtr.position.copy(center);gtr.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(n,u,f));
+    const at=(x,y,z)=>center.clone().addScaledVector(n,x*SIZE).addScaledVector(u,y*SIZE).addScaledVector(f,z*SIZE);
+    // Left hand: chord shapes change every other beat; the lead part climbs the neck from place to place. The hand leaves early and is there on the beat, then stays put.
+    const on=ph+.15;
+    const c4=moving?1:.4,steps=[.44,.38,.49,.34],goal=bass?(moving?(name==='swing'||swing>.05?.39:name==='walk'?[.47,.42,.37,.32][Math.floor(on)%4]:[.47,.47,.40,.44][Math.floor(on/2)%4]):.45):name==='lead'||name==='high'||name==='lean'?LICKS[Math.floor(chance(Math.floor(on/8),83)*LICKS.length)][moving?Math.floor(on)%4:0]:moving?steps[Math.floor(on/2)%4]:.42;fret+=(goal-fret)*(dt?1-Math.exp(-dt*22):1);const slide=clamp(Math.abs(goal-fret)*16),chord=CHORDS[Math.floor(on/2)%4].map((x,i)=>soft(K,'g'+i,x,26,dt)),runs=moving&&(bass||name==='lead'||name==='high'||name==='lean');
     // The palm lies under and behind the neck, thumb behind it; the fingers come round from below and press the strings from the front.
     const dd=f.clone().multiplyScalar(.95).addScaledVector(u,.28).addScaledVector(n,-.14).normalize(),db=u.clone().multiplyScalar(-1).addScaledVector(f,.28);db.addScaledVector(dd,-db.dot(dd)).normalize();
-    const wig=.06*L*Math.sin(ph*Math.PI*(name==='lead'||name==='high'?4:2)),grip=[.52+wig,.55-wig*.5,.57+wig*.4,.62];d.hand('l',grip,.10,.30);
+    const wig=.06*L*Math.sin(ph*Math.PI*(name==='lead'||name==='high'?4:2)),grip=[0,1,2,3].map(i=>{const x=runs?[.50,.55,.58,.64][i]-(i===1?0:.13*L*Math.max(0,Math.sin(ph*Math.PI*(bass?1:2)-i*1.6))):.55+(chord[i]-.55)*c4;return x+(i===1?-wig*.3:wig*.5)-.10*slide*(i===1?.4:1)});d.hand('l',grip,.10,.30);
     hand('l',dt,free,ph,at(fret,-.001,.049).sub(d.held('l',d.tip('l','middle'),dd,db)),V(.75,-1,-.05),dd,db,grip,.10,.30);
-    // Right hand: down on each eighth, up between, with a harder accent on the beat.
-    const s=Math.cos(ph*Math.PI*4),amp=(bass?.010:.040+.018*accent(ph))*L,rd=u.clone().multiplyScalar(-.46).addScaledVector(n,.87).addScaledVector(f,-.12).normalize(),rb=f.clone().addScaledVector(u,.10);rb.addScaledVector(rd,-rb.dot(rd)).normalize();
+    // Right hand: snapped down through the strings on each eighth, unhurried up between; hard on the beat, lighter off it, never two bars the same.
+    const s=pickAt.s,amp=(bass?.011:.052)*hard*L,turned=(bass?.98:.80)+.8*Math.max(0,tilt-.36),rd=u.clone().multiplyScalar(-Math.sin(turned)).addScaledVector(n,Math.cos(turned)).addScaledVector(f,-.12).addScaledVector(u,(bass?.03:.10)*s*L).normalize(),rb=f.clone().addScaledVector(u,.10+(bass?.03:.13)*s*L);rb.addScaledVector(rd,-rb.dot(rd)).normalize();
     // The thumb strikes the strings, down on each eighth and up between; the other fingers lie stretched and loose below them.
     const roll=.10*s*L,pick=[.13-roll*.3,.12,.15,.20],th=.22+roll;d.hand('r',pick,th,CLOSE);
     hand('r',dt,free,ph,at(.05,s*amp,.054).sub(d.held('r',d.tip('r','thumb'),rd,rb)),V(-1,-.15,-.50),rd,rb,pick,th,CLOSE);
@@ -152,33 +281,51 @@ function guitarAct(d,gtr,bass=false){
 }
 /* One bar of sixteenths per hand; every eighth bar ends in a tom fill. */
 const GROOVE={r:'h.h.h.h.h.h.h.h.',l:'....s.......s...'},DRIVE={r:'d.d.d.d.d.d.d.d.',l:'....s.......s..s'},FILL={r:'h.h.h.h.s.t.u.f.',l:'....s....s.t.u.f'},MAP={h:'hat',s:'snare',t:'tom1',u:'tom2',f:'floor',c:'crash1',k:'crash2',d:'ride'};
-function hits(bar,hand){const b=bar%8,p=(b===7?FILL:b>=4?DRIVE:GROOVE)[hand].split('');if(hand==='r'&&(b===0||b===4))p[0]=b?'k':'c';return p}
+function hits(bar,hand){const b=bar%8,p=(b===7?FILL:b>=4?DRIVE:GROOVE)[hand].split('');if(hand==='r'){if(b===0||b===4)p[0]='k';if(b===0)p[2]='.';if(b===3||b===6)p[14]='.'}return p} // the crash is the one on the way, and a hand gets a whole beat to cross the kit
 function around(ph,hand){ // previous and next stroke of one hand around the phase
   const s=ph*4,i=Math.floor(s),get=j=>hits(Math.floor(j/16),hand)[((j%16)+16)%16];let a=i,b=i+1;while(get(a)==='.')a--;while(get(b)==='.')b++;return {from:MAP[get(a)],to:MAP[get(b)],a,b,u:(s-a)/(b-a),gap:(b-a)/4}}
 /* The same from the drums heard in the song (BBTimeline.sticks): lists of [beat,where]. Between far strokes the stick waits where it is. */
 function heard(list,ph){let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(list[m][0]<=ph)lo=m+1;else hi=m}
   const p=list[lo-1]||[ph-8,'snare'],q=list[lo]||[ph+8,p[1]],from=Math.max(p[0],q[0]-1),u=clamp((ph-from)/Math.max(.05,q[0]-from));return {from:p[1],to:q[1],a:p[0],b:q[0],u:ph<from?0:u,gap:Math.min(1,q[0]-from)}}
-function drumAct(d,sticks){
-  const hip=d.info.thigh_l.head.y,m=mover(d,{seated:true,y:.60-hip}),moment=root.BBUltraPerformer.moments('drummer'),off={l:0,r:0};let last=null,doing='click';const tips={l:V(...KIT.snare),r:V(...KIT.hat)};
-  return {plan:['groove'],current:'groove',tips,tick(ph,e,t,moving){const dt=last===null?0:clamp(t-last,0,.12);last=t;ph=Math.max(0,ph);
+/* A struck cymbal tips away from the stick and rocks to rest; the hi-hat, held by its pedal, only shivers. */
+const ROCK={crash1:.24,crash2:.24,ride:.09,hat:.02};
+function rocking(cymbals={}){const V0=new THREE.Vector3(),Q=new THREE.Quaternion(),st={};return {st,hit(n,t,force=1){if(cymbals[n])st[n]={t,k:ROCK[n]*force}},tick(t){for(const n in st){const s=st[n],o=cymbals[n],a=t-s.t;if(a<0||a>2.6){o.quaternion.copy(o.userData.rest);delete st[n];continue}const w=s.k*Math.exp(-1.9*a)*Math.sin(a*(n==='ride'?15:11.5));o.quaternion.setFromAxisAngle(V0.set(1,0,KIT[n][0]>0?-.45:.45).normalize(),w).multiply(o.userData.rest)}}}}
+function drumAct(d,sticks,cymbals){
+  const rock=rocking(cymbals),struck={};
+  const hip=d.info.thigh_l.head.y,m=mover(d,{who:'drummer',seated:true,y:.60-hip}),moment=root.BBUltraPerformer.moments('drummer'),away={l:leave(.55),r:leave(.55)},tie={},elbow=V(-1.2,-.4,-.6);let last=null,pace=null,beat=.5;const tips={l:V(...KIT.snare),r:V(...KIT.hat)};
+  function pause(list,ph,beat){let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(list[m]<=ph+.02)lo=m+1;else hi=m}const from=lo?list[lo-1]+.12/beat:-8,to=(lo<list.length?list[lo]:from+16)-.72/beat,start=Math.max(0,from);
+    return to-start>=1.1/beat+2&&ph>=start&&ph<Math.min(to,start+8)&&chance(lo,53)<.72?'click':null}
+  const lifted=(y0)=>(d,q,what,ph)=>what==='aim'?{p:V(-.42,1.78+y0+.05*accent(ph),.62),d:V(-side[q]*.12,.60,.80),b:V(side[q]*.95,.22,.05),o:V(-.12,.80,.58).normalize(),c:[0],t:0}:{p:V(side[q]*(.004+.15*Math.pow(Math.sin(Math.PI*ph),2)),1.92+y0,.34),d:V(-side[q]*.12,.60,.80),b:V(side[q]*.95,.22,.05),o:V(-side[q]*.50,.84,.20).normalize(),c:[0],t:0};
+  return {plan:['groove'],current:'groove',tips,rock,tick(ph,e,t,moving){const dt=last===null?0:clamp(t-last,0,.12);last=t;ph=Math.max(0,ph);
     // Quiet passages: sticks clicked together overhead; now and then one stick aimed at the crowd.
-    let extra=moment(ph,moving);if(extra==='rise')extra=null;if(extra)doing=extra;this.current=extra||'groove';const fill=Math.floor(ph/4)%8===7;d.express(t,moving?{grit:fill?.85:.15*accent(ph),frown:fill?.35:.25,smile:fill?0:.25,brow:Math.floor(ph/4)%4===0?.5:0,jaw:fill?.15:.08*accent(ph),gy:-.10}:{smile:.35});
+    if(dt&&pace!==null&&ph>pace&&ph-pace<2)beat+=(clamp(dt/(ph-pace),.2,1.5)-beat)*.1;pace=ph;let extra=moment(ph,moving);if(extra==='rise')extra=null;
+    /* The drummer is the player. As long as notes come the sticks stay on the drums; in a pause long enough to lift, click and come back
+     * they sometimes meet overhead. song.notes: the beats of all notes; not known (tests, menus): the moments alone decide. */
+    const notes=root.BBUltraNeon?.song?.notes;if(notes)extra=moving?pause(notes,ph,beat):null;this.current=extra||'groove';const fill=Math.floor(ph/4)%8===7;
     const own=root.BBUltraNeon?.song?.drums,now=q=>own?heard(own[q],ph):around(ph,q),R=now('r'),far=R.to==='ride'||R.to==='floor'||R.to==='crash2',L=m.step(ph,e,t,moving,{pitch:.12,yaw:moving?(far?-.30:.16):0,lean:.14,bang:.5,sway:.015});
+    // Look ahead to the next stroke, with a bias towards the centre of the kit.
+    d.express(t,feel(d,moving?{grit:fill?.85:.15*accent(ph),frown:fill?.35:.25,smile:fill?0:.25,brow:Math.floor(ph/4)%4===0?.5:0,jaw:fill?.15:.08*accent(ph),
+      gx:extra?0:KIT[R.to][0]*.32,gy:extra?.08:-.15,focus:.86}:{smile:.35}));
     for(const q of 'lr'){const kick=q==='r'?accent(ph,5):accent(ph+.5,5);d.turn('thigh_'+q,-1.34+.05*L*kick,side[q]*.24,side[q]*.10);d.turn('calf_'+q,1.42-.05*L*kick,0,0);d.turn('foot_'+q,-.10+.16*L*kick,0,0)}
     d.bones.Root.updateMatrixWorld(true);const y0=d.group.position.y;
-    for(const q of 'lr'){const s=now(q),A=V(...KIT[s.from]),B=V(...KIT[s.to]),move=ease(clamp((s.u-.12)/.80)),rise=Math.sin(Math.PI*Math.pow(s.u,.80))*Math.min(.30,.10+.20*s.gap)*(.75+.35*m.c.e),T=A.lerp(B,move);T.y+=rise*L;
-      if(m.c.live<.98){const rest=V(...KIT.snare);rest.x+=side[q]*.05;rest.y+=.03;T.lerp(rest,1-ease(m.c.live/.98))}
-      off[q]=clamp(off[q]+(extra&&(extra==='click'||q==='r')?dt/.5:-dt/.4));const w=ease(off[q]),clk=doing==='click';if(w>0){const g=clk?V(side[q]*(.004+.15*Math.pow(Math.sin(Math.PI*ph),2)),1.92+y0,.34):V(-.42,1.78+y0+.05*accent(ph),.62);T.lerp(g,w);T.z+=.12*Math.sin(Math.PI*w)}
+    for(const q of 'lr'){const s=now(q);if(moving&&struck[q]!==undefined&&s.a>struck[q]&&ph-(own?s.a:s.a/4)<.5)rock.hit(s.from,t,.6+.4*e);struck[q]=s.a;const A=V(...KIT[s.from]),B=V(...KIT[s.to]),go=clamp((s.u-.06)/.92),move=go*go*(3-2*go),high=Math.min(.32,.11+.21*s.gap)*(.75+.35*m.c.e)*(.84+.30*chance(s.b,q==='l'?11:13)),rise=high*stick(s.u),whip=.20*high*Math.pow(Math.sin(Math.PI*clamp((s.u-TURN)/(1-TURN))),2),wide=Math.abs(B.x-A.x),y=B.y>A.y?1-(1-move)*(1-move):move*move,T=A.clone().lerp(B,move);T.y=A.y+(B.y-A.y)*(moving?y:move)+rise*L*(q==='r'?1-.4*clamp(Math.hypot(B.x-A.x,B.y-A.y)):1); // to a cymbal: up first and over its edge; from it: away first, then down
+      // The left stick swings back and inward as it rises, clear of the hi-hat above the snare.
+      if(q==='l'){T.z-=.8*rise*L;T.x-=.8*rise*L}T.z+=.30*wide*Math.sin(Math.PI*move)*L; // across the kit in an arc, clear of the body
+      d.turn('clavicle_'+q,0,0,side[q]*.22*rise*L);
+      if(m.c.live<.98){const rest=V(...KIT.snare);rest.x+=side[q]*.05;rest.y+=.03;const r=1-ease(m.c.live/.98);T.lerp(rest,r);T.z+=.16*Math.sin(Math.PI*r)}
+      const g=away[q].at(d,q,extra&&(extra==='click'||q==='r')?extra:null,dt,ph,lifted(y0)),w=g?.w||0;if(g){T.lerp(g.p,w);T.z+=.12*Math.sin(Math.PI*w)}
       tips[q].copy(T);T.y-=y0;T.x-=d.group.position.x-d.homeX;
-      const sh=d.local(d.bones['upperarm_'+q],V()),base=V(q==='l'?Math.max(sh.x*1.35,T.x+.27):sh.x*1.35,0,sh.z+.20);base.y=T.y+.10-rise*L*.45;const s3=T.clone().sub(base).normalize();if(w>0)s3.lerp(clk?V(-side[q]*.50,.84,.20):V(-.12,.80,.58),w).normalize();const grip=T.clone().addScaledVector(s3,-.335);
-      const back=V(side[q]*.55,.85,0);back.addScaledVector(s3,-back.dot(s3)).normalize();// The stick lies across the closed hand and leaves it between thumb and forefinger, never past the little finger.
-      const across=back.clone().cross(s3);if(q==='r')across.negate();const dir=s3.clone().multiplyScalar(.80).addScaledVector(across,.60).normalize();back.addScaledVector(dir,-back.dot(dir)).normalize();
-      if(w>0){dir.lerp(V(-side[q]*.12,.60,.80),w).normalize();back.lerp(V(side[q]*.95,.22,.05),w);back.addScaledVector(dir,-back.dot(dir)).normalize()}
-      d.reach(q,grip.clone().addScaledVector(dir,-.085).addScaledVector(back,.030),V(side[q],-.55,-.35),dir,back);d.hand(q,[.74,.80,.86,.9],.7);
+      const sh=d.local(d.bones['upperarm_'+q],V()),base=V(q==='l'?Math.max(sh.x*1.35,T.x+.23):Math.min(sh.x*1.35,T.x+.12),0,sh.z+.20);base.y=T.y+(q==='r'?.01+.14*((s.from[0]==='c'?1-move:0)+(s.to[0]==='c'?move:0)):.07)-rise*L*.45-whip*L; // the hand is on its way down before the tip, which whips after it
+      const s3=T.clone().sub(base).normalize();if(g)s3.lerp(g.o,w).normalize();const grip=T.clone().addScaledVector(s3,-.335);
+      // Hand, wrist and forearm lie nearly in line: the grip low, the elbow down behind the hand.
+      const back=q==="r"?V(-.38,.92,0):V(.55,.85,0);back.addScaledVector(s3,-back.dot(s3)).normalize();// The stick lies across the closed hand and leaves it between thumb and forefinger, never past the little finger.
+      const across=back.clone().cross(s3);if(q==='r')across.negate();const dir=s3.clone().multiplyScalar(q==='r'?.94:0.60).addScaledVector(across,q==='r'?.34:.80).normalize();back.addScaledVector(dir,-back.dot(dir)).normalize();
+      if(g)blend(dir,back,g.d,g.b,w);
+      d.reach(q,grip.clone().addScaledVector(dir,-.085).addScaledVector(back,.030),q==='r'?elbow.lerp(V(-1.2,-.4,-.6).addScaledVector(dir,-.6),1-Math.exp(-dt*14)):V(1,-.7,-.1),dir,back);d.hand(q,[.74,.80,.86,.9],.7);
       sticks[q].position.copy(T);sticks[q].quaternion.setFromUnitVectors(V(0,1,0),s3)}
+    rock.tick(t);
   }};
 }
-/* Stage platform: its front carries the game's score display in the place the DJ booth has. */
 /* Floor monitors: wedges with the speaker side toward the players, as high as an ankle. x of each; the side view as [depth, height]. */
 const WEDGE={x:[-.96,.13,1.42],w:.52,side:[[-.318,0],[-.318,.098],[-.105,.250],[-.018,.250],[-.004,.225],[-.022,0]]};
 function wedges(k){
@@ -190,14 +337,29 @@ function wedges(k){
     for(const e of [-1,1]){k.box([c+e*(w/2-.022),TOP+.240,-.012],[.046,.036,.030],0x9a9ea8,1);k.box([c+e*(w/2-.022),TOP+.028,-.020],[.046,.036,.022],0x9a9ea8,1)}
     k.box([c,TOP+.262,-.060],[w-.10,.006,.010],0x5c6068,1);k.box([c+.18,TOP+.072,-.013],[.020,.010,.008],PAL0,3)}
 }
-function platform(kit,theme,screen){
-  const g=new THREE.Group();g.name='ultra-band-stage';const k=kit(g,theme),W=5.5,D=1.95;
-  k.box([0,TOP-.03,-D/2],[W,.06,D],0x17181c,0);k.box([0,TOP/2-.03,-D/2],[W-.12,TOP-.06,D-.12],0x0c0c0f,0);k.box([0,TOP-.012,.004],[W,.034,.016],0x8d9098,1);k.box([0,.03,.02],[W,.06,.05],0x33353b,1);
-  for(let i=0;i<=10;i++)k.box([-W/2+i*W/10,TOP+.002,-D/2],[.012,.004,D],0x3a3c42,1);
-  for(const s of [-1,1]){for(let i=0;i<4;i++)k.box([s*(W/2-.10),.12+i*.17,.006],[.15,.10,.012],0x26282e,2);k.box([s*(W/2-.20),TOP/2,.008],[.016,TOP-.10,.014],PAL0,3)}
-  k.box([0,.135,.008],[W-.50,.010,.012],PAL0,3);const led=screen(W-.60,.10,1,.018,.9,theme);led.position.set(0,.075,.010);g.add(led);
-  // Drum riser with grated front, floor monitors angled at the players.
-  k.box([0,TOP+RISER/2,-1.46],[2.15,RISER,1.14],0x141519,0);k.box([0,TOP+RISER,-.892],[2.15,.016,.016],0x8d9098,1);for(let i=0;i<9;i++)k.box([-.96+i*.24,TOP+RISER/2,-.885],[.18,RISER*.66,.012],0x2c2e35,2);
+/* Stage: a deck as deep as the hall allows (depth), so that nobody can step off behind the drums; a row of the hall's own loudspeaker
+ * cabinets as its front, a drum riser the whole kit fits on, and stairs up along both sides. foot: how far below the group's origin the floor
+ * is (negative: above it). hall: {cabinet,material} of the venue; without it the plain surface. */
+function platform(kit,theme,{depth=2.9,foot=0,hall=null}={}){
+  const g=new THREE.Group();g.name='ultra-band-stage';const k=kit(g,theme),W=5.5,D=Math.max(2.9,depth),steel=0x33353b,trim=0x8d9098;
+  k.box([0,TOP-.03,-D/2],[W,.06,D],0x17181c,0);k.box([0,(TOP-.06-foot)/2,-D/2-.03],[W-.12,TOP-.06+foot,D-.10],0x0c0c0f,0);k.box([0,TOP-.012,.004],[W,.034,.016],trim,1);
+  for(let i=0;i<=10;i++)k.box([-W/2+i*W/10,TOP+.002,-D/2],[.012,.004,D],0x3a3c42,1);for(let z=-1.1;z>-D;z-=1.1)k.box([0,TOP+.002,z],[W,.004,.012],0x3a3c42,1);
+  // Cabinets, one row, from the floor up to the deck
+  const lit=c=>[16,8,0].reduce((a,b)=>a|Math.min(255,(c>>b&255)*1.7)<<b,0),low0=Math.min(foot>0?foot*.82:foot+.10,1.35),c=hall?kit(g,{led:theme.led,paint:lit}):k,n=Math.max(5,Math.min(8,Math.round(W/(TOP+foot)))),w=W/n,u=.33;for(let i=0;i<n;i++){const x=-W/2+w*(i+.5);if(hall)hall.cabinet(c,x,(TOP-.05-low0)/2,.0,w-.03,TOP-.04+low0,.5,u);else k.box([x,(TOP-.04)/2,-.02],[w-.06,TOP-.08,.03],0x26282e,2)}
+  if(hall)c.build('ultra-stage-cabinets',{material:hall.material});
+  // Stairs: from the audience's side up along the edge to a landing beside the guitarists' marks, with a rail on the outside.
+  // Small lamps along the treads and the rail, as on any stage: both flights are found in the dark, whatever colour the show is in.
+  const guide=0xffc58a,rail=0xc4c8d0;
+  const rise=TOP+foot,steps=Math.max(3,Math.ceil(rise/.19)),run=Math.min(.27,2.0/steps),sw=.80,top=-2.05;
+  for(const s of [-1,1]){const x=s*(W/2+sw/2+.01),h=rise/steps,z=i=>top+.55+(i+.5)*run;
+    k.box([x,TOP-.03,top+.275],[sw,.06,.55],0x17181c,0);
+    for(let i=1;i<steps;i++){k.box([x,TOP-i*h-.02,z(i-1)],[sw,.04,run+.03],0x1d1f24,0);k.box([x,TOP-i*h-.012,z(i-1)+run/2+.012],[sw,.026,.012],trim,1);k.box([x,TOP-i*h+.004,z(i-1)+run/2+.014],[sw-.10,.012,.010],guide,3)}
+    k.box([x,TOP-.004,top+.556],[sw-.10,.014,.010],guide,3);
+    const a=top+.55,b=a+(steps-1)*run,low=-foot+h;for(const e of [-1,1])k.beam([x+e*(sw/2-.02),TOP-.06,a-.02],[x+e*(sw/2-.02),low-.10,b],.035,.13,steel,1);
+    const X=x+s*(sw/2-.02),R=.82;k.beam([X,TOP+R,top+.03],[X,TOP+R,a],.042,.042,rail,1);k.beam([X,TOP+R,a],[X,low+R,b],.042,.042,rail,1);k.beam([x-s*(sw/2-.02),TOP+R,top+.03],[X,TOP+R,top+.03],.042,.042,rail,1);for(const [q,y] of [[top+.03,TOP],[a,TOP],[b,low]])k.box([X,y+R+.035,q],[.05,.03,.05],guide,3);
+    for(const [q,y] of [[top+.03,TOP],[a,TOP],[b,low]])k.box([X,y+R/2-.03,q],[.030,R,.030],steel,1);for(const q of [top+.05,a-.05])for(const e of [-1,1])k.box([x+e*(sw/2-.06),(TOP-foot)/2-.05,q],[.05,TOP+foot,.05],steel,1)}
+  // Drum riser: the kit from the front of the kick drums to the stool, with a grated front
+  const f=BEAT+1.20,b=BEAT-.46;k.box([0,TOP+RISER/2,(f+b)/2],[2.30,RISER,f-b],0x141519,0);k.box([0,TOP+RISER-.008,f+.002],[2.30,.018,.016],trim,1);for(let i=0;i<9;i++)k.box([-1.0+i*.25,TOP+RISER/2,f+.005],[.19,RISER*.66,.012],0x2c2e35,2);
   wedges(k);
   k.build('ultra-band-stage');return g;
 }
@@ -213,17 +375,23 @@ function footing(n,w,h){
   return {mesh:m,put(i,d,x=0,z=0){const up=1-Math.min(1,(d.air||0)*4),L=d.feet.l,R=d.feet.r,wide=1.25-.25*up;spots[i*3].set(L.x+x,L.z+z+.055,.215*wide,.85*(.35+.65*up));spots[i*3+1].set(R.x+x,R.z+z+.055,.215*wide,.85*(.35+.65*up));spots[i*3+2].set((L.x+R.x)/2+x,(L.z+R.z)/2+z,.62,.38)}};
 }
 /* lead: which singer stands in front, 'singer' or 'vocalist'. Both answer to the name singer in the band. */
-function create({kit,screen,theme,light,lead='singer'}){
-  const P=root.BBUltraPerformer,g=new THREE.Group(),make=(id,x,z,y=TOP)=>{const d=P.create(id,light),h=new THREE.Group();h.position.set(x,y,z);h.add(d.group);g.add(h);d.homeX=0;return {d,h}};g.name='ultra-band';g.add(platform(kit,theme,screen));
-  const q=make('guitarist',1.28,-.64),a=make('bassist',-1.28,-.64),low=guitar(kit,theme,true),u=make('drummer',0,-1.72,TOP+RISER),mic=microphone(kit,theme),gtr=guitar(kit,theme),set=drums(kit,theme),sticks={};
+function create({kit,theme,light,lead='singer',depth,foot,hall}){
+  const P=root.BBUltraPerformer,g=new THREE.Group(),make=(id,x,z,y=TOP)=>{const d=P.create(id,light),h=new THREE.Group();h.position.set(x,y,z);h.add(d.group);g.add(h);d.homeX=0;return {d,h}};g.name='ultra-band';g.add(platform(kit,theme,{depth,foot,hall}));
+  const q=make('guitarist',1.28,-.64),a=make('bassist',-1.28,-.64),low=guitar(kit,theme,true),u=make('drummer',0,BEAT,TOP+RISER),mic=microphone(kit,theme),gtr=guitar(kit,theme),set=drums(kit,theme),sticks={};
   q.d.group.add(gtr);a.d.group.add(low);set.position.copy(u.h.position);g.add(set);
   for(const n of 'lr'){const o=new THREE.Group(),k=kit(o,theme);k.cyl([0,-.20,0],.0075,.40,0xb98a56,0);k.ball([0,-.006,0],.009,0xb98a56,0);k.build('ultra-stick');u.d.group.add(o);sticks[n]=o}
-  const acts=[null,guitarAct(q.d,gtr),drumAct(u.d,sticks),guitarAct(a.d,low,true)];
+  const acts=[null,guitarAct(q.d,gtr),drumAct(u.d,sticks,set.userData.cymbals),guitarAct(a.d,low,true)];
   // The singers share the microphone and the place in front; the one who is not chosen is built only when asked for.
   const players={singer:null,guitarist:q.d,drummer:u.d,bassist:a.d},fronts={};let s=null;
   function front(id){const now=fronts[id]||=(p=>({...p,act:singAct(p.d,mic)}))(make(id,0,-.61));if(now===s)return;if(s)s.h.visible=false;s=now;s.h.visible=true;s.d.group.add(mic);players.singer=s.d;acts[0]=s.act}
-  front(lead);const floor=footing(3,5.4,1.9);floor.mesh.position.set(0,TOP+.007,-.55);g.add(floor.mesh);
-  return {group:g,players,acts,front,mic,gtr,low,sticks,tick(ph,e,t,moving){for(const a of acts)a.tick(ph,e,t,moving);for(const p of [s,q,u,a])p.d.flow(t,(p.d.air||0)*.6);[s,q,a].forEach((p,i)=>floor.put(i,p.d,p.h.position.x,p.h.position.z+.55))}};
+  let met=null;front(lead);const floor=footing(3,5.4,1.9);floor.mesh.position.set(0,TOP+.007,-.55);g.add(floor.mesh);
+  return {group:g,players,acts,front,mic,gtr,low,sticks,tick(ph,e,t,moving){
+    // Nobody looks round with the hands or the feet off the ground, nor in the middle of a verse.
+    const act={singer:acts[0],guitarist:acts[1],drummer:acts[2],bassist:acts[3]},voice=root.BBVocals?.stage,busy=n=>n==='singer'?!(voice?!voice.mic&&voice.left>2:['point','raise','groove'].includes(act.singer.current)):['wind','leap','lean','clap','hair','horns','point','click','aim'].includes(act[n].current),ask=duet(ph,moving);
+    // Hands in the middle of something finish it; then there is no duet this time.
+    if(ask===null)met=null;else if(met===null)met=!['clap','hair','horns','cheer','fist',...JUMPS,'ahead'].includes(act.singer.current)&&!['clap','hair','horns','point','wind','leap'].includes(act.guitarist.current);const both=met?ask:null,on=both!==null?{p:['singer','guitarist'],at:both}:company(ph,moving,busy);
+    for(const n in players){const o=players[n].social,i=on?on.p.indexOf(n):-1;o.duet=i>=0&&both!==null&&on.at>i*.4&&on.at<DUET-.9+i*.4;o.to=o.duet||i>=0&&both===null&&on.at>.4+i*.5&&on.at<4.2+i*.4?1:0;if(i>=0){const A=SEAT[n],B=SEAT[on.p[1-i]];o.yaw=clamp(Math.atan2(B[0]-A[0],B[1]-A[1]+.35),-1.25,1.25);o.nod=.26*Math.pow(Math.max(0,Math.sin(Math.PI*clamp((on.at-1.6-i*.5)/1.1))),2)}}
+    for(const a of acts)a.tick(ph,e,t,moving);for(const p of [s,q,u,a])p.d.flow(t,((p.d.air||0)-(p.d.dip||0))*.7,p.d.loose||0);for(const [p,o] of [[s,null],[q,gtr],[u,null],[a,low]]){p.h.updateMatrixWorld(true);p.d.occlude(o)}[s,q,a].forEach((p,i)=>floor.put(i,p.d,p.h.position.x,p.h.position.z+.55))}};
 }
 /* ---------- hand drums beside the Ibiza DJ ---------- */
 /* Metres from the player's mark, the player's left is +x. The hands play the drums heard in the song when the game knows them
@@ -240,24 +408,24 @@ function congas(kit,theme){
 /** Previous and next stroke of one hand in a repeating bar of sixteenths; step 2 plays every other sixteenth (a roll with both hands). */
 function pattern(ph,q,roll){const s=ph*4,i=Math.floor(s),get=j=>{const k=((j%16)+16)%16;return roll?k%2===(q==='r'?0:1)?(q==='r'?'m':'h'):'.':OWN[q][k]};let a=i,b=i+1;while(get(a)==='.')a--;while(get(b)==='.')b++;return {from:SPOT[get(a)],to:SPOT[get(b)],u:(s-a)/(b-a),gap:(b-a)/4}}
 function handAct(d){
-  const m=mover(d,{stance:.13}),moment=root.BBUltraPerformer.moments('percussion'),off={l:0,r:0},tips={l:V(),r:V()},contact={l:9,r:9};let last=null,doing='clap',rolled=0;
+  const m=mover(d,{who:'percussion',stance:.13}),moment=root.BBUltraPerformer.moments('percussion'),away={l:leave(),r:leave()},tips={l:V(),r:V()},contact={l:9,r:9};let last=null,rolled=0;
   return {current:'play',tips,contact,tick(ph,e,t,moving){const dt=last===null?0:clamp(t-last,0,.12);last=t;ph=Math.max(0,ph);const song=root.BBUltraNeon?.song;
-    let extra=moment(ph,moving);if(extra==='rise')extra=null;if(extra)doing=extra;const roll=moving&&song?.build>0;if(roll)rolled=ph;this.current=extra||(roll?'roll':'play');
+    let extra=moment(ph,moving);if(extra==='rise')extra=null;const roll=moving&&song?.build>0;if(roll)rolled=ph;this.current=extra||(roll?'roll':'play');
     const own=!roll&&ph-rolled>.5||!rolled?song?.drums:null,now=q=>{if(!own||roll)return pattern(ph,q,roll);const s=heard(own[q],ph);return {...s,from:PLAYS[q][s.from],to:PLAYS[q][s.to]}};
     const L=m.step(ph,e,t,moving,extra==='clap'?{pitch:-.08,yaw:.20*Math.sin(ph*.2),lean:.02,bang:.25,sway:.07}:{pitch:roll?.20:.10,yaw:roll?0:.38*Math.sin(ph*.19),lean:roll?.24:.17,bang:roll?.55:.40,sway:.055});
-    d.express(t,!moving?{smile:.40}:extra?{smile:.85,brow:.40}:roll?{grit:.40,frown:.20,brow:.30}:{smile:.55+.25*Math.sin(ph*.21),brow:.20,smirk:.2,gy:-.06});
+    d.express(t,!moving?{smile:.40}:extra?{smile:.85,brow:.40}:roll?{grit:.40,frown:.20,brow:.30}:{smile:.55+.25*Math.sin(ph*.21),brow:.20,smirk:.2,gx:.14*Math.sin(ph*.42),gy:-.16,focus:.8});
     const gx=d.group.position.x-d.homeX,gy=d.group.position.y;
     for(const q of 'lr'){const s=now(q),A=HANDS[s.from],B=HANDS[s.to],u=ease(clamp((s.u-.15)/.75)),rise=Math.sin(Math.PI*Math.pow(s.u,.80))*Math.min(.20,.05+.17*s.gap)*(.70+.40*m.c.e)*L,to=(n,p)=>p[0]+side[q]*(n==='mid'?.055:-.045),x0=to(s.from,A);
       // The middle finger lands a hand's width in from the near edge; the palm stays over the rim.
       const T=V(x0+(to(s.to,B)-x0)*u,A[1]+(B[1]-A[1])*u+.009+rise,A[2]+(B[2]-A[2])*u-.010);tips[q].copy(T);contact[q]=rise;
-      const on=!!extra&&(extra==='clap'||q==='r');off[q]=clamp(off[q]+(on?dt/.5:-dt/.45));const w=ease(off[q]);
+      const g=away[q].at(d,q,extra&&(extra==='clap'||q==='r')?extra:null,dt,ph),w=g?.w||0;
       const dir=V(-side[q]*.22,-.26+rise*2.6,.95).normalize(),back=V(side[q]*.12,.95,.25);back.addScaledVector(dir,-back.dot(dir)).normalize();const pole=V(side[q],-.55,-.45);let curl=[.10,.10,.13,.18],th=.15;
-      d.hand(q,curl,th,.25);const p=T.clone().sub(V(gx,gy,0)).sub(d.held(q,d.tip(q,'middle'),dir,back));
-      if(w>0){const g=raised(d,q,doing,ph);p.lerp(g.p,w);p.z+=.10*Math.sin(Math.PI*w);pole.lerp(g.o,w);dir.lerp(g.d.normalize(),w).normalize();back.lerp(g.b.normalize(),w);back.addScaledVector(dir,-back.dot(dir)).normalize();curl=curl.map((c,i)=>c+(g.c[i]-c)*w);d.hand(q,curl,th+(g.t-th)*w,.25*(1-w))}
+      d.hand(q,curl,th,.25);const p=T.clone().sub(V(gx,gy,d.group.position.z)).sub(d.held(q,d.tip(q,'middle'),dir,back));
+      if(g){p.lerp(g.p,w);p.z+=.10*Math.sin(Math.PI*w);pole.lerp(g.o,w);blend(dir,back,g.d,g.b,w);curl=curl.map((c,i)=>c+(g.c[i]-c)*w);d.hand(q,curl,th+(g.t-th)*w,.25*(1-w),(g.f||0)*w)}
       d.reach(q,p,pole,dir,back)}
-    d.flow(t)}};
+    d.flow(t);d.occlude()}};
 }
 /** Player and drums as one group, standing on the floor of whatever it is put in. */
 function percussion({kit,theme,light}){const g=new THREE.Group(),d=root.BBUltraPerformer.create('percussion',light);d.homeX=0;g.name='ultra-percussion';g.add(d.group,congas(kit,theme));const act=handAct(d),floor=footing(1,1.8,1.6);floor.mesh.position.y=.007;g.add(floor.mesh);return {group:g,d,act,tick:(...a)=>{act.tick(...a);floor.put(0,d)}}}
-return {create,percussion,WEDGE,HANDS,OWN:Object.fromEntries(Object.entries(OWN).map(([q,p])=>[q,[...p].flatMap((x,i)=>x==="."?[]:[i/4])])),KIT,TOP,RISER,around,hits};
+return {create,percussion,microphone,WEDGE,HANDS,OWN:Object.fromEntries(Object.entries(OWN).map(([q,p])=>[q,[...p].flatMap((x,i)=>x==="."?[]:[i/4])])),KIT,TOP,RISER,around,hits};
 });
