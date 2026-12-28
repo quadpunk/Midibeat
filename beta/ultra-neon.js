@@ -446,8 +446,15 @@ function mountMetal(E,{menu=false,act=()=>'band',lead=()=>'singer'}={}){
   return {get act(){return now},get current(){return built[now]},set(v){on=v;const k=v?pick():null;if(k==='band')built.band?.band.front(fronting());if(k===now)return;if(now)built[now].set(false);now=k;if(k){built[k] ||= k==='band'?mountBand(E,{menu,lead:fronting()}):mountPerformer(E,{menu});built[k].set(true)}},
     tick(ph,e,t,moving){if(on&&now)built[now].tick(ph,e,t,moving)}};
 }
-function mountPerformer(E,{menu=false}={}){
-  const P=root.BBUltraPerformer,K=1.15,rx=Math.abs(E.stage.scale.x/E.stage.scale.z),perf=new THREE.Group(),d=P.create(E.style,STAGE_LIGHT[E.style],{hideBelow:.74}),act=P.djAct(d,GEAR),front=menu?1.70:2.95,look=E.style==='ibiza'?THEMES.cala:THEMES[E.style];
+/* Ibiza has its own DJ and lends the one from Neon if the player wants. Each gets a booth when first chosen; a missing file falls back to the other. */
+function mountIbiza(E,{menu=false,act=()=>'ibiza'}={}){
+  const built={},has=id=>!!root.BBUltraPerformers?.[id];let now=null,on=false;
+  const pick=()=>{const w=act()==='neon'?'neon':'ibiza',o=w==='neon'?'ibiza':'neon';return has(w)?w:has(o)?o:null};
+  return {get act(){return now},get current(){return built[now]},get dj(){return built[now]?.dj},get beside(){return built[now]?.beside},set(v){on=v;const k=v?pick():null;if(k===now)return;if(now)built[now].set(false);now=k;if(k)(built[k] ||= mountPerformer(E,{menu,who:k})).set(true)},
+    tick(ph,e,t,moving){if(on&&now)built[now].tick(ph,e,t,moving)}};
+}
+function mountPerformer(E,{menu=false,who=E.style}={}){
+  const P=root.BBUltraPerformer,K=1.15,rx=Math.abs(E.stage.scale.x/E.stage.scale.z),perf=new THREE.Group(),d=P.create(who,STAGE_LIGHT[E.style],{hideBelow:.74}),act=P.djAct(d,GEAR),front=menu?1.70:2.95,look=E.style==='ibiza'?THEMES.cala:THEMES[E.style];
   perf.name='ultra-performance';perf.add(d.group);const desk=booth(perf,look);desk.sync(act.desk);microphone(d,act,look,menu);perf.scale.set(K,K,K*rx);perf.position.set(0,E.stageFloorY+LIFT,front-.86*K*rx);const base=podium(E.performerStage,look,K,rx,front);base.position.y=E.stageFloorY;E.performerStage.add(perf);
   // Ibiza: hand drums beside the DJ. Without the file (an interrupted download) the DJ plays alone.
   const beside=!menu&&E.style==='ibiza'&&root.BBUltraPerformers?.percussion&&root.BBUltraBand?.percussion?root.BBUltraBand.percussion({kit,theme:look,light:STAGE_LIGHT.ibiza}):null;if(beside){beside.group.position.set(2.86,0,.16);beside.group.rotation.y=-.26;perf.add(beside.group);
@@ -464,5 +471,5 @@ function mountPerformer(E,{menu=false}={}){
     tick(ph,e,t,moving){if(hidden&&old)for(const c of old.children)if(!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}
       shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;lively(e);shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15;act.tick(ph,e,t,moving);desk.sync(act.desk);beside?.tick(ph,e,t,moving)}};
 }
-return {song,rig,show,conduct,struck,haze,PLAN,listen,follow,cue,mist,lasers,FAN,lowSmoke,BANDS,booth,stage,moving,mount,mountPerformer,mountMetal,kit,screen,THEMES,STAGE_LIGHT,LOW,BAND,LEADS,band,GEAR,shared,tick(ph,e,t,moving){shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;shared.uEnergy.value=e;shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15}};
+return {song,rig,show,conduct,struck,haze,PLAN,listen,follow,cue,mist,lasers,FAN,lowSmoke,BANDS,booth,stage,moving,mount,mountPerformer,mountMetal,mountIbiza,kit,screen,THEMES,STAGE_LIGHT,LOW,BAND,LEADS,band,GEAR,shared,tick(ph,e,t,moving){shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;shared.uEnergy.value=e;shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15}};
 });
