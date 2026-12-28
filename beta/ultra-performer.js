@@ -20,9 +20,9 @@ function decode(d){
 // One forward-lit shader for every surface: skin with soft terminator, cloth sheen, hair highlight, metal and LEDs.
 function material(light){
   const L=light||{},c=v=>({value:new THREE.Color(v)}),v=(x,y,z)=>({value:V(x,y,z).normalize()});
-  const u={dye:{value:[0,1,2,3,4,5,6].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
+  const u={dye:{value:[0,1,2,3,4,5,6].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},hem:{value:new THREE.Vector4()},hemAt:{value:new THREE.Vector4(1,0,1,0)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
   return new THREE.ShaderMaterial({name:'ultra performer',uniforms:u,skinning:true,extensions:{derivatives:true},side:THREE.DoubleSide,toneMapped:false,
-    vertexShader:`uniform vec3 dye[7];varying float vG;varying float vD;uniform vec3 face2,paintAt;attribute vec3 f_grit;attribute vec3 f_sing;attribute vec3 f_smirk;varying float vF;varying vec3 vT;varying vec3 vB;uniform float jaw,faceScale,lowLash;uniform vec4 face;uniform vec2 gaze;uniform vec3 eyeL;uniform vec4 hair,flow;attribute vec3 f_smile;attribute vec3 f_blink;attribute vec3 f_brow;attribute vec3 f_frown;attribute vec3 f_jaw;attribute vec4 tone;attribute vec4 surf;varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
+    vertexShader:`uniform vec3 dye[7];varying float vG;varying float vD;uniform vec3 face2,paintAt;attribute vec3 f_grit;attribute vec3 f_sing;attribute vec3 f_smirk;varying float vF;varying vec3 vT;varying vec3 vB;uniform float jaw,faceScale,lowLash;uniform vec4 face;uniform vec2 gaze;uniform vec3 eyeL;uniform vec4 hair,flow,hem,hemAt;attribute vec3 f_smile;attribute vec3 f_blink;attribute vec3 f_brow;attribute vec3 f_frown;attribute vec3 f_jaw;attribute vec4 tone;attribute vec4 surf;varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
       #include <skinning_pars_vertex>
       void main(){
         #include <skinbase_vertex>
@@ -37,6 +37,9 @@ function material(light){
         // Loose hair trails the head: more toward the tips, never inward through the neck; the beard stays put. hair = top, bottom, axis z, amount.
         if(hair.w>0.&&abs(surf.x*255.-120.)<1.){float k=clamp((hair.x-position.y)/(hair.x-hair.y),0.,1.);k*=k*hair.w*(1.-(1.-smoothstep(.065,.085,abs(position.x)))*smoothstep(hair.z+.03,hair.z+.06,position.z));
           vec2 r=position.xz-vec2(0.,hair.z),o=normalize(r+vec2(0.,1e-5));vec3 f=flow.xyz*k;f.xz-=o*min(0.,dot(f.xz,o))*.8;f.xz+=vec2(r.y,-r.x)*flow.w*k;transformed+=f;}
+        // Shirt tails and the skirt trail the hips: nothing at the waist, most at the hem, away from the body and never into it. hem = offset, twist; hemAt = shirt from, to, skirt from, to.
+        if(abs(surf.x*255.-40.)<1.){float part=mod(surf.z*255.,8.),k=abs(part-1.)<.5?clamp((hemAt.x-position.y)/(hemAt.x-hemAt.y),0.,1.)*.6:abs(part-5.)<.5?clamp((hemAt.z-position.y)/(hemAt.z-hemAt.w),0.,1.):0.;
+          if(k>0.){k*=k;vec2 r=position.xz-vec2(0.,hair.z),o=normalize(r+vec2(0.,1e-5));vec3 f=hem.xyz*k;f.xz-=o*min(0.,dot(f.xz,o));f.xz+=vec2(r.y,-r.x)*hem.w*k;transformed+=f;}}
         #include <skinning_vertex>
         vec4 w=modelMatrix*vec4(transformed,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);
         // Where the face picture lies: skin that looks forward, not the inside of the mouth. vT and vB carry the head's own directions for the relief.
@@ -233,7 +236,7 @@ function swapTop(g,d,w,kind){
 }
 /* A full beard of real locks, grown from the skin of the jaw as the model is loaded. Each lock takes over the bones and the expressions of the spot it grows from,
  * so it opens with the jaw and lifts with a smile. length: in the middle of the chin, in metres; root and tip are the colours. */
-const BEARDED={vocalist:{length:.075,root:[.095,.072,.062],tip:[.27,.21,.17]},guitarist:{length:.150,root:[.25,.155,.085],tip:[.72,.50,.28]}};
+const BEARDED={guitarist:{length:.150,root:[.25,.155,.085],tip:[.72,.50,.28]}};
 function beard(g,d,{length,root,tip}){
   const A=g.attributes,P=A.position.array,N=A.normal.array,S=A.surf.array,[,my,mz]=d.mouth,lite=d.vertices<25000,RINGS=6,most=lite?230:Math.min(640,Math.floor((65535-d.vertices)/RINGS/4)),wide=lite?1.65:1.1,roots=[],hz=d.bones.find(b=>b.name==='head').head[2],sp=d.bones.findIndex(b=>b.name==='spine_03');
   // Where it grows: chin and jaw, up the cheeks toward the ears, a patch under the lip and a moustache. The lips stay free.
@@ -388,20 +391,20 @@ const OUTFITS=4,dressed=new Set();let shadesOn=null,longOn=null,topOn=null;let o
 /** top: which of a DJ's second tops (TOPS), or -1 for the first one; by lot in the same way. */
 function restyle(n,shades,long,top){topOn=top===undefined?n===undefined?null:-1:top;longOn=long===undefined?n===undefined?null:false:long;shadesOn=shades===undefined?n===undefined?null:false:shades;outfit=n===undefined?(outfit+1+Math.floor(Math.random()*(OUTFITS-1)))%OUTFITS:n%OUTFITS;for(const f of dressed)f();return outfit}
 /* What the lighting desk does right now; ultra.js feeds it with the same colours as the audience. */
-const stageWash={on:false,phase:0,energy:.5,pulse:0,pump:1,live:0,swap:0,left:V(),right:V()};
+const stageWash={toL:V(),toR:V(),on:false,phase:0,energy:.5,pulse:0,pump:1,live:0,swap:0,left:V(),right:V()};
 /** Strength of the two washes and of the white front light at place x (metres), eight beats per look. The three always add up to about the
  * same amount of light, so a face never goes dark. */
 function washAt(phase,x=0){const p=Math.max(0,phase),look=Math.floor(p/8)%4,r=.5+.5*Math.cos((p/4+x*.45)*Math.PI);
   const [a,b]=look===0?[.95,.22]:look===1?[.15+.80*r,.95-.80*r]:look===2?[.22,.95]:[.35+.25*r,.35+.25*(1-r)];return {a,b,key:1.0-.36*(a+b)/1.17}}
-/* The desk changes gels every sixteen beats: left and right lamp, linear light. */
+/* The desk changes gels every sixteen beats and with every new part of the song: left and right lamp, linear light. */
 const GELS={neon:[[[.05,.85,1.],[1.,.10,.62]],[[.42,.16,1.],[1.,.52,.10]],[[.06,.95,.62],[.62,.16,1.]]],
   ibiza:[[[1.,.20,.36],[.06,.80,.78]],[[1.,.62,.14],[.72,.20,1.]],[[.10,.62,1.],[1.,.34,.12]]],
-  metal:[[[1.,.12,.05],[.36,.58,1.]],[[1.,.50,.08],[.80,.04,.10]],[[.30,.46,1.],[1.,.30,.05]]]};
+  metal:[[[1.,.12,.05],[.36,.58,1.]],[[.03,.13,1.],[.20,.42,1.]],[[1.,.50,.08],[.80,.04,.10]],[[.30,.46,1.],[1.,.30,.05]]]};
 function gels(style,phase,left,right){const G=GELS[style],p=Math.max(0,phase)/16,i=Math.floor(p),k=clamp((p-i-.8)/.2,0,1),m=k*k*(3-2*k),a=G[i%G.length],b=G[(i+1)%G.length];
   for(const [o,j] of [[left,0],[right,1]])o.set(...a[j].map((v,n)=>v+(b[j][n]-v)*m))}
 function light(style,colors,ph,e,t,moving){const s=stageWash,dt=s.t===undefined?0:clamp(t-s.t,0,.12);s.t=t;s.on=true;if(!GELS[style]){s.left.set(...colors[0]);s.right.set(...colors[1])}
   // Without music the lights keep drifting slowly; the phase never jumps when it starts or stops.
-  const step=moving&&s.ph!==undefined&&ph>=s.ph&&ph-s.ph<1?ph-s.ph:dt*.7;s.ph=moving?ph:undefined;s.phase=(s.phase+step)%3200;s.energy+=((moving?clamp(e):.25)-s.energy)*(dt?1-Math.exp(-dt*3):1);if(GELS[style])gels(style,s.phase,s.left,s.right);s.pulse=moving?accent(ph):0;
+  const step=moving&&s.ph!==undefined&&ph>=s.ph&&ph-s.ph<1?ph-s.ph:dt*.7;s.ph=moving?ph:undefined;s.phase=(s.phase+step)%3200;s.energy+=((moving?clamp(e):.25)-s.energy)*(dt?1-Math.exp(-dt*3):1);if(GELS[style]){gels(style,s.phase+16*(root.BBUltraNeon?.song?.part||0),s.toL,s.toR);const f=dt?1-Math.exp(-dt*4):1;s.left.lerp(s.toL,f);s.right.lerp(s.toR,f)}s.pulse=moving?accent(ph):0;
   // The lamps over the stage swell on every beat and dim or open with the song (ultra-neon.js); the light on the performers does the same, a little softer.
   s.live+=((moving?1:0)-s.live)*(dt?1-Math.exp(-dt*4):1);s.pump=1+s.live*((.36+.27*s.energy)*(s.pulse-.58)+.30*(clamp(root.BBUltraNeon?.rig?.gain??1,.5,1.4)-1));s.swap+=((Math.floor(s.phase/32)%2)-s.swap)*(1-Math.exp(-dt*1.2))}
 /* Dark glasses of the classic, square kind, thick frame and wide at the top; an own shape, no maker's mark. The singers in Metal wear them in about
@@ -498,16 +501,29 @@ function create(id,light,{hideBelow=0}={}){
   const H0=info.head.head,hairS=g.attributes.surf.array,hairP=g.attributes.position.array,crown=d.eyes[0][1]+.03;let hairLow=crown;for(let i=0;i<g.attributes.position.count;i++)if(hairS[i*4]===120&&hairP[i*3+1]<hairLow)hairLow=hairP[i*3+1];
   const hairLen=crown-hairLow,hairAmount=clamp((hairLen-.06)/.05),hang={x:V(),v:V(),yaw:0,yv:0,t:null};m.uniforms.hair.value.set(crown,hairLow,H0.z,hairAmount);
   // up: how much of a jump the hair does not feel, in metres.
-  function flow(t,up=0){if(!hairAmount)return;const Q=worldQ(by.head,q),P=local(by.head,a).add(group.position);P.y-=up;const rest=b.set(0,-hairLen,0).applyQuaternion(Q),goal=c.set(0,-hairLen,0).lerp(rest,.5).setLength(hairLen).add(P),fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z);
+  /* Clothes: the hem is another pendulum, stiffer and shorter, hung from the hips. */
+  const low=n=>{let y=9;for(let i=0;i<hairS.length/4;i++)if(hairS[i*4]===40&&hairS[i*4+2]%8===n)y=Math.min(y,hairP[i*3+1]);return y},tail=low(1),frill=low(5),cloth={x:V(),v:V(),yaw:0,yv:0,t:null},cQ=new THREE.Quaternion(),cP=V();m.uniforms.hemAt.value.set(tail+.20,tail,frill<9?frill+.27:1,frill<9?frill:0);
+  function drape(t,up){const Q=worldQ(by.pelvis,cQ),P=local(by.pelvis,cP).add(group.position);P.y-=up;const fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z),dt=cloth.t===null?0:t-cloth.t;cloth.t=t;
+    if(!(dt>0&&dt<.4)||cloth.x.distanceTo(P)>1){if(dt!==0||cloth.x.lengthSq()===0){cloth.x.copy(P);cloth.v.set(0,0,0);cloth.yaw=yaw;cloth.yv=0}}
+    else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){cloth.v.addScaledVector(P,210*h).addScaledVector(cloth.x,-210*h).multiplyScalar(Math.exp(-8*h));cloth.x.addScaledVector(cloth.v,h);cloth.yv=(cloth.yv+(yaw-cloth.yaw)*190*h)*Math.exp(-8*h);cloth.yaw+=cloth.yv*h}}
+    const o=b.copy(cloth.x).sub(P).multiplyScalar(1.6).applyQuaternion(Q.invert()),l=o.length();if(l>0)o.multiplyScalar(.045*Math.tanh(l/.045)/l);m.uniforms.hem.value.set(o.x,o.y,o.z,clamp((cloth.yaw-yaw)*1.4,-.30,.30))}
+  function flow(t,up=0,loose=0){drape(t,up);if(!hairAmount)return;const Q=worldQ(by.head,q),P=local(by.head,a).add(group.position);P.y-=up;const rest=b.set(0,-hairLen,0).applyQuaternion(Q),goal=c.set(0,-hairLen,0).lerp(rest,.5-.32*loose).setLength(hairLen).add(P),fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z);
     const dt=hang.t===null?0:t-hang.t;hang.t=t;if(!(dt>0&&dt<.4)||hang.x.distanceTo(goal)>1){if(dt!==0||hang.x.lengthSq()===0){hang.x.copy(goal);hang.v.set(0,0,0);hang.yaw=yaw;hang.yv=0}}
     else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){hang.v.addScaledVector(goal,150*h).addScaledVector(hang.x,-150*h).multiplyScalar(Math.exp(-9*h));hang.x.addScaledVector(hang.v,h);hang.yv=(hang.yv+(yaw-hang.yaw)*130*h)*Math.exp(-8*h);hang.yaw+=hang.yv*h}}
-    const o=hang.x.clone().sub(P).sub(rest).applyQuaternion(Q.invert()),max=hairLen*.55,l=o.length();if(l>0)o.multiplyScalar(max*Math.tanh(l/max)/l);m.uniforms.flow.value.set(o.x,o.y,o.z,clamp(hang.yaw-yaw,-.6,.6))}
+    const o=hang.x.clone().sub(P).sub(rest).applyQuaternion(Q.invert()),max=Math.min(.235,hairLen*(.55+.35*loose)),l=o.length();if(l>0)o.multiplyScalar(max*Math.tanh(l/max)/l);m.uniforms.flow.value.set(o.x,o.y,o.z,clamp(hang.yaw-yaw,-.6,.6))}
   const fingers=['index','middle','ring','pinky'];
   /** curl 0 = flat, 1 = fist; per finger. The curl axis lies across the palm. */
-  function hand(s,curl,thumb=.3,spread=0){
+  /* The flat hand of a clap. At rest the fingers bend and the thumb stands out from the palm; here every joint is turned so that the fingers lie
+   * straight in the plane of the palm, close together, and the thumb along its edge. */
+  const level={};function flatHand(s){if(level[s])return level[s];const B=base[s],at=n=>info[n+'_'+s].head,X=B.x.clone().normalize(),N=B.n.clone().addScaledVector(X,-B.n.dot(X)).normalize(),edge=at('index_01').clone().sub(at('pinky_01'));edge.addScaledVector(X,-edge.dot(X)).addScaledVector(N,-edge.dot(N)).normalize();const out=level[s]={};
+    for(const f of [...fingers,'thumb']){const p=[1,2,3].map(j=>at(f+'_0'+j)),v1=p[1].clone().sub(p[0]).normalize(),v2=p[2].clone().sub(p[1]).normalize(),v3=v2.clone().multiplyScalar(1.8).addScaledVector(v1,-.8).normalize(),want=f==='thumb'?X.clone().multiplyScalar(.80).addScaledVector(edge,.60).addScaledVector(N,.10).normalize():v1.clone().addScaledVector(N,-v1.dot(N)).normalize().lerp(X,.55).normalize(),A=new THREE.Quaternion();
+      [v1,v2,v3].forEach((v,i)=>{const r=new THREE.Quaternion().setFromUnitVectors(v,want.clone().applyQuaternion(A.clone().invert()));out[f+'_0'+(i+1)]=r;A.multiply(r)})}
+    return out}
+  function hand(s,curl,thumb=.3,spread=0,flat=0){
     const B=base[s],axis=B.x.clone().cross(B.n).normalize().negate();
     fingers.forEach((f,i)=>{const k=Array.isArray(curl)?curl[i]:curl;for(let j=1;j<4;j++){const o=by[f+'_0'+j+'_'+s];o.quaternion.setFromAxisAngle(axis,k*(j===1?1.05:j===2?1.35:.85));if(j===1&&spread)o.quaternion.premultiply(q2.setFromAxisAngle(B.n,spread*(1.5-i)*.12*(s==='l'?1:-1)))}});
     for(let j=1;j<4;j++)by['thumb_0'+j+'_'+s].quaternion.setFromAxisAngle(axis,thumb*(j===1?.35:.65));
+    if(flat>0){const F=flatHand(s);for(const n in F)by[n+'_'+s].quaternion.slerp(F[n],Math.min(1,flat))}
   }
   /** Tells the shader where the forearms and the instrument are (its object, or nothing), in the world. */
   const inv=new THREE.Matrix4();function occlude(prop){const U=m.uniforms,E=mesh.matrixWorld;['lowerarm_l','hand_l','lowerarm_r','hand_r'].forEach((n,i)=>local(by[n],U.limbs.value[i]).applyMatrix4(E));U.held.value=prop?1:0;if(prop)U.prop.value.copy(inv.copy(prop.matrixWorld).invert())}
@@ -528,7 +544,9 @@ function create(id,light,{hideBelow=0}={}){
   /* The stage light on this performer. Everyone shares the programme but stands in another place, so the colours pass from one to the next. */
   const lit={a:0,b:0,k:1,A:V(),B:V(),da:V(),db:V()};
   function relight(t,dt){const s=stageWash;if(!s.on)return;const x=mesh.matrixWorld.elements[12]/(Math.hypot(mesh.matrixWorld.elements[0],mesh.matrixWorld.elements[2])||1),w=washAt(s.phase,x),k=dt?1-Math.exp(-dt*1.5):1,p=.86+.14*s.pulse,g=.82+.18*s.energy;
-    lit.a+=(w.a*g-lit.a)*k;lit.b+=(w.b*g-lit.b)*k;lit.k+=(w.key-lit.k)*k;const c=s.swap;u.washA.value.copy(s.left).lerp(s.right,c).multiplyScalar(lit.a*p*2.1);u.washB.value.copy(s.right).lerp(s.left,c).multiplyScalar(lit.b*p*2.1);u.keyGain.value=lit.k;u.pump.value=s.pump;
+    lit.a+=(w.a*g-lit.a)*k;lit.b+=(w.b*g-lit.b)*k;lit.k+=(w.key-lit.k)*k;const c=s.swap;u.washA.value.copy(s.left).lerp(s.right,c).multiplyScalar(lit.a*p*2.1);u.washB.value.copy(s.right).lerp(s.left,c).multiplyScalar(lit.b*p*2.1);u.keyGain.value=lit.k;
+    // In the dark parts of the show only who stands in the middle keeps the searchlight; the others are shapes against the haze.
+    const N=root.BBUltraNeon,up=N?.shared.uRoom.value??1,mid=Math.max(0,1-Math.abs(x)/1.1)*(N?.rig.spot||0);u.pump.value=s.pump*Math.max(.12+.88*up,Math.min(1,mid*1.1));
     u.washDirA.value.set(-.80+.35*Math.sin(s.phase*.39+x),.30+.22*Math.sin(s.phase*.21),.55).normalize();u.washDirB.value.set(.80+.35*Math.sin(s.phase*.33+x*.8),.30+.22*Math.cos(s.phase*.25),.55).normalize()}
   /** Facial expression, eased toward its target. Blinks and small glances run on their own clock. jaw follows directly (singing). */
   function express(t,w){// Schedule from the first visible frame, even when a performer joins mid-song.
@@ -560,6 +578,18 @@ const RISE=.38;function accent(ph,decay=3.4){const f=ph-Math.floor(ph),low=Math.
  * shortest turn, never through nothing. hop: feet on the ground for a third of the beat with the knees giving way, then a real flight. */
 function soft(o,key,to,W,dt){const v=o._v||={};if(!dt)return o[key];const x=o[key]-to,A=(v[key]||0)+W*x,q=Math.exp(-W*dt);v[key]=((v[key]||0)-W*A*dt)*q;return o[key]=to+(x+A*dt)*q}
 function travel(o,to,T,dt){for(let n=Math.max(1,Math.ceil(dt*120)),h=dt/n,i=0;i<n&&h>0;i++){const a=4/(T*T),left=to-o.x,want=Math.sign(left)*Math.sqrt(2*a*Math.abs(left))*.985,step=a*h*1.02;o.v+=clamp(want-o.v,-step*(Math.abs(want)<Math.abs(o.v)?2.2:1),step*(Math.abs(want)<Math.abs(o.v)?2.2:1));o.x=clamp(o.x+o.v*h);if(Math.abs(to-o.x)<.0012&&Math.abs(o.v)<.25||(o.x===0||o.x===1)&&o.v*(o.x-.5)>0){if(Math.abs(to-o.x)<.0012)o.x=to;o.v=0}}return o.x}
+/* The big overhead clap, once every other beat (2 and 4). The palms strike on the beat and stay together for a moment; then the arms sink past the
+ * forehead, swing out wide, rise at the sides and slam together. Each row: where in the round, the wrist of the left hand from the middle of
+ * the clap (sideways, up, forward), the way the fingers point, the back of the hand, how curled the fingers are. */
+/* Half the distance between the wrists when the palms meet: hands differ. */
+const PALMS={singer:-.046,vocalist:-.026,guitarist:.032,bassist:.025,percussion:.025,neon:.024,ibiza:.029,metal:.031},palmOf=d=>PALMS[d.id]||.072,HOLD=.17,CLAP=[[0,0,0,0,-.06,.99,.12,.99,.06,0,.06],[HOLD,.004,-.030,.012,-.06,.99,.12,.99,.06,0,.06],[.30,.15,-.150,.130,-.62,.62,.30,.62,.70,-.30,.26],[.43,.40,-.310,.110,.35,.45,.60,.35,.80,-.50,.30],[.57,.57,-.350,.020,.86,.10,.36,.10,.86,-.50,.24],[.70,.56,-.150,-.030,.66,.70,.18,.45,.25,-.86,.16],[.83,.40,.040,-.030,.26,.95,.05,.74,.10,-.66,.10],[.93,.17,.045,-.010,.04,.99,.06,.95,.05,-.20,.06],[1,0,0,0,-.06,.99,.12,.99,.06,0,.06]],SLAM=[-2.3,-.5,.12];
+const PATH=CLAP.map((r,i)=>r.slice(1,4).map((x,j)=>i<2?0:i===CLAP.length-1?SLAM[j]:(CLAP[i+1][j+1]-CLAP[i-1][j+1])/(CLAP[i+1][0]-CLAP[i-1][0])));
+/* s: 1 left, -1 right. tempo: beats a second; in fast songs the round is smaller. lead: beats ahead for the turn of the hand, for hands that turn with a delay. */
+function clapping(ph,s=1,tempo=2,lead=0){const at=x=>{const u=((x-1)/2%1+1)%1;let i=0;while(u>=CLAP[i+1][0])i++;const A=CLAP[i],B=CLAP[i+1],l=B[0]-A[0];return {i,A,B,l,f:(u-A[0])/l,u}},{i,A,B,l,f,u}=at(ph),k=clamp(2.35/tempo,.6,1),f2=f*f,f3=f2*f,
+  o=[0,1,2].map(j=>(2*f3-3*f2+1)*A[j+1]+(f3-2*f2+f)*l*PATH[i][j]+(3*f2-2*f3)*B[j+1]+(f3-f2)*l*PATH[i+1][j]),h=at(ph+lead),g=ease(h.f),m=j=>h.A[j]+(h.B[j]-h.A[j])*g;
+  return {o:V(s*Math.max(0,o[0])*k,o[1]*k,o[2]*k),d:V(s*m(4),m(5),m(6)),b:V(s*m(7),m(8),m(9)),curl:m(10),flat:1-ease(clamp((Math.min(h.u,1-h.u+HOLD)-HOLD-.04)/.30)),u}}
+/* The winding arm goes round three times in two beats; in very fast songs once a beat. It is decided while the arm is down. */
+const winding=(d,up)=>{if(!up||!d.spin)d.spin=(d.tempo||2)<2.6?1.5:1;return d.spin*Math.PI*2};
 const aimM=new THREE.Matrix4();function facing(d,b,out=new THREE.Quaternion()){const X=d.clone().normalize(),N=b.clone().addScaledVector(X,-b.dot(X)).normalize();return out.setFromRotationMatrix(aimM.makeBasis(X,N,X.clone().cross(N)))}
 const unfold=(q,d,b)=>{d.set(1,0,0).applyQuaternion(q);b.set(0,1,0).applyQuaternion(q)};
 function blend(d,b,d2,b2,w){if(w<=0)return;const q=facing(d,b);q.slerp(facing(d2,b2),clamp(w));unfold(q,d,b)}
@@ -611,7 +641,7 @@ function djAct(d,gear){
   const moment=moments('dj'),tall=d.height/1.80;
   const plan=['eq','cue','fader','phones','laptop','eq','room','browse','laptop','lift'],y=gear.top,z=gear.z,S={l:{p:V(-.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(-1,-.5,-.3)},r:{p:V(.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(1,-.5,-.3)}};
   // MakeHuman's left side is +x.
-  const side={l:1,r:-1},cur={nod:0,yaw:0,pitch:.18,lean:.10,sway:0,e:.7,curl:{l:[.3,.35,.4,.45],r:[.3,.35,.4,.45]},th:{l:.3,r:.3}};let last=null,init=false;
+  const side={l:1,r:-1},cur={nod:0,yaw:0,pitch:.18,lean:.10,sway:0,e:.7,curl:{l:[.3,.35,.4,.45],r:[.3,.35,.4,.45]},th:{l:.3,r:.3},flatl:0,flatr:0,vy:0,vt:0},chain=[];let last=null,init=false;
   /* The desk's controls move only under a finger. Rows of knobs are 0-3 from the audience side; decks are numbered along x.
    * Positions are booth coordinates (metres) and mirror booth() in ultra-neon.js. */
   const desk={knob:Array.from({length:16},(_,i)=>i%4===3?.5:.42+.16*((i*7)%4)/3),fader:[0,1,2,3].map(c=>.5*((c*7)%3)/2+.2),cross:.5,jog:[0,1.3,2.6,.7],spin:0,gap:{l:null,r:null}},SPIN=3.49;
@@ -634,12 +664,12 @@ function djAct(d,gear){
     if(name==='browse')return lead?{...mixer(s),at:spot.dial(),use:()=>{},lean:.12*w,c:pinch,t:.45}:rest;
     if(name==='phones')return s==='l'?{ear:true,c:[.30,.32,.38,.45],t:.15}:{...mixer(s),at:spot.cross(),use:k=>desk.cross+=(.5+.42*slow-desk.cross)*k,c:[.40,.46,.66,.74],t:.5};
     if(name==='adjust')return {ear:true,c:[.30,.32,.38,.45],t:.15};
-    if(name==='clap')return {p:V(wide*(.045+.17*Math.pow(Math.sin(Math.PI*ph),2)),1.80*tall,.17),d:V(-wide*.10,.98,.10),b:V(wide*.96,.10,.10),c:[.08,.09,.11,.14],t:.15,up:true};
+    if(name==='clap'){const c=clapping(ph,wide,d.tempo,.10);return {p:c.o.add(V(wide*palmOf(d),1.82*tall,.19)),d:c.d,b:c.b,c:[0,.01,.03,.06].map(x=>x+c.curl),t:.15,up:true}}
     if(name==='point')return lead?{p:V(wide*.40,(1.42+.04*Math.cos(ph*Math.PI*2))*tall,.46),d:V(wide*.25,.22,1),b:V(-wide*.1,1,-.2),c:[.05,.78,.86,.9],t:.6,up:true}:slide(3,.55+.40*w);
-    // Jumping on the beat: one arm winds round, a turn a beat, highest as the feet leave the floor; the other fist drives along in front.
+    // Jumping on the beat: one arm winds round, see winding(); the other fist drives along in front.
     if(name==='sing')return lead?{mic:true,c:[.78,.80,.84,.88],t:.75}:slide(3,.55+.40*slow);
     if(name==='fetch'||name==='stow')return lead?{p:V(wide*.36,.93,.12),d:V(0,-1,.16),b:V(wide,0,0),c:name==='fetch'&&!voice.held?[.30,.32,.36,.42]:[.78,.80,.84,.88],t:.6,up:true,pole:V(wide*.55,.1,-1)}:slide(3,.55+.40*slow);
-    if(name==='jump'){const a=ph*Math.PI*2;return lead?{p:V(wide*(.40+.21*Math.sin(a)),(1.60-.17*Math.cos(a))*tall,.22+.05*Math.cos(a)),d:V(wide*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}:{p:V(wide*.33,(1.17+.05*Math.cos(a))*tall,.36),d:V(-wide*.30,.42,.86),b:V(wide*.62,.62,-.10),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}}
+    if(name==='jump'){const a=ph*winding(d,cur.jump>.01),z=ph*Math.PI*2;return lead?{p:V(wide*(.40+.21*Math.sin(a)),(1.60-.17*Math.cos(a))*tall,.22+.05*Math.cos(a)),d:V(wide*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}:{p:V(wide*.33,(1.17+.05*Math.cos(z))*tall,.36),d:V(-wide*.30,.42,.86),b:V(wide*.62,.62,-.10),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}}
     if(name==='room')return s==='l'?rest:block%2?lay(1):knob(0,3,.5+.3*slow);
     // One arm up with the beat; the other rides the filter.
     return s==='r'?{p:V(wide*.40,1.70+.055*Math.cos(ph*Math.PI*2),.20),d:V(wide*.12,.97,.20),b:V(0,.2,-1),c:[.10,.12,.16,.22],t:.1,up:true}:knob(3,3,.5+.45*Math.sin(ph*Math.PI*.125));
@@ -656,7 +686,7 @@ function djAct(d,gear){
    * voice in it is known, only to a voice; mic is the model of the booth (null: no singing). from: the beat it began; held: it is in the hand. */
   const voice={mic:null,held:false,from:null,last:-99,chance:.22,open:0,jaw:0,beat:.5,pace:null,near:0},stage=()=>root.BBVocals?.stage||null;
   function singing(ph,bar,moving,extra,burst,dt){const v=stage(),song=root.BBUltraNeon?.song,B=voice.beat;
-    if(voice.pace!==null&&dt&&ph>voice.pace&&ph-voice.pace<2)voice.beat+=(clamp(dt/(ph-voice.pace),.2,1.5)-B)*.1;voice.pace=ph;
+    if(voice.pace!==null&&dt&&ph>voice.pace&&ph-voice.pace<2)voice.beat+=(clamp(dt/(ph-voice.pace),.2,1.5)-B)*.1;voice.pace=ph;d.tempo=1/voice.beat;
     if(voice.from===null&&!voice.held&&voice.mic&&moving&&song?.live&&!burst&&bar>1&&bar!==voice.bar&&ph-voice.last>40&&!(song.build>0)&&song.next*1>9&&(!v||v.voice&&v.left>4)&&chance((song.seed||0)*7+bar,41)<voice.chance){voice.from=ph;voice.near=0}voice.bar=bar;
     if(voice.from===null)return voice.held&&!burst?'stow':null;
     const u=ph-voice.from,over=!moving||burst||u<0||u*B>9.5&&u>=12||song?.build>0||voice.held&&v&&!v.voice&&(v.since||0)>1.6&&u*B>4;
@@ -680,11 +710,15 @@ function djAct(d,gear){
     // Up between the beats, down on them, with knees that take the landing.
     const leap=cur.jump*hop(ph),air=Math.max(0,leap),land=Math.max(0,-leap)*.85+cur.duck+.10*cur.jump*(1-cur.jump),s=cur.sway*(1-.6*cur.jump),bob=e*.017*beat*mood*(1-cur.jump)+.010*Math.abs(W8)+land;
     // A step to the side brings the laptop within reach; the hands still find every control, because their targets are on the table.
-    {const w=2.4,to=name==='laptop'?.23+small*.9:name==='eq'?-.05-small*.55:name==='cue'?-.06-small*.55:name==='fader'?.06+small*.55:0,x=(cur.step||0)-to,v=cur.stepV||0,q=Math.exp(-w*dt),A=v+w*x;cur.step=to+(x+A*dt)*q;cur.stepV=(v-w*A*dt)*q}d.group.position.set(s+cur.step+.030*W8,air-bob,0);d.turn('pelvis',.0,s*.8+.05*W8,-s*1.3+.060*W8);d.turn('spine_01',cur.lean*.35,cur.yaw*.08-.02*W8,s*.9-.040*W8);d.turn('spine_02',cur.lean*.35+breath,cur.yaw*.10-.02*W8,s*.9-.040*W8);d.turn('spine_03',cur.lean*.30+breath+nod*.22,cur.yaw*.12-.01*W8,s*.5-.025*W8);
+    {const w=2.4,to=name==='laptop'?.23+small*.9:name==='eq'?-.05-small*.55:name==='cue'?-.06-small*.55:name==='fader'?.06+small*.55:0,x=(cur.step||0)-to,v=cur.stepV||0,q=Math.exp(-w*dt),A=v+w*x;cur.step=to+(x+A*dt)*q;cur.stepV=(v-w*A*dt)*q}d.group.position.set(s+cur.step+.030*W8,air-bob,0);
+    // From the hips: each joint follows the one below it a few hundredths of a second later. Every second bar has a posture of its own.
+    const from=[s+.030*W8,cur.yaw,cur.lean];for(let j=0;j<5;j++){const at=chain[j]||=from.slice();for(let i=0;i<3;i++)at[i]=j&&!first?at[i]+(chain[j-1][i]-at[i])*(1-Math.exp(-dt/.045)):from[i]}
+    const [,s1,s2,s3,s4]=chain,own=(k,a)=>moving?a*(chance(Math.floor(Math.max(0,ph)/8+M.seed),M.seed*60+k)*2-1):0;soft(cur,'vy',own(1,.06),2.2,dt);soft(cur,'vt',own(3,.05),2.2,dt);
+    d.turn('pelvis',.0,s*.8+.05*W8,-s*1.3+.060*W8);d.turn('spine_01',s1[2]*.35,s1[1]*.08-.02*W8,s*.9-.040*W8+(from[0]-s3[0])/.45);d.turn('spine_02',s2[2]*.35+breath,s2[1]*.10-.02*W8,s*.9-.040*W8);d.turn('spine_03',s3[2]*.30+breath+nod*.22,s3[1]*.12-.01*W8,s*.5-.025*W8);
     // The neck takes back part of the lean of the body, as anybody's does.
     // A glance starts in the eyes. Let the head settle over the working hand a moment later.
     cur.track=mix(cur.track||0,works?gx*.34:0,1-Math.exp(-dt*6));
-    const level=cur.lean*.55;d.turn('neck_01',cur.pitch*.35-level*.5+nod*.4,cur.yaw*.30,-s*.8+.015*W8);d.turn('head',cur.pitch*.55-level*.5+nod*.6,cur.yaw*.45+cur.track,-s*1.1-cur.track*.27+.020*W8);
+    const level=cur.lean*.55;d.turn('neck_01',cur.pitch*.35-level*.5+nod*.4,s4[1]*.30+cur.vy*.4,-s*.8+.015*W8);d.turn('head',cur.pitch*.55-level*.5+nod*.6,s4[1]*.45+cur.track+cur.vy*.6,-s*1.1-cur.track*.27+.020*W8+cur.vt-(from[0]-s2[0])/.9);
     // Knees give with the bob so the feet stay planted.
     for(const q of 'lr'){const free=.16*clamp((-side[q]*W8-.3)/.6);d.turn('thigh_'+q,-bob*2.4-air*1.6-free,-.05*W8,s*1.2-.093*W8);d.turn('calf_'+q,bob*4.8+air*4.4+free*2.1,0,0);d.turn('foot_'+q,-bob*2.4+air*2.6-free*.1,0,0);d.turn('clavicle_'+q,0,0,q==='r'?-.22*cur.lift:0)}
     d.bones.Root.updateMatrixWorld(true);const hold=[0,0,0,0];
@@ -695,8 +729,8 @@ function djAct(d,gear){
         const H=d.bones.head,hq=d.worldQ(H,new THREE.Quaternion()),mo=d.info.mouth,down=V(-.36,-.62,.70).applyQuaternion(hq).normalize(),grip=V(mo[0],mo[1],mo[2]).sub(d.info.head.head).add(V(0,0,.038)).applyQuaternion(hq).add(d.local(H,V())).addScaledVector(down,.115);
         a.b=V(-.85,.05,.45);a.b.addScaledVector(down,-a.b.dot(down)).normalize();a.d=a.b.clone().cross(down).normalize();a.p=grip.addScaledVector(a.d,-.088).addScaledVector(a.b,.030);a.pole=V(-.85,-.8,-.1)}
       const b=a.pole||a.up&&V(side[q]*1,-.35,-.1)||V(side[q]*.80,-.75,-.45);if(a.lean){a.d.x+=a.lean;a.b.addScaledVector(a.d,-a.b.dot(a.d)/a.d.lengthSq())}
-      unfold(aim(h.aim||={},a.d,a.b,name==='jump'?13:10,dt).q,h.d,h.b);h.pole.x=soft(h.pole,'x',b.x,9,dt);h.pole.y=soft(h.pole,'y',b.y,9,dt);h.pole.z=soft(h.pole,'z',b.z,9,dt);
-      for(let i=0;i<4;i++)cur.curl[q][i]=mix(cur.curl[q][i],a.c[i],k);cur.th[q]=mix(cur.th[q],a.t,k);d.hand(q,cur.curl[q],cur.th[q],.35);
+      unfold(aim(h.aim||={},a.d,a.b,name==='jump'?13:10+18*soft(cur,'clap'+q,name==='clap'?1:0,7,dt),dt).q,h.d,h.b);h.pole.x=soft(h.pole,'x',b.x,9,dt);h.pole.y=soft(h.pole,'y',b.y,9,dt);h.pole.z=soft(h.pole,'z',b.z,9,dt);
+      for(let i=0;i<4;i++)cur.curl[q][i]=mix(cur.curl[q][i],a.c[i],k);cur.th[q]=mix(cur.th[q],a.t,k);const palms=soft(cur,'flat'+q,name==='clap'?1:0,9,dt);d.hand(q,cur.curl[q],cur.th[q],.35,palms>.002?palms*clapping(ph,1,d.tempo,.10).flat:0);
       // A finger on a control places the wrist: exact contact, whatever the body does. Gear stands still while the performer sways.
       const goal=a.at?a.at.clone().sub(off).sub(d.held(q,d.tip(q),h.d,h.b)):a.up||a.ear||a.mic?a.p:a.p.clone().sub(off);
       // The way there is a critically damped glide that keeps its speed when the task changes, lifted clear of the gear in between.
@@ -716,5 +750,5 @@ function djAct(d,gear){
     d.setGlow(moving?accent(ph,3)*e:.15);
   }};
 }
-return {STYLE,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,washAt,gels,GELS,stageWash,soft,travel,aim,facing,unfold,blend,hop};
+return {STYLE,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,washAt,gels,GELS,stageWash,soft,travel,clapping,winding,palm:palmOf,aim,facing,unfold,blend,hop};
 });

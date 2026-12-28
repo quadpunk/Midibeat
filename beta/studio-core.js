@@ -460,7 +460,7 @@ const kept={};async function keep(id,values){
   if(game.on){const v=kept[id]={...values};while(game.on)await new Promise(r=>setTimeout(r,500));delete kept[id];values=v}
   await lib.patch(id,values).catch(e=>console.warn('Not saved with the song',e));
 }
-/* ================= Sång och bas som instrument =================
+/* ================= Sång, bas och gitarr som instrument =================
    The song is listened to once, the first time somebody chooses the part, and the notes are kept with the song. */
 function partChart(d){const s=game.partNotes,lines=s.part==='sing'?game.lyrics?.lines:null,key=[d,S.lanes,game.beatDur,game.beat0].join('|');if(s.key!==key||s.lines!==lines){s.key=key;s.lines=lines;s.chart=BBParts.chart(s.notes,{part:s.part,diff:d,lanes:S.lanes,beat:game.beatDur,offset:game.beat0,phrases:lines?.length?BBLyrics.phrases(lines,game.dur):null})}return s.chart}
 function partNote(text=''){const e=$('partInfo');e.hidden=!text;e.textContent=text}

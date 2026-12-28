@@ -4,7 +4,7 @@
 (function(root,make){const api=make(root);if(typeof module==='object'&&module.exports)module.exports=api;root.BBTimeline=api})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
 const VERSION=1,STEP=.1,N=1024,FLOOR=-72,FIELDS=5; // loud, bass, middle, treble, new
-const LIMIT=Object.freeze({QUIET:-6,BACK:-3.4,SHORTEST:3,JOIN:1.6,JUMP:4.6,APART:12,BUILD:8,RISE:2.2,MOST:3600});
+const LIMIT=Object.freeze({QUIET:-6,BACK:-3.4,SHORTEST:3,JOIN:1.6,JUMP:4.6,APART:12,BUILD:8,RISE:2.2,NEW:2.4,PART:9,MOST:3600});
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x));
 function fft(re,im,cos,sin){const n=re.length;for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
   for(let len=2;len<=n;len<<=1){const h=len>>1,s=n/len;for(let i=0;i<n;i+=len)for(let k=0;k<h;k++){const c=cos[k*s],d=sin[k*s],a=i+k,b=a+h,x=re[b]*c-im[b]*d,y=re[b]*d+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}}
@@ -22,7 +22,7 @@ function meter(channels,rate){
 }
 /** Quiet passages [[a,b]], drops [t] and build-ups [[a,b]] (b is the drop), all in song time. level: 0-1, eased. */
 function shape(data){
-  const n=data.length/FIELDS,dB=k=>Float32Array.from({length:n},(_,i)=>FLOOR+data[i*FIELDS+k]/255*-FLOOR),loud=dB(0),bass=dB(1),high=dB(3),sum=new Float64Array(n+1),out={quiet:[],drops:[],builds:[],level:new Float32Array(n)};
+  const n=data.length/FIELDS,dB=k=>Float32Array.from({length:n},(_,i)=>FLOOR+data[i*FIELDS+k]/255*-FLOOR),loud=dB(0),bass=dB(1),high=dB(3),sum=new Float64Array(n+1),out={quiet:[],drops:[],builds:[],parts:[],level:new Float32Array(n)};
   if(n<80)return out;const pick=(a,q)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*q))],L=pick(loud,.72),B=pick(bass,.72);
   const s=Float32Array.from({length:n},(_,i)=>.6*Math.max(-30,loud[i]-L)+.4*Math.max(-24,bass[i]-B));for(let i=0;i<n;i++)sum[i+1]=sum[i]+s[i];
   const mean=(a,b)=>{a=clamp(Math.round(a),0,n);b=clamp(Math.round(b),0,n);return b>a?(sum[b]-sum[a])/(b-a):-30};
@@ -37,6 +37,10 @@ function shape(data){
   // A build-up: treble or new sound grows steadily for some seconds before the drop.
   for(const t of out.drops){const b=Math.round(t/STEP);for(const secs of [LIMIT.BUILD,LIMIT.BUILD/2]){const w=secs/STEP,a=b-w;if(a<0)continue;const third=(arr,k,o=0)=>{let m=0,c=0;for(let i=Math.round(a+w*k/3);i<Math.round(a+w*(k+1)/3)-(k===2?2:0);i++){m+=arr(i);c++}return m/c},test=f=>{const x=third(f,0),y=third(f,1),z=third(f,2);return z-x>=LIMIT.RISE&&y>=x-.5&&z>=y-.5};
       if(test(i=>high[i])||test(i=>data[i*FIELDS+4]*.06)){out.builds.push([t-secs,t]);break}}}
+  // Where a new part begins: the balance of bass, middle and treble in the eight seconds after differs from the eight before. For the light show.
+  const K=[1,2,3].map(k=>{const v=dB(k),m=new Float64Array(n+1);for(let i=0;i<n;i++)m[i+1]=m[i]+Math.max(-54,v[i]);return m}),wide=Math.round(8/STEP),new_=Float32Array.from({length:n},(_,i)=>i<wide||i>n-wide?0:Math.sqrt(K.reduce((q,m)=>q+((m[i+wide]-2*m[i]+m[i-wide])/wide)**2,0)/3)),part=[...out.drops,...out.quiet.flat()].filter(t=>t>4&&t<n*STEP-4),far=t=>part.every(x=>Math.abs(x-t)>=LIMIT.PART);
+  for(const i of [...new_.keys()].filter(i=>new_[i]>=LIMIT.NEW).sort((a,b)=>new_[b]-new_[a]))if(far(i*STEP))part.push(i*STEP);
+  out.parts=part.sort((x,y)=>x-y).filter((t,i,a)=>!i||t-a[i-1]>=1.5);
   return out;
 }
 const before=(list,t,f=x=>x)=>{let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(f(list[m])<=t)lo=m+1;else hi=m}return lo-1};
@@ -44,7 +48,7 @@ const before=(list,t,f=x=>x)=>{let lo=0,hi=list.length;while(lo<hi){const m=(lo+
 function at(s,t,{a:from=0,b:to=Infinity}={}){
   const q=s.quiet[before(s.quiet,t,x=>x[0])],i=before(s.drops,t),d=s.drops[i],e=s.drops[i+1],b=s.builds.find(x=>t>=x[0]&&t<x[1]),x=clamp(t/STEP,0,Math.max(0,s.level.length-1)),j=Math.floor(x),level=s.level.length?s.level[j]+((s.level[j+1]??s.level[j])-s.level[j])*(x-j):1;
   // A long first part at half strength is the song itself, not a pause in it.
-  return {quiet:!!q&&t<q[1]&&(t-q[0]<24||level<.42),loud:level>.78,level,since:d>=from?t-d:Infinity,next:e<to?e-t:Infinity,build:b&&b[1]<to?smooth((t-b[0])/(b[1]-b[0])):0};
+  return {quiet:!!q&&t<q[1]&&(t-q[0]<24||level<.42),loud:level>.78,level,since:d>=from?t-d:Infinity,next:e<to?e-t:Infinity,part:before(s.parts,t)+1,build:b&&b[1]<to?smooth((t-b[0])/(b[1]-b[0])):0};
 }
 /** In small pieces between other work; busy() true (somebody is playing) makes it wait. → the data, or null when stopped. */
 function analyse(buf,{busy=()=>false}={}){

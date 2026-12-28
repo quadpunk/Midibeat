@@ -4,14 +4,15 @@
 'use strict';
 const THREE=root.THREE;if(!THREE)return {};
 const C=v=>new THREE.Color(v),PAL=[0x18d8ff,0xff3fb4,0x8a5bff,0xffb347],BLACK=0x0a0b10;
-const shared={uBeat:{value:0},uTime:{value:0},uEnergy:{value:0},uPhase:{value:0},uLook:{value:0},uNight:{value:0},tSpec:{value:null},uLive:{value:0}};
+const shared={uBeat:{value:0},uTime:{value:0},uEnergy:{value:0},uPhase:{value:0},uLook:{value:0},uNight:{value:0},tSpec:{value:null},uLive:{value:0},
+  uLamp:{value:new Float32Array(8)},uRoll:{value:new Float32Array(8)},uWashA:{value:new THREE.Vector3(1,.3,.1)},uWashB:{value:new THREE.Vector3(.3,.5,1)},uTone:{value:new THREE.Vector3(1,.95,.86)},uBase:{value:.5},uLow:{value:.5},uWarm:{value:1},uRoom:{value:1}};
 /* What the song sounds like right now, measured on the music itself: 24 bands for the LED walls, and whether the song is quiet, strong or
  * just lifting, for the performers. Without a measurement (menus) song.live is false and everything follows the beat as before. */
-const BANDS=24,song={live:false,quiet:false,loud:false,rise:false,level:0,seed:0,cheer:0,build:0,since:99,next:99,power:1,drums:null,notes:null};
+const BANDS=24,song={live:false,quiet:false,loud:false,rise:false,level:0,seed:0,cheer:0,build:0,since:99,next:99,power:1,part:0,drums:null,notes:null,hits:null};
 const ear={tex:null,show:new Float32Array(BANDS),peak:new Float32Array(BANDS),top:new Float32Array(BANDS).fill(.22),short:null,long:null,calm:0,lift:0,run:null};
 function listen(bytes,binHz,dt,run){
   if(!ear.tex&&THREE.DataTexture){ear.tex=new THREE.DataTexture(new Uint8Array(BANDS*4),BANDS,1,THREE.RGBAFormat);ear.tex.magFilter=ear.tex.minFilter=THREE.NearestFilter;shared.tSpec.value=ear.tex}
-  if(!bytes){song.live=song.quiet=song.loud=song.rise=false;song.drums=song.notes=null;follow(null);shared.uLive.value=0;return song}
+  if(!bytes){song.live=song.quiet=song.loud=song.rise=false;song.drums=song.notes=song.hits=null;follow(null);shared.uLive.value=0;return song}
   if(run!==ear.run){ear.run=run;song.seed=+run||0;ear.short=ear.long=null;ear.calm=ear.lift=0;ear.top.fill(.22)}
   dt=Math.max(0,Math.min(.2,dt));let sum=0;const raw=[];
   for(let i=0;i<BANDS;i++){const a=45*Math.pow(180,i/BANDS)/binHz,z=45*Math.pow(180,(i+1)/BANDS)/binHz;let v=0;for(let k=Math.max(1,Math.round(a)),e=Math.max(k,Math.round(z)-1);k<=e&&k<bytes.length;k++)v=Math.max(v,bytes[k]);raw.push(v/=255);sum+=v;ear.top[i]=Math.max(.22,v,ear.top[i]-dt*.012)}
@@ -24,13 +25,74 @@ function listen(bytes,binHz,dt,run){
   if(was&&!song.quiet&&ear.calm>3){ear.lift=3;ear.calm=0}ear.lift=Math.max(0,ear.lift-dt);song.rise=ear.lift>0;song.level=now;song.live=true;shared.uLive.value=1;return song}
 /* What was measured beforehand (timeline.js) is surer than the ear and knows what comes: quiet, build-up (0-1), seconds since and until a drop.
  * power scales the light of the stage; null: only the ear. The audience does not read any of this. */
-function follow(c){song.build=c?.build||0;song.since=Math.min(99,c?.since??99);song.next=Math.min(99,c?.next??99);const goal=c?.58+.42*Math.min(1,c.level/.8):1;song.power=c&&song.live?song.power+(goal-song.power)*.08:1;if(c){song.quiet=c.quiet;song.loud=c.loud;song.rise=c.since<3}return song}
+function follow(c){song.build=c?.build||0;song.since=Math.min(99,c?.since??99);song.next=Math.min(99,c?.next??99);song.part=c?.part||0;const goal=c?.58+.42*Math.min(1,c.level/.8):1;song.power=c&&song.live?song.power+(goal-song.power)*.08:1;if(c){song.quiet=c.quiet;song.loud=c.loud;song.rise=c.since<3}return song}
 const lively=e=>{shared.uEnergy.value=e*song.power};
 /** How the lamps answer: s sideways, t toward the audience, gain, haste. null: the ordinary programme. */
 function cue(f,ph,s=song){
   if(s.since<4){const k=Math.exp(-s.since*.9);return {roll:f.u*1.05+.10*Math.sin(ph*.785+f.i),tilt:.20+.42*(1-k),gain:1+.75*k,haste:9}} // thrown open on the drop
   if(s.build>0)return {roll:-f.u*.50*s.build+f.u*.42*(1-s.build),tilt:.45+.40*s.build,gain:.70+.30*s.build,haste:2.4}; // drawn together, higher and brighter
   return s.quiet?{gain:.55,haste:1.4}:null}
+/* ---------- The light show ----------
+ * One conductor for the lamps, the haze behind the players and the light on them. It follows what the game knows about the song (timeline.js, the
+ * drums it heard, the voice): every part of a song gets its own programme and colour; quiet parts rest in deep colour with a lamp or two; a
+ * build-up lights the row from the outside in; just before a drop it goes dark. Eight channels from left to right. Lamps swell and sink, never
+ * faster than about twice a second, and more slowly still for players who want less motion or no streak lightning. */
+const CH=8,show={lamp:new Float32Array(CH),roll:new Float32Array(CH),base:.5,low:.5,room:1,spot:.4,mean:.4,tone:[1,.95,.86],name:'sway',key:null,ph:null,bps:2};
+/* room: how much all other light on the stage is up. In 'blackout' and 'pulse' the stage goes almost black with two searchlights left, and then everything opens. */
+const PLAN={strong:['wave','halves','snare','blackout','chase','pairs','pulse','rise'],calm:['wave','pairs','sway','blackout']},TONES=[[1,.95,.86],[1,.95,.86],[1,.72,.38],null];
+const swell=(x,a,b,up=.35)=>{const s=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};return s(x/up)*(1-s((x-a)/(b-a)))};
+/** Beats since the last stroke of a kind; without a measured song an even beat. */
+function struck(kind,ph,s=song){const l=s.hits?.[kind];if(!l)return kind==='kick'?((ph%1)+1)%1:kind==='snare'?(((ph+1)%2)+2)%2:((ph%32)+32)%32;let lo=0,hi=l.length;while(lo<hi){const m=(lo+hi)>>1;if(l[m]<=ph)lo=m+1;else hi=m}return lo?ph-l[lo-1]:99}
+/* The dark half of a round of 2*n beats, and the pair of searchlights that stays on in it: another pair every round. */
+const night=(ph,n)=>((ph%(2*n))+2*n)%(2*n)<n,spots=(i,ph,round)=>{const k=[3,1,2][Math.floor(Math.max(0,ph)/round)%3];return i===k||i===CH-1-k?.92:0};
+const PATTERN={
+  wave:(i,u,ph)=>swell(((ph%4)+4)%4-.4*Math.abs(u),1.5,2.7),
+  halves:(i,u,ph)=>swell((((u<0?ph:ph+2)%4)+4)%4,1.6,2.4),
+  pairs:(i,u,ph)=>swell((((i%2?ph:ph+2)%4)+4)%4,1.5,2.5,.5),
+  chase:(i,u,ph)=>{const r=Math.min(3,Math.floor(Math.abs(u)*4)),x=((ph-r)%4+4)%4;return .10+.90*swell(x,.7,1.7,.2)},
+  rise:(i,u,ph)=>{const x=((ph%8)+8)%8;return swell(x-i*.75,99,100,.5)*(1-swell(x-7,9,10,.8))},
+  snare:(i,u,ph,s)=>.12+.88*swell(struck('snare',ph,s),.35,1.6,.12)*(1-.25*Math.abs(u)),
+  blackout:(i,u,ph)=>night(ph,4)?spots(i,ph,8):1-.10*Math.abs(u),
+  pulse:(i,u,ph)=>night(ph,2)?spots(i,ph,4):1-.10*Math.abs(u),
+  sway:(i,u,ph)=>.42+.34*Math.sin(ph*Math.PI/8+u*2)};
+function conduct(ph,dt,s=song,calm=false){
+  const q=show,first=q.ph===null||dt===0,strong=!!s.live&&s.loud,mean=()=>q.lamp.reduce((a,v)=>a+v,0)/CH;if(dt>.004&&ph>q.ph&&ph-q.ph<1)q.bps+=(Math.max(.8,Math.min(4,(ph-q.ph)/dt))-q.bps)*.08;q.ph=ph;
+  const key=(s.seed||0)*7919+(s.part||0)*31+Math.floor(Math.max(0,ph)/16);if(key!==q.key){q.key=key;const r=k=>{const x=Math.sin(key*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};q.pick=r(1);q.tint=TONES[Math.floor(r(2)*TONES.length)]}
+  const list=strong?PLAN.strong:PLAN.calm,name=!s.live?'sway':list[Math.floor(q.pick*list.length)],dark=s.live&&s.next<.45,voice=root.BBVocals?.stage?.voice,crash=strong?struck('crash',ph,s):99,kick=struck('kick',ph,s);
+  q.name=dark?'dark':s.since<3.5?'drop':s.build>0?'build':s.live&&s.quiet?'quiet':name;const cap=s.live?strong||name==='blackout'?1:.72:.62,up=calm?2:dark?20:15,down=calm?2:dark?16:5.5;
+  for(let i=0;i<CH;i++){const u=i/(CH-1)*2-1,mid=Math.abs(u)<.2;
+    let v=q.name==='dark'?0:q.name==='build'?(1-Math.abs(u)<s.build*1.12?.30+.70*s.build:.04):q.name==='quiet'?(mid?.36+.12*Math.sin(ph*Math.PI/8):.05):cap*PATTERN[name](i,u,ph,s);
+    if(q.name==='drop')v=Math.max(v,Math.exp(-s.since*.55));if(!dark){if(crash<3)v=Math.max(v,Math.exp(-crash/1.3));if(voice&&mid)v=Math.max(v,.48)}if(calm)v=.25+.40*v;
+    q.lamp[i]=first?v:q.lamp[i]+(v-q.lamp[i])*(1-Math.exp(-dt*(v>q.lamp[i]?up:down)))}
+  q.mean=mean();const black=(q.name==='blackout'&&night(ph,4)||q.name==='pulse'&&night(ph,2))&&crash>=1.5,pulse=Math.exp(-kick/.5)*(q.bps>2.5?.6:1),to=(k,v,r)=>q[k]=first?v:q[k]+(v-q[k])*(1-Math.exp(-dt*r));
+  to('room',!s.live?1:calm?dark||black?.80:1:dark?.08:black?.07:q.name==='quiet'?.62:q.name==='build'?.30+.55*s.build:1,dark||black?9:14);to('spot',Math.max(q.lamp[3],q.lamp[4]),20);
+  to('base',dark||black&&!calm?.10:q.name==='quiet'?.72+.12*Math.sin(ph*Math.PI/8):.46+.26*(1-q.mean),dark||black?9:3);to('low',dark||black&&!calm?.05:q.name==='quiet'||calm||!s.live?.62+.14*Math.sin(ph*Math.PI/4):.42+.58*pulse,dark?14:12);
+  const w=root.BBUltraPerformer?.stageWash,A=w?.on?w.left.toArray():[1,.3,.1],B=w?.on?w.right.toArray():[.3,.5,1],goal=q.tint||A.map((x,i)=>.35+.65*Math.max(x,B[i]));for(let i=0;i<3;i++)q.tone[i]+=(goal[i]-q.tone[i])*(first?1:1-Math.exp(-dt*3));
+  shared.uWashA.value.set(...A);shared.uWashB.value.set(...B);shared.uTone.value.set(...q.tone);shared.uWarm.value=Math.min(1,.20+1.15*(A[0]+B[0])/2)*q.room;shared.uBase.value=q.base;shared.uLow.value=q.low;return q}
+/** Which channel a lamp at u (-1 left, 1 right) belongs to. */
+const channel=u=>Math.max(0,Math.min(CH-1,Math.round((u+1)/2*(CH-1))));
+/* The haze the light falls through, behind the players: drifting smoke in the colours of the show, broad shafts under the lamps, and small lamps
+ * on the floor that shine out toward the hall, so the players stand out as dark shapes. One card, one draw. half: half width and height. lamps:
+ * how far out the row reaches and how high it hangs; up: the row stands on the floor. low: [x,y] of the lamps on the floor. All in the card's own measure. */
+function haze({w,h,lamps=.9,top=1,up=false,low=[],gain=1}){
+  const A=w/h,own={uGain:{value:gain},uLowAt:{value:[0,1,2,3].map(i=>new THREE.Vector2(...(low[i]||[0,-9])))}};
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h,72,36),new THREE.ShaderMaterial({name:'ultra show haze',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uTime:shared.uTime,uLamp:shared.uLamp,uRoll:shared.uRoll,uWashA:shared.uWashA,uWashB:shared.uWashB,uTone:shared.uTone,uBase:shared.uBase,uLow:shared.uLow,...own},
+    // The shafts are soft, so they are worked out at the corners of a grid; a pixel only pays for the smoke and the four small lamps.
+    vertexShader:`varying vec2 vU;varying vec3 vRay;uniform float uLow,uLamp[${CH}],uRoll[${CH}];uniform vec3 uWashA,uWashB,uTone;uniform vec2 uLowAt[4];
+      void main(){vU=uv*2.-1.;vec2 p=vec2(vU.x*${A.toFixed(3)},vU.y);vRay=vec3(0.);
+        for(int i=0;i<${CH};i++){float u=float(i)/${(CH-1).toFixed(1)}*2.-1.;vec2 o=p-vec2(u*${(lamps*A).toFixed(3)},${(up?-top:top).toFixed(3)}),d=vec2(sin(uRoll[i]),${up?'':'-'}cos(uRoll[i]));
+          float l=dot(o,d),x=abs(o.x*d.y-o.y*d.x)/(.055+.17*max(l,0.));vRay+=uTone*uLamp[i]*exp(-x*x)*smoothstep(0.,.10,l)*.62/(1.+1.1*l*l);}
+        for(int i=0;i<4;i++){vec2 o=p-vec2(uLowAt[i].x*${A.toFixed(3)},uLowAt[i].y),d=normalize(vec2(uLowAt[i].x<0.?-.42:.42,1.));float l=dot(o,d),x=abs(o.x*d.y-o.y*d.x)/(.05+.34*max(l,0.));
+          vRay+=(mix(uWashB,uWashA,mod(float(i),2.))+.10)*uLow*(exp(-x*x)*smoothstep(0.,.05,l)*1.05/(1.+5.*l*l)+.06*exp(-dot(o,o)*16.));}
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 vU;varying vec3 vRay;uniform float uTime,uBase,uLow,uGain;uniform vec3 uWashA,uWashB;uniform vec2 uLowAt[4];
+      float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+      void main(){vec2 p=vec2(vU.x*${A.toFixed(3)},vU.y);float s=n(p*1.7+vec2(uTime*.06,-uTime*.03))*.6+n(p*4.1+vec2(-uTime*.09,uTime*.05))*.4;s=.25+1.84*s*s;
+        vec3 c=mix(uWashA,uWashB,smoothstep(-.7,.7,vU.x+.5*(s-.7)))*uBase*s*(.30+.45*smoothstep(-1.,.8,vU.y${up?'*-1.':''}))+vRay*s;
+        ${low.length?`float r=9.;for(int i=0;i<4;i++){vec2 o=p-vec2(uLowAt[i].x*${A.toFixed(3)},uLowAt[i].y);r=min(r,dot(o,o));}c+=uLow*(.55*uWashB*exp(-r*260.)+exp(-r*2600.));`:''}
+        float edge=smoothstep(1.,.72,abs(vU.x))*smoothstep(1.,.80,${up?'vU.y':'-vU.y'});gl_FragColor=vec4(c*edge*uGain,1.);}`}));
+  m.name='ultra-show-haze';m.renderOrder=1;return {mesh:m,gain:own.uGain,set(vol,k=1){m.visible=vol>0;own.uGain.value=gain*k*(vol<.4?.8:1)}};
+}
 /* Shared equipment/architecture shader. Instance colour = paint; aKind.x: 0 powder coat, 1 metal, 2 speaker grille,
  * 3 LED (instance colour is light), aKind.y: LED phase. Three analytic stage lights instead of scene lights keep it cheap on phones. */
 const THEMES={
@@ -51,11 +113,11 @@ function surface(theme=THEMES.neon){return new THREE.ShaderMaterial({name:'ultra
       vPush=0.;vec3 at=position;if(aKind.y<-.5||aKind.x>1.5&&aKind.x<2.5)vPush=bass();if(aKind.y<-.5){at.y+=vPush*.030/length(instanceMatrix[1].xyz);at.xz*=1.+.05*vPush;}vec4 w=m*vec4(at,1.);vP=w.xyz;vC=instanceColor;vK=aKind;vL=position;vO=normal;
       vS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
       vN=normalize(mat3(m)*(normal/max(vS*vS,vec3(1e-6))));gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float uBeat,uTime,uEnergy,uPhase,uNight;varying float vPush;varying vec3 vN;varying vec3 vP;varying vec3 vC;varying vec2 vK;varying vec3 vL;varying vec3 vS;varying vec3 vO;
+  fragmentShader:`uniform float uBeat,uTime,uEnergy,uPhase,uNight,uRoom;varying float vPush;varying vec3 vN;varying vec3 vP;varying vec3 vC;varying vec2 vK;varying vec3 vL;varying vec3 vS;varying vec3 vO;
     vec3 light(vec3 N,vec3 V,vec3 L,vec3 col,vec3 alb,float ro,float sp){vec3 H=normalize(L+V);float d=max(0.,dot(N,L)),a=ro*ro,h=max(0.,dot(N,H));h=h*h*(a*a-1.)+1.;return col*d*(alb+sp*min(6.,a*a/(3.1416*h*h)*.35));}
     void main(){
       vec3 N=normalize(vN),V=normalize(cameraPosition-vP);
-      if(vK.x>2.5&&vK.x<3.5){float chase=.62+.38*sin(uPhase*3.14159-vK.y*6.2831);gl_FragColor=vec4(vC*(.55+.35*uEnergy)*(.55+.75*chase*(.4+uBeat)),1.);return;}
+      if(vK.x>2.5&&vK.x<3.5){float chase=.62+.38*sin(uPhase*3.14159-vK.y*6.2831);gl_FragColor=vec4(vC*(.55+.35*uEnergy)*(.55+.75*chase*(.4+uBeat))*(.30+.70*uRoom),1.);return;}
       float metal=step(.5,vK.x)*step(vK.x,1.5),grille=step(1.5,vK.x)*step(vK.x,2.5),wash=step(3.5,vK.x);
       vec3 alb=vC;float ro=mix(.55,.28,metal),sp=mix(.10,.85,metal);
       // Chamfer highlight from the box's own size: real edges catch light, razor-sharp ones look like toys.
@@ -71,7 +133,7 @@ function surface(theme=THEMES.neon){return new THREE.ShaderMaterial({name:'ultra
       // Wall washers: coloured light climbs each side wall from the floor and falls from the ribs, breathing with the music.
       if(wash>.5){float s=step(0.,vP.x),y=max(0.,vP.y),pulse=.75+.35*uBeat*uEnergy;vec3 lo=mix(vec3(.05,.50,1.),vec3(1.,.12,.55),s),hi=vec3(.42,.20,1.);
         float face=.35+.65*max(0.,-N.x*sign(vP.x)),grain=.86+.14*sin(vP.z*1.7+uPhase*.7);c+=(lo*exp(-y*.17)*.62+hi*smoothstep(4.,20.,y)*.20)*face*grain*pulse;}
-      ${theme.dusk?'c*=mix(vec3(1.),vec3(.46,.44,.58),uNight);':''}gl_FragColor=vec4(c,1.);}`})}
+      ${theme.dusk?'c*=mix(vec3(1.),vec3(.46,.44,.58),uNight);':''}gl_FragColor=vec4(c*uRoom,1.);}`})}
 /* Collects parts and emits one instanced draw per base shape. */
 function kit(parent,theme=THEMES.neon){
   const lists={box:[],cyl:[],ball:[],torus:[]},solid=[],o=new THREE.Object3D(),stack=[new THREE.Matrix4()];
@@ -90,7 +152,7 @@ function kit(parent,theme=THEMES.neon){
 function screen(w,h,mode,pitch,gain=1,theme=THEMES.neon){
   const m=new THREE.ShaderMaterial({name:'ultra led '+mode,defines:{MODE:mode},uniforms:{...shared,uSize:{value:new THREE.Vector2(w,h)},uPitch:{value:pitch},uGain:{value:gain}},toneMapped:false,extensions:{derivatives:true},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform sampler2D tSpec;uniform float uLive;uniform float uBeat,uTime,uEnergy,uPhase,uLook,uPitch,uGain;uniform vec2 uSize;varying vec2 vUv;
+    fragmentShader:`uniform sampler2D tSpec;uniform float uLive,uRoom;uniform float uBeat,uTime,uEnergy,uPhase,uLook,uPitch,uGain;uniform vec2 uSize;varying vec2 vUv;
       vec3 pal(float t){return ${theme.pal};}
       float hash(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
       float hex(vec2 p){p=abs(p);return max(p.x*.866+p.y*.5,p.y);}
@@ -139,7 +201,7 @@ function screen(w,h,mode,pitch,gain=1,theme=THEMES.neon){
           float s=fract(uv.y*.8-ph*.25+uSize.x*3.);c=mix(vec3(.05,.70,1.),vec3(1.,.16,.62),uv.y)*(.10+pow(s,5.)*(.7+.7*uBeat));
         #endif
         vec2 f=abs(fract(vUv*uSize/uPitch)-.5);float fw=fwidth(vUv.x*uSize.x/uPitch),dot_=1.-smoothstep(.30,.46,max(f.x,f.y));c*=mix(mix(.18,1.35,dot_),.93,smoothstep(.25,.8,fw));
-        gl_FragColor=vec4(c*uGain,1.);}`});
+        gl_FragColor=vec4(c*uGain*uRoom,1.);}`});
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);
 }
 /* ---------- Booth and club gear, in true proportions ---------- */
@@ -217,18 +279,18 @@ function lasers(at){
 /* Smoke that lies on the Metal stage: a few low cards between the players, thickest at the floor and gone at the knee, so nothing cuts it off. */
 function lowSmoke(y,depths,w,h){
   const g=new THREE.InstancedBufferGeometry(),b=new THREE.PlaneGeometry(1,1),gain={value:1};g.index=b.index;g.setAttribute('position',b.attributes.position);g.setAttribute('uv',b.attributes.uv);g.setAttribute('aZ',new THREE.InstancedBufferAttribute(new Float32Array(depths),1));g.instanceCount=depths.length;
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'ultra low smoke',transparent:true,depthWrite:false,toneMapped:false,uniforms:{uTime:shared.uTime,uBeat:shared.uBeat,uEnergy:shared.uEnergy,uGain:gain},
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'ultra low smoke',transparent:true,depthWrite:false,toneMapped:false,uniforms:{uTime:shared.uTime,uBeat:shared.uBeat,uEnergy:shared.uEnergy,uGain:gain,uWashA:shared.uWashA,uWashB:shared.uWashB,uLow:shared.uLow,uRoom:shared.uRoom},
     vertexShader:`attribute float aZ;varying vec2 vUv;varying float vZ;void main(){vUv=uv;vZ=aZ;gl_Position=projectionMatrix*modelViewMatrix*vec4(position.x*${w.toFixed(2)},${y.toFixed(2)}+uv.y*${h.toFixed(2)},aZ,1.);}`,
-    fragmentShader:`uniform float uTime,uBeat,uEnergy,uGain;varying vec2 vUv;varying float vZ;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+    fragmentShader:`uniform float uTime,uBeat,uEnergy,uGain,uLow,uRoom;uniform vec3 uWashA,uWashB;varying vec2 vUv;varying float vZ;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
       void main(){vec2 p=vec2(vUv.x*${(w*1.5).toFixed(2)}+vZ*7.+uTime*(.10+.05*sin(vZ*9.)),vUv.y*1.5-uTime*.05);float q=n(p)*.62+n(p*2.3+uTime*.07)*.38,top=.28+.72*q;
         float a=(1.-smoothstep(top*.15,top,vUv.y))*smoothstep(0.,.12,vUv.x)*(1.-smoothstep(.88,1.,vUv.x))*(.30+.55*q);
-        // Lit red from behind and white from the front lamps.
-        float side=abs(vUv.x-.5)*2.;vec3 c=mix(vec3(1.,.40,.24),vec3(.74,.76,.86),smoothstep(.15,.9,side))*(.55+.45*uEnergy+.25*uBeat);gl_FragColor=vec4(c,a*.72*uGain);}`}));
+        // Lit in the colours of the show from behind and white from the front lamps.
+        float side=abs(vUv.x-.5)*2.;vec3 c=mix(mix(uWashA,uWashB,smoothstep(.2,.8,vUv.x+.4*(q-.5)))*(.45+.55*uLow)+.12,vec3(.74,.76,.86),.55*smoothstep(.15,.9,side))*(.55+.45*uEnergy+.25*uBeat);gl_FragColor=vec4(c*(.15+.85*uRoom),a*.72*uGain);}`}));
   m.name='ultra-low-smoke';m.frustumCulled=false;m.renderOrder=2;return {mesh:m,gain};
 }
 /* ---------- Stage architecture ---------- */
-const rig={gain:1}; // how far the lamps over the stage are open right now; the light on the performers follows it
-function moving(parent,list,theme=THEMES.neon){
+const rig={gain:1,spot:0}; // how far the lamps over the stage are open right now; the light on the performers follows it
+function moving(parent,list,theme=THEMES.neon,{sky=false}={}){
   // Real moving-head bodies: base, yoke arms and tilting head, plus lens and beam. Three instanced draws in total.
   const n=list.length,mat=surface(theme),o=new THREE.Object3D(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),m=new THREE.Matrix4(),a=new THREE.Matrix4(),head=new THREE.Vector3();
   const mk=(geo,per,kind,name)=>{const i=new THREE.InstancedMesh(geo,mat,n*per);geo.setAttribute('aKind',new THREE.InstancedBufferAttribute(new Float32Array(n*per*2).map((_,j)=>j%2?0:kind),2));i.name=name;i.frustumCulled=false;for(let j=0;j<n*per;j++)i.setColorAt(j,C(0x1b1e28));parent.add(i);return i};
@@ -245,16 +307,20 @@ function moving(parent,list,theme=THEMES.neon){
   for(const b of [beams,lens]){b.frustumCulled=false;for(let i=0;i<n;i++)b.setColorAt(i,C(theme.led[list[i].c]));parent.add(b)}
   // Eight-beat looks, as a lighting designer would program them; positions glide, never jump.
   const looks=[(f,ph)=>[f.u*.42,.55+.12*Math.sin(ph*.39+f.i)],(f,ph)=>[-f.u*.75,.35+.10*Math.sin(ph*.785)],(f,ph)=>[Math.sin(ph*.39+f.i*.7)*.7,.42],(f,ph)=>[f.u*.95,.75-.15*Math.abs(f.u)],(f,ph)=>[(f.i%2?1:-1)*.5,.30+.25*(.5+.5*Math.sin(ph*.39))]];
-  const state=list.map(()=>[0,.5]);let first=true,glow=1;
-  function tick(ph,dt,vol){bu.uGain.value=vol;beams.visible=vol>0;const live=list.length?cue(list[0],ph):null,to=(live?.gain??1);glow+=(to-glow)*(first?1:1-Math.exp(-dt*(live?.haste??3.2)));bu.uGain.value=vol*glow;rig.gain=glow;const look=looks[Math.floor(Math.max(0,ph)/8)%looks.length],k=first?1:1-Math.exp(-dt*(live?.haste??3.2));first=false;
+  const state=list.map(()=>[0,.5]),own=list.map(f=>C(theme.led[f.c])),tone=new THREE.Color(),wash=new THREE.Color(),paint=new THREE.Color(),tint=new THREE.Color(),still=root.matchMedia?.('(prefers-reduced-motion: reduce)');let first=true,glow=1;
+  function tick(ph,dt,vol){bu.uGain.value=vol;beams.visible=vol>0;const live=list.length?cue(list[0],ph):null,to=(live?.gain??1);glow+=(to-glow)*(first?1:1-Math.exp(-dt*(live?.haste??3.2)));const air=conduct(ph,first?0:dt,song,!!still?.matches||!!song.soft);shared.uLamp.value.set(air.lamp);shared.uRoll.value.set(air.roll);shared.uRoom.value=theme.dusk?.45+.55*air.room:air.room;rig.spot=theme.dusk?0:air.spot;tone.setRGB(...air.tone);
+    bu.uGain.value=vol*1.45*Math.max(1,.4+.6*glow);rig.gain=song.live?Math.max(.5,Math.min(1.5,.55+.5*air.mean+.35*air.base+.35*(glow-1))):glow;const look=looks[Math.floor(Math.max(0,ph)/8)%looks.length],k=first?1:1-Math.exp(-dt*(live?.haste??3.2));first=false;
     list.forEach((f,i)=>{f.i=i;const m=cue(f,ph),w=m&&m.roll!==undefined?[m.roll,m.tilt]:look(f,ph),s=state[i];s[0]+=(w[0]-s[0])*k;s[1]+=(w[1]-s[1])*k;const up=f.floor?-1:1;
+      // Its own light: lamps overhead carry the bursts, lamps on the floor the colour of the haze.
+      const ch=channel(f.u),above=!f.floor||sky,a=above?air.lamp[ch]:air.low;if(above)air.roll[ch]=s[0]*(f.floor?-1:1);
+      wash.setRGB(...shared[f.x<0?'uWashA':'uWashB'].value.toArray());paint.copy(own[i]).lerp(above?tone:wash,.7);beams.setColorAt(i,tint.copy(paint).multiplyScalar(.05+.95*a));lens.setColorAt(i,tint.copy(paint).multiplyScalar(.22+1.5*a));
       const put=(mesh,j,p,r,sc)=>{o.position.set(...p);o.quaternion.copy(r);o.scale.set(...sc);o.updateMatrix();mesh.setMatrixAt(j,o.matrix)};const z=f.size||1;q.identity();
       put(bodies,i*3,[f.x,f.y+up*.02*z,f.z],q,[.24*z,.09*z,.20*z]);for(const e of [0,1])put(bodies,i*3+1+e,[f.x+(e?1:-1)*.105*z,f.y-up*.12*z,f.z],q,[.028*z,.22*z,.09*z]);
       // roll = sideways fan, tilt = toward the audience
       q.setFromAxisAngle(new THREE.Vector3(0,0,1),up*s[0]);q2.setFromAxisAngle(X,-up*s[1]);q.multiply(q2);if(f.floor)q.multiply(q2.setFromAxisAngle(X,Math.PI));head.set(f.x,f.y-up*.17*z,f.z);
       put(heads,i,head.toArray(),q,[.17*z,.26*z,.17*z]);const tip=new THREE.Vector3(0,-.134*z,0).applyQuaternion(q).add(head);put(beams,i,tip.toArray(),q,[z,1,z]);
       put(lens,i,tip.toArray(),q2.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(X,Math.PI/2)),[.13*z,.13*z,1])});
-    for(const b of [bodies,heads,beams,lens])b.instanceMatrix.needsUpdate=true}
+    for(const b of [bodies,heads,beams,lens])b.instanceMatrix.needsUpdate=true;beams.instanceColor.needsUpdate=lens.instanceColor.needsUpdate=true}
   return {beams,tick};
 }
 function stage(parent,{compact=false}={}){
@@ -293,7 +359,7 @@ function stage(parent,{compact=false}={}){
   const rig=[];for(const [ty,tz,n] of compact?[[H*.98,.2,7]]:[[H*1.02,.75,9],[H*.93,-1.5,7]]){const half=W/2-.3;for(const a of [-.15,.15])for(const b of [-.15,.15])k.box([0,ty+a,tz+b],[half*2,.035,.035],0x7c8698,1);const bays=Math.round(half*2/.42);for(let i=0;i<bays;i++){const x0=-half+i*half*2/bays,x1=x0+half*2/bays,u=i%2;for(const b of [-.15,.15])k.beam([x0,ty+(u?-.15:.15),tz+b],[x1,ty+(u?.15:-.15),tz+b],.018,.018,0x6b7486,1);k.beam([x0,ty-.15,tz+(u?-.15:.15)],[x1,ty-.15,tz+(u?.15:-.15)],.018,.018,0x6b7486,1)}
     for(let i=0;i<n;i++){const u=i/(n-1)*2-1;if(tz>0&&Math.abs(u)<.2)continue;rig.push({x:u*(half-.25),y:ty-.21,z:tz,u,c:[0,2,1][i%3],size:1.15})}}
   for(const s of [-1,1])for(let i=0;i<(compact?1:3);i++)rig.push({x:s*(1.95+i*.55),y:.24,z:-1.0-i*.35,u:s*(.35+i*.3),c:s<0?0:1,floor:true,size:1});
-  k.build('ultra-stage');const heads=moving(g,rig);return {group:g,wall,heads,fixtures:rig.length};
+  k.build('ultra-stage');const heads=moving(g,rig),air=haze({w:W+1.2,h:H+1.2,lamps:(W/2-.55)/(W/2+.6),top:.86,low:[[-.62,-.72],[-.40,-.72],[.40,-.72],[.62,-.72]],gain:.60});air.mesh.position.set(0,H/2+.1,zb+.55);g.add(air.mesh);return {group:g,wall,heads,air,fixtures:rig.length};
 }
 /* The hall: leaning steel ribs with LED seams, slatted acoustic walls and a suspended prism ceiling.
  * Everything is two instanced draws, so the room costs less than the wall equalisers it replaces. */
@@ -349,21 +415,24 @@ function mount(E,{menu=false}={}){
       for(const c of E.stage.children)if(c.isMesh)hide(c)}
     else if(!on&&hidden){for(const [o,m] of hidden)o.layers.mask=m;hidden=null}
   }
-  return {dj:d,stage:st,set(on,level){perf.visible=base.visible=set.visible=hall.visible=on;retire(on);if(level)st.vol=level.vol},
+  return {dj:d,stage:st,set(on,level){perf.visible=base.visible=set.visible=hall.visible=on;retire(on);if(level){st.vol=level.vol;st.air.set(level.vol)}},
     tick(ph,e,t,moving){if(hidden&&old)for(const c of old.children)if(!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}
       const dt=last===null?0:Math.max(0,Math.min(.1,t-last));last=t;shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;lively(e);shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15;act.tick(ph,e,t,moving);desk.sync(act.desk);fog?.tick(moving);fan?.tick(moving);st.heads.tick(ph,dt,(st.vol??1)*(E.cameraShot===4?.62:1))}};
 }
 /* New performer and booth inside a venue that has not been rebuilt yet (Ibiza, Metal). */
 const STAGE_LIGHT={ibiza:{key:0xffe0b8,fill:0x8fc8d0,rimL:0xffa860,rimR:0xffd090,sky:0x6a6064,ground:0x4a3226,glow:0xffa24a},metal:{key:0xf0e6dc,fill:0x8a98b8,rimL:0xff6a3a,rimR:0xdfe6ff,sky:0x3c3e46,ground:0x2c1a14,glow:0xff4a22,level:.76}};
+/* The Metal stage is half as high as it was built: in the menu the band comes down all of the way; in a song the floor of the hall meets it
+ * halfway (LOW.raise, in the hall's measure), or the far end of the lanes would hide the singer's legs. drop is in the band's metres. */
+const LOW={drop:.275,menu:1.295,raise:1.30};
 function mountBand(E,{menu=false,lead='singer'}={}){
   const K=1.15,rx=Math.abs(E.stage.scale.x/E.stage.scale.z),set=new THREE.Group(),front=menu?2.2:5.1;
-  set.name='ultra-band-set';set.scale.set(K,K,K*rx);set.position.set(0,E.stageFloorY,front);E.performerStage.add(set);
+  set.name='ultra-band-set';set.scale.set(K,K,K*rx);const drop=(menu?LOW.menu:LOW.drop)*K;set.position.set(0,E.stageFloorY-drop,front);E.performerStage.add(set);
   // How far to the rear wall and down to the floor, in the band's own measure and at the smallest scale a camera uses (setPerformerShotScale).
   const M=root.BBUltraMetal,at=E.g&&M?.wallZ?(()=>{const p=E.performerStage,own=p!==E.stage,k=p.scale.x,y=p.position.y;if(own){p.scale.setScalar(.70);p.position.y=E.stageFloorY*.30}E.g.updateWorldMatrix(true,true);const q=set.worldToLocal(E.g.localToWorld(new THREE.Vector3(0,menu?0:E.groundAt?.(-49)??0,M.wallZ(menu))));if(own){p.scale.setScalar(k);p.position.y=y}E.g.updateMatrixWorld(true);return q})():null;
-  const band=root.BBUltraBand.create({kit,theme:THEMES.metal,light:STAGE_LIGHT.metal,lead,depth:at?-at.z:undefined,foot:at?Math.max(0,-at.y):0,hall:at?{cabinet:M.cabinet,material:M.surface(menu)}:null});set.add(band.group);const smoke=lowSmoke(1.10,[-1.62,-1.05,-.62,-.24],5.3,.60);set.add(smoke.mesh);
+  const band=root.BBUltraBand.create({kit,theme:THEMES.metal,light:STAGE_LIGHT.metal,lead,depth:at?-at.z:undefined,foot:at?Math.max(-.8,-at.y):0,hall:at?{cabinet:M.cabinet,material:M.surface(menu)}:null});set.add(band.group);const smoke=lowSmoke(1.10,[-1.62,-1.05,-.62,-.24],5.3,.60);set.add(smoke.mesh);
   const score=E.g.getObjectByName('dj-score-display'),keep=new Set();score?.traverse(o=>keep.add(o));const scoreZ=score?.position.z,late=E.g.getObjectByName('lab-model-dj');let hidden=null;
   const hide=o=>o.traverse(c=>{if(!keep.has(c)&&!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}});
-  return {band,set(on){set.visible=on;if(on===!!hidden)return;
+  return {band,set(on){set.visible=on;E.deckDrop=on?drop:0;if(on===!!hidden)return;
       if(on){hidden=new Map();E.g.traverse(o=>{if(['dj-bench','lab-model-dj','lab-original-dj-backlight','lab-metal-guitarist','lab-guitarist-riser','lab-stage-fan'].includes(o.name))hide(o)});hide(E.dj);if(score)score.position.z=front+.12}
       else{for(const [o,m] of hidden)o.layers.mask=m;hidden=null;if(score)score.position.z=scoreZ}},
     tick(ph,e,t,moving){if(hidden&&late)for(const c of late.children)if(!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}
@@ -395,5 +464,5 @@ function mountPerformer(E,{menu=false}={}){
     tick(ph,e,t,moving){if(hidden&&old)for(const c of old.children)if(!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}
       shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;lively(e);shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15;act.tick(ph,e,t,moving);desk.sync(act.desk);beside?.tick(ph,e,t,moving)}};
 }
-return {song,rig,listen,follow,cue,mist,lasers,FAN,lowSmoke,BANDS,booth,stage,moving,mount,mountPerformer,mountMetal,kit,screen,THEMES,STAGE_LIGHT,BAND,LEADS,band,GEAR,shared,tick(ph,e,t,moving){shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;shared.uEnergy.value=e;shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15}};
+return {song,rig,show,conduct,struck,haze,PLAN,listen,follow,cue,mist,lasers,FAN,lowSmoke,BANDS,booth,stage,moving,mount,mountPerformer,mountMetal,kit,screen,THEMES,STAGE_LIGHT,LOW,BAND,LEADS,band,GEAR,shared,tick(ph,e,t,moving){shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;shared.uEnergy.value=e;shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15}};
 });

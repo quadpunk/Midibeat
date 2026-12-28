@@ -1,9 +1,9 @@
-MIDI-Beat note reading for vocals and bass
-==========================================
+MIDI-Beat note reading for vocals, bass and guitar
+==================================================
 
 The program code in this folder is part of MIDI-Beat (MIT, see the LICENSE of the game).
 
-The trained weights sing.bin and bass.bin are MIDI-Beat's own, trained for this game, and are shared under
+The trained weights sing.bin, bass.bin and guitar.bin are MIDI-Beat's own, trained for this game, and are shared under
 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 They may be used and changed free of charge, with credit and under the same licence, but not commercially.

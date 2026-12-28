@@ -16,11 +16,11 @@ const HALL=`uniform vec4 uA;uniform float uWall;
     vec3 F=vec3(0.,6.5*u,uA.x-3.*u)-P;float f=length(F)/u;l+=vec3(1.15,.36,.12)*max(0.,dot(N,normalize(F))*.8+.2)*(34./(26.+f*f*.30))*(.75+.45*beat);
     // White key light from the bar over the band
     l+=vec3(.80,.80,.86)*max(0.,dot(N,normalize(vec3(-P.x*.4,9.*u,uA.x+9.*u-P.z))))*exp(-pow((P.z-uA.x+1.*u)/(5.*u),2.))*.55;return l;}`;
-function iron(at){const s=root.BBUltraNeon.shared;return new THREE.ShaderMaterial({name:'ultra-foundry',toneMapped:false,extensions:{derivatives:true},uniforms:{uBeat:s.uBeat,uEnergy:s.uEnergy,uTime:s.uTime,uPhase:s.uPhase,...at},
+function iron(at){const s=root.BBUltraNeon.shared;return new THREE.ShaderMaterial({name:'ultra-foundry',toneMapped:false,extensions:{derivatives:true},uniforms:{uBeat:s.uBeat,uEnergy:s.uEnergy,uTime:s.uTime,uPhase:s.uPhase,uRoom:s.uRoom,...at},
   vertexShader:`attribute vec2 aKind;varying vec3 vN,vP,vC,vL,vS,vO;varying vec2 vK;void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);vP=w.xyz;vC=instanceColor;vK=aKind;vL=position;vO=normal;vS=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz));vN=normalize(mat3(m)*(normal/max(vS*vS,vec3(1e-6))));gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`varying vec3 vN,vP,vC,vL,vS,vO;varying vec2 vK;uniform float uBeat,uEnergy,uTime,uPhase;${NOISE}${HALL}
+  fragmentShader:`varying vec3 vN,vP,vC,vL,vS,vO;varying vec2 vK;uniform float uBeat,uEnergy,uTime,uPhase,uRoom;${NOISE}${HALL}
   void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vP);float beat=uBeat*uEnergy,u=uA.w;
-    if(vK.x>2.5&&vK.x<3.5){gl_FragColor=vec4(vC*(.75+.6*beat),1.);return;}
+    if(vK.x>2.5&&vK.x<3.5){gl_FragColor=vec4(vC*(.75+.6*beat)*(.12+.88*uRoom),1.);return;}
     // Face coordinates in hall units, so bricks and stripes keep their size on every part.
     vec2 q=(abs(vO.y)>.6?vL.xz*vS.xz:abs(vO.x)>.6?vL.zy*vS.zy:vL.xy*vS.xy)/u;vec3 a=vC;float gloss=.25;
     if(vK.x>4.5&&vK.x<5.5){float row=floor(q.y/.34);vec2 b=vec2(q.x/.95+.5*mod(row,2.),q.y/.34),id=vec2(floor(b.x),row),e=abs(fract(b)-.5);float fw=fwidth(b.y),j=1.-smoothstep(.40,.46,max(e.x+.06,e.y))*(1.-smoothstep(.5,1.3,fw));
@@ -35,7 +35,7 @@ function iron(at){const s=root.BBUltraNeon.shared;return new THREE.ShaderMateria
       // Rivets along the edges of larger plates
       vec2 h=(abs(vO.y)>.6?vS.xz:abs(vO.x)>.6?vS.zy:vS.xy)/u*.5,g=h-abs(q);float m=min(g.x,g.y);if(min(h.x,h.y)>.28&&vK.x<.5){float along=g.x<g.y?q.y:q.x;vec2 c=vec2((fract(along/.75)-.5)*.75,m-.13);float r=length(c);a*=1.-.35*smoothstep(.10,.05,r);a+=vec3(.12)*smoothstep(.055,.03,length(c-vec2(-.015,.02)));}}
     vec3 l=hall(vP,N,beat),c=a*l;vec3 F=normalize(vec3(0.,6.5*u,uA.x-3.*u)-vP),H=normalize(F+V);c+=gloss*vec3(1.,.42,.18)*pow(max(0.,dot(N,H)),22.)*(.35+.4*beat);
-    vec3 e=(.5-abs(vL))*vS/u+abs(vO)*9.;float ed=min(e.x,min(e.y,e.z));c+=(1.-smoothstep(0.,.02+fwidth(ed),ed))*a*l*.9;gl_FragColor=vec4(c,1.);}`})}
+    vec3 e=(.5-abs(vL))*vS/u+abs(vO)*9.;float ed=min(e.x,min(e.y,e.z));c+=(1.-smoothstep(0.,.02+fwidth(ed),ed))*a*l*.9;gl_FragColor=vec4(c*mix(1.,.15+.85*uRoom,1.-smoothstep(2.,20.,(vP.z-uA.x)/u)),1.);}`})}
 /* Cast concrete: joints, cracks, old paint, damp patches that mirror the furnace, and a steel grating down the aisle. */
 function floorPlane(y,at,u,near,far,ground=null){
   // Falls toward the stage exactly as the ground the audience stands on.
@@ -58,24 +58,24 @@ function floorPlane(y,at,u,near,far,ground=null){
   m.position.set(0,y,(near+far)/2);m.name='ultra-concrete';m.renderOrder=8;m.frustumCulled=false;return m;
 }
 /* The furnace mouth: melt behind slowly turning blades. It swells with the kick and glows low when the music rests. */
-function furnace(R){const s=root.BBUltraNeon.shared;const m=new THREE.Mesh(new THREE.CircleGeometry(R,48),new THREE.ShaderMaterial({name:'ultra-furnace',toneMapped:false,extensions:{derivatives:true},uniforms:{uBeat:s.uBeat,uEnergy:s.uEnergy,uTime:s.uTime,uPhase:s.uPhase},
+function furnace(R){const s=root.BBUltraNeon.shared;const m=new THREE.Mesh(new THREE.CircleGeometry(R,48),new THREE.ShaderMaterial({name:'ultra-furnace',toneMapped:false,extensions:{derivatives:true},uniforms:{uBeat:s.uBeat,uEnergy:s.uEnergy,uTime:s.uTime,uPhase:s.uPhase,uWarm:s.uWarm},
   vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 vU;uniform float uBeat,uEnergy,uTime,uPhase;${NOISE}
+  fragmentShader:`varying vec2 vU;uniform float uBeat,uEnergy,uTime,uPhase,uWarm;${NOISE}
   void main(){float r=length(vU),a=atan(vU.y,vU.x),beat=uBeat*(.35+.65*uEnergy);vec2 q=vU*3.2;float n=ns(q+vec2(0.,-uTime*.55)+ns(q*1.7+uTime*.2)*1.3)*.62+ns(q*3.1-vec2(uTime*.3,uTime*1.1))*.38;
     float heat=n*(1.10-.40*r)*(.82+.45*beat);vec3 c=mix(vec3(.055,.008,.003),vec3(.80,.13,.025),smoothstep(.10,.36,heat));c=mix(c,vec3(1.5,.66,.15),smoothstep(.32,.62,heat));
     // Behind the drummer it stays a little dimmer
     c*=.80+.35*r;
     // Seven blades and a hub in front of the glow
     float b=abs(fract((a+uPhase*.06+r*.55)/6.2832*7.)-.5),w=fwidth(b)*1.2+.002,blade=smoothstep(.20-w,.20+w,b);b=mix(1.,.10,blade);if(r<.24)b=.06;float ring=smoothstep(.030,.018,abs(r-.62))+smoothstep(.030,.018,abs(r-.25));c*=b*(1.-.92*clamp(ring,0.,1.));
-    c+=vec3(.75,.17,.04)*exp(-abs(r-.25)*18.)*.35*(.5+beat);gl_FragColor=vec4(c*smoothstep(1.,.93,r)*.92,1.);}`}));m.name='ultra-furnace';return m}
+    c+=vec3(.75,.17,.04)*exp(-abs(r-.25)*18.)*.35*(.5+beat);gl_FragColor=vec4(c*smoothstep(1.,.93,r)*.92*(.30+.70*uWarm),1.);}`}));m.name='ultra-furnace';return m}
 /* Falling melt with a hot core, and the spray where it lands. */
 function melt(list,h,w){const s=root.BBUltraNeon.shared,g=new THREE.InstancedBufferGeometry(),b=new THREE.PlaneGeometry(1,1);g.index=b.index;g.setAttribute('position',b.attributes.position);g.setAttribute('uv',b.attributes.uv);g.setAttribute('aPos',new THREE.InstancedBufferAttribute(new Float32Array(list.flat()),3));g.instanceCount=list.length;
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'ultra-melt',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uBeat:s.uBeat,uEnergy:s.uEnergy,uTime:s.uTime,uH:{value:h},uW:{value:w}},
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'ultra-melt',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uBeat:s.uBeat,uEnergy:s.uEnergy,uTime:s.uTime,uRoom:s.uRoom,uH:{value:h},uW:{value:w}},
     vertexShader:'attribute vec3 aPos;uniform float uH,uW;varying vec2 vUv;varying float vI;void main(){vUv=uv;vI=aPos.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(aPos+vec3(position.x*uW,(position.y-.5)*uH,0.),1.);}',
-    fragmentShader:`varying vec2 vUv;varying float vI;uniform float uBeat,uEnergy,uTime;${NOISE}
+    fragmentShader:`uniform float uRoom;varying vec2 vUv;varying float vI;uniform float uBeat,uEnergy,uTime;${NOISE}
     void main(){float x=(vUv.x-.5)*2.,y=vUv.y,t=uTime*1.5;float wob=(ns(vec2(y*5.+t*2.,vI))-.5)*.10,w=.10+.035*(1.-y)+.03*ns(vec2(y*9.+t*5.,vI+4.)),d=abs(x+wob*(1.-y))/w,core=1.-smoothstep(.2,1.,d);
       vec3 c=mix(vec3(1.,.24,.03),vec3(1.5,.95,.40),core)*(1.-smoothstep(.7,1.25,d))*(.8+.35*ns(vec2(x*6.,y*8.+t*5.)));c+=vec3(1.,.26,.05)*exp(-abs(x)*5.)*.26*(.8+.4*uBeat*uEnergy);
-      float foot=exp(-length(vec2(x*1.1,y*7.))*2.);c+=vec3(1.1,.42,.10)*foot*(.7+.5*uBeat*uEnergy);gl_FragColor=vec4(c*smoothstep(1.,.985,y)*smoothstep(1.,.8,abs(x)),1.);}`}));m.name='ultra-melt';m.frustumCulled=false;return m}
+      float foot=exp(-length(vec2(x*1.1,y*7.))*2.);c+=vec3(1.1,.42,.10)*foot*(.7+.5*uBeat*uEnergy);gl_FragColor=vec4(c*(.12+.88*uRoom)*smoothstep(1.,.985,y)*smoothstep(1.,.8,abs(x)),1.);}`}));m.name='ultra-melt';m.frustumCulled=false;return m}
 /* Sparks: each point runs its own short flight in the vertex shader, nothing is uploaded. */
 function sparks(src,n,size){const s=root.BBUltraNeon.shared,p=new Float32Array(n*3),a=new Float32Array(n*4);let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<n;i++){const o=src[i%src.length];p.set(o,i*3);a.set([rnd(),rnd()*2-1,rnd(),rnd()*2-1],i*4)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aS',new THREE.BufferAttribute(a,4));const m=new THREE.Points(g,new THREE.ShaderMaterial({name:'ultra-sparks',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uTime:s.uTime,uEnergy:s.uEnergy,uSize:{value:size},uPx:{value:600}},
@@ -101,7 +101,7 @@ const REAR=-57.6,wallZ=menu=>menu?-11.0:REAR-.75;
 /* One loudspeaker cabinet, worn corners and all; width and height are free. x,y: middle of its front, z: its front. */
 function cabinet(k,x,y,z,w,h,d,u){const bare=0x54575c;k.box([x,y,z-d/2],[w,h,d],0x141416,1);k.box([x,y,z+.01*u],[w-.28*u,h-.28*u,.05*u],0x3d3b39,2);for(const a of [-1,1])for(const e of [-1,1])k.box([x+a*(w/2-.07*u),y+e*(h/2-.07*u),z-.08*u],[.20*u,.20*u,.22*u],bare,1);k.box([x,y+h/2-.09*u,z+.03*u],[w-.24*u,.045*u,.03*u],0xb9a67c,1)}
 /* The hall's own light and surfaces for things that stand on the stage. */
-const surface=menu=>{const u=menu?.52:1,dz=menu?-6.1:-49;return iron({uA:{value:new THREE.Vector4(dz,dz-.85,(menu?4.7:6.25)-.1,u)},uWall:{value:menu?11.5:19}})};
+const LOWLIT=5.2,surface=menu=>{const u=menu?.52:1,dz=menu?-6.1:-49;return iron({uA:{value:new THREE.Vector4(dz,dz-.85,(menu?4.7:6.25)-.1,u)},uWall:{value:menu?11.5:19}})};
 function build(E,menu){
   const N=root.BBUltraNeon,parts=[],g=new THREE.Group(),u=menu?.52:1,dz=menu?-6.1:-49,hall=0,floor=menu?0:E.groundAt?.(-49)??-1.27,back=menu?-10.6:REAR,walls=[];g.name='ultra-foundry';E.g.traverse(o=>{if(o.name==='neon-sidewall')walls.push(o)});
   const plaqueY=menu?4.7:6.25,at={uA:{value:new THREE.Vector4(dz,dz-.85,plaqueY-.1,u)},uWall:{value:menu?11.5:19}},mat=iron(at),theme={led:[0xff5a24,0xffffff,0xffa040,0xffb060],paint:c=>c},steel=0x2b2d31,bare=0x54575c,dark=0x17181b;
@@ -152,13 +152,14 @@ function build(E,menu){
   k.build('ultra-foundry',{round:14,ball:[7,5],material:mat});
   const S=menu?1.25:2.6,set=new THREE.Group();set.scale.setScalar(S);set.position.set(0,by,bz);g.add(set);const rig=[];for(let i=0;i<8;i++){const q=i/7*2-1;rig.push({x:q*11*u/S,y:-.18,z:0,u:q,c:i%3===1?0:1,size:1.05})}const heads=N.moving(set,rig,N.THEMES.metal);
   // Warm haze between furnace and band: lifts the players off the wall
-  const haze=new THREE.Mesh(new THREE.PlaneGeometry(46*u,24*u),new THREE.ShaderMaterial({name:'ultra-furnace-haze',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uBeat:N.shared.uBeat,uEnergy:N.shared.uEnergy,uTime:N.shared.uTime},vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 vU;uniform float uBeat,uEnergy,uTime;${NOISE}void main(){vec2 p=vU*vec2(1.9,1.);float r=length(p),n=ns(p*2.6+vec2(uTime*.05,-uTime*.09))*.6+ns(p*5.5-uTime*.07)*.4,f=exp(-r*r*2.1)*(.45+.8*n)*smoothstep(1.,.6,max(abs(vU.x),abs(vU.y)));gl_FragColor=vec4(vec3(.62,.215,.085)*f*(.40+.22*uBeat*uEnergy),1.);}`}));
+  const haze=new THREE.Mesh(new THREE.PlaneGeometry(46*u,24*u),new THREE.ShaderMaterial({name:'ultra-furnace-haze',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uBeat:N.shared.uBeat,uEnergy:N.shared.uEnergy,uTime:N.shared.uTime,uWarm:N.shared.uWarm},vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 vU;uniform float uBeat,uEnergy,uTime,uWarm;${NOISE}void main(){vec2 p=vU*vec2(1.9,1.);float r=length(p),n=ns(p*2.6+vec2(uTime*.05,-uTime*.09))*.6+ns(p*5.5-uTime*.07)*.4,f=exp(-r*r*2.1)*(.45+.8*n)*smoothstep(1.,.6,max(abs(vU.x),abs(vU.y)));gl_FragColor=vec4(vec3(.62,.215,.085)*f*uWarm*(.40+.22*uBeat*uEnergy),1.);}`}));
   haze.name='ultra-furnace-haze';haze.position.set(0,fy-.4*u,rz+2.4*u);g.add(haze);
+  const air=N.haze({w:40*u,h:24*u,lamps:11/20,top:(by-fy-.3*u)/(12*u),low:[[-.43,(floor+LOWLIT*u-fy)/(12*u)],[-.29,(floor+LOWLIT*u-fy)/(12*u)],[.29,(floor+LOWLIT*u-fy)/(12*u)],[.43,(floor+LOWLIT*u-fy)/(12*u)]],gain:1.3});air.mesh.position.set(0,fy,rz+2.6*u);g.add(air.mesh);
   g.add(floorPlane(floor-.01,at,u,menu?16:22,back-2,menu?null:E.groundAt));
   const mz=rz+1.35*u,my=floor+(menu?6.3:11.6)+.30*u;g.add(melt([[-13.6*u,my,mz],[13.6*u,my,mz]],my-floor-.75*u,3.6*u));g.add(sparks([[-13.6*u,floor+.8*u,mz],[13.6*u,floor+.8*u,mz],[-13.6*u,floor+.8*u,mz],[13.6*u,floor+.8*u,mz],[0,fy-R*.8,rz+.6*u]],240,1.5*u));
   const jet=jets([[-12.4*u,floor+2.6*u,dz+5.2*u],[12.4*u,floor+2.6*u,dz+5.2*u]],8.5*u);g.add(jet.mesh);
-  add(E.g,g);return {parts,heads,jet,blind,at,walls};
+  add(E.g,g);return {parts,heads,air,jet,blind,at,walls};
 }
 /* When do the jets fire? Phase in beats, energy 0..1. Up fast, out softly; never without strong music. */
 function jetLevel(ph,e,s){if(s?.since<2.2&&e>.2)return Math.min(1,s.since*7)*(1-Math.max(0,(s.since-1.2)/1));if(s?.quiet||s?.build>0||s?.next<6)return 0;const b=((ph%16)+16)%16;if(e<.45||b>2.4)return 0;return Math.min(1,b*6)*(1-Math.max(0,(b-1.5)/.9))*(.7+.3*Math.cos(b*Math.PI*2)**2)}
@@ -166,7 +167,7 @@ function mount(E,{menu=false}={}){
   if(E.style!=='metal'||!root.BBUltraNeon)return null;const calm=root.matchMedia?.('(prefers-reduced-motion: reduce)');let v=null,hidden=null,last=null,vol=1;
   const inside=(o,names)=>{for(;o;o=o.parent)if(names.includes(o.name))return true;return false};
   function mask(){const hide=o=>o.traverse(c=>{if(c.layers.mask&&!hidden.has(c)&&!inside(c,KEEP)){hidden.set(c,c.layers.mask);c.layers.mask=0}});E.g.traverse(o=>{if(RETIRED.includes(o.name))hide(o)});for(const c of E.stage.children)if(c.isMesh)hide(c);for(const c of E.g.children)if(c.isMesh&&!c.name)hide(c);E.g.traverse(o=>{if(o.name==='neon-sidewall')for(const c of o.children)if(c.isMesh&&!c.name)hide(c)})}
-  return {jetLevel,get parts(){return v?.parts||[]},set(on,level){if(level)vol=level.vol;if(on&&!v)v=build(E,menu);if(v)for(const p of v.parts)p.visible=on;if(on&&!hidden){hidden=new Map();mask()}else if(!on&&hidden){for(const [o,m] of hidden)o.layers.mask=m;hidden=null;last=null}},
+  return {jetLevel,get parts(){return v?.parts||[]},set(on,level){if(level)vol=level.vol;if(on&&!v)v=build(E,menu);if(v){v.air.set(vol);for(const p of v.parts)p.visible=on}if(on&&!hidden){hidden=new Map();mask()}else if(!on&&hidden){for(const [o,m] of hidden)o.layers.mask=m;hidden=null;last=null}},
     tick(ph,e,t,playing=true){if(!hidden)return;const dt=last===null?0:Math.max(0,Math.min(.1,t-last));last=t;v.at.uWall.value=Math.abs(v.walls[0]?.position.x||v.at.uWall.value);v.jet.fire.value=playing?jetLevel(ph,e,root.BBUltraNeon.song):0;v.jet.drop=root.BBUltraNeon.song.since<2.2;v.jet.mesh.visible=!v.lit||v.jet.fire.value>.01;v.lit=true;if(v.blind)v.blind.level.value=playing&&!calm?.matches&&!root.BBUltraNeon.song.soft?blinderLevel(ph,e,root.BBUltraNeon.song):0;v.heads.tick(ph,dt,vol*.95)}};
 }
 return {mount,jetLevel,blinderLevel,cabinet,surface,wallZ,REAR};
