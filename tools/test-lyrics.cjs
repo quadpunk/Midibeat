@@ -21,11 +21,19 @@ assert.deepEqual(L.read(cat(atom('ftyp','M4A '),atom('moov',atom('udta',atom('me
 // Damaged files are read as far as they go and never throw.
 let seed=7;for(const file of [flac,id3(3,['SYLT',sylt]),cat(page(cat('OpusHead')),page(cat('OpusTags',vc)))])for(let i=0;i<400;i++){const b=file.slice(0,(seed=seed*16807%2147483647)%file.length+1);b[seed%b.length]^=seed>>8&255;L.read(b)}
 assert.deepEqual(L.read(new Uint8Array(0)),{title:'',artist:'',lines:null});
+// "Unsynchronised" tags, whole (2.3) or frame by frame (2.4), and the old tag at the end of the file, whose full field has lost its last word.
+{const un=b=>Uint8Array.from([...b].flatMap(x=>x===255?[255,0]:[x])),fr=(ver,id,b,how=0)=>cat(id,ver===4?syn(b.length):be(b.length),[0,how],b),t=cat([1],u16('Sång')),a=cat([3],'Band');
+  const v3=un(cat(fr(3,'TIT2',t),fr(3,'TPE1',a),new Uint8Array(20))),v4=cat(fr(4,'TIT2',un(t),2),fr(4,'TPE1',a),new Uint8Array(20));
+  for(const f of [cat('ID3',[3,0,128],syn(v3.length),v3,[255,251]),cat('ID3',[4,0,128],syn(v4.length),v4,[255,251])])assert.deepEqual(L.read(f),{title:'Sång',artist:'Band',lines:null});
+  const old=(t,a)=>cat([255,251],new Uint8Array(300),'TAG',t.padEnd(30,'\0').slice(0,30),a.padEnd(30,'\0'),new Uint8Array(65));assert.deepEqual(L.read(old('A Song','Some Band')),{title:'A Song',artist:'Some Band',lines:null});
+  assert.equal(L.read(old('A Rather Long Song (Which Goes On And On)','B')).title,'A Rather Long Song');assert.equal(L.read(old('A Song Whose Title Is Extremely Long','B')).title,'A Song Whose Title Is');}
 // Which song is it?
 assert.deepEqual(L.guess('03. Some Band - A Song (Official Video)'),{title:'A Song',artist:'Some Band'});assert.deepEqual(L.guess('x',{title:'T',artist:'A'}),{title:'T',artist:'A'});assert.equal(L.query({title:'a&b',artist:'c d'}),'?track_name=a%26b&artist_name=c%20d');
+{const o=(n,t)=>L.others(L.guess(n,t),n).map(x=>x.artist+'|'+x.title);assert.deepEqual(L.guess('An Album - 03 - Some Band - A Song'),{title:'A Song',artist:'An Album'});assert(o('An Album - Some Band - A Song').includes('Some Band|A Song'));assert.deepEqual(o('x',{title:'A Song (Heres More)',artist:'B'}),['B|A Song']);assert.deepEqual(o('Just a name'),[]);assert(o('a - b - c - d (e)').length<=3)}
 const q={title:'A Song',artist:'Some Band'},ans=(o={})=>({trackName:'A Song',artistName:'Some Band',duration:200,syncedLyrics:text,...o});
 assert.deepEqual(L.choose([ans({duration:190}),ans({artistName:'Other'}),ans({syncedLyrics:null}),ans({trackName:'Quite different'}),ans({duration:202}),ans({duration:200.4,trackName:'A Söng (feat. X)'})],q,200)?.lines,want);
 {const c=L.choose([ans({duration:190}),ans({artistName:'Other'}),ans({plainLyrics:'x',syncedLyrics:''}),null,3],q,200);assert(!c.lines&&c.len===190&&c.draft,'another length is only a draft')}assert.equal(L.choose([ans({artistName:'Other'}),ans({plainLyrics:'x',syncedLyrics:''}),null,3],q,200),null);assert.equal(L.choose({error:1},q,200),null);
+assert(L.choose([ans({trackName:"Here's a Song"})],{title:'Heres a Song',artist:'Some Band'},200,true).lines,'an apostrophe is no difference');
 // Looked for by the game itself: without an artist both title and length must agree exactly, and names given by machines are not asked about.
 assert(L.choose([ans()],{title:'A Song',artist:''},201,true));assert.equal(L.choose([ans()],{title:'A Song',artist:''},202,true),null);assert.equal(L.choose([ans({trackName:'A Song Again'})],{title:'A Song',artist:''},200,true),null);assert(L.choose([ans()],{title:'A Song',artist:''},202));assert(L.choose([ans({trackName:'A Song Again'})],q,202,true));
 for(const [title,artist,yes] of [['Track 01','',false],['Recording 3','',false],['20240101 1200','',false],['a','',false],['Hello','',true],['99 Luftballons','',true],['1979','A Band',true]])assert.equal(L.known({title,artist}),yes,title);

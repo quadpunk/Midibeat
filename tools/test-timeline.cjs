@@ -13,8 +13,9 @@ const cut=T.meter([x],44100);let steps=0;while(cut.next(0)<1)steps++;assert(step
 assert(s.drops.some(t=>Math.abs(t-54)<.35),'drop '+s.drops);assert(s.drops.length<=2);assert(s.quiet.some(([a,b])=>Math.abs(a-30)<1.5&&b>45&&b<=54.6),'quiet '+JSON.stringify(s.quiet));assert(s.builds.some(([a,b])=>b-a>=4&&Math.abs(b-54)<.35),'build '+JSON.stringify(s.builds));
 let c=T.at(s,20);assert(!c.quiet&&c.loud&&c.build===0);c=T.at(s,38);assert(c.quiet&&!c.loud&&Math.abs(c.next-16)<.4);let last=-1;for(let t=50;t<53.5;t+=.1){c=T.at(s,t);assert(c.build>=last&&c.build<=1);last=c.build}assert(last>.8);
 c=T.at(s,54.6);assert(c.since<1&&!c.quiet&&c.build===0);assert.equal(T.at(s,50,{a:40,b:52}).next,Infinity,'a drop outside the chosen part does not count');assert.equal(T.at(s,60,{a:56,b:80}).since,Infinity);
+assert(s.parts.length>=3&&s.parts.every((t,i,a)=>!i||t-a[i-1]>=1.5)&&s.parts.some(t=>Math.abs(t-54)<.35)&&s.parts.some(t=>Math.abs(t-30)<1.5),'parts '+s.parts);assert(T.at(s,60).part>T.at(s,40).part&&T.at(s,40).part>T.at(s,20).part);
 {const st=measure([song(48000,parts),song(48000,parts)],48000),q=T.shape(st);assert(q.drops.some(t=>Math.abs(t-54)<.35),'another sample rate, two channels')}
-for(const p of [[['full',90]],[['silent',60]],[['full',3]]]){const q=T.shape(measure([song(44100,p)],44100));assert.deepEqual([q.drops,q.builds],[[],[]],'nothing invented in '+p)}
+for(const p of [[['full',90]],[['silent',60]],[['full',3]]]){const q=T.shape(measure([song(44100,p)],44100));assert.deepEqual([q.drops,q.builds,q.parts],[[],[],[]],'nothing invented in '+p)}
 assert.doesNotThrow(()=>T.at(T.shape(measure([new Float32Array(200)],44100)),0));
 // The drummer: what was heard, by hands that could play it.
 const hits=[];for(let b=0;b<64;b++){hits.push([b,b%2?'snare':'kick']);for(const h of [0,.25,.5,.75])hits.push([b+h,'hat']);if(b%16===0)hits.push([b,'crash'])}hits.sort((a,b)=>a[0]-b[0]);

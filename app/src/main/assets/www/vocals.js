@@ -31,9 +31,10 @@ function plan(list,{a=0,b=Infinity,rate=1,loops=1}={}){
   return {voice,raised:raised.map(([x,y])=>[x-STAGE.LEAD,y+STAGE.TAIL])};
 }
 const before=(list,t)=>{let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(list[m][0]<=t)lo=m+1;else hi=m}return lo-1};
-/* What the singer needs to know at time t: is the microphone up, is there a voice right now, since when, and how long until next time. */
-function at(p,t){const i=before(p.raised,t),j=before(p.voice,t),up=i>=0&&t<p.raised[i][1],next=p.raised[i+1];
-  return {mic:up,voice:j>=0&&t<p.voice[j][1],since:i<0?Infinity:t-p.raised[i][up?0:1],left:next?next[0]-t:Infinity,phrase:i}}
+/* What the singer needs to know at time t: is the microphone up, is there a voice right now, since when, and how long until next time.
+ * breath: seconds until the next word after a pause long enough to breathe in. */
+function at(p,t){const i=before(p.raised,t),j=before(p.voice,t),up=i>=0&&t<p.raised[i][1],next=p.raised[i+1],word=p.voice[j+1];
+  return {mic:up,voice:j>=0&&t<p.voice[j][1],since:i<0?Infinity:t-p.raised[i][up?0:1],left:next?next[0]-t:Infinity,breath:word&&(j<0||t>=p.voice[j][1]&&word[0]-p.voice[j][1]>.32)?word[0]-t:Infinity,phrase:i}}
 /* Before anything is known: where the drums play for a while, somebody may sing. An opening without drums is left to the instruments. */
 function band(times,{GAP=4,LONG=8}={}){
   const out=[];let a=null,b=0,n=0;const close=()=>{if(a!==null&&b-a>=LONG&&n>=(b-a)*.8)out.push([a,b])};

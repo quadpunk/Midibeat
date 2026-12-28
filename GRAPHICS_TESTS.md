@@ -1,6 +1,24 @@
+## M68 local checks
+
+New `tools/test-ultra-show.cjs`: all eight programmes are used, lamps swell and go out, no lamp and not the whole row rises more than 2.4 times a second at 70 to 220 beats a minute, the change between dark and light at most 0.6 times a second, and with reduced motion the stage never goes dark.
+`test-ultra-moments.cjs` follows the new clap (every other beat, held, palms flat and face to face) and the faster winding. `test-ultra-hands.cjs` has a limit of its own for hair while headbanging (12 cm per picture; 5 cm as before otherwise). `test-ultra-weight.cjs` measures the strum against the guitar and leaves out the winding arm.
+The Ibiza venue draws 14 parts instead of 16: the four sails are one, the smoke is new. The shafts of light are worked out per corner of a grid, not per pixel.
+Not done: physical devices.
+
+## M67 local checks
+
+New `tools/test-ultra-weight.cjs`: the chest follows the hips by 100 to 170 ms (0 to 15 ms before), the strum is 1.4 times as fast down as up, the hem trails by at most 3 cm, the shoulders rise before the voice, and sticks and forearms are inside a cymbal 0.15 % of the time at most (the left stick was inside the hi-hat 10.6 % of the time before). `test-ultra-motion`, `-living`, `-footing`, `-hands`, `-moments`, `-transitions` and `-percussion` pass with unchanged limits. Looked at picture by picture in Chromium with software WebGL.
+Not done: physical devices.
+
 ## M64 local checks
 
 Vocals, 14 songs kept apart from the training: 67.2 % of the notes start within 0.05 s (61.7 % before) and 78.1 % within 0.1 s (76.2 %). Eight instrumentals: 0 to 3 notes a minute.
+
+## M66 local checks
+
+`run-tests.cjs`: all passed. `test-parts-browser.cjs`: the guitar has notes of its own and is played in the real game. The buttons were looked at on 360 x 740 and 740 x 360.
+Guitar, note starts on songs the engine was not trained on (F score, within 50 ms): 74 % on average over twelve songs (51 to 91 %); a plain attack finder without training reaches 67 %. Best in songs the guitar leads; it adds notes where the guitar rests while others play. A thirteenth song whose guitar part is hardly heard gives almost no notes, and the game asks first.
+Not done: physical devices, MIDI pads.
 
 ## M63 local checks
 

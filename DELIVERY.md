@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.1.99-Ultra-M64-Better-Vocals
+# MIDI-Beat-v1.2.0-Ultra-M68-Light-Show
 
-Complete project, commit `78117af`. Compared with Beta commit `0aad11a`.
+Complete project, commit `0d451ab`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `78117af`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (237)
+## Added (240)
 
 - `FEATURE_ROADMAP.md`
 - `GRAPHICS_ARCHITECTURE.md`
@@ -60,6 +60,7 @@ Complete project, commit `78117af`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/parts.js`
 - `app/src/main/assets/www/parts/LICENSE-PARTS.txt`
 - `app/src/main/assets/www/parts/bass.bin`
+- `app/src/main/assets/www/parts/guitar.bin`
 - `app/src/main/assets/www/parts/sing.bin`
 - `app/src/main/assets/www/parts/worker.js`
 - `app/src/main/assets/www/perf-log.js`
@@ -232,9 +233,11 @@ Complete project, commit `78117af`. Compared with Beta commit `0aad11a`.
 - `tools/test-ultra-percussion.cjs`
 - `tools/test-ultra-performers.cjs`
 - `tools/test-ultra-recovery-browser.cjs`
+- `tools/test-ultra-show.cjs`
 - `tools/test-ultra-stage.cjs`
 - `tools/test-ultra-transitions.cjs`
 - `tools/test-ultra-venues.cjs`
+- `tools/test-ultra-weight.cjs`
 - `tools/test-ultra.cjs`
 - `tools/test-update-browser.cjs`
 - `tools/test-update-old-browser.cjs`
@@ -248,12 +251,13 @@ Complete project, commit `78117af`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (89)
+## Modified (91)
 
 - `.gitignore`
 - `CHANGELOG.md`
 - `README.md`
 - `THIRD_PARTY_LICENSES.md`
+- `app/build.gradle`
 - `app/src/main/AndroidManifest.xml`
 - `app/src/main/assets/www/THIRD_PARTY_LICENSES.md`
 - `app/src/main/assets/www/crowd-audio.js`
@@ -335,6 +339,7 @@ Complete project, commit `78117af`. Compared with Beta commit `0aad11a`.
 - `tools/test-midi-reconnect.cjs`
 - `tools/test-startup-browser.cjs`
 - `tools/test-startup.cjs`
+- `version.json`
 - `windows/Cargo.lock`
 - `windows/Cargo.toml`
 - `windows/icon.ico`

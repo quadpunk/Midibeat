@@ -25,7 +25,7 @@ Only sources with verified redistribution and modification rights are used. Exis
 MPFB program code is GPLv3. Only its CC0 data files are read; no code is copied or run.
 Sources checked but not used: `@pmndrs/assets` (package says CC0; individual files not verified).
 New assets and models must allow free, open-source publication, commercial use included: MIT, Apache, BSD, CC0, CC BY, OFL (owner's decision, 2026-12-25).
-Not under such terms, already in the game: ADTOF (CC BY-NC-SA, optional, may stay while the game is entirely free), the trained weights for vocals and bass (CC BY-NC-SA, `parts/LICENSE-PARTS.txt`, same condition) and the menu soundtrack (own notice).
+Not under such terms, already in the game: ADTOF (CC BY-NC-SA, optional, may stay while the game is entirely free), the trained weights for vocals, bass and guitar (CC BY-NC-SA, `parts/LICENSE-PARTS.txt`, same condition) and the menu soundtrack (own notice).
 If a future asset does not allow changes, make an original one instead (owner's decision).
 
 ## Logo

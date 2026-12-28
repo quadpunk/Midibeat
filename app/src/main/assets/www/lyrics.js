@@ -25,13 +25,18 @@ function parse(text,dur){
 }
 /* ---------- What the song file says about itself ---------- */
 const latin=b=>{let s='';for(let i=0;i<b.length;i+=4096)s+=String.fromCharCode.apply(null,b.subarray(i,i+4096));return s},utf8=b=>new TextDecoder('utf-8').decode(b);
+/* "Unsynchronised": a zero was put in after every 255, so that old players would not take the tag for sound. */
+const synced=b=>{let n=0;const o=new Uint8Array(b.length);for(let i=0;i<b.length;i++){o[n++]=b[i];if(b[i]===255&&b[i+1]===0)i++}return o.subarray(0,n)};
+/** The old tag in the last 128 bytes: thirty characters, so a full field may have lost its end. */
+function id3v1(u){const p=u.length-128;if(p<0||latin(u.subarray(p,p+3))!=='TAG')return {};const f=(a,b)=>latin(u.subarray(p+a,p+b)).split('\u0000')[0],t=f(3,33),cut=t.length===30&&!/\s$/.test(t);
+  return {title:cut?t.replace(/\s*[\[(][^\])]*$|\s+\S*$/,''):t,artist:f(33,63)}}
 function id3(u){
+  if(u[5]&128&&u[3]<4){const n=(u[6]&127)<<21|(u[7]&127)<<14|(u[8]&127)<<7|u[9]&127,b=synced(u.subarray(10,10+n)),v=new Uint8Array(10+b.length);v.set(u.subarray(0,10));v.set(b,10);v[5]&=127;for(let i=0;i<4;i++)v[6+i]=b.length>>21-7*i&127;u=v}
   const o={},ver=u[3],size=n=>(u[n]&127)<<21|(u[n+1]&127)<<14|(u[n+2]&127)<<7|u[n+3]&127,end=Math.min(u.length,10+size(6));let p=10;
-  if(u[5]&128)return o; // unsynchronised tags are rare; leave them
   if(u[5]&64)p+=ver===4?size(p):4+((u[p]<<24|u[p+1]<<16|u[p+2]<<8|u[p+3])>>>0);
   const old=ver===2,h=old?6:10,str=(b,e)=>{if(e===0)return latin(b);if(e===3)return utf8(b);const be=e===2&&!(b[0]===255&&b[1]===254)||b[0]===254&&b[1]===255;return new TextDecoder(be?'utf-16be':'utf-16le').decode(b).replace(/^\ufeff/,'')};
   const zero=(b,e,i)=>{if(e===0||e===3){while(i<b.length&&b[i])i++;return i}while(i+1<b.length&&(b[i]||b[i+1]))i+=2;return i};
-  while(p+h<=end&&u[p]){const id=latin(u.subarray(p,p+(old?3:4))),n=old?u[p+3]<<16|u[p+4]<<8|u[p+5]:ver===4?size(p+4):(u[p+4]<<24|u[p+5]<<16|u[p+6]<<8|u[p+7])>>>0;p+=h;if(!n||p+n>end)break;const b=u.subarray(p,p+n),e=b[0];p+=n;
+  while(p+h<=end&&u[p]){const id=latin(u.subarray(p,p+(old?3:4))),n=old?u[p+3]<<16|u[p+4]<<8|u[p+5]:ver===4?size(p+4):(u[p+4]<<24|u[p+5]<<16|u[p+6]<<8|u[p+7])>>>0;const how=ver===4?u[p+9]:0;p+=h;if(!n||p+n>end)break;let b=u.subarray(p+(how&1?4:0),p+n);if(ver===4&&(how&2||u[5]&128))b=synced(b);const e=b[0];p+=n;
     if(id==='TIT2'||id==='TT2')o.title=str(b.subarray(1),e);else if(id==='TPE1'||id==='TP1')o.artist=str(b.subarray(1),e);
     else if(id==='USLT'||id==='ULT'){const i=zero(b,e,4);o.text=str(b.subarray(i+(e===0||e===3?1:2)),e)}
     else if((id==='SYLT'||id==='SLT')&&b[4]===2&&b[5]<=2){ // times in milliseconds, content: lyrics or a transcription
@@ -59,7 +64,7 @@ function mp4(u){const o={},d=new DataView(u.buffer,u.byteOffset,u.byteLength);
 /** A song file's bytes → {title,artist,lines}; whatever is missing or damaged is left out. */
 function read(data){
   let o={};try{const u=data instanceof ArrayBuffer?new Uint8Array(data):new Uint8Array(data.buffer,data.byteOffset,data.byteLength),h=latin(u.subarray(0,12));
-    o=h.startsWith('ID3')?id3(u):h.startsWith('fLaC')?flac(u):h.startsWith('OggS')?ogg(u):h.slice(4,8)==='ftyp'?mp4(u):{}}catch(e){o={}}
+    o=h.startsWith('ID3')?id3(u):h.startsWith('fLaC')?flac(u):h.startsWith('OggS')?ogg(u):h.slice(4,8)==='ftyp'?mp4(u):{};if(!o.title||!o.artist){const old=id3v1(u);o.title||=old.title;o.artist||=old.artist}}catch(e){o={}}
   const t=s=>typeof s==='string'?tidy(s.split('\u0000')[0]).slice(0,120):'',lines=o.lines?clean(o.lines):parse(o.text||'');
   return {title:t(o.title),artist:t(o.artist),lines:lines?.filter(x=>x[1]).length>=2?lines:null};
 }
@@ -67,10 +72,17 @@ function read(data){
 /** "03. Artist - Title (Official Video)" → {artist,title}. Tags in the file win. */
 function guess(name,tags={}){
   let s=String(name||'').replace(/_/g,' ').replace(/^\s*\d{1,2}\s*[.\-)]\s+/,'').replace(/\s*[\[(][^\])]*(official|video|audio|lyric|remaster|hd|hq|visuali[sz]er)[^\])]*[\])]/gi,'').trim();
-  const m=s.match(/^(.+?)\s+[-–—]\s+(.+)$/);return {title:tags.title||(m?m[2]:s).trim(),artist:tags.artist||(m?m[1]:'').trim()};
+  const m=parts(s);return {title:tags.title||m[m.length-1]||s,artist:tags.artist||(m.length>1?m[0]:'')};
 }
+/* The pieces of a file name, track numbers left out. */
+const parts=s=>String(s||'').split(/\s+[-–—]\s+/).map(x=>x.trim()).filter(x=>x&&!/^\d{1,3}\.?$/.test(x));
+/** Other ways to ask when the first gives nothing: without what stands in brackets, and the name read in another order (Album - Artist - Title). At most three. */
+function others(q,name){const out=[],seen=new Set([plain(q.artist)+'|'+plain(q.title)]),add=(title,artist)=>{const k=plain(artist)+'|'+plain(title);if(!title||!artist||!plain(title)||seen.has(k))return;seen.add(k);out.push({title,artist})};
+  add(q.title.replace(/\s*[\[(].*$/,'').trim(),q.artist);const p=parts(guess(name).artist?String(name).replace(/_/g,' ').replace(/^\s*\d{1,2}\s*[.\-)]\s+/,''):''),n=p.length;
+  if(n>2){add(p[n-1],p[n-2]);add(p[n-1],p[0]);add(p[1],p[0])}else if(n===2)add(p[1],p[0])
+  return out.slice(0,3)}
 const query=q=>'?track_name='+encodeURIComponent(q.title)+(q.artist?'&artist_name='+encodeURIComponent(q.artist):'');
-const plain=s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/\b(feat|ft)\b.*$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const plain=s=>String(s||'').normalize('NFKD').replace(/\p{M}|['’‘`´]/gu,'').toLowerCase().replace(/\b(feat|ft)\b.*$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 /** Is there a title worth asking about? Not for recordings named by a machine. */
 const known=q=>{const t=plain(q.title);return q.artist?!!t:t.length>1&&!/^(new |img|vid|dsc|untitled|unknown|audio|track|recording|voice|sound|file|output|mix|inspelning|ljud|spar|rec|aud|ptt|whatsapp)?[a-z]{0,2} ?[\d ]*$/.test(t)};
 /** The best answer that fits in title and length, or null. Another length means another recording, whose times do not fit. An answer can also claim this
@@ -140,5 +152,5 @@ const here=typeof document!=='undefined'?document.currentScript?.src:null;
 function fitAside(...a){return new Promise(res=>{let w=null;const done=v=>{w?.terminate();res(v)},self=()=>done(fit(...a));if(!here||typeof Worker==='undefined')return self();
   try{w=new Worker(here);w.onmessage=e=>e.data?.fitted===undefined?self():done(e.data.fitted);w.onerror=e=>{e.preventDefault?.();self()};w.postMessage({fit:a})}catch(e){self()}})}
 if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')globalThis.onmessage=e=>{if(e.data?.fit)postMessage({fitted:fit(...e.data.fit)})};
-return {LIMIT,SHOW,clean,parse,read,guess,query,known,choose,FIT,fit,fitAside,phrases,voices,plan,at};
+return {LIMIT,SHOW,clean,parse,read,guess,others,query,known,choose,FIT,fit,fitAside,phrases,voices,plan,at};
 });

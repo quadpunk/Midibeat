@@ -1,10 +1,10 @@
-/* MIDI-Beat: singing and bass as instruments. Asks the background worker which notes are heard, and turns them into notes on the lanes.
+/* MIDI-Beat: singing, bass and guitar as instruments. Asks the background worker which notes are heard, and turns them into notes on the lanes.
  * Pure functions plus one worker; nothing leaves the device and the drums are not touched. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BBParts=api})(typeof globalThis!=='undefined'?globalThis:this,root=>{'use strict';
 /* A saved analysis older than this is made again; each part has its own number, so a change to one does not cost the other. */
-const VERSION=4,BASS_VERSION=4,versionOf=part=>part==='bass'?BASS_VERSION:VERSION,FEWEST=12;
+const VERSION=4,BASS_VERSION=4,GUITAR_VERSION=1,versionOf=part=>part==='bass'?BASS_VERSION:part==='guitar'?GUITAR_VERSION:VERSION,FEWEST=12;
 /* Fewer notes a minute than this on Hard, over the whole song, and the game asks before it is played. */
-const ENOUGH=Object.freeze({sing:60,bass:70});
+const ENOUGH=Object.freeze({sing:60,bass:70,guitar:70});
 /* Shortest time between two notes per level, in seconds. */
 const GAP=Object.freeze({veryeasy:.62,easy:.44,medium:.27,adv:.18,hard:.11}),PAUSE=1.2;
 /* Lanes that follow the melody: up goes right, the same pitch stays, another pitch moves, and the whole follows where the phrase lies.
@@ -34,8 +34,8 @@ function ends(kept,all,joined=.09){let j=0;return kept.map(([a,b],i)=>{const sto
 function within(notes,phrases,slack=.6){if(!phrases?.length)return notes;const ok=notes.filter(([a])=>phrases.some(([x,y])=>a>=x-slack&&a<=y+slack));return ok.length>=notes.length*.7?ok:notes}
 /* Four lanes use the pads kick, snare, hat and tom; eight use all. */
 const PADS=[0,1,3,5];
-/* The vocals are heard a little after they begin, measured over 14 songs; the bass is not. Seconds. */
-const LATE=Object.freeze({sing:.02,bass:0});
+/* The vocals are heard a little after they begin, measured over 14 songs; the bass and the guitar are not. Seconds. */
+const LATE=Object.freeze({sing:.02,bass:0,guitar:0});
 function chart(notes,{part='sing',diff='medium',lanes:L=4,beat,offset,phrases}={}){const all=part==='sing'?within(notes,phrases):notes,n=thin(all,GAP[diff]??GAP.medium,{beat,offset}),e=ends(n,all),k=lanes(n.map(x=>x[0]),n.map(x=>x[2]),L);return n.map(([t],i)=>({t:Math.max(0,t-(LATE[part]||0)),ins:L===4?PADS[k[i]]:k[i],end:e[i]-(LATE[part]||0)}))}
 /* Can these pads tell how long they are held? Measured from the presses themselves: a person never lets go after exactly the same time again and again.
  * down(id,ms) and up(id,ms) return 'no', 'can' or null, null until it is certain. */
@@ -57,7 +57,7 @@ async function channels(buf){let b=buf;
 /* {promise, stop}. busy() is asked five times a second; while it says true (somebody is playing) the work stands still. */
 function listen(buf,part,{busy=()=>false,progress=()=>{}}={}){let worker=null,timer=0,over=false,settle=null;const stop=()=>{over=true;root.clearInterval(timer);worker?.terminate();worker=null};
   const promise=(async()=>{const [voice,model]=await Promise.all([part==='sing'?file('vocals/model.bin'):null,file(`parts/${part}.bin`)]);if(over)return null;const [L,R]=await channels(buf);if(over)return null;
-    return await new Promise((res,rej)=>{let held=false;settle=res;worker=new root.Worker('parts/worker.js?v='+BASS_VERSION);worker.onerror=e=>rej(new Error(e.message||'part worker'));
+    return await new Promise((res,rej)=>{let held=false;settle=res;worker=new root.Worker('parts/worker.js?v='+BASS_VERSION+'.'+GUITAR_VERSION);worker.onerror=e=>rej(new Error(e.message||'part worker'));
       worker.onmessage=({data:d})=>{if(d.error)rej(new Error(d.error));else if(d.done)res(d.notes);else progress(d.progress)};
       timer=root.setInterval(()=>{const h=!!busy();if(h!==held)worker?.postMessage({hold:held=h})},200);worker.postMessage({part,voice,model,L,R},[voice,model,L.buffer,R.buffer].filter(Boolean))})})().finally(stop);
   return {promise,stop(){stop();settle?.(null)}}}

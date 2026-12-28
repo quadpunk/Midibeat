@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const www=path.resolve(__dirname,'../app/src/main/assets/www'),c=vm.createContext({console,atob,performance});c.window=c;c.self=c;c.globalThis=c;
 const load=f=>vm.runInContext(fs.readFileSync(path.join(www,f),'utf8'),c,{filename:f});['three.min.js','ultra-performer.js','ultra-neon.js','ultra-band.js'].forEach(load);
 const T=c.THREE,N=c.BBUltraNeon,P=c.BBUltraPerformer,FPS=30,G=N.GEAR;
-const FING=['index','middle','ring','pinky','thumb'],hairWatch=d=>{let last=null,big=0,step=0;return {see(){const f=d.material.uniforms.flow.value;assert([f.x,f.y,f.z,f.w].every(Number.isFinite));const v=new T.Vector3(f.x,f.y,f.z);big=Math.max(big,v.length());if(last)step=Math.max(step,v.distanceTo(last));last=v},get big(){return big},get step(){return step},get now(){return last}}};
+const FING=['index','middle','ring','pinky','thumb'],hairWatch=d=>{let last=null,big=0,step=0,wild=0;return {see(){const f=d.material.uniforms.flow.value;assert([f.x,f.y,f.z,f.w].every(Number.isFinite));const v=new T.Vector3(f.x,f.y,f.z);big=Math.max(big,v.length());if(last){const l=v.distanceTo(last);if(d.loose>.02)wild=Math.max(wild,l);else step=Math.max(step,l)}last=v},get big(){return big},get step(){return step},get wild(){return wild},get now(){return last}}};
 for(const id of ['neon','ibiza','metal'])for(const bpm of [80,124,174]){load(`graphics/ultra-performer-${id}-lite.js`);
   const d=P.create(id),a=P.djAct(d,G),hair=hairWatch(d);let worst=0,where='',touched=0,typed=0,n=0,prev=null,moved=0,lifted=false,low={y:9};
   // The controls, worked out again from the booth itself: an instanced box per moving part.
@@ -36,7 +36,7 @@ for(const lead of N.LEADS){
 for(const id of N.band(lead))load(`graphics/ultra-performer-${id}-lite.js`);
 const b=c.BBUltraBand.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal,lead}),w=Object.fromEntries(Object.entries(b.players).map(([k,d])=>[k,hairWatch(d)]));
 for(let i=0;i<FPS*60;i++){b.tick(i/FPS*2.1,.9,i/FPS,true);for(const x of Object.values(w))x.see()}
-for(const [k,x] of Object.entries(w)){const free=b.players[k].hairAmount;console.log((k==='singer'?lead:k).padEnd(9),'hair',(x.big*100).toFixed(1)+' cm, step',(x.step*1000).toFixed(0)+' mm');if(free>.5)assert(x.big>.015,k+' hair moves')}
-for(const x of Object.values(w)){assert(x.big<.25,'hair stays on the head');assert(x.step<.05,'hair moves evenly')}
+for(const [k,x] of Object.entries(w)){const free=b.players[k].hairAmount;console.log((k==='singer'?lead:k).padEnd(9),'hair',(x.big*100).toFixed(1)+' cm, step',(x.step*1000).toFixed(0)+' mm, headbanging',(x.wild*1000).toFixed(0)+' mm');if(free>.5)assert(x.big>.015,k+' hair moves')}
+for(const x of Object.values(w)){assert(x.big<.25,'hair stays on the head');assert(x.step<.05,'hair moves evenly');assert(x.wild<.12,'hair flies but never jumps when they headbang '+x.wild)}
 }
 console.log('PASS: fingers on the controls, controls under fingers, hair follows');

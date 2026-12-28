@@ -32,6 +32,10 @@ assert.deepEqual(S.lanes([],[],4),[]);
 // 8. The bass limit follows the song: unchanged where the network is sure, lower where it is less sure throughout, and silence stays silent.
 {const of=(...v)=>Float32Array.from({length:1000},(_,i)=>v[i%v.length]),lim=x=>+K.bassLimit(x,[.7,.6])[0].toFixed(3);assert.equal(lim(of(.96,.95,.1)),.7);assert.equal(lim(of(.68,.66,.1)),.51);assert.equal(lim(of(.05,.1)),.4);assert.deepEqual(K.bassLimit([],[.7,.6]),[.7,.6]);
   assert(S.valid({v:S.versionOf('bass'),notes:[]},'bass')&&!S.valid({v:S.versionOf('bass')-1,notes:[]},'bass')&&S.valid({v:S.VERSION,notes:[]},'sing'))}
+// 8b. The guitar: a low limit in songs it leads, the strict one where it is hardly heard, and its own number of notes to be enough.
+{const of=(...v)=>Float32Array.from({length:1000},(_,i)=>v[i%v.length]),lim=x=>+K.guitarLimit(x,[.4,.5])[0].toFixed(3);assert.equal(lim(of(.8,.2)),.32);assert.equal(lim(of(.5,.2)),.2);assert.equal(lim(of(.3,.1)),.12);assert.equal(lim(of(.25,.1)),.4);assert.equal(lim(of(1,1)),.4);
+  const g=fs.readFileSync(path.join(www,'parts/guitar.bin'));assert(g.length<4e5);K.reader(g.buffer.slice(g.byteOffset,g.byteOffset+g.length),K.wasmBytes());
+  const at=r=>Array.from({length:r*2},(_,i)=>[i*60/r,i*60/r+.2,60+i%5,.8]);assert(S.enough(at(70),'guitar',120)&&!S.enough(at(68),'guitar',120));assert(S.valid({v:S.versionOf('guitar'),notes:[]},'guitar')&&!S.valid({v:S.VERSION,notes:[]},'guitar'))}
 // 9. Too few notes: a little less strict, only as far as needed, and never notes out of an instrumental.
 {const T=3000,song=(...sure)=>{const pitch=new Float32Array(T*60),sing=new Float32Array(T),start=new Float32Array(T);for(let i=0;i<100;i++){const a=5+i*29,v=sure[i%sure.length];for(let t=a;t<a+15;t++){sing[t]=v;pitch[t*60+20+i%5]=5}start[a]=v}return {pitch,sing,start,T,low:33,th:[.5,.4]}},count=x=>K.heard(x,S).length;
   assert.equal(count(song(.9,.9,.9,.47)),75,'enough already: nothing is added');assert.equal(count(song(.9,.47)),100,'the unsure ones as well');assert.equal(count(song(.9,.42)),100);assert.equal(count(song(.9,.3)),50,'not below the floor');

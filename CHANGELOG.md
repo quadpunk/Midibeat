@@ -1,3 +1,32 @@
+## 1.2.0 – Milestone M68
+
+- High: a light show that follows the song. The lamps swell and go out in rounds: wave, halves, pairs, chase, one by one, or with the snare drum. Every part of a song gets its own pattern and colour. Quiet parts rest in deep colour, a build-up lights the row lamp by lamp, it goes dark just before a drop, and then everything opens.
+- Sometimes the whole stage goes almost black with two searchlights left and then opens to full light. With reduced motion or without streak lightning the light changes slowly and never goes dark.
+- Drifting smoke behind the artists takes the colours of the show, with soft shafts under the lamps and low lamps behind the band. New deep blue light in Metal.
+- Headbanging: singers, guitarist and bassist throw the head on the beat or whirl the hair round, and the hair flies along.
+- The overhead clap is quicker and wider; the palms meet flat and stay together for a moment. The winding arm goes faster.
+- The male singer in Metal has his earlier hair back, without headscarf and beard.
+- Vocals, Bass and Guitar under Play as are marked (Beta).
+
+## 1.2.0 – Milestone M67
+
+- The artists move with more weight: the hips lead, chest and head follow a moment later, and the knees give on the beat. This goes for the DJs and the percussionist as well.
+- Quick strokes, relaxed returns: drumsticks whip down and bounce back, guitar and bass are struck fast on the beat and more lightly between, and never two bars the same.
+- Each in the band has a groove: the bass heavy in half time, the guitar a little behind the beat, the drums a little ahead.
+- Singers take a breath before a phrase and are thrown back a little by loud words, and the microphone goes with them.
+- The guitarist's hand moves to the next chord in time for the beat and then rests there. The drummer's sticks no longer pass through the hi-hat and cymbals.
+- Shirts and the skirt swing a little after the hips.
+
+## 1.2.0 – Milestone M66
+
+- Guitar (test version): choose Guitar under Play as for an own song. It works best in songs the guitar leads. When the guitar is hardly heard, the game says so and asks whether to play anyway.
+
+## 1.2.0 – Milestone M65
+
+- The version is now 1.2.0 (Android code 102, so that it installs over 1.1.99).
+- Metal: the stage is half as high, in songs and in the menu, with the speaker cabinets and stairs to match. The drummer sits higher and is seen better behind the singer.
+- Lyrics are found for many more songs: tags stored the old way (ID3v1) or "unsynchronised" are read, file names of the kind Album - Artist - Title are understood, and the search is tried in another way when the first gives nothing. Songs without lyrics are asked about once more.
+
 ## 1.1.99 – Milestone M64
 
 - Vocals: more of the notes are right and they come 20 ms earlier, where the singing begins. The vocals are listened to once more for songs analysed earlier; the bass is not.
