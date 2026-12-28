@@ -1,3 +1,8 @@
+## 1.2.0 – Milestone M70
+
+- Chart Studio starts again in the version with vocals, bass and guitar.
+- Windows program: High (3D) can be chosen again. The build changed the line ends of the graphics files, and the game then took them for damaged and went back to Simplified (2D).
+
 ## 1.2.0 – Milestone M69
 
 - Jumps have weight: fast off the floor, slower towards the top, faster down again, and never longer in the air than a real jump of that height. Before, a jump lasted most of a beat, however slow the song was.

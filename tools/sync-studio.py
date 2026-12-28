@@ -22,6 +22,14 @@ parts=[
     between('function readMidi(buf){',"$('bImp').onclick"),
     between('const BBCHART_VERSION=2','function ceOpen(){')
 ]
+# Vocals, bass and guitar belong to the game's own menus; Studio charts drums. Copied along, their buttons stop Studio from starting.
+start=next(i for i,p in enumerate(parts) if 'function choosePart(p){' in p)
+head,rest=parts[start].split('/* ================= Sång, bas och gitarr som instrument',1)
+last="$('partSeg').onclick="
+parts[start]=head+rest[rest.index('\n',rest.index(last))+1:]
+parts=[p.replace("  if(melodicPart(g))return null;\n",'') for p in parts]
+for name in ('melodicPart','partSeg','choosePart','stopPart','partJob','PARTS['):
+    assert not any(name in p for p in parts),name+' does not exist in Studio'
 # Shared editor uses a few UI hooks; Studio provides a lightweight host instead of game/3D.
 core=parts[-1]
 start=core.index('function cePlay(){')

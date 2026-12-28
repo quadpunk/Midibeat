@@ -1,3 +1,10 @@
+## M70 local checks
+
+The Windows program from the build workflow held every text file with CR LF, so the size check in `fetchHighSource()` refused the graphics files. New `test-line-ends-browser.cjs` serves the whole game that way: it fails on M69 and passes now in Neon, Ibiza and Metal. `.gitattributes` keeps files byte for byte in a checkout.
+The browser tests were left out of the runs for M69 and are run now, in both variants. `run-tests.cjs` says so when they are left out.
+They showed that Chart Studio did not start in the variant with vocals, bass and guitar: `sync-studio.py` copied the instrument buttons along. It now leaves them out and stops if they come back.
+Not done: a program built on Windows with this change.
+
 ## M69 local checks
 
 `test-ultra-moments.cjs`: a flight accelerates at 9.8 m/s² at 52 to 176 beats a minute, lasts at most 0.37 s, and starts and ends without a kick. The side jump travels 20 to 34 cm with the feet together, the jump on the spot less than 10 cm, and both throw the arms up. When the song stops in the middle of a jump, everybody lands and stands.

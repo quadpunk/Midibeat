@@ -460,51 +460,6 @@ const kept={};async function keep(id,values){
   if(game.on){const v=kept[id]={...values};while(game.on)await new Promise(r=>setTimeout(r,500));delete kept[id];values=v}
   await lib.patch(id,values).catch(e=>console.warn('Not saved with the song',e));
 }
-/* ================= Sång, bas och gitarr som instrument =================
-   The song is listened to once, the first time somebody chooses the part, and the notes are kept with the song. */
-function partChart(d){const s=game.partNotes,lines=s.part==='sing'?game.lyrics?.lines:null,key=[d,S.lanes,game.beatDur,game.beat0].join('|');if(s.key!==key||s.lines!==lines){s.key=key;s.lines=lines;s.chart=BBParts.chart(s.notes,{part:s.part,diff:d,lanes:S.lanes,beat:game.beatDur,offset:game.beat0,phrases:lines?.length?BBLyrics.phrases(lines,game.dur):null})}return s.chart}
-function partNote(text=''){const e=$('partInfo');e.hidden=!text;e.textContent=text}
-function updPart(){segSel('partSeg','p',partJob?.buf===game.buf?partJob.part:game.part||'drums');for(const b of $('partSeg').children)b.setAttribute('aria-pressed',String(b.classList.contains('sel')));$('bPartHold').hidden=game.part!=='sing'||!!partJob;{const on=holdsWanted(),pads=holdlessPads();$('bPartHold').textContent=T(on?'Hålltoner: På':'Hålltoner: Av')+(pads&&!on?' · '+T('{0} kan inte hålla toner',pads):'');$('bPartHold').setAttribute('aria-pressed',String(on))}$('partSeg').parentElement.hidden=!window.BBParts||!window.Worker||songWho==='versus'}
-function stopPart(){partJob?.api?.stop();partJob=null;partWait()}
-/** The button itself says why it cannot be pressed yet. */
-function partWait(){const b=$('bSongGo'),t=partJob?.buf===game.buf&&partJob?T('Lyssnar… {0} %',Math.round(100*(partJob.p||0))):T('Spela');if(b.textContent!==t)b.textContent=t}
-function setPart(p){game.part=game.partNotes?.part===p&&game.partNotes.buf===game.buf?p:'drums';updPart();if(game.mode==='song'){renderSong();refreshBest()}}
-/** Too few notes to be sure it is fun: the player decides. */
-let fewAnswer=null;
-function askFew(p,rate,mine){if(!mine()||game.mode!=='song')return Promise.resolve(false);
-  return new Promise(done=>{$('fewInfo').textContent=T(PARTS[p].few,Math.round(rate))+' '+T('Vill du spela ändå?');fewAnswer=yes=>{fewAnswer=null;if(game.mode==='few'){game.mode='song';show('song')}done(yes&&mine())};game.mode='few';show('few')})}
-$('bFewPlay').onclick=()=>fewAnswer?.(true);$('bFewBack').onclick=()=>fewAnswer?.(false);
-/** Pads that cannot tell when they are let go play the vocals without long notes. Known drum modules by name, all others by how they behave; the player has the last word. */
-const holdTests=new Map();
-const holdName=p=>String(p?.name||p?.id||'').replace(/ port \d+$/i,'');
-const cannotHold=name=>(S.holdSeen?.[name]||(window.mbDevices?.fixedGate(name)?'no':'can'))==='no';
-function holdlessPads(){if(S.input!=='midi'||!midiAcc)return '';const names=[...new Set([...midiAcc.inputs.values()].filter(p=>p.state!=='disconnected'&&!/through/i.test(p.name||'')).map(holdName))];
-  const used=names.includes(holdTests.last)?[holdTests.last]:names;return used.length&&used.every(cannotHold)?used[0]:''}
-function holdsWanted(){const name=holdlessPads();return name?S.holdForce?.[name]===true:S.partHold!==false}
-// The time comes from the MIDI message itself: the game's own clock would squeeze presses together when the picture stutters.
-function holdMeasure(port,id,t,on){if(!window.BBParts||!(t>0))return;const name=holdName(port);if(!name)return;holdTests.last=name;let x=holdTests.get(name);if(!x)holdTests.set(name,x=BBParts.holdTest());
-  const was=cannotHold(name),seen=on?x.down(id,t):x.up(id,t);if(!seen||S.holdSeen?.[name]===seen)return;S.holdSeen={...S.holdSeen,[name]:seen};saveS();
-  if(cannotHold(name)===was)return;if(game.mode==='song')updPart();
-  // Found out in the middle of a song: the long notes that are left become ordinary ones.
-  if(game.on&&melodic()&&game.holds&&!holdsWanted()){for(const n of game.notes)if(!n.st&&n.holdEnd){n.holdEnd=0;hideHoldVisual(n)}
-    for(const n of [...holdActive]){detachHold(n);n.st=1}game.lastHoldEnd=0;bigText(T('Hålltoner: Av'),T('padsen kan inte hålla'))}}
-$('bPartHold').onclick=()=>{const name=holdlessPads();if(name)S.holdForce={...S.holdForce,[name]:!holdsWanted()};else S.partHold=S.partHold===false;saveS();updPart()};
-async function choosePart(p){
-  if(songStarting||game.mode!=='song')return;if(!Object.hasOwn(PARTS,p)){stopPart();partNote();setPart('drums');return}
-  const buf=game.buf,rec=game.songRec,text=PARTS[p];if(!buf||partJob?.buf===buf&&partJob.part===p)return;stopPart();if(game.partNotes?.buf===buf&&game.partNotes.part===p){setPart(p);partNote(T(PART_TEST));return}
-  const job=partJob={buf,part:p,api:null},mine=()=>partJob===job&&game.buf===buf;updPart();$('bSongGo').disabled=true;partWait();partNote(T(text.listen,0)+' '+T(ONCE));
-  try{let notes=null;if(rec?.id){const saved=(await lib.get(rec.id))?.[p];if(!mine())return;if(BBParts.valid(saved,p,buf.duration))notes=saved.notes}
-    if(!notes){vocalJob?.api?.stop();vocalJob=null;job.api=BBParts.listen(buf,p,{busy:()=>game.on,progress:x=>{if(mine()){job.p=x;partNote(T(text.listen,Math.round(x*100))+' '+T(ONCE));partWait()}}});notes=await job.api.promise;if(!mine()||!notes)return;
-      if(rec?.id)await lib.patch(rec.id,{[p]:{v:BBParts.versionOf(p),notes}}).catch(e=>console.warn('kunde inte spara noterna',e));if(!mine())return}
-    if(notes.length<BBParts.FEWEST){partJob=null;setPart('drums');partNote(T(text.none));return}
-    if(!BBParts.enough(notes,p,buf.duration)&&!await askFew(p,BBParts.perMinute(notes,buf.duration),mine)){if(game.buf===buf&&game.mode==='song'){setPart('drums');partNote()}return}
-    partJob=null;game.partNotes={part:p,buf,notes};setPart(p);partNote(T(PART_TEST))
-  }catch(e){console.warn('Part unavailable',e);if(mine()){partJob=null;setPart('drums');partNote(T(text.fail))}}
-  finally{if(partJob===job)partJob=null;if(game.mode==='song'&&game.buf===buf&&!partJob){updPart();renderSong();startVocals()}}
-}
-// The page about notes (editor, import, own notes) is about the drums.
-$('song-page-notes').addEventListener('click',e=>{if(e.target.closest('button')&&(partJob||melodicPart(game)))choosePart('drums')},true);
-$('partSeg').onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(p)choosePart(p)};
 /** Somebody has been heard: the lyrics are laid in their right place, and without lyrics the singer follows this. */
 function vocalHeard(buf,list){if(game.buf!==buf)return;game.heard={buf,list};if(!game.lyrics?.lines)vocalFound(buf,list);fitLyrics(buf,list)}
 /* What the singer should do in this picture; null = unknown. */
@@ -591,7 +546,6 @@ function chartClean(notes,dur,strict=false){
 const CHART_LEVELS=['veryeasy','easy','medium','adv','hard'];
 function firstChartNotes(charts){if(!charts)return null;return [...CHART_LEVELS].reverse().map(k=>charts[k]).find(n=>Array.isArray(n)&&n.length)||null}
 function customNotesFor(g,d){
-  if(melodicPart(g))return null;
   if(!g.useCustom)return null;
   if(g.calRun)return g.custom?.length?g.custom:null;
   if(g.songRec?.customCharts)return g.songRec.customCharts[d]?.length?g.songRec.customCharts[d]:null;

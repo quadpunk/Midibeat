@@ -3,10 +3,11 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'../app/src/main/assets/www');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2'};
-async function open(){
+// crlf: every text file is served with Windows line ends, as in a program built from a Windows checkout.
+async function open({crlf=false}={}){
   const server=http.createServer((q,s)=>{const n=new URL(q.url,'http://x').pathname,f=path.resolve(root,'.'+(n==='/'?'/index.html':n));
     if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){s.writeHead(404);s.end();return}
-    s.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
+    s.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});if(crlf&&/\.(js|html|css|json|webmanifest|svg|txt)$/.test(f))return s.end(Buffer.from(fs.readFileSync(f,'latin1').replace(/\r?\n/g,'\r\n'),'latin1'));fs.createReadStream(f).pipe(s)});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const system='/opt/pw-browsers/chromium',exe=process.env.BB_CHROMIUM||(fs.existsSync(system)&&fs.statSync(system).isFile()?system:undefined);
   const browser=await chromium.launch({executablePath:exe,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--autoplay-policy=no-user-gesture-required']});

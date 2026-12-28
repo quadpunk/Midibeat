@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M69-Jumps
+# MIDI-Beat-v1.2.0-Ultra-M70-Windows-3D
 
-Complete project, commit `215258a`. Compared with Beta commit `0aad11a`.
+Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,8 +8,9 @@ Complete project, commit `215258a`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (240)
+## Added (242)
 
+- `.gitattributes`
 - `FEATURE_ROADMAP.md`
 - `GRAPHICS_ARCHITECTURE.md`
 - `GRAPHICS_ASSETS.md`
@@ -192,6 +193,7 @@ Complete project, commit `215258a`. Compared with Beta commit `0aad11a`.
 - `tools/test-lan-browser.cjs`
 - `tools/test-lan.cjs`
 - `tools/test-lane-look-browser.cjs`
+- `tools/test-line-ends-browser.cjs`
 - `tools/test-logo.cjs`
 - `tools/test-lyrics-browser.cjs`
 - `tools/test-lyrics.cjs`
