@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M68-Light-Show
+# MIDI-Beat-v1.2.0-Ultra-M69-Jumps
 
-Complete project, commit `0d451ab`. Compared with Beta commit `0aad11a`.
+Complete project, commit `215258a`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.

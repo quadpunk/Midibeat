@@ -10,7 +10,7 @@ const T=c.THREE,N=c.BBUltraNeon,B=c.BBUltraBand,V=(...a)=>new T.Vector3(...a);fo
 const band=()=>B.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal}),at=(d,n)=>d.local(d.bones[n],V()).add(d.group.position);
 
 {const b=band(),F=120,who=Object.keys(b.players),hip={},chest={},head={},strum=[],tip=[],fret=[];let hem=0,most=0,wound=-9;for(const k of who)hip[k]=[],chest[k]=[],head[k]=[];
-  for(let i=0;i<F*64;i++){const t=i/F;b.tick(t*2,.8,t,true);if(t<2)continue;for(const k of who){const d=b.players[k];hip[k].push(at(d,'pelvis').x);chest[k].push(at(d,'neck_01').x);head[k].push(d.local(d.bones.head,V()).y)}
+  for(let i=0;i<F*64;i++){const t=i/F;b.tick(t*2,.8,t,true);if(t<2)continue;for(const k of who){const d=b.players[k];const J=d.leap?.shift||0;hip[k].push(at(d,'pelvis').x-J);chest[k].push(at(d,'neck_01').x-J);head[k].push(d.local(d.bones.head,V()).y)}
     const g=b.players.guitarist;/* the winding arm is no stroke */if(b.acts[1].current==='wind')wound=t;strum.push(t-wound<.5?null:b.gtr.worldToLocal(g.bones.hand_r.getWorldPosition(V())).y);tip.push(b.acts[2].tips.r.y);const h=b.players.singer.material.uniforms.hem.value,l=Math.hypot(h.x,h.y,h.z);hem=Math.max(hem,l);most=Math.max(most,Math.abs(h.w))}
   const lag=(a,z)=>{const m=x=>x.reduce((s,v)=>s+v,0)/x.length,A=m(a),C=m(z);let best=[-1e9,0];for(let k=-30;k<=30;k++){let s=0;for(let i=30;i<a.length-30;i+=2)s+=(a[i]-A)*(z[i+k]-C);if(s>best[0])best=[s,k]}return best[1]/F};
   for(const k of who){const s=lag(hip[k],chest[k]);assert(s>=.04&&s<=.24,`${k}: chest ${s} s after the hips`);console.log(k.padEnd(10),`chest ${Math.round(s*1000)} ms after the hips`)}

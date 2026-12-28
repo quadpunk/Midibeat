@@ -7,7 +7,7 @@
 <title>MIDI-Beat</title>
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
-<link rel="stylesheet" href="fonts/fonts.css?build=1798450112454767598-local-1">
+<link rel="stylesheet" href="fonts/fonts.css?build=1798452542728738866-local-1">
 <link rel="manifest" href="manifest.webmanifest?v=1.2.0">
 <link rel="icon" href="icons/favicon.ico?v=1.2.0-logo" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.2.0-logo">
@@ -87,7 +87,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 #sceneLoading[hidden]{display:none!important}#sceneLoading .slBrand{font-size:clamp(28px,6vw,48px);font-weight:900;letter-spacing:.04em}#sceneLoading .slBrand svg{display:block;width:min(420px,78vw);margin:auto}#sceneLoading .logoName,.logoPic .logoName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#sceneLoading .slPads{display:flex;justify-content:center;gap:9px;margin:25px 0}#sceneLoading .slPads i{width:24px;height:24px;border-radius:6px;background:var(--pad);box-shadow:0 0 15px var(--pad);animation:slPulse 1s infinite alternate;animation-delay:var(--delay)}#sceneLoading .slLabel{font-size:16px;color:#dce5ff}#sceneLoading .slTrack{height:10px;width:min(300px,70vw);margin:18px auto 8px;background:#ffffff20;overflow:hidden;border-radius:5px}#sceneLoading .slTrack i{display:block;width:100%;height:100%;border-radius:5px;background:linear-gradient(90deg,#ff528d,#ffd35a 45%,#76e6ff);transform:translateX(-100%);transition:transform .25s ease-out}#sceneLoading .slPct{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}@keyframes slPulse{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){#sceneLoading i{animation:none!important}}
 </style>
 <div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" id="sceneTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="sceneLoadingLabel"><i></i></div><div class="slPct" id="scenePct" aria-hidden="true">0 %</div></div></div>
-<script src="brand.js?build=1798450112454767598-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
+<script src="brand.js?build=1798452542728738866-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
 if(!window.BBTaggedAssets&&navigator.serviceWorker&&navigator.serviceWorker.controller)try{if(!sessionStorage.getItem('bb_left')){sessionStorage.setItem('bb_left','1');navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()})}}catch(e){}</script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';// How far the loading has come: 0-1, from finished steps and received bytes. Never runs backwards within one load.
 window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};var resume=0;try{resume=Number(sessionStorage.getItem('bb_resumeBoot'))||0;sessionStorage.removeItem('bb_resumeBoot')}catch(e){}sceneStep(Math.max(.05,resume/100),true);
@@ -161,6 +161,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
     <div class="graphicsChoiceWrap" id="startGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Förenklad (2D)</button><button type="button" data-graphics="ultra" aria-pressed="false">Hög (3D)</button></div></div>
     <div class="seg" id="themeSeg"><button data-t="kids">Barn</button><button data-t="adult">Vuxen</button></div>
     <div class="adultThemePick" id="adultStyleStartBox" hidden><div class="lbl">Vuxentema</div><div class="seg" id="adultStyleStart"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
+    <div class="adultThemePick" id="ibizaActStartBox" hidden><div class="lbl">På Ibizascenen</div><div class="seg" id="ibizaActStart"><button data-m="ibiza">Ibiza-DJ</button><button data-m="neon">Neon-DJ</button></div></div>
     <div class="adultThemePick" id="metalActStartBox" hidden><div class="lbl">På metalscenen</div><div class="seg" id="metalActStart"><button data-m="singer">Sångerska</button><button data-m="vocalist">Sångare</button><button data-m="dj">DJ</button></div></div>
     <div class="adultThemePick" id="envStartBox" hidden><div class="lbl">Miljö runt notbanan</div><div class="seg" id="envStart"><button data-e="club">Klubb</button><button data-e="studio">Studio</button><button data-e="beach">Strand</button><button data-e="space">Rymden</button><button data-e="random">Slumpa</button></div></div>
     <button id="stContinue" class="alt" hidden>Tillbaka</button>
@@ -931,6 +932,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     </div></div><div class="tabPage" data-menu-page="style" id="set-page-style" role="tabpanel" aria-labelledby="set-tab-style" hidden=""><div class="optionGroup"><div class="lbl" style="margin-top:14px">Stil</div>
     <div class="seg" id="themeSeg2" style="margin-top:8px"><button data-t="kids">Barn</button><button data-t="adult">Vuxen</button></div>
     <div class="adultThemePick" id="adultStyleSetBox" hidden><div class="lbl">Vuxentema</div><div class="seg" id="adultStyleSet"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
+    <div class="adultThemePick" id="ibizaActSetBox" hidden><div class="lbl">På Ibizascenen</div><div class="seg" id="ibizaActSet"><button data-m="ibiza">Ibiza-DJ</button><button data-m="neon">Neon-DJ</button></div></div>
     <div class="adultThemePick" id="metalActSetBox" hidden><div class="lbl">På metalscenen</div><div class="seg" id="metalActSet"><button data-m="singer">Sångerska</button><button data-m="vocalist">Sångare</button><button data-m="dj">DJ</button></div></div>
     <div id="envBox"><div class="lbl" style="margin-top:14px">Miljö runt notbanan</div>
     <div class="seg" id="envSeg" style="margin-top:8px"><button data-e="club">Klubb</button><button data-e="studio">Studio</button><button data-e="beach">Strand</button><button data-e="space">Rymden</button><button data-e="random">Slumpa</button></div></div>
@@ -1381,39 +1383,39 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 @media(hover:none){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.scr:not(#hud)>.panel[data-scroll],#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{scrollbar-width:none}}
 #scrollMark{position:fixed;z-index:60;left:0;top:0;width:3px;border-radius:3px;background:var(--scroll-hover);opacity:0;pointer-events:none;transition:opacity .35s}#scrollMark.on{opacity:.85;transition:none}
 </style>
-<link rel="stylesheet" href="versus.css?build=1798450112454767598-local-1">
-<link rel="stylesheet" href="ultra-menu.css?build=1798450112454767598-local-1">
-<link rel="stylesheet" href="tv.css?build=1798450112454767598-local-1">
-<script src="tv.js?build=1798450112454767598-local-1"></script>
-<script src="versus.js?build=1798450112454767598-local-1"></script>
-<script src="input-clock.js?build=1798450112454767598-local-1"></script>
-<script src="lan.js?build=1798450112454767598-local-1"></script>
-<script src="concert.js?build=1798450112454767598-local-1"></script>
-<script src="help.js?build=1798450112454767598-local-1"></script>
-<script src="tips.js?build=1798450112454767598-local-1"></script>
-<script src="midi/devices-data.js?build=1798450112454767598-local-1"></script>
-<script src="midi/pad-show.js?build=1798450112454767598-local-1"></script>
-<script src="midi/devices.js?build=1798450112454767598-local-1"></script>
-<script src="three.min.js?build=1798450112454767598-local-1"></script>
+<link rel="stylesheet" href="versus.css?build=1798452542728738866-local-1">
+<link rel="stylesheet" href="ultra-menu.css?build=1798452542728738866-local-1">
+<link rel="stylesheet" href="tv.css?build=1798452542728738866-local-1">
+<script src="tv.js?build=1798452542728738866-local-1"></script>
+<script src="versus.js?build=1798452542728738866-local-1"></script>
+<script src="input-clock.js?build=1798452542728738866-local-1"></script>
+<script src="lan.js?build=1798452542728738866-local-1"></script>
+<script src="concert.js?build=1798452542728738866-local-1"></script>
+<script src="help.js?build=1798452542728738866-local-1"></script>
+<script src="tips.js?build=1798452542728738866-local-1"></script>
+<script src="midi/devices-data.js?build=1798452542728738866-local-1"></script>
+<script src="midi/pad-show.js?build=1798452542728738866-local-1"></script>
+<script src="midi/devices.js?build=1798452542728738866-local-1"></script>
+<script src="three.min.js?build=1798452542728738866-local-1"></script>
 <script>sceneStep(.15)</script>
-<script src="crowd-audio.js?build=1798450112454767598-local-1"></script>
-<script src="render-policy.js?build=1798450112454767598-local-1"></script>
-<script src="perf-log.js?build=1798450112454767598-local-1"></script>
-<script src="ultra.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-performer.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-neon.js?build=1798450112454767598-local-1"></script>
-<script src="vocals.js?build=1798450112454767598-local-1"></script>
-<script src="parts.js?build=1798450112454767598-local-1"></script>
-<script src="lyrics.js?build=1798450112454767598-local-1"></script>
-<script src="timeline.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-sides.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-ibiza.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-metal.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-kids.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-band.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-dance.js?build=1798450112454767598-local-1"></script>
-<script src="ultra-lane.js?build=1798450112454767598-local-1"></script>
-<script src="adtof/engine.js?build=1798450112454767598-local-1"></script>
+<script src="crowd-audio.js?build=1798452542728738866-local-1"></script>
+<script src="render-policy.js?build=1798452542728738866-local-1"></script>
+<script src="perf-log.js?build=1798452542728738866-local-1"></script>
+<script src="ultra.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-performer.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-neon.js?build=1798452542728738866-local-1"></script>
+<script src="vocals.js?build=1798452542728738866-local-1"></script>
+<script src="parts.js?build=1798452542728738866-local-1"></script>
+<script src="lyrics.js?build=1798452542728738866-local-1"></script>
+<script src="timeline.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-sides.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-ibiza.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-metal.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-kids.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-band.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-dance.js?build=1798452542728738866-local-1"></script>
+<script src="ultra-lane.js?build=1798452542728738866-local-1"></script>
+<script src="adtof/engine.js?build=1798452542728738866-local-1"></script>
 <script>sceneStep(.25)</script>
 
 <style>
@@ -1442,7 +1444,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
 const BUILD='v1.2.0-public';
-const ASSET_REV='1798450112454767598-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
+const ASSET_REV='1798452542728738866-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
 if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
@@ -1718,7 +1720,7 @@ Object.assign(EN,{"Spela direkt på pekskärmen":"Play directly on the touchscre
 Object.assign(EN,{'Ogiltigt sample – byt ljud':'Invalid sample – replace sound','Auto – touch, tangentbord och egna samples':'Auto – touch, keyboard and custom samples'});
 Object.assign(EN,{'Byt svårighetsgrad':'Change difficulty','Välj en ny nivå för att starta om låten.':'Choose a new difficulty to restart the song.','Mina noter behålls exakt; svårigheten ändrar noternas hastighet.':'Your own notes stay unchanged; difficulty changes note speed.','Inga noter på denna nivå i den valda delen. Välj en annan svårighetsgrad.':'No notes at this difficulty in the selected part. Choose another difficulty.','Spelet kunde inte starta eller fortsätta. Försök igen.':'The game could not start or continue. Please try again.'});
 Object.assign(EN,{'Fortsätt med nuvarande styrning':'Continue with current controls'});
-Object.assign(EN,{'Enkel 3D':'Basic 3D','Försök med Hög igen':'Try High again','Adult-tema':'Adult theme','Vuxentema':'Adult theme','På metalscenen':'On the metal stage','Barn':'Kids','Vuxen':'Adult','Grafik':'Graphics','Hög (3D)':'High (3D)','Förenklad (2D)':'Simplified (2D)','Detaljerad (3D)':'Detailed (3D)','Låg':'Low','Hög':'High','Förenklad (2D)':'Simplified (2D)','Detaljerad (3D)':'Detailed (3D)','Laddar grafik…':'Loading graphics…','Använd originalgrafik':'Use original graphics','Använd förbättrad grafik':'Use enhanced graphics','Detaljerad grafik är inte tillgänglig':'Detailed graphics unavailable'});
+Object.assign(EN,{'Enkel 3D':'Basic 3D','Försök med Hög igen':'Try High again','Adult-tema':'Adult theme','Vuxentema':'Adult theme','På Ibizascenen':'On the Ibiza stage','Ibiza-DJ':'Ibiza DJ','Neon-DJ':'Neon DJ','På metalscenen':'On the metal stage','Barn':'Kids','Vuxen':'Adult','Grafik':'Graphics','Hög (3D)':'High (3D)','Förenklad (2D)':'Simplified (2D)','Detaljerad (3D)':'Detailed (3D)','Låg':'Low','Hög':'High','Förenklad (2D)':'Simplified (2D)','Detaljerad (3D)':'Detailed (3D)','Laddar grafik…':'Loading graphics…','Använd originalgrafik':'Use original graphics','Använd förbättrad grafik':'Use enhanced graphics','Detaljerad grafik är inte tillgänglig':'Detailed graphics unavailable'});
 Object.assign(EN,{'Fyra pads använder de första fyra av dina åtta tangenter tills du skapar en egen fyrpadsbindning.':'Four pads use the first four of your eight keys until you create a separate four-pad mapping.','Styrning':'Controls','Utseende':'Appearance','Ljud & AI':'Audio & AI','Avsnitt':'Section','Info':'Info','Menyflikar':'Menu tabs'});
 Object.assign(EN,{'Bomber':'Bombs','Undvik grå taggiga noter (Svår / Expert).':'Avoid the grey spiked notes (Hard / Expert).','BOMB!':'BOMB!','−40 % groove · streak nollställd':'−40% groove · streak reset','Bomber: {0} undvikna · {1} träffade':'Bombs: {0} avoided · {1} hit','Bomber på':'Bombs on','Bomber av':'Bombs off','Utan bomber':'Without bombs','Med bomber':'With bombs','Lycka till!':'Good luck!','Ha kul!':'Have fun!','Dags för rekord?':'Highscore time?','Hitta groovet':'Find your groove','Släpp loss!':'Let the beat drop!','En till låt?':'One more song?','Håll takten':'Feel the rhythm','Kör hårt!':'You got this!','Spela med känsla':'Play with feeling','Dansgolvet väntar':'The dancefloor awaits'});
 Object.assign(EN,{'Inräkning:':'Count in:'});
@@ -3742,16 +3744,20 @@ function hostTick(b,dt,t,bass,kind){
     const p=Math.abs(Math.sin(t*7.5));H.forEach((h,i)=>{const s=i?1:-1;h.position.set(s*(1.45+p*.15),1.7+p*.75,.75)});
     u.mouth.scale.setScalar(1.5);if(p>.97)u.vy||jump(b,2.5);
   }else if(r&&r.type==='oops'&&age<.6){                           // liten miss: skakar på huvudet
-    u.inner.rotation.y=Math.sin(age*40)*.25;u.mouth.scale.setScalar(1);H.forEach((h,i)=>h.position.set((i?1:-1)*1.15,.5,.9));
+    u.inner.rotation.y=Math.sin(age*40)*.25*(1-age/.6);u.mouth.scale.setScalar(1);H.forEach((h,i)=>h.position.set((i?1:-1)*1.15,.5,.9));
   }else{                                                          // spelar: scratchar / vrider rattar
     u.mouth.scale.setScalar(1.15);
     if(kind==='dj'){H[0].position.set(-1.2+Math.sin(t*9)*.18,.42,.9+Math.cos(t*9)*.08);H[1].position.set(1.2,.42+Math.max(0,Math.sin(t*4.7))*.35,.9)}
     else{H.forEach((h,i)=>h.position.set((i?1:-1)*(.7+Math.sin(t*2+i)*.15),.45+Math.abs(Math.sin(t*5+i*1.7))*.12,1.05))}
   }
 }
+/* A miss is answered once and to the end: many misses in a row neither restart the shake of the head nor stack it. After a shake (0.6 s) or a sad
+ * moment (1.8 s) the hosts rest before the next one; joy is never held back. */
+const REACT={oops:{lasts:.6,again:2.2},sad:{lasts:1.8,again:3.2}};
+function reactNow(cur,type,t){const R=cur&&REACT[cur.type],age=cur?t-cur.t0:99;if(type==='happy'||!cur||age<0)return true;if(cur.type==='happy')return age>=1.5;return age>=(type==='sad'&&cur.type==='oops'?R.lasts:R.again)}
 function hostReact(type){const E=envNow&&ENVS[envNow];if(!E||!E.built||!E.built.hosts)return;const t=performance.now()/1000;
   for(const b of E.built.hosts){const u=b.userData;const cur=u.react;
-    if(type==='oops'&&cur&&(cur.type==='sad'||cur.type==='happy')&&t-cur.t0<1.5)continue;
+    if(!reactNow(cur,type,t))continue;
     u.react={type,t0:t};if(type==='happy'){jump(b,5)}if(type==='sad')u.mood=-1.4;if(type==='oops')u.mood=-.7}}
 
 
@@ -4059,6 +4065,9 @@ function metalAct(){return S.metalAct==='dj'?'dj':'band'}
 /* Who fronts the band. Kept apart from metalAct, so that an older version still reads the settings. */
 function metalLead(){return S.metalLead==='vocalist'?'vocalist':'singer'}
 function metalPick(){return metalAct()==='dj'?'dj':metalLead()}
+/* Who plays in Ibiza: its own DJ, or the one from Neon. */
+function ibizaAct(){return S.ibizaAct==='neon'?'neon':'ibiza'}
+function stageAct(){return adultStyle()==='ibiza'?ibizaAct():metalAct()}
 function adultPalette(){return ADULT_STYLES[adultStyle()].pal}
 function selectedEnvironment(){return ADULT()?adultStyle():(S.env||'club')}
 function adultFloorTex(style){
@@ -8538,11 +8547,12 @@ function syncEnvironment(){for(const id of ['envStart','envSeg']){segSel(id,'e',
 function syncSceneMenu(){
   const ad=ADULT(),scene=$('menuScene'),act=$('menuAct'),fill=(el,label,list,value)=>{const key=S.lang+JSON.stringify(list);if(el._list!==key){el._list=key;el.replaceChildren(...list.map(([v,name])=>new Option(T(label,T(name)),v)))}el.value=value};
   fill(scene,'Scen: {0}',ad?[['neon','Neon'],['ibiza','Ibiza'],['metal','Metal']]:[['club','Klubb'],['studio','Studio'],['beach','Strand'],['space','Rymden'],['random','Slumpa']],ad?adultStyle():S.env||'club');
-  fill(act,'Artist: {0}',[['singer','Sångerska'],['vocalist','Sångare'],['dj','DJ']],metalPick());act.hidden=$('metalActSetBox').hidden;
-  scene.setAttribute('aria-label',T('Scen'));act.setAttribute('aria-label',T('På metalscenen'));
+  const beach=ad&&adultStyle()==='ibiza';fill(act,'Artist: {0}',beach?[['ibiza','Ibiza-DJ'],['neon','Neon-DJ']]:[['singer','Sångerska'],['vocalist','Sångare'],['dj','DJ']],beach?ibizaAct():metalPick());act.hidden=$(beach?'ibizaActSetBox':'metalActSetBox').hidden;
+  scene.setAttribute('aria-label',T('Scen'));act.setAttribute('aria-label',T(beach?'På Ibizascenen':'På metalscenen'));
 }
 function pickStyle(v){if(!Object.hasOwn(ADULT_STYLES,v)||v===S.adultStyle)return;sceneCover('scene');S.adultStyle=v;saveS();applyTheme()}
-function pickAct(v){if(!['singer','vocalist','dj'].includes(v)||v===metalPick())return;sceneCover('scene');S.metalAct=v==='dj'?'dj':'band';if(v!=='dj')S.metalLead=v;saveS();applyTheme()}
+function pickAct(v){if(adultStyle()==='ibiza'){if(!['ibiza','neon'].includes(v)||v===ibizaAct())return;sceneCover('scene');S.ibizaAct=v;saveS();applyTheme();return}
+  if(!['singer','vocalist','dj'].includes(v)||v===metalPick())return;sceneCover('scene');S.metalAct=v==='dj'?'dj':'band';if(v!=='dj')S.metalLead=v;saveS();applyTheme()}
 $('menuScene').onchange=e=>{const v=e.target.value;if(ADULT())pickStyle(v);else{S.env=v;saveS();syncEnvironment()}};$('menuAct').onchange=e=>pickAct(e.target.value);
 function applyTheme(){const ad=ADULT();document.body.classList.toggle('adult',ad);segSel('themeSeg','t',ad?'adult':'kids');segSel('themeSeg2','t',ad?'adult':'kids');
   $('envBox').hidden=$('envStartBox').hidden=ad;syncEnvironment();const style=adultStyle();
@@ -8550,7 +8560,7 @@ function applyTheme(){const ad=ADULT();document.body.classList.toggle('adult',ad
   for(const id of ['adultStyleStart','adultStyleSet']){$(id+'Box').hidden=!ad;segSel(id,'a',style);for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.a===style))}
   document.querySelector('meta[name=theme-color]').setAttribute('content',ad?'#'+ADULT_STYLES[style].bg.toString(16).padStart(6,'0'):'#1b1140');if(ad&&S.ultra===true&&S.graphics==='high'&&!VS_ROLE&&!highAssetsLoading&&!ultraPerformersReady()&&!ultraPerformerMissing.has(ultraPerformerIds().join()))highAssetsReady=false;if(ad){kidsHighMenu?.setQuality(false);ensureNeonMenu();if(S.graphics==='high'&&!VS_ROLE&&!highAssetsReady&&!highAssetsLoading)setTimeout(()=>{if(ADULT()&&S.graphics==='high'&&!VS_ROLE)loadHighAssets()},0)}syncCameraButtons();refreshGraphicsUI()}
 for(const id of ['adultStyleStart','adultStyleSet'])$(id).onclick=e=>pickStyle(e.target.dataset.a);
-for(const id of ['metalActStart','metalActSet'])$(id).onclick=e=>pickAct(e.target.dataset.m);
+for(const id of ['metalActStart','metalActSet','ibizaActStart','ibizaActSet'])$(id).onclick=e=>pickAct(e.target.dataset.m);
 for(const id of ['themeSeg','themeSeg2'])$(id).onclick=e=>{const v=e.target.dataset.t;if(!v)return;sceneCover('scene');S.theme=v;saveS();applyTheme()};
 applyTheme();
 $('stVirt').onclick=()=>{ensureCtx();stopMidiWait();S.input='virtual';saveS();stDone()};
@@ -11697,6 +11707,7 @@ function syncUltraMenus(){const on=!VS_ROLE,c=document.body.classList;c.toggle('
 function refreshGraphicsUI(){
   syncUltraMenus();
   for(const id of ['metalActStart','metalActSet']){const box=$(id+'Box');if(!box)continue;box.hidden=!(ADULT()&&adultStyle()==='metal'&&S.ultra===true&&S.graphics==='high');segSel(id,'m',metalPick());for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.m===metalPick()))}
+  for(const id of ['ibizaActStart','ibizaActSet']){const box=$(id+'Box');if(!box)continue;box.hidden=!(ADULT()&&adultStyle()==='ibiza'&&S.ultra===true&&S.graphics==='high');segSel(id,'m',ibizaAct());for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.m===ibizaAct()))}
   syncSceneMenu();
 
  syncCameraButtons();
@@ -11754,9 +11765,9 @@ function nativeHighSource(path){
  return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='graphics/'+path;el.onload=()=>{if(highSourceValid[path]())resolve();else{el.remove();reject(Error(path+' did not initialise'))}};el.onerror=()=>{el.remove();reject(Error(path))};document.head.appendChild(el)})
 }
 // One performer per adult venue; only the chosen venue's is downloaded.
-function ultraPerformerIds(){const id=adultStyle();return id==='metal'&&metalAct()==='band'?window.BBUltraNeon?.band(metalLead())||['metal']:[id]}
+function ultraPerformerIds(){const id=adultStyle();return id==='metal'&&metalAct()==='band'?window.BBUltraNeon?.band(metalLead())||['metal']:[id==='ibiza'?ibizaAct():id]}
 function ultraPerformersReady(){return ultraPerformerIds().every(id=>window.BBUltraPerformers?.[id])}
-function loadUltraPerformer(){const style=adultStyle(),crowd=window.BBUltraCrowd?.[style]?null:optionalUltraSource('ultra-crowd-'+style+'.js').catch(e=>console.warn('Ultra crowd unavailable; the Detailed crowd is used',e));const beside=style!=='ibiza'||window.BBUltraPerformers?.percussion?null:optionalUltraSource('ultra-performer-percussion'+(ultraProfile==='desktop'?'':'-lite')+'.js').catch(e=>console.warn('Percussionist unavailable; the DJ plays alone',e));const wear=!['neon','ibiza'].includes(style)||window.BBUltraWear?.[style]?null:optionalUltraSource('ultra-wear-'+style+'.js').catch(e=>console.warn('Second top unavailable; the DJ keeps the first',e));const jobs=[crowd,beside,wear].concat(ultraPerformerIds().filter(id=>!window.BBUltraPerformers?.[id]).map(id=>optionalUltraSource('ultra-performer-'+id+(ultraProfile==='desktop'?'':'-lite')+'.js'))).filter(Boolean);let done=0;const step=()=>{if(!$('sceneLoading').hidden)sceneStep(.7+.2*++done/jobs.length)};for(const j of jobs)j.then(step,()=>{});return Promise.all(jobs)}
+function loadUltraPerformer(){const style=adultStyle(),crowd=window.BBUltraCrowd?.[style]?null:optionalUltraSource('ultra-crowd-'+style+'.js').catch(e=>console.warn('Ultra crowd unavailable; the Detailed crowd is used',e));const beside=style!=='ibiza'||window.BBUltraPerformers?.percussion?null:optionalUltraSource('ultra-performer-percussion'+(ultraProfile==='desktop'?'':'-lite')+'.js').catch(e=>console.warn('Percussionist unavailable; the DJ plays alone',e));const dj=ultraPerformerIds()[0],wear=!['neon','ibiza'].includes(dj)||window.BBUltraWear?.[dj]?null:optionalUltraSource('ultra-wear-'+dj+'.js').catch(e=>console.warn('Second top unavailable; the DJ keeps the first',e));const jobs=[crowd,beside,wear].concat(ultraPerformerIds().filter(id=>!window.BBUltraPerformers?.[id]).map(id=>optionalUltraSource('ultra-performer-'+id+(ultraProfile==='desktop'?'':'-lite')+'.js'))).filter(Boolean);let done=0;const step=()=>{if(!$('sceneLoading').hidden)sceneStep(.7+.2*++done/jobs.length)};for(const j of jobs)j.then(step,()=>{});return Promise.all(jobs)}
 function optionalUltraSource(path){
  return new Promise((resolve,reject)=>{const el=document.createElement('script'),timer=setTimeout(()=>done(Error(path+' timed out')),45000),done=e=>{clearTimeout(timer);el.remove();e?reject(e):resolve()};el.src='graphics/'+path+(window.BBNative?'':assetQuery(path));el.onload=()=>{if(!window.BBNative)assetFresh(path);done()};el.onerror=()=>done(Error(path));document.head.appendChild(el)})
 }
@@ -11812,13 +11823,13 @@ function syncVenueCameraDecor(E,shot){
 let lastVenueCameraE=null,ultraFx=null;
 function setHighPackMode(pack,E){
   const q=highMode();
-  if(q==='ultra')pack.ultra ||= window.BBUltra.makeVenue(E,{dj:pack.dj,arena:pack.visuals.arena08,crowd:pack.visuals.quaternius09,act:metalAct,lead:metalLead});
+  if(q==='ultra')pack.ultra ||= window.BBUltra.makeVenue(E,{dj:pack.dj,arena:pack.visuals.arena08,crowd:pack.visuals.quaternius09,act:stageAct,lead:metalLead});
   pack.ultra?.set(q==='ultra',q==='ultra'?ultraTier():null);
   pack.visuals.setQuality(q);pack.dj.setQuality(q);pack.mode=q;
 }
 function setHighMenuMode(E){
   const q=highMode(),pack=E.highPack;
-  if(q==='ultra')pack.ultra ||= window.BBUltra.makeVenue(E,{dj:pack.modelDJ,crowd:pack.q,menu:true,act:metalAct,lead:metalLead});
+  if(q==='ultra')pack.ultra ||= window.BBUltra.makeVenue(E,{dj:pack.modelDJ,crowd:pack.q,menu:true,act:stageAct,lead:metalLead});
   pack.ultra?.set(q==='ultra',q==='ultra'?ultraTier():null);
   pack.setQuality(q);pack.mode=q;
 }

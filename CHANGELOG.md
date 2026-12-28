@@ -1,3 +1,13 @@
+## 1.2.0 – Milestone M69
+
+- Jumps have weight: fast off the floor, slower towards the top, faster down again, and never longer in the air than a real jump of that height. Before, a jump lasted most of a beat, however slow the song was.
+- Three kinds of jump: with a winding arm, on the spot with both arms thrown up, and from side to side with the feet together.
+- The Neon DJ dances between the work at the desk: leaning from side to side, arms taking turns, and both arms over the head.
+- Ibiza: choose the Ibiza DJ or the Neon DJ under Artist in the menu or under Graphics.
+- Metal: the amplifiers behind the players are bigger and stand three high in a song, and the stairs on both sides have lit steps and brighter rails.
+- The Standard camera in the menu looks over the audience instead of through their heads.
+- Kids: the hosts shake their heads once for a miss and rest before the next time, instead of starting over at every miss.
+
 ## 1.2.0 – Milestone M68
 
 - High: a light show that follows the song. The lamps swell and go out in rounds: wave, halves, pairs, chase, one by one, or with the snare drum. Every part of a song gets its own pattern and colour. Quiet parts rest in deep colour, a build-up lights the row lamp by lamp, it goes dark just before a drop, and then everything opens.

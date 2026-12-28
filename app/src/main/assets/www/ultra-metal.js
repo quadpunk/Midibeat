@@ -139,10 +139,12 @@ function build(E,menu){
     k.box([lx,floor+.35*u,rz+1.4*u],[3.4*u,.7*u,1.9*u],steel,0);k.box([lx,floor+.74*u,rz+1.4*u],[2.9*u,.06*u,1.4*u],0xff7a24,3);
     // Jet nozzles
     k.box([s*12.4*u,floor+.45*u,dz+5.2*u],[.8*u,.9*u,.8*u],dark,0);k.cyl([s*12.4*u,floor+1.0*u,dz+5.2*u],.16*u,.35*u,bare,1);k.box([s*12.4*u,floor+.12*u,dz+5.2*u],[1.5*u,.24*u,1.5*u],0xffffff,6)}
-  // Amplifier wall: two stacks of head and two cabinets a side, with worn corners and a lit panel; no maker's name.
-  for(const s of [-1,1])for(let c=0;c<2;c++){const X=s*(7.5+c*3.15)*u,Z=back+(2.0-.25*c)*u,b0=floor+1.5*u;k.box([X,floor+.75*u,Z],[3.05*u,1.5*u,1.7*u],0x26282c,0);
-    for(let r=0;r<2;r++){const y=b0+(1.47+r*2.98)*u;cabinet(k,X,y,Z+.68*u,2.90*u,2.90*u,1.35*u,u)}
-    const y=b0+6.62*u;k.box([X,y,Z-.05*u],[2.75*u,1.05*u,1.1*u],0x141416,1);k.box([X,y+.16*u,Z+.51*u],[2.45*u,.46*u,.04*u],0x2f2d2b,2);k.box([X,y-.27*u,Z+.52*u],[2.45*u,.26*u,.05*u],0xb58a3a,1);for(let j=0;j<7;j++)k.cyl([X+(j-3.6)*.30*u,y-.27*u,Z+.57*u],.065*u,.08*u,0x0c0c0d,1,[Math.PI/2,0,0]);k.box([X+1.05*u,y-.27*u,Z+.56*u],[.10*u,.10*u,.04*u],0xff5a24,3)}
+  // Amplifier wall: two stacks a side, with worn corners and a lit panel; no maker's name. In a song they stand on the deck behind the players, three
+  // cabinets high and well above their heads; in the menu they stand on the floor of the hall beside the stage, two high.
+  const amp=menu?u:1.17,high=menu?2:3,b0=menu?floor+1.5*u:-.50;
+  for(const s of [-1,1])for(let c=0;c<2;c++){const v=amp,X=s*(menu?(7.5+c*3.15)*u:7.85+c*3.52),Z=back+(2.0-.25*c)*u;k.box([X,(floor+b0)/2,Z],[3.05*v,b0-floor,1.7*u],0x26282c,0);
+    for(let r=0;r<high;r++)cabinet(k,X,b0+(1.47+r*2.98)*v,Z+.68*u,2.90*v,2.90*v,1.35*u,v);
+    const y=b0+(high*2.98+.66)*v;k.box([X,y,Z-.05*u],[2.75*v,1.05*v,1.1*u],0x141416,1);k.box([X,y+.16*v,Z+.51*u],[2.45*v,.46*v,.04*u],0x2f2d2b,2);k.box([X,y-.27*v,Z+.52*u],[2.45*v,.26*v,.05*u],0xb58a3a,1);for(let j=0;j<7;j++)k.cyl([X+(j-3.6)*.30*v,y-.27*v,Z+.57*u],.065*v,.08*u,0x0c0c0d,1,[Math.PI/2,0,0]);k.box([X+1.05*v,y-.27*v,Z+.56*u],[.10*v,.10*v,.04*u],0xff5a24,3)}
   // Lighting bar above the band
   const by=hall+(menu?7.4:12.1),bz=dz+(menu?1.2:4.2);for(const a of [-.32,.32])for(const b of [-.32,.32])k.box([0,by+a*u,bz+b*u],[24*u,.10*u,.10*u],bare,1);for(let j=0;j<24;j++){const a=(-12+j)*u,o=j%2?.32:-.32;for(const b of [-.32,.32])k.beam([a,by-o*u,bz+b*u],[a+u,by+o*u,bz+b*u],.05*u,.05*u,bare,1)}
   const lamps=[];if(!menu)for(const x of [-10.4,-6.4,6.4,10.4]){const y=11.6,z=dz-.5;// above and behind the band: heads and jumps need the room below

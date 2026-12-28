@@ -1,6 +1,6 @@
 // The Kids worlds of Ultra: cost, free aisle, calm when nothing plays, confetti on streaks, and exact restore of the older scenery.
 'use strict';
-const assert=require('node:assert/strict'),path=require('node:path'),www=path.resolve(__dirname,'../app/src/main/assets/www');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),www=path.resolve(__dirname,'../app/src/main/assets/www');
 const T=globalThis.THREE=require(path.join(www,'three.min.js'));globalThis.BBUltraNeon=require(path.join(www,'ultra-neon.js'));const K=require(path.join(www,'ultra-kids.js'));
 const std=c=>new T.MeshStandardMaterial({color:c}),mesh=(m,n='')=>{const o=new T.Mesh(new T.SphereGeometry(1,8,6),m);o.name=n;return o};
 let danced=0;const makeBlob=c=>{const g=new T.Group(),inner=new T.Group();g.add(inner);const plate=mesh(new T.MeshStandardMaterial({color:0xffffff,transparent:true}),'plate');inner.add(mesh(std(c)),plate,mesh(new T.MeshBasicMaterial(),'eye'));g.userData={inner,hands:[mesh(std(c)),mesh(std(c))],mouth:mesh(std(1))};return g};
@@ -30,4 +30,10 @@ assert(danced>0);assert.equal(K.mount({g:new T.Group()},{style:'neon',make}),nul
   for(const list of Object.values(K.HOST)){assert(new Set(list).size>=5);for(const n of list){const most=Math.max(...[0,1,2].flatMap(k=>[span(n,o=>o.l[k]),span(n,o=>o.r[k])]),span(n,o=>o.x),span(n,o=>o.turn),span(n,o=>o.y));assert(most>.25,n+' is more than a nod: '+most);
     const a=K.hostPose(n,0,.7),z=K.hostPose(n,8-1e-6,.7);for(const k of ['x','y','tilt'])assert(Math.abs(a[k]-z[k])<.05,n+' ends where it began: '+k)}}
 }
+{ // Many misses in a row: the hosts shake their heads once, to the end, and rest before the next time. Joy is answered at once.
+  const src=fs.readFileSync(path.join(www,'index.html'),'utf8'),from=src.indexOf('const REACT={oops'),code=src.slice(from,src.indexOf('function hostReact(type)',from)),now=new Function(code+';return reactNow')();
+  let cur=null,starts=[];for(let i=0;i<60*10;i++){const t=100+i/60;if(i%6===0&&now(cur,'oops',t)){cur={type:'oops',t0:t};starts.push(t)}}
+  assert(starts.length>=4&&starts.length<=5,'ten misses a second for ten seconds: '+starts.length);for(let i=1;i<starts.length;i++)assert(starts[i]-starts[i-1]>=2.19,'rests in between');
+  cur=null;starts=[];for(let i=0;i<60*10;i++){const t=100+i/60;if(i%6===0){const k=i%12?'oops':'sad';if(now(cur,k,t)){if(cur)assert(t-cur.t0>=(cur.type==='oops'?.6:1.8)-1e-9,'never cut off');cur={type:k,t0:t};starts.push(t)}}}
+  assert(starts.length<=5,'mixed misses '+starts.length);assert(now({type:'sad',t0:100},'happy',100.1)&&!now({type:'happy',t0:100},'oops',100.5)&&now({type:'happy',t0:100},'oops',101.6))}
 console.log('PASS Kids worlds: cost, free aisle, rest, confetti, exact restore');

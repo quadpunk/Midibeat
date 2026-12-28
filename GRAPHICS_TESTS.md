@@ -1,3 +1,10 @@
+## M69 local checks
+
+`test-ultra-moments.cjs`: a flight accelerates at 9.8 m/s² at 52 to 176 beats a minute, lasts at most 0.37 s, and starts and ends without a kick. The side jump travels 20 to 34 cm with the feet together, the jump on the spot less than 10 cm, and both throw the arms up. When the song stops in the middle of a jump, everybody lands and stands.
+Limits changed because bodies now move faster on purpose: `test-ultra-motion.cjs` measures the hips sideways (12 mm per picture as before) and up and down (16 mm, change 10 mm) apart, and the DJ's dance by itself (18 mm); `test-ultra-footing.cjs` allows feet 8.5 cm per picture in the air (6 cm on the floor as before). `test-ultra-stage.cjs` now counts the actions of each DJ apart.
+`test-ultra-venues.cjs`: the Neon DJ is chosen in Ibiza, seen alone behind the desk, stored, and changed back. `test-ultra-hero.cjs`: the menu camera stays above the heads. `test-ultra-kids.cjs`: ten misses a second give a head shake at most every 2.2 s.
+Not done: physical devices.
+
 ## M68 local checks
 
 New `tools/test-ultra-show.cjs`: all eight programmes are used, lamps swell and go out, no lamp and not the whole row rises more than 2.4 times a second at 70 to 220 beats a minute, the change between dark and light at most 0.6 times a second, and with reduced motion the stage never goes dark.

@@ -575,7 +575,7 @@ const RISE=.38;function accent(ph,decay=3.4){const f=ph-Math.floor(ph),low=Math.
 /* How a body gets from one thing to the next. Nothing starts or stops in a single picture: speed always builds up and dies away.
  * soft: a value drawn to its goal, no overshoot. travel: 0 to 1 in T seconds, speeding up and then braking, also when it is turned back half way.
  * aim: a hand turning toward a direction (fingers dir, back of the hand back) the way a wrist does. blend: between two such directions along the
- * shortest turn, never through nothing. hop: feet on the ground for a third of the beat with the knees giving way, then a real flight. */
+ * shortest turn, never through nothing. */
 function soft(o,key,to,W,dt){const v=o._v||={};if(!dt)return o[key];const x=o[key]-to,A=(v[key]||0)+W*x,q=Math.exp(-W*dt);v[key]=((v[key]||0)-W*A*dt)*q;return o[key]=to+(x+A*dt)*q}
 function travel(o,to,T,dt){for(let n=Math.max(1,Math.ceil(dt*120)),h=dt/n,i=0;i<n&&h>0;i++){const a=4/(T*T),left=to-o.x,want=Math.sign(left)*Math.sqrt(2*a*Math.abs(left))*.985,step=a*h*1.02;o.v+=clamp(want-o.v,-step*(Math.abs(want)<Math.abs(o.v)?2.2:1),step*(Math.abs(want)<Math.abs(o.v)?2.2:1));o.x=clamp(o.x+o.v*h);if(Math.abs(to-o.x)<.0012&&Math.abs(o.v)<.25||(o.x===0||o.x===1)&&o.v*(o.x-.5)>0){if(Math.abs(to-o.x)<.0012)o.x=to;o.v=0}}return o.x}
 /* The big overhead clap, once every other beat (2 and 4). The palms strike on the beat and stay together for a moment; then the arms sink past the
@@ -597,7 +597,30 @@ function aim(o,d,b,W,dt){const to=facing(d,b);if(!o.q||!dt){if(!o.q){o.q=to;o.w=
   const e=o.q.clone().multiply(to.clone().invert());if(e.w<0)e.set(-e.x,-e.y,-e.z,-e.w);const s=Math.sqrt(Math.max(0,1-e.w*e.w)),an=2*Math.atan2(s,e.w),x=V(e.x,e.y,e.z).multiplyScalar(s>1e-6?an/s:2);if(an>2.85&&o.x&&x.dot(o.x)<0)x.multiplyScalar((an-2*Math.PI)/an); // half way round it goes on the way it began
   o.x=x.clone();const A=o.w.clone().addScaledVector(x,W),k=Math.exp(-W*dt);
   o.w.addScaledVector(A,-W*dt).multiplyScalar(k);x.addScaledVector(A,dt).multiplyScalar(k);const l=x.length();o.q.copy(l>1e-7?new THREE.Quaternion().setFromAxisAngle(x.divideScalar(l),l):new THREE.Quaternion()).multiply(to).normalize();return o}
-function hop(ph,high=.115,ground=.32){let f=ph-Math.floor(ph);if(f>.5)f-=1;const a=Math.abs(f),g=ground/2;if(a<g)return -4*high/(1-ground)*ground/Math.PI*Math.cos(Math.PI*f/ground);const s=((f<0?f+1:f)-g)/(1-ground);return 4*high*s*(1-s)}
+/* Jumping is up to gravity, not to the tempo: fast off the floor, slower toward the top, faster and faster down. A flight lasts about a third of a
+ * second and the height follows from it (g T^2/8). The song only says when: the weight is lowest on the beat. What is left of a slow beat is spent
+ * on the floor: the knees take the landing, the body comes up a little, and bends deeper for the next push. beat: seconds. Returns the height
+ * (below nothing: how far the knees give) and whether a jump may begin or end now. */
+const G=9.81;function hop(ph,beat=.5){const T=Math.min(.37,.64*beat),v=G*T/2,rest=beat-T-.17,a=rest>0?.085:(beat-T)/2,push=a+.035*clamp((rest-.05)/.15),hold=Math.max(0,beat-T-a-push),x=(ph-Math.floor(ph))*beat,D=2*a*v/Math.PI,E=2*push*v/Math.PI;
+  // The arms are thrown up with the push, are highest just before the top, and come down with the landing.
+  const w=Math.min(beat,.60),q=x-hold-push-T*.46,pump=.5+.5*Math.cos(Math.PI*clamp(Math.abs(q-beat*Math.round(q/beat))/(w/2)));
+  if(x>=beat-a)return {y:-D*Math.sin((x-beat+a)/a*Math.PI/2),u:1,free:true,pump};
+  if(x<hold){const u=x/hold;return {y:-(D+(E-D)*ease(u))+.75*D*clamp(hold/.30)**2*Math.sin(Math.PI*u)**2,u:0,free:true,pump}}
+  if(x<hold+push)return {y:-E*Math.cos((x-hold)/push*Math.PI/2),u:0,free:hold===0&&x<.03,pump};
+  const t=x-hold-push;return {y:v*t-G*t*t/2,u:t/T,free:false,pump}}
+/* Three jumps: jump winds one arm round, hop is on the spot with both fists thrown up, skip the same from side to side with the feet together. */
+const JUMPS=['jump','hop','skip'],LOT=[...JUMPS],anyJump=(ph,salt=19)=>LOT[Math.floor(chance(Math.floor(ph),salt)*LOT.length)];
+/* Jumps begin and end on the floor: nobody is lifted or let down in the air, not even when the song stops there. o.x: how much of the jump the body
+ * does. side: metres to each side when the jump goes from side to side, feet together; the last one always leads home. o.shift: where the
+ * feet are sideways, o.near: how close together. Both change in the air only. */
+function leaps(o,want,ph,beat,dt,side=0){
+  if(!dt){o.on=o.fly=false;o.x=o.extra=o.shift=o.near=0;o._v=null;o.from=o.to=[0,0]}
+  else if(o.on&&Math.abs(ph-o.ph)<1e-7)o.extra+=dt/beat;else if(!o.on)o.extra=0;
+  o.ph=ph;const h=hop(ph+o.extra,beat);
+  if(h.free){if(o.fly){o.from=o.to;o.fly=false}if(dt)o.on=want||o.from[1]>0}
+  if(h.y>0&&o.on&&!o.fly){o.fly=true;o.to=want&&side?[o.from[0]>0?-side:side,1]:[0,0]}
+  const u=o.fly?h.u:0;o.shift=o.from[0]+(o.to[0]-o.from[0])*u;o.near=o.from[1]+(o.to[1]-o.from[1])*u;o.pump=h.pump;
+  soft(o,'x',o.on?1:0,24,dt);if(o.x<.002&&!o.on)o.x=0;return (h.y>0&&o.on?1:o.x)*h.y}
 /* DJ performance. A bar-based plan of real booth work (EQ, faders, cueing, browsing, headphones, reading the room);
  * hands follow damped targets, so every change of action, tempo or a stop of the music blends naturally. */
 /* Small human moments, chosen by the song itself (BBUltraNeon.song measures it): hands together over the head in a quiet passage, headphones put
@@ -639,9 +662,9 @@ function articulation(ph,energy){
 function djAct(d,gear){
   const M=STYLE[d.id]||STYLE.neon,I=M.seed*9;
   const moment=moments('dj'),tall=d.height/1.80;
-  const plan=['eq','cue','fader','phones','laptop','eq','room','browse','laptop','lift'],y=gear.top,z=gear.z,S={l:{p:V(-.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(-1,-.5,-.3)},r:{p:V(.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(1,-.5,-.3)}};
+  const plan=d.id==='neon'?['eq','dance','fader','phones','laptop','dance','room','browse','cue','lift']:['eq','cue','fader','phones','laptop','eq','room','browse','laptop','lift'],y=gear.top,z=gear.z,S={l:{p:V(-.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(-1,-.5,-.3)},r:{p:V(.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(1,-.5,-.3)}};
   // MakeHuman's left side is +x.
-  const side={l:1,r:-1},cur={nod:0,yaw:0,pitch:.18,lean:.10,sway:0,e:.7,curl:{l:[.3,.35,.4,.45],r:[.3,.35,.4,.45]},th:{l:.3,r:.3},flatl:0,flatr:0,vy:0,vt:0},chain=[];let last=null,init=false;
+  const side={l:1,r:-1},cur={nod:0,yaw:0,pitch:.18,lean:.10,sway:0,e:.7,curl:{l:[.3,.35,.4,.45],r:[.3,.35,.4,.45]},th:{l:.3,r:.3},flatl:0,flatr:0,vy:0,vt:0},chain=[];let last=null,init=false,rising='jump',before2=false,before3='';
   /* The desk's controls move only under a finger. Rows of knobs are 0-3 from the audience side; decks are numbered along x.
    * Positions are booth coordinates (metres) and mirror booth() in ultra-neon.js. */
   const desk={knob:Array.from({length:16},(_,i)=>i%4===3?.5:.42+.16*((i*7)%4)/3),fader:[0,1,2,3].map(c=>.5*((c*7)%3)/2+.2),cross:.5,jog:[0,1.3,2.6,.7],spin:0,gap:{l:null,r:null}},SPIN=3.49;
@@ -669,15 +692,26 @@ function djAct(d,gear){
     // Jumping on the beat: one arm winds round, see winding(); the other fist drives along in front.
     if(name==='sing')return lead?{mic:true,c:[.78,.80,.84,.88],t:.75}:slide(3,.55+.40*slow);
     if(name==='fetch'||name==='stow')return lead?{p:V(wide*.36,.93,.12),d:V(0,-1,.16),b:V(wide,0,0),c:name==='fetch'&&!voice.held?[.30,.32,.36,.42]:[.78,.80,.84,.88],t:.6,up:true,pole:V(wide*.55,.1,-1)}:slide(3,.55+.40*slow);
-    if(name==='jump'){const a=ph*winding(d,cur.jump>.01),z=ph*Math.PI*2;return lead?{p:V(wide*(.40+.21*Math.sin(a)),(1.60-.17*Math.cos(a))*tall,.22+.05*Math.cos(a)),d:V(wide*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}:{p:V(wide*.33,(1.17+.05*Math.cos(z))*tall,.36),d:V(-wide*.30,.42,.86),b:V(wide*.62,.62,-.10),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}}
+    if(name==='jump'){const a=ph*winding(d,cur.jump>.01);return lead?{p:V(wide*(.40+.21*Math.sin(a)),(1.60-.17*Math.cos(a))*tall,.22+.05*Math.cos(a)),d:V(wide*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}:{p:V(wide*.33,(1.06+.20*hop(ph,voice.beat).pump)*tall,.36),d:V(-wide*.30,.42,.86),b:V(wide*.62,.62,-.10),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}}
+    // On the spot or from side to side: both fists thrown up in the air and down again with the landing.
+    if(name==='skip'||name==='hop'){const u=hop(ph,voice.beat).pump;return {p:V(wide*(.34+.07*u),(1.12+.46*u)*tall,.34-.16*u),d:V(-wide*(.30-.22*u),.55+.40*u,.70-.60*u),b:V(wide*(.60-.25*u),.35-.25*u,-.45-.45*u),c:[1.22,1.25,1.27,1.30],t:1.3,up:true,pole:V(wide*.62,-1,-.25)}}
+    if(name==='dance')return dancing(s,wide);
     if(name==='room')return s==='l'?rest:block%2?lay(1):knob(0,3,.5+.3*slow);
     // One arm up with the beat; the other rides the filter.
     return s==='r'?{p:V(wide*.40,1.70+.055*Math.cos(ph*Math.PI*2),.20),d:V(wide*.12,.97,.20),b:V(0,.2,-1),c:[.10,.12,.16,.22],t:.1,up:true}:knob(3,3,.5+.45*Math.sin(ph*Math.PI*.125));
   }
+  /* Dancing behind the desk, two bars at a time: the hips go out to one side and the chest leans over to the other, with one arm up on that
+   * side (0); the arms take turns, one over the head and one low and wide (1); both arms over the head while the hips go round (2). Out to a
+   * side every second beat, every beat in slow songs. sw: which side the hips are on, -1 to 1. */
+  const step={sw:0,co:0,fig:0,every:2,lean:0,round:0};
+  function dancing(s,wide){const {sw,co,fig}=step,up=.5-.5*wide*sw*(fig===1?-1:1),ease1=ease(up),open=[.10,.14,.20,.28];
+    if(fig===2)return {p:V(wide*(.24+.05*wide*co)+.07*sw,(1.80+.045*wide*co)*tall,.14),d:V(-wide*.18+.30*sw,.95,.10),b:V(wide*.50,.10,-.80),c:open,t:.2,up:true};
+    if(fig===1)return {p:V(wide*(.55-.30*ease1)-.04*sw,(1.17+.62*ease1)*tall,.24-.08*ease1),d:V(wide*(.80-.95*ease1),.12+.80*ease1,.40-.25*ease1),b:V(wide*(.10+.30*ease1),.95-.85*ease1,-.20-.60*ease1),c:open,t:.2,up:true};
+    return {p:V(wide*(.40-.06*ease1)-.15*sw,(1.24+.44*ease1)*tall,.30-.10*ease1),d:V(wide*(.30-.42*ease1),.42+.50*ease1,.62-.45*ease1),b:V(wide*(.25+.30*ease1),.70-.55*ease1,-.30-.45*ease1),c:open,t:.2,up:true}}
   /* Work is concentrated, not stern: the mouth stays closed and a little pleased, the brows relaxed. The big smile belongs to the big moments. */
-  const face={eq:{smile:.12,brow:.24},cue:{smirk:.24,brow:.24},fader:{smile:.20,brow:.20},phones:{smile:.26,brow:.26},browse:{smirk:.14,brow:.22},laptop:{smile:.08,brow:.24},room:{smile:.42,brow:.26},lift:{smile:.85,brow:.50,jaw:.11},adjust:{smile:.14,brow:.12},clap:{smile:.70,brow:.42},point:{smile:.60,brow:.42,smirk:.2},jump:{smile:.85,brow:.55,jaw:.11},fetch:{smile:.34,brow:.30},sing:{smile:.22,brow:.44},stow:{smile:.52,brow:.34}};
+  const face={eq:{smile:.12,brow:.24},cue:{smirk:.24,brow:.24},fader:{smile:.20,brow:.20},phones:{smile:.26,brow:.26},browse:{smirk:.14,brow:.22},laptop:{smile:.08,brow:.24},room:{smile:.42,brow:.26},lift:{smile:.85,brow:.50,jaw:.11},adjust:{smile:.14,brow:.12},clap:{smile:.70,brow:.42},point:{smile:.60,brow:.42,smirk:.2},jump:{smile:.85,brow:.55,jaw:.11},skip:{smile:.90,brow:.50,jaw:.12},hop:{smile:.85,brow:.50,jaw:.10},dance:{smile:.66,brow:.36},fetch:{smile:.34,brow:.30},sing:{smile:.22,brow:.44},stow:{smile:.52,brow:.34}};
   // The head bends a little and the eyes do the rest: a face that hangs straight down shows the audience a forehead.
-  const head={eq:[.11,-.05],cue:[.14,-.34],fader:[.12,.10],phones:[.09,.26],browse:[.14,-.36],laptop:[.13,.52],room:[-.04,.28],lift:[-.10,-.10],adjust:[.13,-.10],clap:[-.10,.10],point:[-.06,-.24],jump:[-.02,.06],fetch:[.20,-.34],sing:[-.07,.06],stow:[.16,-.30]};
+  const head={eq:[.11,-.05],cue:[.14,-.34],fader:[.12,.10],phones:[.09,.26],browse:[.14,-.36],laptop:[.13,.52],room:[-.04,.28],lift:[-.10,-.10],adjust:[.13,-.10],clap:[-.10,.10],point:[-.06,-.24],jump:[-.02,.06],skip:[-.02,0],hop:[-.03,.04],dance:[.02,0],fetch:[.20,-.34],sing:[-.07,.06],stow:[.16,-.30]};
   /* Now and then the DJ looks up at the audience for a moment and smiles; the hands keep working. look: 0 the work, 1 the audience. */
   const WORK=['eq','cue','fader','phones','browse','laptop','adjust'],eyesAt=V(),hp=V(),toWork=new THREE.Quaternion(),glance={look:0,from:3,until:4.4};
   const go={l:{key:null,miss:1,R:V(),v:V(),p:V(),pv:V()},r:{key:null,miss:1,R:V(),v:V(),p:V(),pv:V()}},scr={l:0,r:0},grip=[0,0,0,0],W=7.5;let block=-1,sum=0,n=0,before=null,chosen='eq';
@@ -691,10 +725,10 @@ function djAct(d,gear){
     if(voice.from===null)return voice.held&&!burst?'stow':null;
     const u=ph-voice.from,over=!moving||burst||u<0||u*B>9.5&&u>=12||song?.build>0||voice.held&&v&&!v.voice&&(v.since||0)>1.6&&u*B>4;
     if(over){voice.from=null;voice.last=ph;return voice.held&&!burst?'stow':null}return voice.held&&voice.near>.12?'sing':'fetch'}
-  function choose(bar,energy){if(bar!==block){const avg=n?sum/n:null,jump=avg!==null&&before!==null&&bar===block+1?avg-before:0;before=avg;block=bar;sum=n=0;const p=plan[bar%plan.length];chosen=jump>.22&&chosen!=='lift'?'lift':p==='lift'&&avg!==null&&avg<.30?'phones':p}sum+=energy;n++;return chosen}
+  function choose(bar,energy){if(bar!==block){const avg=n?sum/n:null,jump=avg!==null&&before!==null&&bar===block+1?avg-before:0;before=avg;block=bar;sum=n=0;const p=plan[bar%plan.length];chosen=jump>.22&&chosen!=='lift'?'lift':(p==='lift'||p==='dance')&&avg!==null&&avg<.30?'phones':p}sum+=energy;n++;return chosen}
   return {plan,desk,glance,voice,current:'eq',tick(ph,energy,t,moving){
-    const dt=last===null?0:clamp(t-last,0,.12);last=t;const bar=Math.floor(Math.max(0,ph)/8),planned=moving?choose(bar,energy):'room',extra=moment(ph,moving),burst=moving&&(extra==='rise'||extra!=='eq'&&root.BBUltraNeon?.song?.live&&root.BBUltraNeon.song.since<4.5),act=singing(ph,bar,moving,extra,burst,dt),name=burst?'jump':act||extra||planned,first=!init;this.current=name;
-    const k=init?1-Math.exp(-dt*(name==='lift'||name==='jump'?6:4.2)):1,k2=init?1-Math.exp(-dt*7):1,mix=(a,b,r)=>a+(b-a)*r,e=cur.e=mix(cur.e,moving?.45+.55*clamp(energy):0,k);init=true;
+    const dt=last===null?0:clamp(t-last,0,.12);last=t;const bar=Math.floor(Math.max(0,ph)/8),planned=moving?choose(bar,energy):'room',extra=moment(ph,moving),burst=moving&&(extra==='rise'||extra!=='eq'&&root.BBUltraNeon?.song?.live&&root.BBUltraNeon.song.since<4.5),act=singing(ph,bar,moving,extra,burst,dt),air0=burst||!act&&extra==='jump',name=air0?rising=before2?rising:anyJump(ph):act||extra||planned,first=!init,leaping=JUMPS.includes(name);before2=air0;this.current=name;
+    const k=init?1-Math.exp(-dt*(name==='lift'||leaping||name==='dance'?6:4.2)):1,k2=init?1-Math.exp(-dt*7):1,mix=(a,b,r)=>a+(b-a)*r,e=cur.e=mix(cur.e,moving?.45+.55*clamp(energy):0,k);init=true;
     // Nod lands on the beat and rebounds; breathing continues when the music stops.
     const works=moving&&WORK.includes(name);if(t>glance.until||t<glance.from-14){glance.from=t+3.6+4.2*chance(Math.floor(t*7),31);glance.until=glance.from+1.3+1.1*chance(Math.floor(t*7),32)}
     glance.look=mix(glance.look,works&&t>glance.from?1:0,init?1-Math.exp(-dt*5.5):1);const up=glance.look,mimic=face[name];
@@ -702,25 +736,28 @@ function djAct(d,gear){
     let gx=0,gy=0;if(works){eyesAt.copy(S[name==='laptop'||name==='fader'?'l':'r'].p);d.local(d.bones.head,hp);eyesAt.sub(hp);eyesAt.y-=.09;eyesAt.applyQuaternion(d.worldQ(d.bones.head,toWork).invert());gx=clamp(Math.atan2(eyesAt.x,eyesAt.z),-.30,.30)*(1-up);gy=clamp(Math.atan2(eyesAt.y,Math.hypot(eyesAt.x,eyesAt.z)),-.34,.10)*(1-up)+.10*up}
     const st=stage(),sings=name==='sing'&&moving&&(!st||st.voice);voice.open+=((sings?1:0)-voice.open)*(1-Math.exp(-dt*14));const word=articulation(ph,e)*voice.open;voice.jaw=word;
     d.express(t,moving?{...mimic,jaw:name==='sing'||word>.02?word*.40:mimic.jaw,sing:voice.open*(.16+.30*word),smile:(mimic.smile||0)+.20*up,brow:mimic.brow+.12*up,gx,gy,focus:works?.85:0}:{smile:.28,brow:.18});const beat=felt(ph-M.late,M.beats),mood=.84+.16*Math.sin(ph*.17+I),nod=e*mood*(.115*beat-.033),breath=Math.sin(t*M.breath+I)*(moving?.008:.015),[pitch0,yaw0]=head[name],pitch=mix(pitch0,-.05,up*.85),yaw=mix(yaw0,0,up*.6);
-    const goals={pitch,yaw:yaw+(name==='room'?.25*Math.sin(t*.35):name==='sing'?.14*Math.sin(ph*.39):0),lean:({browse:.27,laptop:.20,cue:.19,eq:.21,lift:.02,clap:.03,point:.12,jump:.05,fetch:.27,stow:.27,sing:-.02}[name]??.10)+(name==='browse'||name==='laptop'||name==='eq'||name==='cue'?small:0),duck:name==='fetch'||name==='stow'?.045:0,lift:name==='lift'||name==='jump'?1:0};
+    const goals={pitch,yaw:yaw+(name==='room'?.25*Math.sin(t*.35):name==='sing'?.14*Math.sin(ph*.39):0),lean:({browse:.27,laptop:.20,cue:.19,eq:.21,lift:.02,clap:.03,point:.12,jump:.05,skip:.07,hop:.06,dance:.03,fetch:.27,stow:.27,sing:-.02}[name]??.10)+(name==='browse'||name==='laptop'||name==='eq'||name==='cue'?small:0),duck:name==='fetch'||name==='stow'?.045:0,lift:name==='lift'||name==='jump'?1:0,dance:name==='dance'?1:0,round:name==='dance'&&step.fig===2?1:0};
     if(first){Object.assign(cur,goals);cur.jump=0;cur._v=null}else for(const n in goals)soft(cur,n,goals[n],n==='pitch'?6.2:n==='lift'?9:5.6,dt);
     cur.sway=mix(cur.sway,moving?Math.sin((ph-M.late)*Math.PI*.5)*.028*e:.016*Math.sin(t*(.6+.3*M.seed)+I),k2);
     // The weight goes from one leg to the other: hips out over it and tipped, shoulders the other way.
-    if(first)cur.shift=0;soft(cur,'shift',(moving?(Math.floor((ph+M.seed*16)/M.pace)%2?1:-1)*(name==='jump'||name==='clap'?.3:1):.6*Math.sin(t*.34+I))*M.hip,2.6,dt);const W8=cur.shift*(1-cur.jump);soft(cur,'jump',name==='jump'?1:0,13,dt);
+    if(first)cur.shift=0;soft(cur,'shift',(moving?(Math.floor((ph+M.seed*16)/M.pace)%2?1:-1)*(leaping||name==='clap'||name==='dance'?.3:1):.6*Math.sin(t*.34+I))*M.hip,2.6,dt);const W8=cur.shift*(1-cur.jump);const J=cur.leap||={x:0},leap=leaps(J,leaping,ph,voice.beat,first?0:dt,name==='skip'?.12:0);soft(cur,'jump',cur.leap.on?1:0,13,dt);
+    // The dance: hips and chest on opposite sides, the head a moment after them so that the hair swings.
+    if(name==='dance'){if(before3!==name)step.every=1/voice.beat<1.35?1:2;step.fig=bar%3}before3=name;const turn=(ph-M.late)*Math.PI/step.every;step.sw=Math.cos(turn);step.co=Math.sin(turn);
+    const hipOut=cur.dance*step.sw,bend=hipOut*(1-.65*cur.round),bendLate=cur.dance*Math.cos(turn-.55)*(1-.65*cur.round),hipX=.085*hipOut,hipZ=.05*cur.dance*cur.round*step.co;
     // Up between the beats, down on them, with knees that take the landing.
-    const leap=cur.jump*hop(ph),air=Math.max(0,leap),land=Math.max(0,-leap)*.85+cur.duck+.10*cur.jump*(1-cur.jump),s=cur.sway*(1-.6*cur.jump),bob=e*.017*beat*mood*(1-cur.jump)+.010*Math.abs(W8)+land;
+    const air=Math.max(0,leap),land=Math.max(0,-leap)*.85+cur.duck+.10*cur.jump*(1-cur.jump),s=cur.sway*(1-.6*cur.jump)*(1-cur.dance),bob=e*.017*beat*mood*(1-cur.jump)+.010*Math.abs(W8)+land;
     // A step to the side brings the laptop within reach; the hands still find every control, because their targets are on the table.
-    {const w=2.4,to=name==='laptop'?.23+small*.9:name==='eq'?-.05-small*.55:name==='cue'?-.06-small*.55:name==='fader'?.06+small*.55:0,x=(cur.step||0)-to,v=cur.stepV||0,q=Math.exp(-w*dt),A=v+w*x;cur.step=to+(x+A*dt)*q;cur.stepV=(v-w*A*dt)*q}d.group.position.set(s+cur.step+.030*W8,air-bob,0);
+    {const w=2.4,to=name==='laptop'?.23+small*.9:name==='eq'?-.05-small*.55:name==='cue'?-.06-small*.55:name==='fader'?.06+small*.55:0,x=(cur.step||0)-to,v=cur.stepV||0,q=Math.exp(-w*dt),A=v+w*x;cur.step=to+(x+A*dt)*q;cur.stepV=(v-w*A*dt)*q}d.group.position.set(s+cur.step+.030*W8+J.shift+hipX,air-bob-.012*cur.dance*hipOut*hipOut,hipZ);
     // From the hips: each joint follows the one below it a few hundredths of a second later. Every second bar has a posture of its own.
     const from=[s+.030*W8,cur.yaw,cur.lean];for(let j=0;j<5;j++){const at=chain[j]||=from.slice();for(let i=0;i<3;i++)at[i]=j&&!first?at[i]+(chain[j-1][i]-at[i])*(1-Math.exp(-dt/.045)):from[i]}
     const [,s1,s2,s3,s4]=chain,own=(k,a)=>moving?a*(chance(Math.floor(Math.max(0,ph)/8+M.seed),M.seed*60+k)*2-1):0;soft(cur,'vy',own(1,.06),2.2,dt);soft(cur,'vt',own(3,.05),2.2,dt);
-    d.turn('pelvis',.0,s*.8+.05*W8,-s*1.3+.060*W8);d.turn('spine_01',s1[2]*.35,s1[1]*.08-.02*W8,s*.9-.040*W8+(from[0]-s3[0])/.45);d.turn('spine_02',s2[2]*.35+breath,s2[1]*.10-.02*W8,s*.9-.040*W8);d.turn('spine_03',s3[2]*.30+breath+nod*.22,s3[1]*.12-.01*W8,s*.5-.025*W8);
+    d.turn('pelvis',.0,s*.8+.05*W8+.10*hipOut,-s*1.3+.060*W8+.10*hipOut);d.turn('spine_01',s1[2]*.35,s1[1]*.08-.02*W8-.05*hipOut,s*.9-.040*W8+.13*bend+(from[0]-s3[0])/.45);d.turn('spine_02',s2[2]*.35+breath,s2[1]*.10-.02*W8-.05*hipOut,s*.9-.040*W8+.13*bend);d.turn('spine_03',s3[2]*.30+breath+nod*.22,s3[1]*.12-.01*W8-.05*hipOut,s*.5-.025*W8+.10*bend);
     // The neck takes back part of the lean of the body, as anybody's does.
     // A glance starts in the eyes. Let the head settle over the working hand a moment later.
     cur.track=mix(cur.track||0,works?gx*.34:0,1-Math.exp(-dt*6));
-    const level=cur.lean*.55;d.turn('neck_01',cur.pitch*.35-level*.5+nod*.4,s4[1]*.30+cur.vy*.4,-s*.8+.015*W8);d.turn('head',cur.pitch*.55-level*.5+nod*.6,s4[1]*.45+cur.track+cur.vy*.6,-s*1.1-cur.track*.27+.020*W8+cur.vt-(from[0]-s2[0])/.9);
+    const level=cur.lean*.55;d.turn('neck_01',cur.pitch*.35-level*.5+nod*.4,s4[1]*.30+cur.vy*.4,-s*.8+.015*W8);d.turn('head',cur.pitch*.55-level*.5+nod*.6,s4[1]*.45+cur.track+cur.vy*.6,-s*1.1-cur.track*.27+.020*W8+cur.vt-(from[0]-s2[0])/.9-.16*bend+.10*bendLate);
     // Knees give with the bob so the feet stay planted.
-    for(const q of 'lr'){const free=.16*clamp((-side[q]*W8-.3)/.6);d.turn('thigh_'+q,-bob*2.4-air*1.6-free,-.05*W8,s*1.2-.093*W8);d.turn('calf_'+q,bob*4.8+air*4.4+free*2.1,0,0);d.turn('foot_'+q,-bob*2.4+air*2.6-free*.1,0,0);d.turn('clavicle_'+q,0,0,q==='r'?-.22*cur.lift:0)}
+    for(const q of 'lr'){const free=.16*clamp((-side[q]*(W8+hipOut)-.3)/.6);d.turn('thigh_'+q,-bob*2.4-air*1.6-free,-.05*W8,s*1.2-.093*W8-.10*hipOut-side[q]*.05*J.near);d.turn('calf_'+q,bob*4.8+air*4.4+free*2.1,0,0);d.turn('foot_'+q,-bob*2.4+air*2.6-free*.1,0,0);d.turn('clavicle_'+q,0,0,q==='r'?-.22*cur.lift:0)}
     d.bones.Root.updateMatrixWorld(true);const hold=[0,0,0,0];
     for(const q of 'lr'){
       const a=want(name,q,moving?ph:0,moving?bar:0),h=S[q],g=go[q],off=d.group.position;
@@ -729,7 +766,7 @@ function djAct(d,gear){
         const H=d.bones.head,hq=d.worldQ(H,new THREE.Quaternion()),mo=d.info.mouth,down=V(-.36,-.62,.70).applyQuaternion(hq).normalize(),grip=V(mo[0],mo[1],mo[2]).sub(d.info.head.head).add(V(0,0,.038)).applyQuaternion(hq).add(d.local(H,V())).addScaledVector(down,.115);
         a.b=V(-.85,.05,.45);a.b.addScaledVector(down,-a.b.dot(down)).normalize();a.d=a.b.clone().cross(down).normalize();a.p=grip.addScaledVector(a.d,-.088).addScaledVector(a.b,.030);a.pole=V(-.85,-.8,-.1)}
       const b=a.pole||a.up&&V(side[q]*1,-.35,-.1)||V(side[q]*.80,-.75,-.45);if(a.lean){a.d.x+=a.lean;a.b.addScaledVector(a.d,-a.b.dot(a.d)/a.d.lengthSq())}
-      unfold(aim(h.aim||={},a.d,a.b,name==='jump'?13:10+18*soft(cur,'clap'+q,name==='clap'?1:0,7,dt),dt).q,h.d,h.b);h.pole.x=soft(h.pole,'x',b.x,9,dt);h.pole.y=soft(h.pole,'y',b.y,9,dt);h.pole.z=soft(h.pole,'z',b.z,9,dt);
+      unfold(aim(h.aim||={},a.d,a.b,leaping?13:10+18*soft(cur,'clap'+q,name==='clap'?1:0,7,dt),dt).q,h.d,h.b);h.pole.x=soft(h.pole,'x',b.x,9,dt);h.pole.y=soft(h.pole,'y',b.y,9,dt);h.pole.z=soft(h.pole,'z',b.z,9,dt);
       for(let i=0;i<4;i++)cur.curl[q][i]=mix(cur.curl[q][i],a.c[i],k);cur.th[q]=mix(cur.th[q],a.t,k);const palms=soft(cur,'flat'+q,name==='clap'?1:0,9,dt);d.hand(q,cur.curl[q],cur.th[q],.35,palms>.002?palms*clapping(ph,1,d.tempo,.10).flat:0);
       // A finger on a control places the wrist: exact contact, whatever the body does. Gear stands still while the performer sways.
       const goal=a.at?a.at.clone().sub(off).sub(d.held(q,d.tip(q),h.d,h.b)):a.up||a.ear||a.mic?a.p:a.p.clone().sub(off);
@@ -746,9 +783,9 @@ function djAct(d,gear){
     }
     // Platters turn while the song runs, stop under a hand and coast to a halt afterwards.
     desk.spin+=((moving?SPIN:0)-desk.spin)*(1-Math.exp(-dt*2.5));for(let i=0;i<4;i++){grip[i]+=((hold[i]||0)-grip[i])*(1-Math.exp(-dt*14));desk.jog[i]=(desk.jog[i]+desk.spin*dt*(1-grip[i]))%(Math.PI*2)}
-    d.flow(t);d.occlude();
+    d.flow(t,air*.7-land*.5,.35*cur.dance);d.occlude();
     d.setGlow(moving?accent(ph,3)*e:.15);
   }};
 }
-return {STYLE,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,washAt,gels,GELS,stageWash,soft,travel,clapping,winding,palm:palmOf,aim,facing,unfold,blend,hop};
+return {STYLE,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,washAt,gels,GELS,stageWash,soft,travel,clapping,winding,palm:palmOf,aim,facing,unfold,blend,hop,leaps,JUMPS,LOT,anyJump};
 });

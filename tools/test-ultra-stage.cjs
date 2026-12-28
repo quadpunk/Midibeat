@@ -15,7 +15,7 @@ const d=P.create(id),a=P.djAct(d,N.GEAR),g=d.mesh.geometry,w=g.attributes.skinWe
 for(let i=0;i<w.count;i+=97)assert.strictEqual(w.array[i*4]+w.array[i*4+1]+w.array[i*4+2]+w.array[i*4+3],255,'normalised weights');
 const pos=n=>d.local(d.bones[n],new T.Vector3()),len=(x,y)=>pos(x).distanceTo(pos(y));
 const arms={};for(const s of 'lr')arms[s]=[len('upperarm_'+s,'lowerarm_'+s),len('lowerarm_'+s,'hand_'+s)];
-let t=0,prev={};
+let t=0,prev={};seen.clear();
 for(let ph=0;ph<80;ph+=.05){t+=.025;a.tick(ph,.8,t,true);seen.add(a.current);
   for(const s of 'lr'){assert(Math.abs(len('upperarm_'+s,'lowerarm_'+s)-arms[s][0])<1e-4&&Math.abs(len('lowerarm_'+s,'hand_'+s)-arms[s][1])<1e-4,'bones never stretch');
     const h=pos('hand_'+s);assert([h.x,h.y,h.z].every(Number.isFinite));assert(h.y>N.GEAR.top-.02,'hands never sink into the booth: '+a.current+' '+h.y);

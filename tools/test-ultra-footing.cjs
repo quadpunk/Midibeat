@@ -12,7 +12,7 @@ for(const lead of N.LEADS){const up3={},gaps=[];
   const b=B.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal,lead}),who=['singer','guitarist','bassist'],sole={},seen=new Set();let wound=-9,props=0,worst=0,grip=0;
   for(const k of who){const p=b.players[k].mesh.geometry.attributes.position;sole[k]={l:[],r:[]};for(let i=0;i<p.count;i++)if(p.getY(i)<.012)sole[k][p.getX(i)>0?'l':'r'].push(i);assert(sole[k].l.length>5&&sole[k].r.length>5)}
   let last={},t=0;for(let i=0;i<30*64;i++){t=i/30;const ph=t*2;b.tick(ph,.8,t,true);
-    for(const k of who)for(const q of 'lr'){const f=b.players[k].feet[q];if(last[k+q])assert(f.distanceTo(last[k+q])<.06,'feet travel, never jump '+k);last[k+q]=f.clone()}
+    for(const k of who)for(const q of 'lr'){const f=b.players[k].feet[q];if(last[k+q])assert(f.distanceTo(last[k+q])<(b.players[k].air>0?.085:.06),'feet travel, never jump '+k);last[k+q]=f.clone()}
     if(i%7)continue;b.group.updateMatrixWorld(true);
     for(const k of who){const d=b.players[k],air=d.air;for(const q of 'lr'){const low=Math.min(...sole[k][q].map(j=>point(d,j).y))-B.TOP;const up=d.feet[q].y-d.info['foot_'+q].head.y;
       const gap=Math.min(...sole[k][q].map(j=>{const v=point(d,j);return v.y-wedge(v)}));if(gap<5)assert(gap>-.012,`${k} shoe goes ${(-gap*1000).toFixed(0)} mm into the monitor at ${ph}`);if(q==='l'&&up>.12&&Math.abs(up-(up3[k]||0))<1e-6){gaps.push(gap);assert(gap<.022,`${k} shoe rests on the monitor, not over it: ${(gap*1000).toFixed(0)} mm`);(up3.who||=new Set()).add(k);const L=d.legs.l,H=d.local(d.bones.thigh_l,V()).add(d.group.position),bend=H.distanceTo(d.feet.l)/(L.l1+L.l2);assert(bend<.97&&bend>.70,k+' knee a little bent '+bend)}up3[k]=q==='l'?up:up3[k];

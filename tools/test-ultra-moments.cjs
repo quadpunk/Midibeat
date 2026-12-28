@@ -49,8 +49,9 @@ for(let i=0;i<32*320;i++){const ph=i/32;t+=1/64;song.quiet=ph%64<40;song.loud=!s
   // While the music lifts everybody is back at the instrument.
   if(ph%64>42&&ph%64<44){const g=b.gtr.position;assert(loc(b.players.bassist,'hand_r').distanceTo(b.low.position)<.40);assert(b.acts[1].current==='wind'||loc(b.players.guitarist,'hand_r').distanceTo(g)<.34);back++}
   if(b.acts[2].current==='click'&&ph-since.drummer.ph>2&&ph%1===0)assert(b.acts[2].tips.l.distanceTo(b.acts[2].tips.r)<.03,'sticks meet on the beat')}
-for(const [n,l] of Object.entries({singer:['clap','hair','cheer','fist','horns','bang','jump','ahead'],guitarist:['clap','hair','look','horns','point','bang'],bassist:['clap','hair','look','horns','point','bang'],drummer:['click','aim']}))for(const w of l)assert(seen[n].has(w),n+' '+w);
+for(const [n,l] of Object.entries({singer:['clap','hair','cheer','fist','horns','bang','jump','hop','skip','ahead'],guitarist:['clap','hair','look','horns','point','bang'],bassist:['clap','hair','look','horns','point','bang'],drummer:['click','aim']}))for(const w of l)assert(seen[n].has(w),n+' '+w);
 assert(near.point>40,'points '+near.point);assert(near.clap>30&&near.held>200&&back>50,'claps '+near.clap+' '+near.held);
+P.LOT.splice(0,9,'jump');
 { // Both singers jump with a winding arm on the drop, point straight at the audience, and swap places without leaving the microphone behind.
   c.BBVocals.stage={mic:false,since:9,left:9,voice:false};assert.deepEqual([...N.band('vocalist')],['vocalist','guitarist','bassist','drummer']);assert.equal(N.band('x')[0],'singer');const was=b.players.singer;
   for(const who of ['singer','vocalist']){b.front(who);const d=b.players.singer;assert.equal(d.mesh.name,'ultra-performer-'+who);assert(b.mic.parent===d.group&&d.group.parent.visible);let top=0,turn=0,old=null,prev=null,step=0;Object.assign(song,{live:true,quiet:false,loud:true,rise:false,build:0,next:99});
@@ -70,12 +71,24 @@ assert(near.point>40,'points '+near.point);assert(near.clap>30&&near.held>200&&b
   const m=by.map(x=>x.reduce((a,c)=>a+c)/x.length),top=Math.max(...m),low=Math.min(...m);assert(m[0]===top,'brightest on the beat');assert(top/low>1.3&&top/low<1.8,'swells '+top/low);assert(top<1.35&&low>.7&&step<.14,'no flash '+step);
   N.rig.gain=.5;P.light('metal',[[1,.2,.1],[.5,.6,1]],0,.8,t,true);d.express(t,{});assert(u.pump.value<top-.1,'dims with the lamps');N.rig.gain=1;
   for(let i=0;i<90;i++){t+=1/30;P.light('metal',[[1,.2,.1],[.5,.6,1]],0,.2,t,false);d.express(t,{})}assert(Math.abs(u.pump.value-1)<.01,'steady without music')}
+{ // Three kinds of jump, one gravity: whatever the tempo a flight is short, quick off the floor, slow at the top and quick down again.
+  // hop: on the spot, both hands thrown up. skip: from side to side with the feet together. All of them start and end on the floor.
+  for(const bpm of [52,76,100,124,150,176]){const T=60/bpm;let air=0,top=0,last=null,speed=null;for(let i=0;i<4000;i++){const h=P.hop(i/4000,T).y;if(h>0)air+=T/4000;top=Math.max(top,h);if(last!==null){const v=(h-last)/(T/4000);if(speed!==null)assert(Math.abs(v-speed)<.05,'no kick at '+bpm);if(speed!==null&&h>.004&&last>.004)assert(Math.abs((v-speed)/(T/4000)+9.81)<.4,'falls as things fall at '+bpm);speed=v}last=h}
+    assert(air<=.375&&air>.18&&air<.70*T,'time in the air at '+bpm+': '+air);assert(top>.04&&top<.18,'height at '+bpm+': '+top)}
+  c.BBVocals.stage={mic:false,since:9,left:9,voice:false};Object.assign(song,{live:true,quiet:false,loud:true,rise:false,build:0,next:99});
+  const make={singer:()=>{const b=c.BBUltraBand.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal});return {d:b.players.singer,a:b.acts[0],tick:(...x)=>b.tick(...x)}},neon:()=>{const d=P.create('neon'),a=P.djAct(d,N.GEAR);return {d,a,tick:(...x)=>a.tick(...x)}}};
+  for(const kind of ['hop','skip'])for(const who in make){P.LOT.splice(0,9,kind);const {d,a,tick}=make[who]();let x=[9,-9],y={l:[9,-9],r:[9,-9]},near=9,t=0;
+    for(let i=0;i<32*22;i++){const ph=8+i/32;t+=1/64;song.since=ph<16?99:(ph-16)/2;tick(ph,.8,t,true);if(ph<18.5||ph>24)continue;assert.equal(a.current,kind);x=[Math.min(x[0],d.group.position.x),Math.max(x[1],d.group.position.x)];for(const q of 'lr'){const h=loc(d,'hand_'+q).y;y[q]=[Math.min(y[q][0],h),Math.max(y[q][1],h)]}if(d.feet)near=Math.min(near,Math.abs(d.feet.l.x-d.feet.r.x))}
+    const wide=x[1]-x[0];assert(kind==='skip'?wide>.20&&wide<.34:wide<.10,`${who} ${kind} sideways ${wide}`);for(const q of 'lr')assert(y[q][1]-y[q][0]>.28,`${who} ${kind}: arm ${q} is thrown up ${y[q]}`);if(kind==='skip'&&d.feet)assert(near<.20,'feet together '+near);
+    // The song stops in the middle of a jump: nobody is left hanging.
+    for(let i=0;i<64*2;i++){t+=1/64;tick(24.4,.3,t,false)}assert(Math.abs(d.group.position.y)<.06&&Math.abs(d.leap?.shift||0)<1e-6&&!(d.air>0),who+' lands and stands '+d.group.position.y)}
+  P.LOT.splice(0,9,'jump');song.since=99}
 { // The drop. The DJ jumps and winds one arm, three turns in two beats; the lamps gather before it and open on it; nothing of it without a song.
   Object.assign(song,{live:true,quiet:false,loud:true,rise:false,build:0,since:99,next:99});
   for(const id of ['neon','ibiza','metal']){const d=P.create(id),a=P.djAct(d,N.GEAR);let top=0,low=9,turn=0,old=null,prev=null,step=0,t=0;
     for(let i=0;i<32*24;i++){const ph=8+i/32;t+=1/64;song.since=ph<16?99:(ph-16)/2;a.tick(ph,.7,t,true);if(ph<17.5||ph>23)continue;
       assert.equal(a.current,'jump');const y=d.group.position.y,h=loc(d,'hand_r');top=Math.max(top,y);low=Math.min(low,y);if(prev)step=Math.max(step,h.distanceTo(prev));prev=h.clone();
-      const an=Math.atan2(h.y-y-1.56,h.x+.40);if(old!==null){let q=an-old;q-=Math.round(q/(2*Math.PI))*2*Math.PI;turn+=q}old=an}
+      const an=Math.atan2(h.y-1.66,h.x+.38);if(old!==null){let q=an-old;q-=Math.round(q/(2*Math.PI))*2*Math.PI;turn+=q}old=an}
     assert(top>.08&&top<.16&&low<.01,id+' leaves the floor and lands '+top+' '+low);assert(Math.abs(turn)>7*2*Math.PI&&Math.abs(turn)<9.5*2*Math.PI,id+' winds the arm '+turn);assert(step<.12,id+' smoothly '+step);
     for(let i=0;i<32*12;i++){t+=1/64;song.since=99;a.tick(32+i/32,.7,t,true)}assert(Math.abs(d.group.position.y)<.03&&a.current!=='jump',id+' stands again')}
   const f={u:.8,i:1},w=o=>N.cue(f,20,{since:99,build:0,quiet:false,...o});assert.equal(w({}),null);assert(w({quiet:true}).gain<1);assert(Math.sign(w({build:1}).roll)<0&&w({since:0}).gain>1.5&&w({since:0}).roll>.6);

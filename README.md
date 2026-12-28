@@ -27,7 +27,7 @@ MIDI-Beat is a free rhythm game that turns your favourite songs into playable dr
 You can import and play any songs you legally own or have permission to use. Users are responsible for ensuring they have the necessary rights to the music they import.
 
 - Import your favourite songs and generate playable drum charts using AI or Classic drum analysis.
-- Play the vocals, the bass or the guitar of your own songs instead of the drums (test version).
+- Play the vocals, the bass or the guitar of your own songs instead of the drums (Beta).
 - Import MIDI drum tracks and compatible rhythm game charts, or record your own notes.
 - Play built-in demo songs, including Glory Days, and practice tracks.
 - Use the original song drums, built-in drum sounds or your own samples.
@@ -76,10 +76,12 @@ Five difficulty levels: Very Easy, Easy, Medium, Hard and Expert.
 
 Choose between two visual styles and seven environments:
 
-- **Adult:** Neon nightclub, Ibiza beach festival at sunset with a DJ and a percussionist, and Metal stage with a full band, with a female or male singer, or a DJ.
+- **Adult:** Neon nightclub, Ibiza beach festival at sunset with a DJ (its own or the one from Neon) and a percussionist, and Metal stage with a full band, with a female or male singer, or a DJ.
 - **Kids:** Club, Studio, Beach and Space, with hosts who scratch, dance and wave.
 
-Performers have their own faces, expressions and movements that follow the tempo, and in Metal the singer follows the vocals of your song. The audience jumps, waves and lights up their phones as your streak grows.
+Performers have their own faces, expressions and movements that follow the tempo: they headbang, clap over their heads and jump on the drop, and in Metal the singer follows the vocals of your song. The audience jumps, waves and lights up their phones as your streak grows.
+
+In High the light show follows your music. Searchlights swell through drifting smoke in patterns that change with every part of the song and answer the drums, quiet parts rest in deep colour, and the stage goes dark just before a drop. Prefer it calm? Reduced motion keeps the light soft and slow.
 
 Switch freely between **Simplified (2D)**, for the lightest load, and **High (3D)**. High adjusts itself to your device and always puts the note lane first. Solo play in Adult has six cameras and an automatic one.
 
