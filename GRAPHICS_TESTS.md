@@ -1,3 +1,9 @@
+## M71 local checks
+
+New `test-fullscreen-browser.cjs`: the button is in both top bars, really switches the browser to full screen and back, and is absent in the Android app and where a browser has no full screen. In the Windows program it asks for the state, sends the switch and follows the answer in both languages. On 360 pixels it is an icon and the bar stays inside the screen. `test-parts-hold-browser.cjs` also covers the hold notes of the bass and the guitar. Counted with the shipped engine on 14 bass and guitar readings of real songs: 1-38 % of the notes on Easy are held, 0-26 % on Hard. `cargo check` for Windows passes.
+Android: signed APK and AAB built with Android 16 (API 36) and a throwaway key, release lint passes, 53.7 MB. New `test-play-ready.cjs` and `test-privacy-browser.cjs`.
+Not done: the program itself on a Windows computer, and the Android 16 build on a phone or a TV.
+
 ## M70 local checks
 
 The Windows program from the build workflow held every text file with CR LF, so the size check in `fetchHighSource()` refused the graphics files. New `test-line-ends-browser.cjs` serves the whole game that way: it fails on M69 and passes now in Neon, Ibiza and Metal. `.gitattributes` keeps files byte for byte in a checkout.

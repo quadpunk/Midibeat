@@ -19,7 +19,7 @@ assert.deepEqual(S.lanes([],[],4),[]);
   // Lyrics take away what lies outside, but not when they do not fit the song.
   const end=notes[399][0];assert(S.within(notes,[[0,end*.85]]).length<400);assert.equal(S.within(notes,[[0,5]]).length,400);assert.equal(S.within(notes,null).length,400)}
 // 5. Long notes: the time a note sounds follows along, a word over left-out notes is one long note, and it never runs into the next one.
-{const n=[[0,.2,60,.9],[.25,.5,62,.2],[.52,1.4,64,.2],[2,2.1,60,.9]],hard=S.chart(n,{part:'bass',diff:'hard'}),easy=S.chart(n,{part:'bass',diff:'veryeasy'});assert.deepEqual(hard.map(x=>x.end),[.2,.5,1.4,2.1]);assert.equal(easy.length,2);assert.equal(easy[0].end,1.4);assert.deepEqual(S.ends([[0,.2],[1,1.1]],[[0,.2],[.5,.9],[1,1.1]]),[.2,1.1],'a pause is not a long note');
+{const n=[[0,.2,60,.9],[.25,.5,62,.2],[.52,1.4,64,.2],[2,2.1,60,.9]],hard=S.chart(n,{part:'bass',diff:'hard'}),easy=S.chart(n,{part:'bass',diff:'veryeasy'});assert.deepEqual(hard.map(x=>x.end),[.2,.5,1.4,2.1]);assert.equal(easy.length,2);assert.equal(easy[0].end,.2,'a string rings only as long as its own note');assert.equal(S.chart(n,{part:'sing',diff:'veryeasy'})[0].end.toFixed(2),'1.38','a word is drawn out over several tones');assert.deepEqual(S.ends([[0,.2],[1,1.1]],[[0,.2],[.5,.9],[1,1.1]]),[.2,1.1],'a pause is not a long note');
   // The vocals are played 20 ms before they are heard, the bass where it is heard.
   const v=S.chart(n,{part:'sing',diff:'hard'});assert.deepEqual(v.map(x=>+x.t.toFixed(3)),[0,.23,.5,1.98]);assert.deepEqual(v.map(x=>+x.end.toFixed(3)),[.18,.48,1.38,2.08])}
 // 6. Enough to play: 60 a minute for vocals and 70 for bass on Hard, whichever level is chosen.

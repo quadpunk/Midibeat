@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M70-Windows-3D
+# MIDI-Beat-v1.2.0-Ultra-M71-Google-Play
 
-Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
+Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (242)
+## Added (254)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -65,6 +65,7 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/parts/sing.bin`
 - `app/src/main/assets/www/parts/worker.js`
 - `app/src/main/assets/www/perf-log.js`
+- `app/src/main/assets/www/privacy.html`
 - `app/src/main/assets/www/timeline.js`
 - `app/src/main/assets/www/ultra-band.js`
 - `app/src/main/assets/www/ultra-dance.js`
@@ -83,12 +84,20 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/vocals/worker.js`
 - `app/src/main/java/se/beatblobs/app/LanBridge.java`
 - `app/src/main/java/se/beatblobs/app/LanLink.java`
+- `docs/GOOGLE-PLAY.md`
 - `docs/images/ibiza-dj.png`
 - `docs/images/kids-space-gameplay.png`
 - `docs/images/kids-studio-gameplay.png`
 - `docs/images/metal-band.png`
 - `docs/images/neon-dj.png`
 - `docs/images/results.png`
+- `docs/play/feature-1024x500.png`
+- `docs/play/icon-512.png`
+- `docs/play/screen-1-metal.png`
+- `docs/play/screen-2-ibiza.png`
+- `docs/play/screen-3-neon.png`
+- `docs/play/screen-4-kids.png`
+- `docs/play/screen-5-menu.png`
 - `docs/research/WIFI_VERSUS.md`
 - `docs/ultra/band-metal-cam1.jpg`
 - `docs/ultra/band-metal-cam3.jpg`
@@ -188,6 +197,7 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 - `tools/test-concert-browser.cjs`
 - `tools/test-concert.cjs`
 - `tools/test-dj-face.cjs`
+- `tools/test-fullscreen-browser.cjs`
 - `tools/test-input-clock.cjs`
 - `tools/test-input-pause-browser.cjs`
 - `tools/test-lan-browser.cjs`
@@ -213,7 +223,9 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 - `tools/test-percussion-browser.cjs`
 - `tools/test-perf-log-browser.cjs`
 - `tools/test-perf-log.cjs`
+- `tools/test-play-ready.cjs`
 - `tools/test-play-rules-browser.cjs`
+- `tools/test-privacy-browser.cjs`
 - `tools/test-reduced-motion-browser.cjs`
 - `tools/test-results-browser.cjs`
 - `tools/test-studio-browser.cjs`
@@ -253,8 +265,9 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (91)
+## Modified (95)
 
+- `.github/workflows/build-apk.yml`
 - `.gitignore`
 - `CHANGELOG.md`
 - `README.md`
@@ -302,6 +315,7 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 - `app/src/main/res/mipmap-xhdpi/ic_launcher.png`
 - `app/src/main/res/mipmap-xxhdpi/ic_launcher.png`
 - `app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
+- `build.gradle`
 - `docs/DEVELOPMENT.md`
 - `docs/MIDI_DEVICES.md`
 - `docs/README-SCREENSHOTS.md`
@@ -324,7 +338,9 @@ Complete project, commit `4f1df12`. Compared with Beta commit `0aad11a`.
 - `docs/images/kids-beach-gameplay.png`
 - `docs/images/kids-gameplay.png`
 - `docs/images/metal-gameplay.png`
+- `gradle/wrapper/gradle-wrapper.properties`
 - `tools/apply-readme-capture.py`
+- `tools/build-android-ci.sh`
 - `tools/build-midi-db.py`
 - `tools/bump-cache.py`
 - `tools/capture-readme.cjs`

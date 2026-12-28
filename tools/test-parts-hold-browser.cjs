@@ -1,7 +1,7 @@
 // Few notes: the game asks first, and both answers work. Long notes in the vocals: held for points, and let go in time or it is a miss.
 //   node tools/test-parts-hold-browser.cjs [OUT_PREFIX for screenshots]
 'use strict';
-const assert=require('node:assert/strict'),{open,page}=require('./ultra-page.cjs'),{VERSION}=require('../app/src/main/assets/www/parts.js'),out=process.argv[2];
+const assert=require('node:assert/strict'),{open,page}=require('./ultra-page.cjs'),{VERSION,versionOf}=require('../app/src/main/assets/www/parts.js'),out=process.argv[2];
 function wav(seconds){const sr=44100,n=sr*seconds,b=Buffer.alloc(44+n*2);b.write('RIFF');b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
   for(let i=0;i<n;i++){const u=i/sr%.5;b.writeInt16LE(Math.sin(2*Math.PI*55*u)*Math.exp(-u*14)*24000|0,44+i*2)}return b}
 const notes=Array.from({length:13},(_,i)=>[1+i*1.4,i%4===3?1.2+i*1.4:2+i*1.4,57+[0,4,7,4][i%4],.9]);
@@ -29,4 +29,11 @@ const notes=Array.from({length:13},(_,i)=>[1+i*1.4,i%4===3?1.2+i*1.4:2+i*1.4,57+
   // Turned off, the same song has short notes only.
   await p.keyboard.press('Escape');await p.locator('#pause.on').waitFor();await p.locator('#bQuit').click();await p.locator('#menu.on').waitFor();await p.locator('#bFile').click();await p.locator('#libList [data-play]').first().click();await p.locator('#song.on #bSongGo').waitFor();await sing();await p.locator('#few.on').waitFor();await p.locator('#bFewPlay').click();
   await p.waitForFunction(()=>__bb.game.part==='sing');await p.locator('#bPartHold').click();assert.equal(await p.locator('#bPartHold').textContent(),'Hold notes: Off');await p.locator('#bSongGo').click();await p.waitForFunction(()=>__bb.game.on&&__bb.game.mode==='game');assert.equal(await p.evaluate(()=>__bb.game.notes.filter(n=>n.holdEnd).length),0);
-  assert.deepEqual(errors,[]);await ctx.close();console.log('PASS few notes and long vocal notes')}finally{await app.close()}})().catch(e=>{console.error(e);process.exit(1)});
+  // The bass and the guitar have long notes from the start too, only where the string really rings.
+  await p.evaluate(()=>{__bb.S.partHold=undefined});const strings=Array.from({length:26},(_,i)=>[1+i*.7,(i%4===3?1.12:1.5)+i*.7,40+[0,4,7,4][i%4],.9]);
+  await p.evaluate(({notes,b,g})=>new Promise(r=>{const q=indexedDB.open('beatblobs',1);q.onsuccess=()=>{const s=q.result.transaction('songs','readwrite').objectStore('songs'),a=s.getAll();a.onsuccess=()=>{s.put(Object.assign(a.result[0],{bass:{v:b,notes},guitar:{v:g,notes}})).onsuccess=()=>r()}}}),{notes:strings,b:versionOf('bass'),g:versionOf('guitar')});
+  for(const which of ['bass','guitar']){await p.keyboard.press('Escape');await p.locator('#pause.on').waitFor();await p.locator('#bQuit').click();await p.locator('#menu.on').waitFor();await p.locator('#bFile').click();await p.locator('#libList [data-play]').first().click();await p.locator('#song.on #bSongGo').waitFor();
+    await p.locator('#partSeg [data-p="'+which+'"]').click();await p.waitForFunction(w=>__bb.game.part===w||document.querySelector('#few.on'),which);if(await p.locator('#few.on').count())await p.locator('#bFewPlay').click();await p.waitForFunction(w=>__bb.game.part===w,which);
+    assert.equal(await p.locator('#bPartHold').textContent(),'Hold notes: On');await p.locator('#songDiffSeg [data-d="hard"]').click();await p.locator('#bSongGo').click();await p.waitForFunction(()=>__bb.game.on&&__bb.game.mode==='game');
+    const n=await p.evaluate(()=>__bb.game.notes.filter(n=>!n.bomb).map(n=>n.holdEnd?+(n.holdEnd-n.t).toFixed(2):0));assert.equal(n.length,26,which);assert.equal(n.filter(Boolean).length,20,which+' '+n);assert(n.every((x,i)=>i%4===3?x===0:Math.abs(x-.5)<.02),which+' '+n)}
+  assert.deepEqual(errors,[]);await ctx.close();console.log('PASS few notes, and long notes for vocals, bass and guitar')}finally{await app.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -75,7 +75,7 @@ jobs:
           umask 077
           printf '%s' "$BB_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/beatblobs-release.p12"
           test -s "$RUNNER_TEMP/beatblobs-release.p12"
-      - name: Build signed release APK
+      - name: Build signed release APK and app bundle
         env:
           BB_SIGNING_STORE_FILE: ${{ runner.temp }}/beatblobs-release.p12
           BB_SIGNING_PASSWORD: ${{ secrets.BB_SIGNING_PASSWORD }}
@@ -103,10 +103,24 @@ jobs:
           echo "Verified: APK signature matches the pinned Beat Blobs release certificate."
           mkdir -p dist
           cp "$apk" dist/MIDI-Beat-Public-release.apk
+          aab=app/build/outputs/bundle/release/app-release.aab
+          test -s "$aab"
+          signer=$(keytool -printcert -jarfile "$aab" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          if [[ "$signer" != "$expected" ]]; then
+            echo "::error::The app bundle was not signed with the pinned Beat Blobs certificate. Nothing will be uploaded."
+            exit 1
+          fi
+          cp "$aab" dist/MIDI-Beat-Google-Play.aab
       - uses: actions/upload-artifact@v4
         with:
           name: MIDI-Beat-Public-release
           path: dist/MIDI-Beat-Public-release.apk
+          if-no-files-found: error
+      - name: Save the app bundle for Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIDI-Beat-Google-Play
+          path: dist/MIDI-Beat-Google-Play.aab
           if-no-files-found: error
       - name: Remove temporary private keystore
         if: always()

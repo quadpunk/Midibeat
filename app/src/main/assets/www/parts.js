@@ -36,7 +36,7 @@ function within(notes,phrases,slack=.6){if(!phrases?.length)return notes;const o
 const PADS=[0,1,3,5];
 /* The vocals are heard a little after they begin, measured over 14 songs; the bass and the guitar are not. Seconds. */
 const LATE=Object.freeze({sing:.02,bass:0,guitar:0});
-function chart(notes,{part='sing',diff='medium',lanes:L=4,beat,offset,phrases}={}){const all=part==='sing'?within(notes,phrases):notes,n=thin(all,GAP[diff]??GAP.medium,{beat,offset}),e=ends(n,all),k=lanes(n.map(x=>x[0]),n.map(x=>x[2]),L);return n.map(([t],i)=>({t:Math.max(0,t-(LATE[part]||0)),ins:L===4?PADS[k[i]]:k[i],end:e[i]-(LATE[part]||0)}))}
+function chart(notes,{part='sing',diff='medium',lanes:L=4,beat,offset,phrases}={}){const all=part==='sing'?within(notes,phrases):notes,n=thin(all,GAP[diff]??GAP.medium,{beat,offset}),/* A word is drawn out over several tones. A string rings only as long as its own note: notes that were left out are new strokes. */e=part==='sing'?ends(n,all):n.map(x=>x[1]),k=lanes(n.map(x=>x[0]),n.map(x=>x[2]),L);return n.map(([t],i)=>({t:Math.max(0,t-(LATE[part]||0)),ins:L===4?PADS[k[i]]:k[i],end:e[i]-(LATE[part]||0)}))}
 /* Can these pads tell how long they are held? Measured from the presses themselves: a person never lets go after exactly the same time again and again.
  * down(id,ms) and up(id,ms) return 'no', 'can' or null, null until it is certain. */
 const HOLD_TEST=Object.freeze({presses:6,same:4,instant:12,long:300,spread:40,silent:2000});

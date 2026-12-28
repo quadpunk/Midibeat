@@ -1,0 +1,72 @@
+# MIDI-Beat på Google Play
+
+Allt som behövs för att lägga upp spelet, i ordning. Bara du publicerar.
+
+## 1. Bygg filen
+**Actions → Build Android APK → Run workflow** på main. Hämta **MIDI-Beat-Google-Play** (AAB) under körningens Artifacts. Apk-filen byggs som förut.
+
+Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än den förra. Första uppladdningen kan vara 102.
+
+## 2. Kontot
+- Nytt Google-konto bara för spelet, med tvåstegsverifiering. Personligt konto i Play Console.
+- Använd den nya adressen som kontaktmail, utvecklarmail och supportmail.
+- Svara nej på om du tänker tjäna pengar på appar.
+- Ditt juridiska namn och land visas ändå på Google Play.
+
+## 3. Signeringsnyckeln – gör detta före första släppet
+Play signerar appen åt dig. Välj att **använda din egen nyckel** (exportera från Java-nyckellager), inte en ny från Google. Annars kan de som har apk-filen från GitHub inte uppdatera via Play, och de måste avinstallera och förlorar sina låtar och rekord.
+
+Play Console visar kommandot. Nyckeln är `%USERPROFILE%\.beatblobs-signing\beatblobs-release.p12`, alias `beatblobs`. Kör det på din egen dator, och lämna aldrig nyckeln eller lösenordet till någon annan. Valet går inte att ångra enkelt när appen väl är släppt.
+
+Appens id `se.beatblobs.app.community` kan aldrig ändras på Play. Det syns bara i webbadressen till appen.
+
+## 4. Butikssidan
+| Fält | Engelska | Svenska |
+|---|---|---|
+| Namn (högst 30 tecken) | MIDI-Beat: Finger Drumming | MIDI-Beat: trumma på pads |
+| Kort beskrivning (högst 80) | Finger drum along to your own songs. Pads, keys or touch. Free, no ads. | Trumma till dina egna låtar. Pads, tangenter eller touch. Gratis utan reklam. |
+
+**Lång beskrivning, engelska**
+
+> Turn the songs you already have into a rhythm game. Pick an mp3, flac or wav, and MIDI-Beat listens through it on your device and makes the notes for you. Then hit the pads as the notes come down the lane.
+>
+> Play with a MIDI pad controller, a keyboard, an electronic drum kit, a gamepad or straight on the screen. On supported controllers the pads light up along with the game.
+>
+> • Five levels, from very easy to expert, with 4 or 8 pads
+> • Neon, Ibiza and Metal stages with artists, crowd and light show, and playful worlds for kids
+> • 2-player Versus on one screen, or on two devices on the same Wi-Fi
+> • Practice a difficult part, slow it down, play a whole setlist or turn off failing
+> • Works on phones, tablets and Android TV
+>
+> The game started as a way to get my own kids interested in music, without ads, purchases and other junk. That is how it stays: free, open source, no account. Your songs never leave your device unless you choose to play with a friend on the same Wi-Fi.
+
+**Lång beskrivning, svenska**
+
+> Gör ett rytmspel av låtarna du redan har. Välj en mp3, flac eller wav, så lyssnar MIDI-Beat igenom den på din enhet och gör noterna åt dig. Slå sedan på padsen när noterna kommer ner längs banan.
+>
+> Spela med en MIDI-trumpad, ett keyboard, ett elektroniskt trumset, en handkontroll eller direkt på skärmen. På enheter som stöds lyser padsen i takt med spelet.
+>
+> • Fem nivåer, från mycket lätt till expert, med 4 eller 8 pads
+> • Scenerna Neon, Ibiza och Metal med artister, publik och ljusshow, och lekfulla världar för barn
+> • Versus för 2 spelare på samma skärm, eller på två enheter på samma wifi
+> • Öva på en svår del, sänk farten, spela en hel spellista eller stäng av att man kan förlora
+> • Fungerar på mobil, surfplatta och Android TV
+>
+> Spelet började som ett sätt att få mina egna barn intresserade av musik, utan reklam, köp och annat skräp. Så förblir det: gratis, öppen källkod och inget konto. Dina låtar lämnar aldrig enheten om du inte väljer att spela med en vän på samma wifi.
+
+**Bilder** ligger i `docs/play/`: `icon-512.png`, `feature-1024x500.png` och skärmbilder i 1920 × 1080. Använd inte bilder eller filmer med andras musik eller låtnamn.
+
+**Kategori:** Spel → Musik.
+
+## 5. Formulären
+- **Integritetspolicy:** https://quadpunk.github.io/Midibeat/privacy.html. Den finns där när betan är lyft till stabil. Kontrollera att sidan öppnas innan du klistrar in adressen.
+- **Annonser:** nej. **Inloggning krävs:** nej. **Köp:** nej.
+- **Datasäkerhet (förslag, läs Googles frågor själv):** appen skickar en sak ut från enheten, låtens artist och titel till lrclib.net när låttext är på. Ange det som aktivitet i appen, annat innehåll från användaren: valfritt, krypterat, för appens funktion, inte kopplat till användaren. Inget används för reklam eller statistik. Spel på samma wifi startas av användaren och går direkt mellan enheterna.
+- **Innehållsklassning:** musikspel, inget våld, ingen chatt, inget köpinnehåll. Användaren väljer egen musik, och låttexter till den kan innehålla grovt språk.
+- **Målgrupp:** svara ärligt. Spelet har ett eget barnläge, så räknar du in barn under 13 gäller Googles familjeregler. Spelet har ingen reklam, spårning, chatt eller köp, vilket är det reglerna främst handlar om. Låttexterna är det du bör tänka igenom.
+
+## 6. Test och släpp
+1. Lägg upp filen som **stängt test**. Nya personliga konton behöver minst 12 testare som är med 14 dagar i sträck.
+2. Prova på en riktig telefon: spela en låt, bakåtknappen, välj fil, MIDI-enhet, spel på två enheter, vridning av skärmen.
+3. Ansök om att släppa appen för alla.
+4. Android TV är ett eget val i Play Console med egna krav och bilder. Vänta med det till efter första släppet.

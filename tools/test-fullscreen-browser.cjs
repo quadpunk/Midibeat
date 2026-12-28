@@ -1,0 +1,20 @@
+// The Full screen button next to Chart Studio: the browser's own on the web, the window without its frame in the Windows program, none in the Android app.
+'use strict';
+const assert=require('node:assert/strict'),{open,page}=require('./ultra-page.cjs');
+(async()=>{const app=await open();try{
+  for(const viewport of [{width:1280,height:800},{width:360,height:740},{width:740,height:360}]){const {ctx,p,errors}=await page(app,{graphics:'high',ultra:true},{viewport});
+    const full=()=>p.evaluate(()=>!!document.fullscreenElement),inside=nav=>p.evaluate(nav=>[...document.querySelectorAll(nav+' button,'+nav+' select')].filter(e=>e.offsetParent!==null||e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth}),nav);
+    assert.equal(await p.locator('#startFullB span').isVisible(),viewport.width>700);assert(await inside('#startNav'),'start bar inside '+viewport.width);await p.click('#startFullB');await p.waitForFunction(()=>document.fullscreenElement&&document.getElementById('startFullB').getAttribute('aria-label')==='Window');
+    await p.click('#startFullB');await p.waitForFunction(()=>!document.fullscreenElement&&document.getElementById('startFullB').getAttribute('aria-label')==='Full screen');await p.locator('#stVirt').click();await p.locator('#menu.on #bDemo').waitFor();await p.waitForTimeout(600);assert(await inside('#menuNav'),'menu bar inside '+viewport.width);assert(await p.locator('#fullB').isVisible());assert.equal(await full(),false);
+    if(process.env.BB_SHOT)await p.screenshot({path:process.env.BB_SHOT.replace('.png','-'+viewport.width+'.png')});assert.deepEqual(errors,[]);await ctx.close()}
+  const none=app.browser.newContext;for(const how of ['android','iphone']){app.browser.newContext=async function(o){const c=await none.call(this,o);await c.addInitScript(how=>{if(how==='android')window.BBNative=new Proxy({},{get:()=>()=>''});else Object.defineProperty(Document.prototype,'fullscreenEnabled',{get:()=>false}),Object.defineProperty(Document.prototype,'webkitFullscreenEnabled',{get:()=>false})},how);return c};
+    const {ctx,p}=await page(app,{graphics:'low',ultra:false});assert.deepEqual(await p.evaluate(()=>['startFullB','fullB'].map(id=>getComputedStyle(document.getElementById(id)).display)),['none','none'],'not in '+how);await ctx.close()}app.browser.newContext=none;
+  const first=app.browser.newContext;app.browser.newContext=async function(o){const c=await first.call(this,o);await c.addInitScript(()=>{window.__sent=[];window.BBWindow={toggle:()=>{__sent.push('fs')},ask:()=>{__sent.push('fs?')}}});return c};
+  for(const viewport of [{width:1280,height:800},{width:900,height:560}]){const {ctx,p,errors}=await page(app,{graphics:'low',ultra:false,lang:'en'},{viewport});
+    const sent=()=>p.evaluate(()=>__sent.join()),tell=on=>p.evaluate(on=>__bbFull(on),on);assert.equal(await sent(),'fs?','asks how the window is');
+    const beside=(a,b)=>p.evaluate(([a,b])=>{const r=x=>document.getElementById(x).getBoundingClientRect(),q=r(a),w=r(b);return w.left>=q.right-1&&w.left-q.right<20&&Math.abs(w.top-q.top)<3&&w.right<=innerWidth},[a,b]);
+    assert(await beside('startStudioB','startFullB'),'beside Chart Studio');assert.equal(await p.textContent('#startFullB span'),'Full screen');await p.click('#startFullB');assert.equal(await sent(),'fs?,fs');
+    await tell(true);assert.equal(await p.textContent('#startFullB span'),'Window');await p.click('#startLangB');await p.waitForFunction(()=>document.querySelector('#startFullB span').textContent==='Fönster');
+    await p.locator('#stVirt').click();await p.locator('#menu.on #bDemo').waitFor();assert(await beside('studioB','fullB'));assert.equal(await p.textContent('#fullB span'),'Fönster');await p.click('#fullB');assert.equal(await sent(),'fs?,fs,fs');await tell(false);assert.equal(await p.textContent('#fullB span'),'Helskärm');
+    assert.deepEqual(errors,[]);await ctx.close()}
+  console.log('PASS: full screen button beside Chart Studio on the web and in the Windows program, none in the Android app')}finally{await app.close()}})().catch(e=>{console.error(e);process.exit(1)});

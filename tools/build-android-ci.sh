@@ -3,7 +3,7 @@
 # switch mirrors, or loop aggressively after a Maven Central rate limit.
 set -euo pipefail
 case "${1:-}" in
-  release) args=(assembleRelease -PbbRequireSigning=true) ;;
+  release) args=(assembleRelease bundleRelease -PbbRequireSigning=true) ;; # APK for GitHub, AAB for Google Play
   debug) args=(assembleDebug) ;;
   *) echo 'Usage: bash tools/build-android-ci.sh release|debug' >&2; exit 2 ;;
 esac

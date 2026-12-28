@@ -166,7 +166,7 @@ Create, customise and share your own playable songs using the integrated touch-f
 
 Your music, charts, settings and progress stay on your device.
 
-- No advertisements, in-app purchases, mandatory accounts or music uploads.
+- No advertisements, in-app purchases, mandatory accounts or music uploads. [Privacy policy](https://quadpunk.github.io/Midibeat/privacy.html).
 - Local song library and custom samples.
 - Archive songs to save space while retaining charts and scores.
 - Back up and restore your library, charts, settings and achievements, including transfer between devices.
@@ -195,7 +195,7 @@ See [third-party licenses and credits](THIRD_PARTY_LICENSES.md) and the [crowd a
 
 ## Windows (Rust)
 
-Portabel version i `windows/`. Bygg: `cargo build --release --manifest-path windows/Cargo.toml`, eller starta GitHub Actions-flödet **Windows EXE** manuellt via **Actions → Windows EXE → Run workflow**. Windows-bygget startar inte automatiskt vid push. Spelet visas i WebView2 (ingår i Windows 11). F11 ger helskärm. Sparad data ligger i `MIDI-BeatData` bredvid exe-filen.
+Portabel version i `windows/`. Bygg: `cargo build --release --manifest-path windows/Cargo.toml`, eller starta GitHub Actions-flödet **Windows EXE** manuellt via **Actions → Windows EXE → Run workflow**. Windows-bygget startar inte automatiskt vid push. Spelet visas i WebView2 (ingår i Windows 11). Knappen **Helskärm** bredvid Chart Studio (finns även i webbversionen), eller F11, ger helskärm utan ram, och valet kommer ihåg till nästa start. Sparad data ligger i `MIDI-BeatData` bredvid exe-filen.
 
 Windows-versionen döljer spelets enklare touch-editor. Noter redigeras i **Chart Studio** (knappen på startskärmen och i menyn).
 

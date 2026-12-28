@@ -12,6 +12,7 @@
     <uses-feature android:name="android.software.midi" android:required="false" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
+    <!-- The game answers the back key itself (pause, menu, press twice to exit) in MainActivity.onBackPressed. From Android 16 that needs enableOnBackInvokedCallback="false". -->
     <application
         android:label="MIDI-Beat"
         android:icon="@mipmap/ic_launcher"
@@ -21,7 +22,11 @@
         android:hardwareAccelerated="true"
         android:largeHeap="true"
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
         android:theme="@style/Theme.BeatBlobs">
+
+        <!-- No usage statistics from the WebView component either; see privacy.html. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
 
         <activity
             android:name=".MainActivity"

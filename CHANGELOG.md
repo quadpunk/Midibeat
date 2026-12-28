@@ -1,3 +1,10 @@
+## 1.2.0 – Milestone M71
+
+- A Full screen button next to Chart Studio, on the start screen and in the menu, in the web version, the installed web app and the Windows program. In the Windows program it removes the frame around the game, as F11 does, and the program starts the same way next time.
+- The bass and the guitar (test versions) have hold notes by default, as the vocals do. Only notes that really ring are held; fast repeated notes stay short. Hold notes on the song screen turns them off.
+- Android: built for Android 16, and the release build also makes an app bundle for Google Play. The game has a privacy policy, linked from the help.
+- [docs/GOOGLE-PLAY.md](docs/GOOGLE-PLAY.md): how to publish on Google Play, with texts and pictures.
+
 ## 1.2.0 – Milestone M70
 
 - Chart Studio starts again in the version with vocals, bass and guitar.
