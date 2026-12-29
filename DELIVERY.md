@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M76-MIDI-Menus
+# MIDI-Beat-v1.2.0-Ultra-M77-Google-Play
 
-Complete project, commit `4fed7d0`. Compared with Beta commit `0aad11a`.
+Complete project, commit `885c4c8`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -285,7 +285,7 @@ Complete project, commit `4fed7d0`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (98)
+## Modified (100)
 
 - `.github/workflows/build-apk.yml`
 - `.gitignore`
@@ -337,8 +337,10 @@ Complete project, commit `4fed7d0`. Compared with Beta commit `0aad11a`.
 - `app/src/main/res/mipmap-xxhdpi/ic_launcher.png`
 - `app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
 - `build.gradle`
+- `docs/ANDROID-SIGNING.md`
 - `docs/DEVELOPMENT.md`
 - `docs/MIDI_DEVICES.md`
+- `docs/PRIVAT-TESTMILJO.md`
 - `docs/README-SCREENSHOTS.md`
 - `docs/images/adult-gameplay.png`
 - `docs/images/banner.png`

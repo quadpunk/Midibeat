@@ -14,11 +14,13 @@ Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än d
 - Ditt juridiska namn och land visas ändå på Google Play.
 
 ## 3. Signeringsnyckeln – gör detta före första släppet
-Play signerar appen åt dig. Välj att **använda din egen nyckel** (exportera från Java-nyckellager), inte en ny från Google. Annars kan de som har apk-filen från GitHub inte uppdatera via Play, och de måste avinstallera och förlorar sina låtar och rekord.
+Play signerar appen åt dig. Välj att **använda din egen nyckel** (exportera från Java-nyckellager), inte en ny från Google. Annars kan de som har den nya apk-filen från GitHub inte uppdatera via Play, och de måste avinstallera och förlorar sina låtar och rekord.
 
 Play Console visar kommandot. Nyckeln är `%USERPROFILE%\.beatblobs-signing\beatblobs-release.p12`, alias `beatblobs`. Kör det på din egen dator, och lämna aldrig nyckeln eller lösenordet till någon annan. Valet går inte att ångra enkelt när appen väl är släppt.
 
-Appens id `se.beatblobs.app.community` kan aldrig ändras på Play. Det syns bara i webbadressen till appen.
+Appens id är `se.midibeat.app`. Det kan aldrig ändras när appen väl ligger på Play. Det syns bara i webbadressen till appen.
+
+Före Play hette det `se.beatblobs.app.community`. Den som har en äldre apk får därför en ny app bredvid den gamla: gör **Komplett backup** i den gamla appen, installera den nya, välj **Öppna backupfil** där och ta sedan bort den gamla.
 
 ## 4. Butikssidan
 | Fält | Engelska | Svenska |
@@ -61,8 +63,9 @@ Appens id `se.beatblobs.app.community` kan aldrig ändras på Play. Det syns bar
 ## 5. Formulären
 - **Integritetspolicy:** https://quadpunk.github.io/Midibeat/privacy.html. Den finns där när betan är lyft till stabil. Kontrollera att sidan öppnas innan du klistrar in adressen.
 - **Annonser:** nej. **Inloggning krävs:** nej. **Köp:** nej.
-- **Datasäkerhet (förslag, läs Googles frågor själv):** appen skickar en sak ut från enheten, låtens artist och titel till lrclib.net när låttext är på. Ange det som aktivitet i appen, annat innehåll från användaren: valfritt, krypterat, för appens funktion, inte kopplat till användaren. Inget används för reklam eller statistik. Spel på samma wifi startas av användaren och går direkt mellan enheterna.
-- **Innehållsklassning:** musikspel, inget våld, ingen chatt, inget köpinnehåll. Användaren väljer egen musik, och låttexter till den kan innehålla grovt språk.
+- **Datasäkerhet (förslag, läs Googles frågor själv):** appen skickar låtens artist och titel till lrclib.net när låttext är på. De läses ur filen eller filnamnet, så typen är **Filer och dokument** (uppgifter om filer, som filnamn). Ange: samlas in och delas, valfritt för användaren, för appens funktion, krypterat vid överföring. Inget konto finns. Spel på samma wifi startas av användaren och går direkt till den andra enheten, inte till dig.
+- **Innehållsklassning:** kategori Spel. Nej på våld, sex, droger, spel om pengar och köp. Spelare kan se varandras spelnamn och skicka en låt till varandra på samma wifi, så svara ja om det frågas om användare kan dela innehåll. Ingen chatt. Användaren väljer egen musik, och låttexter till den kan innehålla grovt språk.
+- **Myndighetsappar:** nej. **Finansiella funktioner:** inga. **Hälsa:** inga.
 - **Målgrupp:** svara ärligt. Spelet har ett eget barnläge, så räknar du in barn under 13 gäller Googles familjeregler. Spelet har ingen reklam, spårning, chatt eller köp, vilket är det reglerna främst handlar om. Låttexterna är det du bör tänka igenom.
 
 ## 6. Test och släpp

@@ -31,9 +31,9 @@ På PC går det även att packa upp spelet och köra från projektroten:
 ## Testa Android
 
 Efter push: Actions → Build Android APK → debug → Artifacts → MIDI-Beat-TEST-debug.
-APK:ns appnamn är Beat Blobs TEST och paket-ID se.beatblobs.app.community.test.
+APK:ns appnamn är Beat Blobs TEST och paket-ID se.midibeat.app.test.
 Den installeras bredvid den ordinarie publika appen, som fortfarande har
-paket-ID se.beatblobs.app.community. Testappen har separata lokala data.
+paket-ID se.midibeat.app. Testappen har separata lokala data.
 Debug-nyckeln kan vara ny per GitHub-run; om Android nekar en testuppdatering
 kan testappen behöva avinstalleras. Avinstallera inte originalspelet.
 För att behålla testdatat mellan byggen krävs en separat beständig testsigneringsnyckel.

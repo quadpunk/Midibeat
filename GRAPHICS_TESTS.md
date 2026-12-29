@@ -1,3 +1,7 @@
+## M77: the menu
+
+Script per picture in the settled menu, before M76 and now, two runs each side by side (software WebGL): Metal 5.8 and 4.9 ms before, 4.7 and 4.2 ms now; Neon 4.0 and 3.7 ms before, 2.9 and 3.3 ms now. The crowd, integration and only-moved (Metal) tests pass; the full browser run was not repeated. All 65 quick tests pass on the final code, and so do the lyrics, co-op, social and results browser tests after the change of the Android app's ID. No Android build was made here.
+
 ## M76 local checks
 
 Software WebGL in a container. Only the script time can be compared; it says nothing about a real graphics chip.

@@ -12,8 +12,10 @@ key cannot update an older APK signed by a different key.
 
 The new workflow builds the **signed release APK** on the original project's
 default branch, with a persistent owner-controlled PKCS#12 key. Other branches
-and forks build debug APKs for testing only. The original public application ID
-`se.beatblobs.app.community` is unchanged.
+and forks build debug APKs for testing only. The application ID is
+`se.midibeat.app`. Before Google Play it was `se.beatblobs.app.community`; the two
+are different apps to Android, so an old APK is not updated. Save a full backup in
+the old app, install the new one, restore the backup and then remove the old app.
 
 ### 1. Create your private key and store GitHub Secrets
 

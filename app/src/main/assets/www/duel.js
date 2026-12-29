@@ -3,7 +3,7 @@
  * the other player needs the same song, or one of the demo songs. Everything read from a link is checked field by field. */
 (function(root){
 'use strict';
-const V=1,STEPS=24,DIFFS=['veryeasy','easy','medium','adv','hard'],CHARTS=['auto','mine','sing','bass','guitar'],EXTRA=/^[a-z]{1,16}(\+[a-z]{1,16}){0,9}$/,RATES=[.5,.7,.85,1],PUBLIC='https://quadpunk.github.io/Midibeat/',APP='se.beatblobs.app.community',KEEP=30;
+const V=1,STEPS=24,DIFFS=['veryeasy','easy','medium','adv','hard'],CHARTS=['auto','mine','sing','bass','guitar'],EXTRA=/^[a-z]{1,16}(\+[a-z]{1,16}){0,9}$/,RATES=[.5,.7,.85,1],PUBLIC='https://quadpunk.github.io/Midibeat/',APP='se.midibeat.app',KEEP=30;
 const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',TOP=ABC.length-1;
 const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
 const text=(v,n)=>typeof v==='string'?[...v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim()].slice(0,n).join(''):'';

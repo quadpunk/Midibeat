@@ -361,7 +361,7 @@ Actions secrets with `tools/setup-signing.ps1`. No signing keys are included.
 Save an in-game backup before migrating from the old debug APK to the first
 signed release. Future signed releases can be installed as normal updates.
 
-The public Android app has its own ID (`se.beatblobs.app.community`),
+The public Android app has its own ID (`se.midibeat.app`),
 so it can coexist with the original private edition. Existing private app
 songs and settings are not automatically copied.
 

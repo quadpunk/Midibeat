@@ -1,3 +1,8 @@
+## 1.2.0 – Milestone M77
+
+- Android: the app's ID is now `se.midibeat.app`, before the first release on Google Play. Android sees it as a new app beside the old one. To bring your songs and scores, make a full backup in the old app, open the file in the new one and then remove the old app.
+- High (3D), the menu: a sign that is not there is no longer looked for in every picture, and the audience models are chosen again only when the slowly swaying camera has moved a few centimetres.
+
 ## 1.2.0 – Milestone M76
 
 - Pad lights: some devices put the light of a pad out by themselves when the pad is released (seen on BeatStep and reported for APC mini). Every model with pad lights now gets the colour back.

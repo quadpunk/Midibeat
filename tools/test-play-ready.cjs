@@ -3,7 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),W='app/src/main/assets/www/';
 const gradle=read('app/build.gradle'),manifest=read('app/src/main/AndroidManifest.xml'),flow=read('.github/workflows/build-apk.yml');
 for(const k of ['compileSdk','targetSdk'])assert(+gradle.match(new RegExp(k+' (\\d+)'))[1]>=36,k);
-assert(gradle.includes("applicationId 'se.beatblobs.app.community'"),'players keep their songs only with the same id');
+assert(gradle.includes("applicationId 'se.midibeat.app'"),'the id is for good once the app is on Play, and players keep their songs only with the same id');
+assert(read(W+'duel.js').includes("'"+gradle.match(/applicationId '([^']+)'/)[1]+"'"),'challenge links open the app by its id');
 // The back key pauses the game through onBackPressed, which Android 16 no longer calls unless the app says so.
 assert(!read('app/src/main/java/se/beatblobs/app/MainActivity.java').includes('public void onBackPressed')||/enableOnBackInvokedCallback="false"/.test(manifest),'back key');
 assert(manifest.includes('android:appCategory="game"'));assert(!/RECORD_AUDIO|CAMERA|LOCATION|CONTACTS|AD_ID/.test(manifest),'the policy says that these are not used');
