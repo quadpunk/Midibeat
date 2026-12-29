@@ -7,7 +7,7 @@
 <title>MIDI-Beat</title>
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
-<link rel="stylesheet" href="fonts/fonts.css?build=1798566457676152683-52577754772-1">
+<link rel="stylesheet" href="fonts/fonts.css?build=1798568891814663507-52585251145-1">
 <link rel="manifest" href="manifest.webmanifest?v=1.2.0">
 <link rel="icon" href="icons/favicon.ico?v=1.2.0-logo" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.2.0-logo">
@@ -88,7 +88,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 </style>
 <div id="midiAsk" role="status" hidden><b aria-hidden="true">↖</b><p><strong>Tillåt MIDI</strong><span>Svara Tillåt i den lilla rutan uppe till vänster, så hittar spelet din enhet.</span></p></div>
 <div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" id="sceneTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="sceneLoadingLabel"><i></i></div><div class="slPct" id="scenePct" aria-hidden="true">0 %</div></div></div>
-<script src="brand.js?build=1798566457676152683-52577754772-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
+<script src="brand.js?build=1798568891814663507-52585251145-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
 if(!window.BBTaggedAssets&&navigator.serviceWorker&&navigator.serviceWorker.controller)try{if(!sessionStorage.getItem('bb_left')){sessionStorage.setItem('bb_left','1');window.BBLeaving=true;navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()}).catch(function(){location.reload()});/* The loading screen stays until then (sceneUncover), so nothing may stop it. */setTimeout(function(){location.reload()},9000)}}catch(e){}</script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';// How far the loading has come: 0-1, from finished steps and received bytes. Never runs backwards within one load.
 window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};var resume=0;try{resume=Number(sessionStorage.getItem('bb_resumeBoot'))||0;sessionStorage.removeItem('bb_resumeBoot')}catch(e){}sceneStep(Math.max(.05,resume/100),true);
@@ -959,8 +959,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     </div>
     </div><div class="optionGroup"><label class="f">Vibration vid streaks
       <select id="hapticSel"><option value="1">På</option><option value="0">Av</option></select></label><button id="hapticTest" type="button">Testa vibration</button>
-    <label class="f">Blixtar vid streaks
-      <select id="lyricSel"><option value="1">På</option><option value="0">Av</option></select></label>
+    <label class="f">Visa låttext
+      <select id="lyricSel"><option value="1">På</option><option value="0">Av</option></select></label><div class="small" id="lyricKids" hidden>I Barn är låttext av från början. Orden kommer från dina egna låtar och kan vara grova.</div>
     <label class="f">Blixtar vid streaks
       <select id="streakFxSel"><option value="1">På</option><option value="0">Av</option></select></label>
     <label class="f">Visa prestanda (bilder/s och längsta ryck)
@@ -1398,45 +1398,45 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 @media(hover:none){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.scr:not(#hud)>.panel[data-scroll],#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{scrollbar-width:none}}
 #scrollMark{position:fixed;z-index:60;left:0;top:0;width:3px;border-radius:3px;background:var(--scroll-hover);opacity:0;pointer-events:none;transition:opacity .35s}#scrollMark.on{opacity:.85;transition:none}
 </style>
-<link rel="stylesheet" href="versus.css?build=1798566457676152683-52577754772-1">
-<link rel="stylesheet" href="ultra-menu.css?build=1798566457676152683-52577754772-1">
-<link rel="stylesheet" href="tv.css?build=1798566457676152683-52577754772-1">
-<script src="tv.js?build=1798566457676152683-52577754772-1"></script>
-<script src="versus.js?build=1798566457676152683-52577754772-1"></script>
-<script src="input-clock.js?build=1798566457676152683-52577754772-1"></script>
-<script src="lan.js?build=1798566457676152683-52577754772-1"></script>
-<script src="duel.js?build=1798566457676152683-52577754772-1"></script>
-<script src="coop.js?build=1798566457676152683-52577754772-1"></script>
-<script src="players.js?build=1798566457676152683-52577754772-1"></script>
+<link rel="stylesheet" href="versus.css?build=1798568891814663507-52585251145-1">
+<link rel="stylesheet" href="ultra-menu.css?build=1798568891814663507-52585251145-1">
+<link rel="stylesheet" href="tv.css?build=1798568891814663507-52585251145-1">
+<script src="tv.js?build=1798568891814663507-52585251145-1"></script>
+<script src="versus.js?build=1798568891814663507-52585251145-1"></script>
+<script src="input-clock.js?build=1798568891814663507-52585251145-1"></script>
+<script src="lan.js?build=1798568891814663507-52585251145-1"></script>
+<script src="duel.js?build=1798568891814663507-52585251145-1"></script>
+<script src="coop.js?build=1798568891814663507-52585251145-1"></script>
+<script src="players.js?build=1798568891814663507-52585251145-1"></script>
 <script>BBDuel.mount(document.getElementById('lan'));BBPlayers.mount(document.getElementById('lan'))</script>
-<script src="concert.js?build=1798566457676152683-52577754772-1"></script>
-<script src="help.js?build=1798566457676152683-52577754772-1"></script>
-<script src="tips.js?build=1798566457676152683-52577754772-1"></script>
-<script src="midi/devices-data.js?build=1798566457676152683-52577754772-1"></script>
-<script src="midi/menu-control.js?build=1798566457676152683-52577754772-1"></script>
-<script src="midi/pad-show.js?build=1798566457676152683-52577754772-1"></script>
-<script src="midi/devices.js?build=1798566457676152683-52577754772-1"></script>
-<script src="three.min.js?build=1798566457676152683-52577754772-1"></script>
+<script src="concert.js?build=1798568891814663507-52585251145-1"></script>
+<script src="help.js?build=1798568891814663507-52585251145-1"></script>
+<script src="tips.js?build=1798568891814663507-52585251145-1"></script>
+<script src="midi/devices-data.js?build=1798568891814663507-52585251145-1"></script>
+<script src="midi/menu-control.js?build=1798568891814663507-52585251145-1"></script>
+<script src="midi/pad-show.js?build=1798568891814663507-52585251145-1"></script>
+<script src="midi/devices.js?build=1798568891814663507-52585251145-1"></script>
+<script src="three.min.js?build=1798568891814663507-52585251145-1"></script>
 <script>sceneStep(.15)</script>
-<script src="crowd-audio.js?build=1798566457676152683-52577754772-1"></script>
-<script src="render-policy.js?build=1798566457676152683-52577754772-1"></script>
-<script src="perf-log.js?build=1798566457676152683-52577754772-1"></script>
-<script src="scene-batch.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-performer.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-neon.js?build=1798566457676152683-52577754772-1"></script>
-<script src="vocals.js?build=1798566457676152683-52577754772-1"></script>
-<script src="parts.js?build=1798566457676152683-52577754772-1"></script>
-<script src="lyrics.js?build=1798566457676152683-52577754772-1"></script>
-<script src="timeline.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-sides.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-ibiza.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-metal.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-kids.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-band.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-dance.js?build=1798566457676152683-52577754772-1"></script>
-<script src="ultra-lane.js?build=1798566457676152683-52577754772-1"></script>
-<script src="adtof/engine.js?build=1798566457676152683-52577754772-1"></script>
+<script src="crowd-audio.js?build=1798568891814663507-52585251145-1"></script>
+<script src="render-policy.js?build=1798568891814663507-52585251145-1"></script>
+<script src="perf-log.js?build=1798568891814663507-52585251145-1"></script>
+<script src="scene-batch.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-performer.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-neon.js?build=1798568891814663507-52585251145-1"></script>
+<script src="vocals.js?build=1798568891814663507-52585251145-1"></script>
+<script src="parts.js?build=1798568891814663507-52585251145-1"></script>
+<script src="lyrics.js?build=1798568891814663507-52585251145-1"></script>
+<script src="timeline.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-sides.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-ibiza.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-metal.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-kids.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-band.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-dance.js?build=1798568891814663507-52585251145-1"></script>
+<script src="ultra-lane.js?build=1798568891814663507-52585251145-1"></script>
+<script src="adtof/engine.js?build=1798568891814663507-52585251145-1"></script>
 <script>sceneStep(.25)</script>
 
 <style>
@@ -1465,7 +1465,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
 const BUILD='v1.2.0-public';
-const ASSET_REV='1798566457676152683-52577754772-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
+const ASSET_REV='1798568891814663507-52585251145-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
 if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
@@ -8614,8 +8614,12 @@ function drumSticks(){
   const calm=.42/(game.beatR||.5)*pace,lamp=drumPart.light={kick:[],snare:[],crash:[]};for(const [ph,x] of hits){const l=lamp[x];if(l&&(!l.length||ph-l[l.length-1]>=calm))l.push(ph)}if(!drummer)return null;return drumPart.list=BBTimeline.sticks(hits,Math.max(.2,.1/(game.beatR||.5)*pace));
 }
 /* Lyrics (lyrics.js). With the song: {v,src:'file'|'lrc'|'net'|'none'|'off',lines,title,artist}. They also tell the singer when to sing, shown or not. */
+EN['Visa låttext']='Show lyrics';EN['I Barn är låttext av från början. Orden kommer från dina egna låtar och kan vara grova.']='In Kids, lyrics are off from the start. The words come from your own songs and can be explicit.';
 const LYRIC_SRC={file:'Låttext från låtfilen: {0} rader.',lrc:'Låttext från LRC-fil: {0} rader.',net:'Låttext från LRCLIB: {0} rader.'};
-const lyricsOn=()=>S.lyrics!==false;
+// Kids has a switch of its own that starts off: the words of the player's own songs can be coarse, so a grown-up turns them on.
+const lyricsOn=()=>ADULT()?S.lyrics!==false:S.kidsLyrics===true;
+function lyricsSet(on){S[ADULT()?'lyrics':'kidsLyrics']=on;saveS()}
+function lyricSelUI(){$('lyricSel').value=lyricsOn()?'1':'0';$('lyricKids').hidden=ADULT()}
 /* A text of another edition that has not been fitted yet. Until it has, it is shown as it is: the beginning is nearly always right. */
 const lyricDraft=()=>{const l=game.lyrics;return l?.buf===game.buf&&l.draft&&l.ok===0&&!l.failed&&lyricsOn()?l.draft:null};
 /** The loading screen stays until such a text has been fitted, at most 45 seconds; a slow search is not waited for more than 4. True if it waited. */
@@ -8668,7 +8672,7 @@ async function autoLyrics(rec){
   if(r&&l.src==='none'&&!l.lines){l.tried=Date.now();await setLyrics(r.lines||r.draft?'net':'none',r.lines,r);return}
   lyricUI();
 }
-for(const id of ['bLyricToggle','bDuelLyric'])$(id).onclick=()=>{S.lyrics=!lyricsOn();saveS();lyricUI();if(lyricsOn()&&game.lyrics?.buf===game.buf&&game.songRec)autoLyrics(game.songRec)};
+for(const id of ['bLyricToggle','bDuelLyric'])$(id).onclick=()=>{lyricsSet(!lyricsOn());lyricUI();if(lyricsOn()&&game.lyrics?.buf===game.buf&&game.songRec)autoLyrics(game.songRec)};
 /** Keeps new lyrics (or none) with the song and tells the singer. */
 async function setLyrics(src,lines,{draft=null,len=0,ok=0}={}){
   const l=game.lyrics,buf=game.buf,id=game.songRec?.id;if(!l||l.buf!==buf)return;Object.assign(l,{src,lines,draft:lines?null:draft,len,ok,run:null,plan:null});
@@ -8694,7 +8698,7 @@ $('bLyricNet').onclick=async()=>{
 };
 /** Paints the line that belongs to time t (seconds since the run began) in el; only what has changed is written. */
 function lyricPaint(el,t,run){
-  const l=game.lyrics,lines=l?.lines||lyricDraft(),x=S.lyrics!==false&&lines&&l.buf===game.buf&&run&&t!==null?BBLyrics.at(l.run===run?l.plan:(l.run=run,l.plan=BBLyrics.plan(lines,run,l.buf.duration)),t):null;
+  const l=game.lyrics,lines=l?.lines||lyricDraft(),x=lyricsOn()&&lines&&l.buf===game.buf&&run&&t!==null?BBLyrics.at(l.run===run?l.plan:(l.run=run,l.plan=BBLyrics.plan(lines,run,l.buf.duration)),t):null;
   if(!x){if(!el.hidden){el.hidden=true;el.style.opacity=0}return}
   if(el.hidden){el.hidden=false;el.replaceChildren();el.rows=new Map()}const seen=el.rows,put=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}};put(el,'opacity',x.alpha.toFixed(2));
   for(const [i,e] of seen)if(!x.rows.some(r=>r.i===i&&r.text===e.textContent)){e.remove();seen.delete(i)}
@@ -8704,7 +8708,7 @@ function lyricPaint(el,t,run){
   for(const r of x.rows){const near=Math.max(-1,Math.min(1,r.d)),y=near*step(r.i,r.i-Math.sign(r.d))+(r.d-near)*step(r.i,r.i);put(seen.get(r.i),'opacity',r.alpha.toFixed(2));put(seen.get(r.i),'transform',`translateY(calc(-50% + ${y.toFixed(1)}px)) scale(${(1-.12*Math.min(1,Math.abs(r.d))).toFixed(3)})`)}
 }
 addEventListener('resize',()=>{for(const e of document.querySelectorAll('.lyric')){e.em=0;e.hidden=true}});
-$('lyricSel').onchange=e=>{S.lyrics=e.target.value==='1';saveS();lyricToggleUI()};
+$('lyricSel').onchange=e=>{lyricsSet(e.target.value==='1');lyricToggleUI()};
 $('streakFxSel').onchange=e=>{S.streakFx=e.target.value==='1';if(!S.streakFx)clearStreakBolts();saveS()};
 $('paletteSel').onchange=e=>{S.palette=e.target.value==='accessible'?'accessible':'standard';saveS();buildHighway(S.lanes)};
 $('perfSel').onchange=e=>{S.perf=e.target.value==='1';saveS();$('perfO').hidden=!S.perf};
@@ -8716,7 +8720,7 @@ function syncDisplayUI(){const sel=$('resolutionSel');sel.value=S.resolution;for
 $('resolutionSel').onchange=e=>{S.resolution=e.target.value;saveS();resetResolutionPolicy();syncDisplayUI()};
 for(const k of ['brightness','contrast','saturation'])$(k).oninput=e=>{S[k]=+e.target.value;$(k+'V').textContent=S[k]+'%';applyDisplayFilter();saveS()};
 $('displayReset').onclick=()=>{S.brightness=S.contrast=S.saturation=100;applyDisplayFilter();syncDisplayUI();saveS()};
-function updSet(){$('lyricSel').value=S.lyrics===false?'0':'1';syncDisplayUI();syncPerfLog();$('crowdSel').value=S.crowdEnabled===false?'0':'1';$('crowdVol').value=crowdVolume();$('crowdVolValue').textContent=crowdVolume()+'%';$('paletteSel').value=S.palette==='accessible'?'accessible':'standard';syncDrumUI();updateInputUI();setTimeout(updLat,50);$('uiSel').value=S.uiSfx===false?'0':'1';$('hapticSel').value=S.haptics===false?'0':'1';$('streakFxSel').value=lightningEnabled()?'1':'0';$('perfSel').value=S.perf?'1':'0';$('fixSel').value=S.fix===false?'0':'1';renderMixer();$('buildInfo').textContent='MIDI-Beat '+BUILD;updOff();spd.value=S.speed;off.value=S.offsetMs;$('spdV').textContent=S.speed;$('offV').textContent=(S.offsetMs>0?'+':'')+S.offsetMs+' ms';$('snd').value=S.snd}
+function updSet(){lyricSelUI();syncDisplayUI();syncPerfLog();$('crowdSel').value=S.crowdEnabled===false?'0':'1';$('crowdVol').value=crowdVolume();$('crowdVolValue').textContent=crowdVolume()+'%';$('paletteSel').value=S.palette==='accessible'?'accessible':'standard';syncDrumUI();updateInputUI();setTimeout(updLat,50);$('uiSel').value=S.uiSfx===false?'0':'1';$('hapticSel').value=S.haptics===false?'0':'1';$('streakFxSel').value=lightningEnabled()?'1':'0';$('perfSel').value=S.perf?'1':'0';$('fixSel').value=S.fix===false?'0':'1';renderMixer();$('buildInfo').textContent='MIDI-Beat '+BUILD;updOff();spd.value=S.speed;off.value=S.offsetMs;$('spdV').textContent=S.speed;$('offV').textContent=(S.offsetMs>0?'+':'')+S.offsetMs+' ms';$('snd').value=S.snd}
 spd.oninput=()=>{S.speed=+spd.value;saveS();updSet()};off.oninput=()=>{S.offsetMs=+off.value;saveS();updSet()};
 $('snd').onchange=e=>{S.snd=e.target.value;saveS()};
 const vid=$('vid');vid.oninput=()=>{S.videoMs=+vid.value;saveS();$('vidV').textContent=(S.videoMs>0?'+':'')+S.videoMs+' ms'};
@@ -8802,7 +8806,7 @@ function applyTheme(){const ad=ADULT();document.body.classList.toggle('adult',ad
   document.querySelector('meta[name=theme-color]').setAttribute('content',ad?'#'+ADULT_STYLES[style].bg.toString(16).padStart(6,'0'):'#1b1140');if(ad&&S.ultra===true&&S.graphics==='high'&&!VS_ROLE&&!highAssetsLoading&&!ultraPerformersReady()&&!ultraPerformerMissing.has(ultraPerformerIds().join()))highAssetsReady=false;if(ad){kidsHighMenu?.setQuality(false);ensureNeonMenu();if(S.graphics==='high'&&!VS_ROLE&&!highAssetsReady&&!highAssetsLoading)setTimeout(()=>{if(ADULT()&&S.graphics==='high'&&!VS_ROLE)loadHighAssets()},0)}syncCameraButtons();refreshGraphicsUI()}
 for(const id of ['adultStyleStart','adultStyleSet'])$(id).onclick=e=>pickStyle(e.target.dataset.a);
 for(const id of ['metalActStart','metalActSet','ibizaActStart','ibizaActSet'])$(id).onclick=e=>pickAct(e.target.dataset.m);
-for(const id of ['themeSeg','themeSeg2'])$(id).onclick=e=>{const v=e.target.dataset.t;if(!v)return;sceneCover('scene');S.theme=v;saveS();applyTheme()};
+for(const id of ['themeSeg','themeSeg2'])$(id).onclick=e=>{const v=e.target.dataset.t;if(!v)return;sceneCover('scene');S.theme=v;saveS();applyTheme();lyricSelUI();lyricUI()};
 applyTheme();
 $('stVirt').onclick=()=>{ensureCtx();stopMidiWait();S.input='virtual';saveS();stDone()};
 let stWait=null;
