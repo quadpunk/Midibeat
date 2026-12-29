@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M78-Google-Play
+# MIDI-Beat-v1.2.0-Ultra-M80-BeatStep
 
-Complete project, commit `42be467`. Compared with Beta commit `0aad11a`.
+Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `42be467`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (274)
+## Added (275)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -280,6 +280,7 @@ Complete project, commit `42be467`. Compared with Beta commit `0aad11a`.
 - `tools/test-vocals.cjs`
 - `tools/trim-performer.cjs`
 - `tools/ultra-page.cjs`
+- `tools/virtual-clock.cjs`
 - `tools/vocals/README.md`
 - `tools/vocals/build.py`
 - `tools/vocals/kernel.c`

@@ -6,7 +6,7 @@ global.window=global;global.THREE=require(path.join(www,'three.min.js'));const P
 for(const suffix of ['-lite',''])for(const id of ['vocalist','singer']){
   require(path.join(www,`graphics/ultra-performer-${id}${suffix}.js`));const raw=global.BBUltraPerformers[id],d=P.create(id),g=d.mesh.geometry,A=g.attributes,p=A.position.array,S=A.surf.array,I=g.index.array,W=A.skinWeight.array,B=A.skinIndex.array,n=A.position.count,name=id+suffix;
   if(id==='singer'){assert.equal(d.material.defines?.COAT,undefined,'only the masked singer pays for the coat');continue}
-  assert.equal(d.material.defines.COAT,1);assert(!d.shades,'no sunglasses over the mask');
+  assert.equal(d.material.defines.COAT,1);
   for(const v of I)assert(v<n,name+': triangle outside the model');for(const k of ['position','normal'])for(const v of A[k].array)assert(Number.isFinite(v),name+': '+k);
   for(let i=0;i<n;i++)assert(Math.abs(W[i*4]+W[i*4+1]+W[i*4+2]+W[i*4+3]-255)<=3,name+': weights');
   const of=part=>{const o=[];for(let i=0;i<n;i++)if(S[i*4+2]%8===part)o.push(i);return o},box=(L,j)=>L.reduce((m,i)=>[Math.min(m[0],p[i*3+j]),Math.max(m[1],p[i*3+j])],[9,-9]);

@@ -1,3 +1,7 @@
+## M79: the Windows build
+
+`test-midi-led-profiles.cjs` failed on the Windows runner (16 messages, 15 expected). The failure was repeated here with timers rounded up to 15.6 ms. With the simulated clock (`tools/virtual-clock.cjs`) 24 of 24 runs pass with such timers, eight at a time, and three faults planted in the light code are still caught. The Windows program itself was not built here.
+
 ## M78: lyrics in Kids
 
 The 65 quick tests pass. The lyrics browser test passes in all its parts, with a new part for Kids: nothing is asked for on the internet until the switch is turned on, and neither theme changes the other's. The part that measures where the words stand in Kids now turns the switch on first. The other browser tests were not repeated, and no Android build was made here.
@@ -730,6 +734,14 @@ M05 in the same view: 267 ms (L0) and 215 ms (L4). Runs vary by about 20 %.
 | `node tools/test-local-audio.cjs` | Not rerun; known failure that exists in the original too |
 | Benchmark | Not rerun |
 | Android and physical devices | Not tested |
+
+## M80 (2026-12-29)
+
+- `test-midi-led-profiles.cjs`: a pretended BeatStep like the owner's (pads send 35-42, steps 3, 7, 11 and 15 on), with and without answers, 4 and 8 lanes, playing and teaching. The first pad has the lamp of the first lane, no other pad is lit, and the steps are on again afterwards.
+- `test-menu-control.cjs`, `test-menu-control-browser.cjs`: notes from the sequencer teach no pad and hit nothing; the Stop that ends it is not Back.
+- `test-menu-music-browser.cjs`: the Metal tune still sounds in a browser where a page that reads a sound gets silence.
+- `test-ultra-footing.cjs`: nobody in the band wears glasses.
+- Not tested: a real BeatStep with this version, and Brave itself.
 
 ## Results for M01 (2026-12-25, Linux container, Chromium with software WebGL)
 

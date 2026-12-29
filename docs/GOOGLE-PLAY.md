@@ -5,7 +5,7 @@ Allt som behövs för att lägga upp spelet, i ordning. Bara du publicerar.
 ## 1. Bygg filen
 **Actions → Build Android APK → Run workflow** på main. Hämta **MIDI-Beat-Google-Play** (AAB) under körningens Artifacts. Apk-filen byggs som förut.
 
-Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än den förra. Första uppladdningen kan vara 102.
+Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än den förra. 102 är uppladdad, så nästa är 103.
 
 ## 2. Kontot
 - Nytt Google-konto bara för spelet, med tvåstegsverifiering. Personligt konto i Play Console.
@@ -32,7 +32,7 @@ Före Play hette det `se.beatblobs.app.community`. Den som har en äldre apk få
 
 > Turn the songs you already have into a rhythm game. Pick an mp3, flac or wav, and MIDI-Beat listens through it on your device and makes the notes for you. Then hit the pads as the notes come down the lane.
 >
-> Play with a MIDI pad controller, a keyboard, an electronic drum kit, a gamepad or straight on the screen. On supported controllers the pads light up along with the game.
+> Play with a MIDI pad controller, a keyboard, an electronic drum kit, a gamepad or straight on the screen. On supported controllers the pads light up along with the game, and you can run the menus from the controller too.
 >
 > • Five levels, from very easy to expert, with 4 or 8 pads
 > • Neon, Ibiza and Metal stages with artists, crowd and light show, and playful worlds for kids
@@ -46,7 +46,7 @@ Före Play hette det `se.beatblobs.app.community`. Den som har en äldre apk få
 
 > Gör ett rytmspel av låtarna du redan har. Välj en mp3, flac eller wav, så lyssnar MIDI-Beat igenom den på din enhet och gör noterna åt dig. Slå sedan på padsen när noterna kommer ner längs banan.
 >
-> Spela med en MIDI-trumpad, ett keyboard, ett elektroniskt trumset, en handkontroll eller direkt på skärmen. På enheter som stöds lyser padsen i takt med spelet.
+> Spela med en MIDI-trumpad, ett keyboard, ett elektroniskt trumset, en handkontroll eller direkt på skärmen. På enheter som stöds lyser padsen i takt med spelet, och du kan styra menyerna från enheten också.
 >
 > • Fem nivåer, från mycket lätt till expert, med 4 eller 8 pads
 > • Scenerna Neon, Ibiza och Metal med artister, publik och ljusshow, och lekfulla världar för barn

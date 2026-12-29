@@ -35,7 +35,7 @@ const plain=c=>!c.encoder; // a simple note message: easy to read back
     g.S.padShow=2;play({kind:'play'},10,n=>assert(n<=20));sent.length=0;g.w.mbLed.clear();read();
     if(c.gap_ms){clock.t+=1000;await wait(30)} // messages that wait for their turn
   }
-  assert.deepEqual(none,['akai-lpd8-mk2','arturia-minilab-3','novation-launch-control','novation-launch-control-xl'],'only devices whose pads are all lanes, or whose places are not known, stay without one');
+  assert.deepEqual(none,['akai-lpd8-mk2','arturia-minilab-3','arturia-beatstep','novation-launch-control','novation-launch-control-xl'],'only devices whose pads are all lanes, whose places are not known, or that have a single colour for lanes and show alike (BeatStep), stay without one');
   { // Dark after clear, also in the middle of a show.
     const p=on.find(p=>p.device_id==='novation-launchpad-x'),g=game(p),st=new Map();await wait(5);for(let i=0;i<20;i++){g.clock.t+=100;g.w.mbLed.show({kind:'play',beat:i*.3,bands:[1,1,1],since:99})}
     g.w.mbLed.clear();for(const m of g.sent)if(m[0]===144)st.set(m[1],m[2]);assert(st.size>20&&[...st.values()].every(v=>v===0),'all pads dark');

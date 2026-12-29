@@ -996,6 +996,7 @@
         "first_id": 112,
         "gap_ms": 5,
         "relight": true,
+        "own_notes": true,
         "palette": "beatstep",
         "colors": [
           1,

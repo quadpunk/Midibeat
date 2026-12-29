@@ -33,19 +33,27 @@ assert.deepEqual(teach(21,[60,61,62,63,64,65]),{cc:21,kind:'pot'});assert.deepEq
 // In the game: setup at start, own settings back at the end, one message at a time; and teaching another device.
 (async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const game=async(devId,name,extra={})=>{const sent=[],port={id:'p0',name,state:'connected',send:(b,at)=>sent.push([Math.max(at||0,performance.now()),...b])},el=()=>({append(){},appendChild(x){return x},setAttribute(){},style:{}}),leave=[];
+  const game=async(devId,name,extra={})=>{const sent=[],notes=[],port={id:'p0',name,state:'connected',send:(b,at)=>sent.push([Math.max(at||0,performance.now()),...b])},el=()=>({append(){},appendChild(x){return x},setAttribute(){},style:{}}),leave=[];
     const w={console,setTimeout,clearTimeout,performance,addEventListener:(n,f)=>n==='pagehide'&&leave.push(f),document:{getElementById:()=>null,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map([['p0',port]]),inputs:new Map(),onstatechange:null})}};
     w.window=w;vm.createContext(w);for(const f of ['devices-data.js','menu-control.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
-    const S={devId,led:true,ledOut:'p0',ledPortManual:true,lang:'en',...extra};w.mbDevices.init({S,saveS(){},scan(){},laneCount:()=>8,padKey:i=>'1:'+(36+i)});w.mbDevices.ports([name]);await wait(250);
-    return {w,S,sent,leave,read:(...d)=>{const r=w.mbDevices.menuRead({data:d,target:{name}});return r&&JSON.parse(JSON.stringify(r))}}};
+    const S={devId,led:true,ledOut:'p0',ledPortManual:true,lang:'en',...extra};w.mbDevices.init({S,notice:t=>notes.push(t),saveS(){},scan(){},laneCount:()=>8,padKey:i=>'1:'+(36+i)});w.mbDevices.ports([name]);await wait(250);
+    return {w,S,sent,notes,leave,read:(...d)=>{const r=w.mbDevices.menuRead({data:d,target:{name}});return r&&JSON.parse(JSON.stringify(r))}}};
   const set=(l,p,id)=>l.filter(m=>m[9]===p&&m[10]===id).at(-1)?.[11];
   const b=await game('arturia-beatstep','Arturia BeatStep');
-  for(const [p,id,v] of [[1,0x58,8],[3,0x58,102],[1,0x59,8],[3,0x59,103],[3,0x30,104],[6,0x30,2]])assert.equal(set(b.sent,p,id),v);
+  for(const [p,id,v] of [[1,0x58,8],[3,0x58,102],[1,0x59,8],[3,0x59,103],[1,0x5E,8],[3,0x5E,105],[0x50,1,14],[3,0x30,104],[6,0x30,2]])assert.equal(set(b.sent,p,id),v);
   const at=b.sent.map(m=>m[0]).sort((x,y)=>x-y);assert(at.every((t,i)=>!i||t-at[i-1]>=4.5),'one message at a time');
   assert(!b.sent.some(m=>m[7]===6),'nothing is stored in the device');
-  assert.deepEqual(b.read(0xB0,104,1),{turn:1});assert.deepEqual(b.read(0xB0,104,127),{turn:-1});assert.deepEqual(b.read(0xB0,102,127),{press:true});assert.deepEqual(b.read(0xB0,103,127),{back:true});assert.equal(b.read(0x90,36,99),null);
-  b.sent.length=0;b.leave.forEach(f=>f());assert.equal(set(b.sent,1,0x58),7);assert.equal(set(b.sent,1,0x59),7);assert.equal(set(b.sent,6,0x30),0,'as before when the game closes');
-  const off=await game('arturia-beatstep','Arturia BeatStep',{menuKnob:false});assert(!off.sent.some(m=>m[9]!==16),'off: the buttons are left alone');assert.equal(off.read(0xB0,102,127),null);
+  assert.deepEqual(b.read(0xB0,104,1),{turn:1});assert.deepEqual(b.read(0xB0,104,127),{turn:-1});assert.deepEqual(b.read(0xB0,102,127),{press:true});assert.deepEqual(b.read(0xB0,103,127),{back:true});assert.equal(b.read(0x90,36,99),null);assert.deepEqual(b.read(0xB0,105,127),{press:true});
+  // Its own sequencer, started with Play: the notes are no pads, a line says so, the press on Stop that ends it is not Back, and the next one is.
+  assert.deepEqual(b.read(0x9E,60,100),{skip:true});assert.match(b.notes.at(-1),/Press Stop/);assert.deepEqual(b.read(0x8E,60,0),{skip:true});assert.equal(b.read(0x90,60,100),null,'the same note from a pad counts');
+  assert.deepEqual(b.read(0xB0,103,127),{idle:true});assert.equal(b.notes.at(-1),'');assert.deepEqual(b.read(0xB0,103,127),{back:true});
+  assert.deepEqual(b.read(0xFA),{skip:true});await wait(2700);assert.equal(b.notes.at(-1),'','gone when it is quiet');assert.deepEqual(b.read(0xB0,103,127),{back:true});
+  b.S.map8={'15:36':0};assert.equal(b.read(0x9E,36,100),null,'unless the pads are on that channel');b.S.map8={};
+  // It is asked what the pads send and which steps are on: read only, and only what was on is put out and given back.
+  {const M2=w=>w.BBMenuControl.DEVICES['arturia-beatstep'],D=M2(b.w),ask=D.ask(true);assert.equal(ask.length,32);assert(ask.every(m=>m[6]===1&&m.length===11));assert.equal(D.ask(false).length,16);
+    const msg=(p,id,v)=>[0xF0,0,0x20,0x6B,0x7F,0x42,2,0,p,id,v,0xF7],plain=o=>JSON.parse(JSON.stringify(o));assert.deepEqual(plain(D.answer(msg(3,0x78,35))),{pad:8,value:35});assert.deepEqual(plain(D.answer(msg(0x53,2,127))),{step:2,value:127});assert.equal(D.answer(msg(16,0x78,1)),null);assert.equal(D.answer([0x90,36,1]),null)}
+  b.sent.length=0;b.leave.forEach(f=>f());assert.equal(set(b.sent,1,0x58),7);assert.equal(set(b.sent,1,0x59),7);assert.equal(set(b.sent,0x50,1),0);assert.equal(set(b.sent,6,0x30),0,'as before when the game closes');
+  const off=await game('arturia-beatstep','Arturia BeatStep',{menuKnob:false});assert(!off.sent.some(m=>m[9]!==16||m[7]!==2),'off: the buttons are left alone');assert.equal(off.read(0xB0,102,127),null);
   // Nothing set up: model not chosen, no pads taught, lights off or never touched. Wheel, Play and Stop work all the same.
   for(const extra of [{led:false,ledPref:{'arturia-beatstep':false}},{led:false},{led:false,fb:'low'}]){const n=await game('auto','Arturia BeatStep',{ledOut:'',ledPortManual:false,input:'virtual',...extra});
     assert.equal(set(n.sent,1,0x58),8,'set up at once');assert.deepEqual(n.read(0xB0,104,1),{turn:1});assert.deepEqual(n.read(0xB0,102,127),{press:true});if(extra.ledPref)assert(!n.sent.some(m=>m[9]===16),'and the lamps are left off')}

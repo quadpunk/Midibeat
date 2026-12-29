@@ -1,3 +1,17 @@
+## 1.2.0 – Milestone M80
+
+- Arturia BeatStep: a kick that played by itself. Play on the BeatStep also starts its own sequencer, and the game took those notes for a pad. Shift now opens in the menus instead of Play. The sequencer gets a channel of its own, its notes are ignored, and a line says "Press Stop on the device" while it plays. If the kick was taught during such a moment, teach the pads once more.
+- Arturia BeatStep: lamps one pad off, or missing on the first pad. The lamps assumed the factory notes. The game now asks the device what its pads send, and works it out from the taught pads where it gets no answer. This applies to 4 and 8 pads and while the pads are taught.
+- Arturia BeatStep: lamps that stayed lit on other pads were active steps in the sequencer. They are off while the game runs and are given back when it closes. During a song only the pads you play on are lit, since the device has a single blue for all of them.
+- Menu music in Metal: the tune is played straight from the file. Before, a copy was made in memory first, which a browser that protects against tracking may turn into something else.
+- Metal: the singer no longer wears glasses.
+- Android: version code 103, for the next upload to Google Play.
+
+## 1.2.0 – Milestone M79
+
+- Builds: the check of the pad lights used the computer's own clock and failed on GitHub's Windows machine, where short waits are rounded up. It now has a simulated clock and gives the same answer everywhere. The game itself is unchanged since M78.
+- Google Play: an icon without clear corners, and the store texts mention that the menus can be run from the controller.
+
 ## 1.2.0 – Milestone M78
 
 - Kids: lyrics are off from the start and nothing is searched for on the internet until someone turns them on. Kids and Adult have a switch each, so turning lyrics on in one does not change the other.

@@ -26,12 +26,10 @@ for(const lead of N.LEADS){const up3={},gaps=[];
   const d=b.players.singer,s=d.mesh.geometry.attributes.surf.array,p=d.mesh.geometry.attributes.position,eye=d.info.head.head.y;let neck=0,face=0,lit=0,all=0;
   for(let i=0;i<p.count;i++){if(p.getY(i)>eye+.06)face=Math.max(face,s[i*4+3]);if(s[i*4]===40||s[i*4]===0){all++;if(s[i*4+3]>128)neck++;if(s[i*4+3]<13)lit++}}
   assert.equal(face,0,'no shadow on the face');assert(neck>40&&lit>all*.6,'shadow under the chin only where something is above: '+neck+' '+lit/all)}
-{ // Sticks leave the drummer's hands between thumb and forefinger. Glasses: only the singer, about every other song, in front of the eyes. The vocalist wears a mask and never glasses.
+{ // Sticks leave the drummer's hands between thumb and forefinger. Nobody in the band wears glasses.
   const b=B.create({kit:N.kit,screen:N.screen,theme:N.THEMES.metal,light:N.STAGE_LIGHT.metal}),d=b.players.drummer;let n=0;
   for(let i=0;i<30*64;i++){b.tick(i/15,.8,i/30,true);if(i%5)continue;for(const q of 'lr'){const at=k=>d.local(d.bones[k],V()),s=V(0,1,0).applyQuaternion(b.sticks[q].quaternion),across=at('index_01_'+q).sub(at('pinky_01_'+q)).normalize();assert(s.dot(across)>.15,`${q} stick comes out by the thumb ${s.dot(across).toFixed(2)} at ${(i/15).toFixed(1)}`);n++}}assert(n>700);
-  for(const id of N.LEADS){const e=P.create(id),worn=()=>!!e.bones.head.children.find(o=>o.name==='ultra-glasses'&&o.visible);P.restyle(0);assert(!worn());P.restyle(0,true);if(id==='vocalist'){assert(!worn(),'no glasses over the mask');e.dispose();continue}assert(worn());const m=e.bones.head.children.find(o=>o.name==='ultra-glasses'),g=m.geometry;g.computeBoundingBox();const x=g.boundingBox,H=e.info.head.head,eye=globalThis.BBUltraPerformers[id].eyes[0];
-    assert(x.max.z+H.z>eye[2]+.020&&x.max.z+H.z<eye[2]+.045&&x.max.x<.090&&x.max.y+H.y<eye[1]+.03,'they fit the face');assert(g.index.count/3<2500,'small '+g.index.count/3);let on=0;for(let i=0;i<400;i++){P.restyle();on+=worn()}assert(on>130&&on<270,'by lot '+on);e.dispose()}
-  P.restyle(0);const other=P.create('guitarist');P.restyle(0,true);assert(!other.bones.head.children.some(o=>o.name==='ultra-glasses'));P.restyle(0)}
+  for(const id of [...N.BAND,...N.LEADS]){const e=P.create(id);for(let i=0;i<20;i++){P.restyle();e.group.traverse(o=>assert(!/glasses/.test(o.name),id+' wears no glasses'))}e.dispose()}P.restyle(0)}
 // Outside a browser there is nothing to draw on: no print, no error. Every print asked for exists.
 P.restyle(0);assert.equal(P.create('singer').material.uniforms.printAt.value.w,-1);
 for(const o of Object.values(P.WARDROBE).flat())if(o?.g){assert(P.PRINTS.includes(o.g[0]),o.g[0]);assert(o.g[1].length===3&&o.g[2].length===3)}

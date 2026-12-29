@@ -2,6 +2,7 @@
 // Checks every enabled profile: data sanity, reachability with explicit selection, SysEx bytes, lane limit,
 // DAW/Control port exclusion, stable reconnect, re-init after unplug, and release.
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const {setTimeout,clearTimeout,performance}=require('./virtual-clock.cjs')(); // the same on every computer
 const www=__dirname+'/../app/src/main/assets/www/midi/';
 const DB=JSON.parse(fs.readFileSync(www+'devices.json','utf8')),LP=JSON.parse(fs.readFileSync(www+'led-profiles.json','utf8')).profiles;
 const ids=new Set(DB.devices.map(d=>d.id)),on=LP.filter(p=>p.enabled);
@@ -123,6 +124,22 @@ const isOff=(c,x)=>x.rgb?x.rgb.every(v=>v===0):x.value===c.off;
   assert(slow<25,'every hit is seen at once: '+slow);await wait(400);assert.deepEqual(t.lamps,rest,'after quick playing');
   t.w.mbLed.wave(5);t.leave.forEach(f=>f());await wait(200);assert.deepEqual(t.lamps,Array(16).fill(0),'all dark when the game closes');
   assert.equal(t.lost(),0,'nothing came too close');
+  // The owner's BeatStep: its pads send 35-42, and steps 3, 7, 11 and 15 of its sequencer are on, which the device shows in blue itself.
+  // With an answer from the device, and without one (the Android app). Eight lanes, four lanes and while the pads are taught.
+  for(const answers of [true,false])for(const lanes of [8,4]){
+    const lamps=Array(16).fill(0),steps=[...Array(16)].map((_,i)=>i%4===2?127:0),hear=[];let playing=null;const seen=()=>lamps.map((v,i)=>v|(steps[i]?16:0));
+    const input={id:'i0',name:'Arturia BeatStep',addEventListener:(n,f)=>hear.push(f)},say=(p,id,v)=>answers&&setTimeout(()=>hear.forEach(f=>f({data:[0xF0,0,0x20,0x6B,0x7F,0x42,2,0,p,id,v,0xF7]})),1);
+    const port={id:'p0',name:'Arturia BeatStep',state:'connected',send(b,at){b=[...b];setTimeout(()=>{const [p,id,v]=b.slice(8);if(b[6]===1){if(p===3)say(3,id,(id<0x78?43+id-0x70:35+id-0x78));if(p===0x53)say(p,id,steps[id])}else if(p===16&&id>=0x70)lamps[id-0x70]=v;else if(p===0x53)steps[id]=v},Math.max(0,(at||0)-performance.now()))}};
+    const el=()=>({append(){},appendChild(x){return x},setAttribute(){},style:{}}),leave=[],w={console,setTimeout,clearTimeout,performance,addEventListener(n,f){if(n==='pagehide')leave.push(f)},document:{getElementById:()=>null,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map([['p0',port]]),inputs:new Map([['i0',input]]),onstatechange:null})}};
+    w.window=w;vm.createContext(w);for(const f of ['devices-data.js','menu-control.js','pad-show.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
+    let keys=[...Array(lanes)].map((_,i)=>'1:'+(35+i));const S={devId:'arturia-beatstep',led:true,ledOut:'p0',ledPortManual:true,lang:'en',padShow:2};
+    w.mbDevices.init({S,saveS(){},scan(){},laneCount:()=>lanes,padKey:i=>keys[i]});w.mbDevices.ports(['Arturia BeatStep']);await wait(900);
+    const want=[...Array(16)].map((_,i)=>i>=8&&i<8+lanes?16:0),label=(answers?'asked':'not asked')+', '+lanes+' lanes: ';
+    assert.deepEqual(lamps,want,label+'the pads that are played on, pad 9 first');if(answers)assert.deepEqual(seen(),want,label+'and no steps of the sequencer');
+    w.mbLed.hit(0);w.mbLed.miss(lanes-1);await wait(40);assert.equal(lamps[8],17,label+'first pad, first lane');assert.equal(lamps[7+lanes],1);await wait(300);
+    for(let i=0;i<8;i++){w.mbLed.show({kind:'play',beat:i/2,bands:[1,1,1],stage:'metal',build:0,since:9});await wait(100)}assert.deepEqual(lamps,want,label+'no other pads during the song');
+    w.mbDevices.prepareLearn();await wait(60);w.mbDevices.learnStep(1,['1:35']);await wait(120);assert.deepEqual(lamps.slice(8),[16,lamps[9],0,0,0,0,0,0]);assert(lamps[9],label+'taught pad 9, next is pad 10');w.mbDevices.cancelLearn();
+    leave.forEach(f=>f());await wait(500);assert.deepEqual(steps,[...Array(16)].map((_,i)=>i%4===2?127:0),label+'the sequence is given back')}
   console.log('BeatStep lamps OK, slowest '+slow.toFixed(1)+' ms');
 })().catch(e=>{console.error(e);process.exit(1)});
 

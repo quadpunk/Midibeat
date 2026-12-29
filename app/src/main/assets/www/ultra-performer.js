@@ -484,12 +484,11 @@ const K=.075,DARK=[.05,.05,.052],WARDROBE={
  guitarist:[{soles:DARK},{top:[.07,.07,.075],legs:[.16,.035,.03],soles:DARK,p:[2,.09,.6,[.20,.035,.03]]},{top:[.14,.18,.24],legs:[.07,.07,.075],shoes:[.17,.11,.07],soles:DARK,p:[3,.13,.5,[.27,.32,.38]],g:['skull',BONE,RUST]},{top:[.10,.10,.10],legs:[.17,.17,.165],soles:DARK,p:[0,1,0,[0,0,0]],g:['sword',BONE,ICE]}],
  bassist:[null,{top:[.16,.025,.035],legs:[K,K,.08],shoes:[.20,.03,.03],p:[0,1,0,[0,0,0]]},{top:[.10,.12,.17],legs:[.13,.17,.23],p:[3,.11,.45,[.20,.24,.32]]},{top:[.20,.20,.20],legs:[.06,.06,.065],p:[0,1,0,[0,0,0]]}],
  drummer:[{g:['bolt',BONE,RUST]},{top:[.06,.058,.06],legs:[.17,.035,.03],p:[0,1,0,[0,0,0]]},{top:[.12,.15,.20],legs:[.06,.06,.065],p:[0,1,0,[0,0,0]],g:['guitars',BONE,RUST]},{top:[.30,.29,.28],legs:[.10,.10,.095],p:[3,.12,.6,[.09,.088,.09]]}]};
-const OUTFITS=4,dressed=new Set();let shadesOn=null,longOn=null,topOn=null;let outfit=Math.floor(Math.random()*OUTFITS);
+const OUTFITS=4,dressed=new Set();let longOn=null,topOn=null;let outfit=Math.floor(Math.random()*OUTFITS);
 /** Everybody changes into another outfit; n picks one. Called while a song loads, never in front of the audience. */
-/** shades: true or false decides for everybody who has dark glasses; left out they are drawn by lot, or off when a certain outfit is asked for. */
-/** long: true or false decides whether the singer wears trousers instead of the skirt; by lot in the same way. */
+/** long: true or false decides whether the singer wears trousers instead of the skirt; left out it is drawn by lot, or the skirt when a certain outfit is asked for. */
 /** top: which of a DJ's second tops (TOPS), or -1 for the first one; by lot in the same way. */
-function restyle(n,shades,long,top){topOn=top===undefined?n===undefined?null:-1:top;longOn=long===undefined?n===undefined?null:false:long;shadesOn=shades===undefined?n===undefined?null:false:shades;outfit=n===undefined?(outfit+1+Math.floor(Math.random()*(OUTFITS-1)))%OUTFITS:n%OUTFITS;for(const f of dressed)f();return outfit}
+function restyle(n,long,top){topOn=top===undefined?n===undefined?null:-1:top;longOn=long===undefined?n===undefined?null:false:long;outfit=n===undefined?(outfit+1+Math.floor(Math.random()*(OUTFITS-1)))%OUTFITS:n%OUTFITS;for(const f of dressed)f();return outfit}
 /* What the lighting desk does right now; ultra.js feeds it with the same colours as the audience. */
 const stageWash={toL:V(),toR:V(),on:false,phase:0,energy:.5,pulse:0,pump:1,live:0,swap:0,left:V(),right:V()};
 /** Strength of the two washes and of the white front light at place x (metres), eight beats per look. The three always add up to about the
@@ -507,32 +506,6 @@ function light(style,colors,ph,e,t,moving){const s=stageWash,dt=s.t===undefined?
   const step=moving&&s.ph!==undefined&&ph>=s.ph&&ph-s.ph<1?ph-s.ph:dt*.7;s.ph=moving?ph:undefined;s.phase=(s.phase+step)%3200;s.energy+=((moving?clamp(e):.25)-s.energy)*(dt?1-Math.exp(-dt*3):1);if(GELS[style]){gels(style,s.phase+16*(root.BBUltraNeon?.song?.part||0),s.toL,s.toR);const f=dt?1-Math.exp(-dt*4):1;s.left.lerp(s.toL,f);s.right.lerp(s.toR,f)}s.pulse=moving?accent(ph):0;
   // The lamps over the stage swell on every beat and dim or open with the song (ultra-neon.js); the light on the performers does the same, a little softer.
   s.live+=((moving?1:0)-s.live)*(dt?1-Math.exp(-dt*4):1);s.pump=1+s.live*((.36+.27*s.energy)*(s.pulse-.58)+.30*(clamp(root.BBUltraNeon?.rig?.gain??1,.5,1.4)-1));s.swap+=((Math.floor(s.phase/32)%2)-s.swap)*(1-Math.exp(-dt*1.2))}
-/* Dark glasses of the classic, square kind, thick frame and wide at the top; an own shape, no maker's mark. The female singer in Metal wears them in about
- * every other song. They sit on the head bone: one small draw, and only while they are worn. */
-const SHADED={singer:.5};
-function glasses(d,H,u){
-  const [ex,ey,ez]=d.eyes[0],P=d.tmpHead,pos=[],kind=[],nor=[],idx=[];let hw=.066;for(let i=0;i<P.pos.length/3;i++)if(P.surf[i*4]<20&&Math.abs(P.pos[i*3+1]-ey-.008)<.008&&P.pos[i*3+2]<ez-.03&&P.pos[i*3+2]>ez-.08)hw=Math.max(hw,Math.min(.082,Math.abs(P.pos[i*3])));
-  const front=ez+.0285,at=x=>-(x*x)*2.9; // the front follows the face a little to the sides
-  const add=(g,k,s,move)=>{const q=g.index?g.toNonIndexed():g,a=q.attributes.position,o=pos.length/3;for(let i=0;i<a.count;i++){const v=move(V(a.getX(i),a.getY(i),a.getZ(i)));pos.push(v.x*s,v.y,v.z);kind.push(k)}for(let i=0;i<a.count;i+=3)s>0?idx.push(o+i,o+i+1,o+i+2):idx.push(o+i,o+i+2,o+i+1);g.dispose()};
-  // One lens, seen from the front: flat brow line rising outward, round at the bottom.
-  const draw=(c,m)=>{const x0=.0095+m,x1=.0605-m,t0=.0165-m,t1=.0215-m,b=-.0215+m,r=.012-m*.5;c.moveTo(x0+.003,t0);c.lineTo(x1-.004,t1);c.quadraticCurveTo(x1+.002,t1,x1+.001,t1-.006);c.lineTo(x1-.005,b+r);c.quadraticCurveTo(x1-.008,b,x1-.008-r,b);c.lineTo(x0+.005+r,b);c.quadraticCurveTo(x0+.004,b,x0+.0025,b+r);c.lineTo(x0,t0-.004);c.quadraticCurveTo(x0,t0,x0+.003,t0);return c};
-  const place=v=>V(v.x,v.y+ey+.001,v.z+front+at(v.x));
-  for(const s of [1,-1]){const rim=draw(new THREE.Shape(),0);rim.holes.push(draw(new THREE.Path(),.0052));add(new THREE.ExtrudeGeometry(rim,{depth:.0042,bevelEnabled:true,bevelThickness:.0009,bevelSize:.0007,bevelSegments:1,curveSegments:5,steps:1}),0,s,place);
-    add(new THREE.ShapeGeometry(draw(new THREE.Shape(),.0045),6),1,s,v=>place(v.setZ(.0022)));
-    // Arms: from the outer corner back over the ear, then down behind it.
-    const zf=front+at(.061),back=ez-.105,arm=(a,b,h0,h1)=>add(new THREE.BoxGeometry(1,1,1,1,1,1),0,s,v=>{const k=v.z+.5,p=a.clone().lerp(b,1-k),h=h1+(h0-h1)*k;return V(p.x+v.x*.0036,p.y+v.y*h,p.z)});
-    arm(V(.0615,ey+.0165,zf+.004),V(hw+.004,ey+.0150,ez-.045),.0095,.0070);arm(V(hw+.004,ey+.0150,ez-.045),V(hw+.004,ey+.0120,back),.0070,.0055);arm(V(hw+.004,ey+.0120,back),V(hw,ey-.022,back-.020),.0055,.0045);
-    add(new THREE.CircleGeometry(.0016,6),2,s,v=>place(V(v.x+.0545,v.y+.0165,.0054)))}
-  add(new THREE.BoxGeometry(.022,.0058,.0050),0,1,v=>place(V(v.x,v.y+.0105-Math.abs(v.x)*.05,v.z+.0022)));
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos.map((v,i)=>v-H.getComponent(i%3)),3));g.setAttribute('kind',new THREE.Float32BufferAttribute(kind,1));g.setIndex(idx);g.computeVertexNormals();
-  const mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'ultra glasses',side:THREE.DoubleSide,toneMapped:false,uniforms:{mask:u.mask,pump:u.pump,level:u.level,washA:u.washA,washB:u.washB,rimLCol:u.rimLCol,rimRCol:u.rimRCol,keyDir:u.keyDir,keyCol:u.keyCol},
-    vertexShader:'attribute float kind;varying float vK;varying vec3 vN;varying vec3 vP;void main(){vK=kind;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',
-    // Black plastic and dark glass: hardly any colour of their own, but the lamps of the stage are mirrored in them.
-    fragmentShader:`uniform float mask,pump,level;uniform vec3 washA,washB,rimLCol,rimRCol,keyDir,keyCol;varying float vK;varying vec3 vN;varying vec3 vP;void main(){vec3 E=normalize(cameraPosition-vP),N=normalize(vN);if(dot(N,E)<0.)N=-N;vec3 R=reflect(-E,N);float lens=step(.5,vK)*step(vK,1.5),pin=step(1.5,vK),fr=.05+.95*pow(1.-max(0.,dot(N,E)),4.);
-      vec3 room=washA*smoothstep(-.1,-.9,R.x)+washB*smoothstep(.1,.9,R.x)+keyCol*.9*smoothstep(.25,.75,R.y);float glint=pow(max(0.,dot(R,normalize(keyDir+vec3(0.,.35,0.)))),mix(26.,60.,lens));
-      vec3 c=mix(vec3(.012),mix(vec3(.030,.022,.020),vec3(.006),smoothstep(-.5,.6,R.y)),lens)+room*(fr*.55+.045+.05*lens)+keyCol*glint*mix(.30,.75,lens)+pin*vec3(.5);c*=pump*level;gl_FragColor=vec4(pow(max(c,0.),vec3(.72)),mix(1.,.12,mask));}`}));
-  mesh.name='ultra-glasses';mesh.frustumCulled=false;return mesh;
-}
 function create(id,light,{hideBelow=0}={}){
   let face=null,gone=false;
   const d=root.BBUltraPerformers?.[id];if(!d)throw Error('Ultra performer missing: '+id);
@@ -634,11 +607,10 @@ function create(id,light,{hideBelow=0}={}){
   const dress=()=>{const o=second||WARDROBE[id]?.[outfit],U=m.uniforms;['top','legs','shoes','soles'].forEach((k,i)=>{const to=k==='legs'&&long===true?TROUSERS[id].dye:o?.[k],from=d.wear?.[i];U.dye.value[i+1].set(...(to&&from?to.map((v,j)=>v/Math.max(.01,from[j])):[1,1,1]))});const p=o?.p;U.pattern.value.set(p?p[0]:0,p?p[1]:1,p?p[2]:0,0);if(p)U.patternCol.value.set(...p[3]);
     // A print sits on the breastbone, between the collar and the ribs; lower and smaller on the singer's tank top, clear of the neckline.
     const G=o?.g,sheet=G&&printSheet(),ch=info.spine_03.head,nk=info.neck_01.head;U.print.value=sheet||null;const low=id==='singer'?.072:0;U.printAt.value.set(nk.y-(.200+low)*nk.y/1.45,low?.118:.150,ch.z+.02,sheet?PRINTS.indexOf(G[0]):-1);if(G){U.inkA.value.set(...G[1]);U.inkB.value.set(...G[2])}};
-  let shades=null;const wear=()=>{const on=SHADED[id]!==undefined&&(shadesOn??Math.random()<SHADED[id]);if(on&&!shades){d.tmpHead={pos:g.attributes.position.array,surf:g.attributes.surf.array};shades=glasses(d,info.head.head,u);delete d.tmpHead;by.head.add(shades)}if(shades)shades.visible=on};
   if(COMPLEXION[id])m.uniforms.complexion.value.set(...COMPLEXION[id]);
   if(TORN[id]){const T=g.attributes.tone.array,M=g.attributes.surf.array,P=g.attributes.position.array,own=[0,0,0,0],U=m.uniforms;for(let i=0;i<d.vertices;i++)if(M[i*4]<20&&Math.abs(P[i*3])>.25&&T[i*4]-T[i*4+1]>=18){for(let k=0;k<3;k++)own[k]+=T[i*4+k];own[3]++}
     TORN[id].forEach(([q,x,y,w,h],i)=>{const K=info['calf_'+q].head;U.rips.value[i].set(K.x+x,K.y+y,w,h)});U.ripSkin.value.set(...own.slice(0,3).map(v=>v/(own[3]||1)/255),info.calf_l.head.z-.01)}
-  const change=()=>{if(TROUSERS[id]||TOPS[id])cut(lot());dress();wear()};dress();wear();dressed.add(change);
+  const change=()=>{if(TROUSERS[id]||TOPS[id])cut(lot());dress()};dress();dressed.add(change);
   info.mouth=d.mouth;m.uniforms.faceScale.value=d.face.scale;m.uniforms.eyeL.value.set(...d.eyes[0]);if(['neon','singer','bassist','percussion'].includes(id))m.uniforms.lowLash.value=.012;
   const mood={grit:0,sing:0,smirk:0,smile:0,brow:0,frown:0,blink:0,jaw:0,gx:0,gy:0},seed=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const gentle=['neon','ibiza','percussion'].includes(id);let faceT=null,nextBlink=1,blinkAt=-9,nextLook=0,look=[0,0],nextTic=1,tic='',ticAt=-9;const rnd=k=>{const v=Math.sin(k*12.9898+seed)*43758.5453;return v-Math.floor(v)};
   /* The stage light on this performer. Everyone shares the programme but stands in another place, so the colours pass from one to the next. */
@@ -667,7 +639,7 @@ function create(id,light,{hideBelow=0}={}){
     /* The upper lid rides on the eyeball: it sinks as the eyes look down, without the squeeze of a blink. */
     const rest=clamp(-mood.gy*1.15,0,.42);m.uniforms.face.value.set(mood.smile*live,Math.max(lid,mood.blink,rest+lid*(1-rest)),mood.brow*(1+.2*Math.sin(t*1.3)),mood.frown*live);m.uniforms.jaw.value=mood.jaw-(gentle?.16*Math.min(mood.smile,.6)*Math.max(0,1-mood.jaw*8-mood.sing*4):0); // a quiet smile keeps the lips together
     m.uniforms.face2.value.set(mood.grit*live,mood.sing,mood.smirk);m.uniforms.gaze.value.set(mood.gx,mood.gy)}
-  return {id,ready,group,mesh,material:m,bones:by,info,turn,reach,plant,legs,hand,tip,held,flow,occlude,hairAmount,local,worldQ,express,mood,height:d.height,triangles:d.triangles,setGlow(v){m.uniforms.beat.value=v},dispose(){gone=true;dressed.delete(change);shades?.geometry.dispose();shades?.material.dispose();face?.dispose();for(const c of Object.values(cuts))c.g.dispose();m.dispose();mesh.skeleton.dispose?.()}};
+  return {id,ready,group,mesh,material:m,bones:by,info,turn,reach,plant,legs,hand,tip,held,flow,occlude,hairAmount,local,worldQ,express,mood,height:d.height,triangles:d.triangles,setGlow(v){m.uniforms.beat.value=v},dispose(){gone=true;dressed.delete(change);face?.dispose();for(const c of Object.values(cuts))c.g.dispose();m.dispose();mesh.skeleton.dispose?.()}};
 }
 /* Accent on the beat, 1 exactly on it. The last third of the beat gathers for the next one, so that nothing
  * goes from still to full in a single picture (visible as a jerk when the venue runs at 25-30 Hz). */

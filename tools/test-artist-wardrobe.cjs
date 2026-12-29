@@ -6,11 +6,11 @@ globalThis.THREE=require(path.join(www,'three.min.js'));globalThis.window=global
 const P=globalThis.BBUltraPerformer=require(path.join(www,'ultra-performer.js')),N=globalThis.BBUltraNeon=require(path.join(www,'ultra-neon.js')),B=require(path.join(www,'ultra-band.js')),D=require(path.join(www,'ultra-dance.js'));
 for(const id of ['neon','ibiza',...N.BAND,'vocalist'])require(path.join(www,`graphics/ultra-performer-${id}-lite.js`));
 // Without the extra file the DJ keeps the first top.
-P.restyle(0,false,false,0);assert(P.create('neon').mesh.geometry.attributes.position.count>5000);
+P.restyle(0,false,0);assert(P.create('neon').mesh.geometry.attributes.position.count>5000);
 for(const id of ['neon','ibiza'])require(path.join(www,`graphics/ultra-wear-${id}.js`));
 const parts=d=>{const g=d.mesh.geometry,wrist=d.info.hand_l.head.x;const S=g.attributes.surf.array,P=g.attributes.position.array,o={cloth:0,arm:0,hand:0,n:g.attributes.position.count};for(const i of new Set(g.index.array)){if(S[i*4+2]%8===1)o.cloth++;if(S[i*4]<20){const x=Math.abs(P[i*3]),y=P[i*3+1];if(x>.20&&x<wrist-.07&&y<1.45)o.arm++;if(x>wrist+.02)o.hand++}}return o};
-for(const id of ['neon','ibiza']){P.restyle(0,false,false,-1);const a=parts(P.create(id)),seen=new Set();
-  P.TOPS[id].list.forEach((top,i)=>{P.restyle(0,false,false,i);const d=P.create(id),g=d.mesh.geometry,b=parts(d);seen.add(top.cut);assert(b.n<=65535);assert(g.index.array.reduce((m,i)=>Math.max(m,i),0)<b.n);assert(b.cloth>1000,id+' has a top');assert(b.arm===0,`${id} ${top.cut}: no bare skin under the sleeves (${b.arm})`);assert(b.hand>a.hand*.6,id+' keeps the hands');
+for(const id of ['neon','ibiza']){P.restyle(0,false,-1);const a=parts(P.create(id)),seen=new Set();
+  P.TOPS[id].list.forEach((top,i)=>{P.restyle(0,false,i);const d=P.create(id),g=d.mesh.geometry,b=parts(d);seen.add(top.cut);assert(b.n<=65535);assert(g.index.array.reduce((m,i)=>Math.max(m,i),0)<b.n);assert(b.cloth>1000,id+' has a top');assert(b.arm===0,`${id} ${top.cut}: no bare skin under the sleeves (${b.arm})`);assert(b.hand>a.hand*.6,id+' keeps the hands');
     for(const k in g.attributes)assert.equal(g.attributes[k].count,b.n,k)});assert(seen.has('hoodie'));if(id==='ibiza')assert(seen.has('sweater'));console.log(id,[...seen].join(', '),'ok')}
 const flat=o=>o&&typeof o==='object'?('p' in o&&Array.isArray(o.p)?[o.p[0]]:[]).concat(...Object.values(o).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)||Array.isArray(x)&&typeof x[0]==='object'||Array.isArray(x)&&x.some(y=>y&&y.p)).map(flat)):[];
 for(const [w,o] of [['wardrobe',P.WARDROBE],['tops',P.TOPS]])for(const k of flat(o))assert(k!==1&&k!==4,'striped clothes in '+w);
