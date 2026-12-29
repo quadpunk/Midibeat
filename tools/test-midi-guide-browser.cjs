@@ -20,7 +20,7 @@ await Promise.all(cases.map(async([label,lang,viewport,port,lanes,note])=>{
  const map=await p.evaluate(()=>JSON.parse(localStorage.bb_settings).padOrder);assert.deepEqual(map.slice(0,lanes),Array.from({length:lanes},(_,i)=>'1:'+(note+i)));
  await p.locator('#wizDone').click();await p.evaluate(()=>document.querySelector('#bSet').click());await p.locator('#set.on #mbDev .mbSteps li').first().waitFor();if(out)await p.screenshot({path:`${out}/${label}-3.png`});
  if(label==='phone-sv'){ // lights are on by default; turning them off lasts, also after a restart
-  const box=p.locator('#set.on #mbDev input[type=checkbox]').first();assert.equal(await box.isChecked(),true,'lights on by default');await box.uncheck();
+  const box=p.locator('#set.on #mbDev label').filter({hasText:'LED, Beta'}).locator('input');assert.equal(await box.isChecked(),true,'lights on by default');await box.uncheck();
   await p.reload();await p.locator('#start.on').waitFor();await p.waitForTimeout(700);
   assert.deepEqual(await p.evaluate(()=>[JSON.parse(localStorage.bb_settings).led,window.__sent.length]),[false,0],'stays off after a restart')}
  assert.deepEqual(errors,[]);console.log('PASS midi guide '+label);await ctx.close()}));

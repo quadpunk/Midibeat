@@ -34,7 +34,7 @@ You can import and play any songs you legally own or have permission to use. Use
 
 ## Play your way
 
-- **MIDI:** Connect electronic drums, synthesizers, grooveboxes, MIDI keyboards and pad controllers that send MIDI notes.
+- **MIDI:** Connect electronic drums, synthesizers, grooveboxes, MIDI keyboards and pad controllers that send MIDI notes. On devices with a knob, wheel, arrows or touch pad you can also choose everything in the menus from the device.
 - **Touch:** Play directly on your phone or tablet.
 - **Keyboard and gamepad:** Assign your own buttons.
 - **Pad lights (Beta):** On supported Launchpads, Launchkey MK2 and APC Mini MK2 the pads light up with the notes.
@@ -54,6 +54,8 @@ MIDI, controller and local file support depend on the device and browser.
 ## Local multiplayer
 
 - **Same screen:** Challenge a friend in split-screen Versus with four pads each. Mix MIDI, gamepad, keyboard and touch, and give each player their own difficulty, controls and timing.
+- **Together:** Play as a team in Co-op, with an instrument each, shared points and a team record.
+- **By link:** Finish a song and send a challenge in any chat. Your friend plays the same song with the same notes, and you both see the results and the winner.
 - **Two devices:** On Android and Windows, play the same song against someone on the same Wi-Fi or hotspot. Players who choose to be visible can be invited straight from the menus. No account and no internet are needed.
 
 Each player has their own score, streak and crowd meter. In split-screen, only Player 1's results and achievements are saved.
@@ -76,7 +78,7 @@ Five difficulty levels: Very Easy, Easy, Medium, Hard and Expert.
 
 Choose between two visual styles and seven environments:
 
-- **Adult:** Neon nightclub, Ibiza beach festival at sunset with a DJ (its own or the one from Neon) and a percussionist, and Metal stage with a full band, with a female or male singer, or a DJ.
+- **Adult:** Neon nightclub, Ibiza beach festival at sunset with a DJ (its own or the one from Neon) and a percussionist, and Metal stage with a full band, with a female singer or a masked male singer, or a DJ.
 - **Kids:** Club, Studio, Beach and Space, with hosts who scratch, dance and wave.
 
 Performers have their own faces, expressions and movements that follow the tempo: they headbang, clap over their heads and jump on the drop, and in Metal the singer follows the vocals of your song. The audience jumps, waves and lights up their phones as your streak grows.
@@ -156,7 +158,7 @@ Create, customise and share your own playable songs using the integrated touch-f
 
 ## Track your progress
 
-- Personal high scores, custom nickname, achievements and daily streaks.
+- Several players on one device, each with their own high scores, achievements, favourites and daily streaks.
 - Combos, score multipliers and crowd feedback.
 - A results screen that shows new badges, records and the goals you are closest to.
 - Detailed timing, accuracy and instrument-by-instrument statistics.

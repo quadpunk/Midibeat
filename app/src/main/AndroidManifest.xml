@@ -42,6 +42,28 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
+            <!-- Songs from other apps: "Share" or "Open with" in a file manager, also one that reaches a NAS. See SharedFiles. -->
+            <intent-filter android:label="MIDI-Beat">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+            </intent-filter>
+            <intent-filter android:label="MIDI-Beat">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+            </intent-filter>
+            <!-- A challenge from another player, opened from the game's web page. See SharedFiles. -->
+            <intent-filter android:label="MIDI-Beat">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="midibeat" android:host="c" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

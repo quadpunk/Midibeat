@@ -5,6 +5,7 @@
 (function(root){
 'use strict';
 const V=1,CHUNK=192*1024,WINDOW=4,MAX_AUDIO=90*1024*1024,DIFFS=['veryeasy','easy','medium','adv','hard'],DIFF_NAMES=['Mycket lätt','Lätt','Mellan','Svår','Expert'];
+const duel=()=>root.BBDuel||(typeof require==='function'?require('./duel.js'):null);
 const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b,text=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):'';
 const cleanName=v=>[...text(v,64)].slice(0,24).join('');
 /* Everything from the other device is copied field by field: only numbers, yes/no and short words get through. */
@@ -84,10 +85,10 @@ function create(host,net=root.BBLan){
   function hud(){
     const h=$('lanHud'),r=$('lanRes');h.hidden=!playing();r.hidden=phase!=='done';
     if(playing()){h.textContent=peer+(linked||them.done?'  '+host.num(them.done?them.done.score:them.score)+(them.done?' ✓':''):' · '+tr('frånkopplad','disconnected'))}
-    if(phase==='done'){const a=me.done,b=them.done,d=b?a.score-b.score:0;
-      r.className=!b?'':d>0?'won':d<0?'lost':'even';
-      r.replaceChildren(make('b',{textContent:!b?(linked?tr('Väntar på {0}…','Waiting for {0}…'):tr('{0} tappade anslutningen','{0} lost the connection')).replace('{0}',peer):d?tr('{0} vinner!','{0} wins!').replace('{0}',d>0?host.name():peer):tr('Oavgjort!','Draw!')}),
-        make('span',{textContent:host.name()+' '+host.num(a.score)+'  –  '+host.num(b?b.score:them.score)+' '+peer}));
+    if(phase==='done'){
+      // Both whole results, and who won. Until the other one is through the song: how it stands.
+      const b=them.done,wait=(linked?tr('Väntar på {0}…','Waiting for {0}…'):tr('{0} tappade anslutningen','{0} lost the connection')).replace('{0}',peer),w=b?duel().winner(me.done,b):null;r.className='duelView'+(b?w<0?' even':w?' lost':' won':'');
+      r.replaceChildren(...duel().view([me.done,b||{name:peer,score:them.score,wait}],{tr,num:host.num}));
       const again=$('bAgain');again.textContent=tr('Ny match','New match');again.disabled=!linked;$('bMenu2').textContent=tr('Avsluta Versus','Leave Versus')}
   }
   /* Visible to others: only when the player has turned it on, and only in the menus. The device that calls is told nothing but the name. */
@@ -164,7 +165,7 @@ function create(host,net=root.BBLan){
     if(k==='go'&&!isHost&&phase==='load'&&me.built)return begin(clk?.off===null||!num(m.at,-1e15,1e15)?0:m.at-clk.off);
     if(k==='score'&&num(m.n,0,1e9)){them.score=m.n;return}
     if(k==='pause'||k==='resume'){if(phase==='play'&&!me.done){remote=true;try{k==='pause'?host.pause(tr('{0} pausade','{0} paused').replace('{0}',peer)):host.resume()}finally{remote=false}}return}
-    if(k==='done'&&num(m.score,0,1e9)){them.done={score:m.score};them.score=m.score;them.ready=false;return hud()}
+    if(k==='done'&&num(m.score,0,1e9)){them.done=duel().side({...m,name:peer});them.score=them.done.score;them.ready=false;return hud()}
   }
   function event(type,detail){
     if(!phase&&!idle)return;
@@ -196,7 +197,8 @@ function create(host,net=root.BBLan){
     /* What the round is played with: the inviting player's rules, for this round only. */
     rules:()=>on()&&song?song.rules:null,
     paused(){if(phase==='play'&&!remote)send('pause')},resumed(){if(phase==='play'&&!remote)send('resume')},
-    finished(score){if(!playing())return;clearInterval(timer);clearTimeout(goTimer);me.done={score};me.ready=false;send('done',{score});phase='done';hud()},
+    /* r: the whole result (duel.js). An older version on the other device sends and reads only the score. */
+    finished(r){if(!playing())return;clearInterval(timer);clearTimeout(goTimer);me.done=duel().side({...(typeof r==='number'?{score:r}:r),name:host.name()});me.ready=false;{const {score,acc,cnt,combo,failed}=me.done;send('done',{score,acc,cnt,combo,failed})}phase='done';hud()},
     again(){if(phase!=='done')return false;if(linked){them.ready=false;me.ready=false;set('lobby');tellMe()}return true},
     /* Another screen took over (an error, or the main menu). */
     screen(id){if(on()&&['menu','start','lib','demo'].includes(id))leave('',false);lurk()},

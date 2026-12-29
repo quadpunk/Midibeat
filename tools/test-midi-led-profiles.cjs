@@ -46,24 +46,27 @@ function mk(devId,names,{lanes=8,ledOut,note,requireLearn=false}={}){
   w.mbDevices.init({S,requireLearn,saveS(){},scan(){},laneCount:()=>lanes,padKey:i=>'1:'+(note+i)});w.mbDevices.refresh();
   return {w,sent,acc,ports,S,pagehideCount:()=>pagehideCount};
 }
-const tick=()=>new Promise(r=>setTimeout(r,15)),single=on.filter(p=>p.commands.encoder!=='sysex_rgb_all'); // LPD8 mk2 sends all pads at once and has its own test below
+const tick=(c)=>new Promise(r=>setTimeout(r,c?.gap_ms?90:15)),single=on.filter(p=>p.commands.encoder!=='sysex_rgb_all'); // LPD8 mk2 sends all pads at once and has its own test below
 const isOff=(c,x)=>x.rgb?x.rgb.every(v=>v===0):x.value===c.off;
 (async()=>{
   for(const p of on)assert(PORT[p.device_id],'add a plausible port name for '+p.device_id+' to this test');
-  for(const p of single){const [name,note]=PORT[p.device_id],pads=s=>s.map(m=>light(p.device_id,m)).filter(Boolean);
-    const t=mk(p.device_id,[name],{note});await tick();const c=p.commands;
+  for(const p of single){const [name,note]=PORT[p.device_id],c=p.commands,pads=s=>s.map(m=>light(p.device_id,m)).filter(x=>x&&!(c.relight&&isOff(c,x))); // one device is also told which pads are dark
+    const t=mk(p.device_id,[name],{note});await tick(c);
     assert.equal(pads(t.sent).length,8,p.device_id+': explicit selection must reach the pads');
     assert.equal(pads(t.sent)[0].note,note,p.device_id+' first idle pad');if(!c.encoder)assert.deepEqual(t.sent.find(m=>light(p.device_id,m)),[c.note_status,note,c.dim[0]],p.device_id+' first idle pad');
     for(const m of c.mode_on_messages||[])assert(t.sent.some(x=>x.join()===m.join()),p.device_id+' mode message');
     if(c.mode_sysex_prefix)assert.deepEqual(t.sent[0],[...c.mode_sysex_prefix,c.mode_on??1,0xF7],p.device_id+' mode SysEx');
-    // 4-lane game lights four pads only
-    const t4=mk(p.device_id,[name],{lanes:4,note});await tick();assert.equal(pads(t4.sent).length,4,p.device_id+' lane limit');
     // stable on a no-op state change, re-initialised after unplug/replug
-    const n=t.sent.length;t.acc.onstatechange();await tick();assert.equal(t.sent.length,n,p.device_id+' state change must not reset the pad');
-    t.ports[0].state='disconnected';t.acc.onstatechange();await tick();const m=t.sent.length;t.ports[0].state='connected';t.acc.onstatechange();await tick();
+    const n=t.sent.length;t.acc.onstatechange();await tick(c);assert.equal(t.sent.length,n,p.device_id+' state change must not reset the pad');
+    t.ports[0].state='disconnected';t.acc.onstatechange();await tick(c);const m=t.sent.length;t.ports[0].state='connected';t.acc.onstatechange();await tick(c);
     assert(t.sent.length>m,p.device_id+' must re-initialise after replug');
+    // The device puts the light of a pressed pad out when it is released: the pad gets its colour back, whatever the model.
+    {await tick(c);t.sent.length=0;t.w.mbLed.up(1,note);await tick(c);const back=pads(t.sent).filter(x=>x.note===note);assert(back.length&&!isOff(c,back.at(-1)),p.device_id+' lights a released pad again');
+     if(!c.relight){t.sent.length=0;for(let n=0;n<128;n++)if(n<note||n>note+7)t.w.mbLed.up(1,n);await tick(c);if(!c.default_pads)assert(!pads(t.sent).some(x=>x.note<note||x.note>note+7),p.device_id+' leaves other pads alone')}}
+    // 4-lane game lights four pads only
+    const t4=mk(p.device_id,[name],{lanes:4,note});await tick(c);assert.equal(pads(t4.sent).length,4,p.device_id+' lane limit');
     // re-init of the module releases: LEDs cleared and the previous mode restored
-    const before=t.sent.length;t.w.mbDevices.init({S:t.S,saveS(){},scan(){},laneCount:()=>8,padKey:()=>null});await tick();
+    const before=t.sent.length;t.w.mbDevices.init({S:t.S,saveS(){},scan(){},laneCount:()=>8,padKey:()=>null});await tick(c);
     assert.equal(t.pagehideCount(),1);
     const tail=t.sent.slice(before);assert(tail.map(m=>light(p.device_id,m)).some(x=>x&&isOff(c,x)),p.device_id+' clears pads on release');
     if(c.mode_sysex_prefix)assert.deepEqual(tail.find(x=>x[0]===0xF0),[...c.mode_sysex_prefix,c.mode_off??0,0xF7],p.device_id+' restores mode on release');
@@ -95,6 +98,34 @@ const isOff=(c,x)=>x.rgb?x.rgb.every(v=>v===0):x.value===c.off;
   console.log('midi LED profile tests OK ('+on.length+' enabled profiles)');
 })().catch(e=>{console.error(e);process.exit(1)});
 
+// A BeatStep as it behaves: messages that come closer than 2 ms are lost, a pressed pad turns on its red light and turns it off on release.
+(async()=>{
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const run=async(prepare)=>{
+    const lamps=Array(16).fill(0),log=[];let last=-99,lost=0;
+    const port={id:'p0',name:'Arturia BeatStep',state:'connected',send(b,at){b=[...b];const t=Math.max(at||0,performance.now());if(t-last<2){lost++;return}last=t;log.push([t,b[9]-0x70,b[10]]);setTimeout(()=>{lamps[b[9]-0x70]=b[10]},Math.max(0,t-performance.now()))}};
+    const el=()=>({append(){},appendChild(x){return x},style:{}}),leave=[];
+    const w={console,setTimeout,clearTimeout,addEventListener(n,f){if(n==='pagehide')leave.push(f)},document:{getElementById:()=>el(),createElement:()=>el()},navigator:{requestMIDIAccess:async()=>({outputs:new Map([['p0',port]]),inputs:new Map(),onstatechange:null})}};
+    w.window=w;w.performance=performance;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
+    prepare?.(lamps);
+    w.mbDevices.init({S:{devId:'arturia-beatstep',led:true,ledOut:'p0',ledPortManual:true,lang:'en'},saveS(){},scan(){},laneCount:()=>8,padKey:i=>'1:'+(36+i)});w.mbDevices.refresh();
+    const id=n=>n>=44?n-44:n-36+8,press=n=>{lamps[id(n)]|=1},release=n=>{lamps[id(n)]&=16;w.mbLed.up(1,n)};
+    await wait(200);return {w,lamps,log,press,release,leave,lost:()=>lost}};
+  const rest=[...Array(8).fill(0),...Array(8).fill(16)];
+  const t=await run(l=>{l[2]=l[6]=16}); // two lamps left over from before, as in the owner's picture
+  assert.deepEqual(t.lamps,rest,'the eight pads are blue, the others dark');
+  t.log.length=0;for(let i=0;i<8;i++)t.w.mbLed.hit(i);await wait(100);assert.deepEqual(t.lamps.slice(8),Array(8).fill(17),'eight hits at once');await wait(200);assert.deepEqual(t.lamps,rest,'and back');
+  t.press(43);t.w.mbLed.miss(7);await wait(30);assert.equal(t.lamps[15],1,'miss');t.release(43);assert.equal(t.lamps[15],0,'the device puts its own light out');await wait(40);assert.equal(t.lamps[15],1,'and gets it back');await wait(300);assert.deepEqual(t.lamps,rest);
+  t.press(46);assert.equal(t.lamps[2],1);t.release(46);await wait(40);assert.deepEqual(t.lamps,rest,'a pad that is not in the game stays dark');
+  t.log.length=0;t.w.mbLed.idle();const then=performance.now();t.w.mbLed.hit(6);await wait(60);assert(t.log.find(x=>x[1]===14&&x[2]===17)[0]-then<30,'a hit goes before the others');await wait(200);assert.deepEqual(t.lamps,rest);
+  // Quick playing with misses in between: nothing is lost, and a hit is seen at once.
+  let slow=0;for(let k=0;k<40;k++){const i=k*5%8,at=performance.now();t.press(36+i);const n=t.log.length;k%7?t.w.mbLed.hit(i):t.w.mbLed.miss(i);await wait(12);slow=Math.max(slow,(t.log.slice(n).find(x=>x[1]===8+i)?.[0]??at+99)-at);t.release(36+i);await wait(8)}
+  assert(slow<25,'every hit is seen at once: '+slow);await wait(400);assert.deepEqual(t.lamps,rest,'after quick playing');
+  t.w.mbLed.wave(5);t.leave.forEach(f=>f());await wait(200);assert.deepEqual(t.lamps,Array(16).fill(0),'all dark when the game closes');
+  assert.equal(t.lost(),0,'nothing came too close');
+  console.log('BeatStep lamps OK, slowest '+slow.toFixed(1)+' ms');
+})().catch(e=>{console.error(e);process.exit(1)});
+
 // ---- LED port check: try each output, save the confirmed one ----
 (async()=>{const log=[],ports=['p0','p0#1'].map(id=>({id,name:'Launchpad Mini MK3'+(id.includes('#')?' port 2':''),state:'connected',send:b=>log.push([id,[...b]])}));
  const el=()=>({append(){},appendChild(x){return x},style:{}}),w={console,setTimeout,clearTimeout,addEventListener(){},document:{getElementById:el,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map(ports.map(p=>[p.id,p]))})}};
@@ -111,16 +142,16 @@ const isOff=(c,x)=>x.rgb?x.rgb.every(v=>v===0):x.value===c.off;
   const w={console,setTimeout,clearTimeout,addEventListener(){},document:{getElementById:el,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map([['d1',port]])})}};
   w.window=w;w.performance=performance;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
   const S={devId,led,lang:'en'};w.mbDevices.init({S,saveS(){},scan(){},requireLearn:true,laneCount:()=>8,padKey:i=>keys[i]});w.mbDevices.refresh();return {w,S,sent,port}};
- const lit=(t,lane)=>{t.sent.length=0;t.w.mbLed.hit(lane);return t.sent.map(m=>light(t.S.devId,m)).find(Boolean)?.note};
+ const lit=async(t,lane,c)=>{t.sent.length=0;t.w.mbLed.hit(lane);if(c.gap_ms)await tick(c);return t.sent.map(m=>light(t.S.devId,m)).find(x=>x&&(!c.gap_ms||(x.rgb?[...x.rgb].join()==='0,127,0':x.value===c.hit)))?.note}; // paced messages: ordinary ones may be on their way already
  for(const p of single){const c=p.commands,id=p.device_id,keys=(c.layout==='list'?c.notes.slice(-8).reverse():EX[c.layout]).map(n=>'1:'+n),t=mkw(id,true,keys);
-  await tick();await t.w.mbDevices.learnInput(t.port);t.w.mbDevices.finishLearn();await tick();
-  for(let lane=0;lane<8;lane++){const note=lit(t,lane);
+  await tick(c);await t.w.mbDevices.learnInput(t.port);t.w.mbDevices.finishLearn();await tick(c);
+  for(let lane=0;lane<8;lane++){const note=await lit(t,lane,c);
    if(c.default_pads)assert.equal(t.w.mbDevices.layoutSlot(1,note),lane,id+' lit pad must play the same lane');
    else assert.equal('1:'+note,keys[lane],id+' light must follow the learned pad')}
   if(c.mode_sysex_prefix&&!c.default_pads&&!c.same_notes){ // pads learned with lights off come from another device mode
    const u=mkw(id,false,keys);await tick();await u.w.mbDevices.learnInput(u.port);u.w.mbDevices.finishLearn();
-   u.S.led=true;u.w.mbDevices.refresh();await tick();assert.equal(lit(u,0),undefined,id+' must not light notes learned in another mode');
-   await u.w.mbDevices.learnInput(u.port);u.w.mbDevices.finishLearn();await tick();assert.equal('1:'+lit(u,0),keys[0],id+' lights again after relearning')}}
+   u.S.led=true;u.w.mbDevices.refresh();await tick();assert.equal(await lit(u,0,c),undefined,id+' must not light notes learned in another mode');
+   await u.w.mbDevices.learnInput(u.port);u.w.mbDevices.finishLearn();await tick();assert.equal('1:'+await lit(u,0,c),keys[0],id+' lights again after relearning')}}
  console.log('pad/light match OK ('+on.length+' profiles)')})().catch(e=>{console.error(e.message);process.exit(1)});
 
 (async()=>{const t=mk('akai-apc-mini-mk2',['APC mini mk2','APC mini mk2'],{note:0});await tick();const trace=[];t.ports.forEach((p,i)=>{p.id='d'+(i+1);p.send=b=>trace.push([p.id,[...b]])});t.acc.outputs=new Map(t.ports.map(p=>[p.id,p]));t.acc.inputs=new Map(t.ports.map(p=>[p.id,p]));const configs=t.ports.map(p=>({mode:'midi',maps:{midi:[0,1,2,3].map(n=>({device:p.id,note:'1:'+n}))}}));await t.w.mbLed.vsStart(configs);trace.length=0;t.w.mbLed.vsEvent(2,'hit',1);assert.deepEqual(trace,[['d2',[150,1,21]]]);t.w.mbLed.vsEvent(1,'miss',2);assert.deepEqual(trace.at(-1),['d1',[150,2,5]]);t.w.mbLed.vsStop(false);assert(trace.some(x=>x[0]==='d1'&&x[1][2]===0));assert(trace.some(x=>x[0]==='d2'&&x[1][2]===0));console.log('Versus LED isolation OK')})().catch(e=>{console.error(e);process.exit(1)});

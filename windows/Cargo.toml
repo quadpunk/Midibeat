@@ -10,6 +10,9 @@ include_dir = "0.7"
 base64 = "0.22"
 mdns-sd = { version = "0.13", default-features = false }
 
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.33" # samma version som wry använder
+
 [profile.release]
 strip = true
 lto = true

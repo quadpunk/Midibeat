@@ -26,6 +26,8 @@ Facts only (note numbers, message bytes, button names). No code was copied.
 
 - Ableton, Push 2 MIDI and Display Interface Manual (github.com/Ableton/push-interface): User mode SysEx, port behaviour, palette entries 122–127. Ableton Help, Push User Mode.
 - DrivenByMoss (github.com/git-moss/DrivenByMoss): port names, pad notes and colour messages of Launchpad, Launchkey, Push 1, APC mini, APC40 mkII, Fire, BeatStep.
+- konsumer/beatstep (docs/midi.md): BeatStep lamp colours (off, red, blue, pink), and that its firmware can lose SysEx messages that come close together. DrivenByMoss: the red lamp goes out when a pad is released.
+- QLC+ forum (qlcplus.org, topic 10158, read as search excerpts): the APC mini puts a pad's lamp out by itself on release, and a message on release lights it again. The game does this for every model. No source says that Akai Fire, MPC Studio mk2 or MiniLab 3 lose messages; they get 2 ms between them as a precaution.
 - giezu/LaunchkeyMiniMK3: DAW mode and drum mode. prabhuchira/minilab3-pad-visualizer and MaksPV/minilab3-mixxx-config: MiniLab 3 pad colours and notes.
 - bcrowe306/MPC-Studio-Mk2-Midi-Sysex-Charts, john-kuan/lpd8mk2sysex, nimblemachines/akai-lpd8, EMATech/AtomCtrl, producer456hub/atomsq.
 - Read as search excerpts only, not in full: Novation user guides (Circuit Tracks, Circuit Rhythm, Launchkey MK4, Launchpad settings menus), Native Instruments "Switching Your Controller To MIDI Mode", Akai support (MPC Key 37 as controller, MPC Sample MIDI Configuration, APC mini mk2 FAQ, MPK mini mk3 manual), Arturia (BeatStep manual, MiniLab 3 DAW integration), Roland support (TD-17, SPD-SX note maps), Alesis Nitro Mesh guide, PreSonus ATOM manual.
@@ -41,3 +43,13 @@ Facts only. No manual text or file is included in the game.
 - Elektron: Octatrack MKI and MKII. Roland: TD-02, SP-404MK2 v5.50, TR-8S chart and reference. Yamaha: DTX402 MIDI reference and owner's manual.
 - Nektar Impact LX+: official guide read as search excerpts only; the PDF address no longer works.
 - Not read: Korg (its download page requires accepting a licence for product owners), Native Instruments and Novation's online guides (refuse automated reading), older MPCs with MIDI sockets, MPD18, LPD8 (first version), DTX6/8/10, Aura, Xjam, Lightpad Block, LinnStrument, first-generation Launch Control. These keep the notice that the exact buttons are not confirmed.
+
+## Menus from the device (menu-control.js, December 2026)
+
+Control numbers only, read as facts. Nothing is copied from these projects. None of it has been tried on real hardware yet.
+
+- BeatStep: the set-up messages for Play, Stop and the large knob as documented and used on hardware by the open project raphaelquast/beatstep. They are not stored in the device.
+- MiniLab 3, Akai Fire, MPC Studio mk2, APC40 mkII, Push, ATOM, ATOM SQ, Launchkey MK3 and Launchkey Mini MK3, Launch Control XL: public controller scripts (DrivenByMoss, Mixxx mappings and others on GitHub).
+- Launchkey MK2 and Launchpads: Novation's programmer's references. Knob 1 of the Launchkey models sends CC 21 when the DAW mode is on.
+- nanoPAD2: sideways CC 1 and height CC 2, reported in a user forum from Korg's editor; height CC 2 also in the open project benschmaus/nanopad2-bitwig. The touch message is not confirmed and not used.
+- Every other device can be taught in the settings.

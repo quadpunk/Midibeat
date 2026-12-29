@@ -169,7 +169,7 @@ function create(h){
   $('conGo').onclick=start;$('conBack').onclick=()=>{if(picking){picking=null;render();return}h.setMode('menu');h.show('menu')};
   $('cnGo').onclick=go;$('cnBack').onclick=()=>{const c=live;if(c?.results.length){c.token=++token;finish()}else open()};
   $('crAgain').onclick=()=>{h.setMode('concert');h.show('concert');render();start()};$('crBack').onclick=open;
-  return {open,party(){setParty(true);return open()},done,screen,render,get live(){return !!live},get state(){return {live:!!live,i:live?.i,results:live?.results.slice(),busy:!!busy,ready:live?.ready}}};
+  return {/** The song has another name now. */rename(id,name){let n=0;for(const l of lists)for(const s of l.songs)if(s.id===id){s.name=name;n++}if(n)save()},open,party(){setParty(true);return open()},done,screen,render,get live(){return !!live},get state(){return {live:!!live,i:live?.i,results:live?.results.slice(),busy:!!busy,ready:live?.ready}}};
 }
 root.BBConcert={create,clean,move,total,sceneOf,autoScenes,cleanParty,rota,standings,KEY,PARTY,SCENES,SCENE_NAMES,DIFF_NAMES};
 })(typeof window==='object'?window:globalThis);

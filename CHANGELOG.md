@@ -1,3 +1,55 @@
+## 1.2.0 – Milestone M76
+
+- Pad lights: some devices put the light of a pad out by themselves when the pad is released (seen on BeatStep and reported for APC mini). Every model with pad lights now gets the colour back.
+- Akai Fire, MPC Studio mk2 and MiniLab 3 get their lamp messages one at a time, as a precaution.
+- Menus from the MIDI device: a wheel, a knob, arrows or a touch pad chooses, one button opens and one goes back. On BeatStep these are the large knob, Play and Stop; on nanoPAD2 slide sideways to choose, swipe up to open and down to go back. 26 models are known, and any other device with a knob or fader and two free buttons can be taught. The MIDI settings and the pad guide say what applies to each model, and the line at the bottom of the screen uses the names printed on the device.
+- It works from the first start, before a device is set up or any pad is taught, so the game can be used with nothing but the MIDI device. While a song is played only Back does something: it pauses.
+- MIDI is opened when the game starts, in the app, in the Windows program and in browsers that have already allowed it. Other browsers are not asked until MIDI is chosen.
+- The Windows program no longer shows the small question about access to MIDI devices. Where a browser asks, the game now says so in a large notice that points at it.
+- High (3D): what stands still is not worked out again for every picture, in every scene. Parts of the older scenes that the new graphics has replaced rest completely, and the LED walls in Neon only write the lamps that change. The picture is the same.
+
+## 1.2.0 – Milestone M75
+
+- Co-op: a third side of the song menu, beside Solo and Versus. Two players on one screen are a team with an instrument each: kick and snare, hi-hat and cymbals, the whole drum kit, or (beta) the vocals, the bass or the guitar. Each half of the drum kit has four pads of its own, and the hi-hat goes from hand to hand.
+- The team's points are added together and stand in the middle of the bar. While both have at least ten hits in a row, they count double. In Challenge the team shares one audience: if it leaves, the song ends for both.
+- The results show the team's grade, points and accuracy and what each player did. The best result of every song, level and pair of instruments is kept as a team record, also in backups. The players' own records and achievements are not affected.
+- The screen stays on while somebody plays and for five minutes after, in the Windows program and in browsers that allow it. Windows does not count MIDI pads and gamepads as activity and could turn the screen off in the middle of a song. The Android app already did this.
+- Web version: a slow device that is updated from a version before M53 no longer shows the menu for a moment between two loading screens.
+- Arturia BeatStep: lamps could stay lit on pads that are not used, or stay dark on pads that are. The BeatStep loses lamp messages that come close together, and puts out a pad's red light by itself when the pad is released. The game now leaves more time between the messages, lights a released pad again and turns off lamps that are left over. The settings say what the three colours mean: blue is a pad to play on, pink a hit and red a miss.
+
+## 1.2.0 – Milestone M74
+
+- Several players on one device: press the name in the main menu to choose who is playing, or add a new player. Everyone has their own achievements, records, favourites, difficulty and number of pads. The songs are shared. Nicknames used before are in the list from the start, and a removed player's records stay.
+- High scores show the best result of every player, and the song screen shows who has the best one on the device.
+- My songs: a star makes a song a favourite, and favourites get a box of their own at the top. ⋯ beside a song renames or archives it. Notes and records follow a renamed song, and the new name is used when lyrics are looked for.
+- Challenge a friend: after a song, send a link in any app. The friend plays the same song with the same notes against a running score, sees both results and who won, and can send the answer back. The link holds the result and the song title, never the song. With a song of one's own, the friend needs to have it too. Friend challenges in the main menu keeps them all.
+- Versus shows both players' whole results and the winner: on one screen, on two devices over Wi-Fi and in a friend challenge. Whoever does not get through the song never wins over whoever does.
+- Bass (beta): the tone that comes next is written under each pad, such as E or A. It changes during the song and is approximate. The guitar has none yet, as chords are not heard well enough.
+- Backups include players, favourites and song names.
+- Android: a challenge can be sent with the system's share sheet and opened in the app.
+
+## 1.2.0 – Milestone M73
+
+- Guitar and bass: a run over neighbouring lanes, such as 1 to 2 to 3, is one long note whose ribbon bends from lane to lane. Drag a finger along it, or press the next pad when the ribbon gets there; the pad before may be let go a little earlier or later. Every turn gives points. Single long notes are as before, and Hold notes on the song screen turns both off.
+- Pads that turn out not to be able to hold notes get the runs back as ordinary notes, also in the middle of a song.
+- The ribbons of long notes are prepared before the song starts in High (3D).
+- Simplified (2D) for adults is much lighter for the processor: the still parts of the scene are drawn together, about 300 to 370 parts instead of 660 to 810 in a song, and the picture is the same. This helps most on TV boxes and in Versus.
+- The resolution is no longer lowered when the processor is what makes the game slow, as that only made the picture blurred. SHIELD TV draws Simplified in up to 1280 x 720 instead of 960 x 540.
+- Learned pads stay when a TV box shows a MIDI port of its own for a moment. Before, the game went over to that port and did not come back.
+- Web version: reloading the page just when an update takes over could leave it loading for ever. The new version now takes over only when nothing is being loaded.
+- Web version: a slow device that came from a version before M53 could get old and new scripts mixed in its first visit. It no longer can.
+
+## 1.2.0 – Milestone M72
+
+- The male singer in Metal wears a mask and a long black coat with a red lining. The mask is our own design and is always on, so this singer no longer wears sunglasses. The coat follows the legs, the mask moves with the mouth. This singer never jumps: where the others do, there is a fist, the horns or an arm toward the audience.
+- Lyrics are found for songs saved from YouTube: names of download sites, bit rates, resolutions, video numbers and words like "Official Video" and "Lyrics" are left out of the search. If title and artist cannot be told apart, all words are searched at once, and an edition of the right length goes before one that has to be fitted. Songs without lyrics are looked up again.
+- The menu has the same light show as the songs: with the menu tune on, the stage goes nearly black with two searchlights left and opens again. Players who want less motion get it much milder.
+- Android: songs can be shared to the game from other apps, also many at once. A file manager that reaches a NAS (SMB) can hand over songs that the ordinary file picker does not find.
+- Several songs can be chosen at once under My songs. They used to be mixed into one song; that now only happens with tracks named guitar, drums and so on. Long lists have a search box and are no longer read into memory with all their sound.
+- Open mouths no longer show a light flake from the inside of the jaw.
+- `python3 tools/package-itch.py` makes a ZIP of the game for "Run in browser" on itch.io.
+- When MIDI is blocked because the game runs inside another page, the message now says where to open it instead.
+
 ## 1.2.0 – Milestone M71
 
 - A Full screen button next to Chart Studio, on the start screen and in the menu, in the web version, the installed web app and the Windows program. In the Windows program it removes the frame around the game, as F11 does, and the program starts the same way next time.

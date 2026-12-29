@@ -13,14 +13,14 @@ function cadence(){
 }
 function sample(b,now,idle,hi=false){
  const elapsed=b.last===null?0:now-b.last;b.last=now;const d=Math.min(elapsed,180);
- if(!(elapsed>0&&elapsed<=1000)){if(elapsed>1000){b.last=null;b.n=b.ms=b.slow=b.ema=0}return null}
+ if(!(elapsed>0&&elapsed<=1000)){if(elapsed>1000){b.last=null;b.n=b.ms=b.slow=b.ema=b.work=0}return null}
  // hi: High-grafik siktar på 60 Hz (≈16,7 ms). Gränserna ligger strax över det så att ett stabilt 60-flöde aldrig
  // klassas som långsamt, men 45-52 fps gör det. Övriga lägen behåller de ursprungliga, mer tolerantta gränserna.
  const threshold=idle?40:hi?18.5:22,target=idle?39:hi?17.8:21,span=idle?2700:hi?1200:1800,share=hi&&!idle?.2:.28;
  b.ema=b.ema?b.ema*.90+d*.10:d;b.n++;b.ms+=d;if(d>threshold)b.slow++;
  if(b.ms<span||b.n<12)return null;
  const slow=b.n>=12&&b.ms/b.n>target&&b.slow/b.n>share&&b.ema>target;
- b.over=b.ms/b.n/target;b.share=b.slow/b.n;b.n=b.ms=b.slow=0;return slow;
+ b.busy=processorBound(b.work||0,b.n,b.ms);b.work=0;b.over=b.ms/b.n/target;b.share=b.slow/b.n;b.n=b.ms=b.slow=0;return slow;
 }
 // Scene cadence and render-target resolution are independent from the
 // authoritative lane refresh. Never move back up a tier during a song.
@@ -37,10 +37,14 @@ function resolutionPixels(mode,w,h,dpr,{tvPixel=null,versus=false,maxSize=8192}=
  const sharp=Math.max(original,Math.min(2,Math.max(1.5,dpr),Math.sqrt(8294400/Math.max(1,w*h)),maxSize/Math.max(1,w,h)));
  return {normal:sharp,adult:sharp};
 }
+// Fewer pixels help the graphics chip only. When the processor takes most of the time of a picture they would only make it blurred.
+const processorBound=(work,frames,ms)=>frames>=8&&ms>0&&work/ms>=.6;
+// The strongest TV boxes have pixels to spare in Simplified: up to 1280 x 720, where other TVs draw 960 x 540.
+const tvSharp=(gpu,w,h,dpr)=>/tegra/i.test(gpu||'')?Math.min(dpr||1,1280/Math.max(1,w),720/Math.max(1,h)):0;
 function displayFilter(prefs={}){
  const val=(v,lo,hi)=>Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):100;
  const [b,c,s]=[val(prefs.brightness,70,150),val(prefs.contrast,70,150),val(prefs.saturation,0,150)];
  return b===100&&c===100&&s===100?'none':`brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
 }
-return {cadence,sample,venueTier,nextVenueLevel,resolutionPixels,displayFilter};
+return {cadence,sample,venueTier,nextVenueLevel,resolutionPixels,processorBound,tvSharp,displayFilter};
 });

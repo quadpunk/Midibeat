@@ -54,9 +54,9 @@ async function auto(app){
   assert(await p.locator('#song-page-play #bLyricToggle').isVisible());await p.locator('#bLyricToggle').click();assert.equal(await label(),'Lyrics: Off');assert.equal(await p.evaluate(()=>JSON.parse(localStorage.bb_settings).lyrics),false);
   await back();await add('Some Band - Other.wav',21);await p.waitForTimeout(300);assert.equal(asked.length,1);
   reply='down';await p.locator('#bLyricToggle').click();await is('Lyrics: On');assert.equal(asked.length,2);
-  reply='nothing';await p.locator('#bLyricToggle').click();await p.locator('#bLyricToggle').click();await is('Lyrics: On · none found');assert.equal(asked.length,3);
-  await p.locator('#bLyricToggle').click();await p.locator('#bLyricToggle').click();await p.waitForTimeout(200);assert.equal(asked.length,3,'not asked again');
-  await back();await add('Track 01.wav',22);await p.waitForTimeout(300);assert.equal(asked.length,3,'a name without meaning stays here');
+  reply='nothing';await p.locator('#bLyricToggle').click();await p.locator('#bLyricToggle').click();await is('Lyrics: On · none found');assert.equal(asked.length,4,'by artist and title, then by all words');assert.equal(asked[3],'?q=Some%20Band%20Other');
+  await p.locator('#bLyricToggle').click();await p.locator('#bLyricToggle').click();await p.waitForTimeout(200);assert.equal(asked.length,4,'not asked again');
+  await back();await add('Track 01.wav',22);await p.waitForTimeout(300);assert.equal(asked.length,4,'a name without meaning stays here');
   // Taken away by hand: stays away.
   reply='found';await back();await add('Some Band - My Song.wav',20.2);await is('Lyrics: On · found');const n=asked.length;await p.locator('#song-tab-more').click();await p.locator('#bLyricOff').click();await p.waitForFunction(()=>__bb.lyrics().src==='off');await back();
   assert.equal(asked.length,n);
@@ -82,9 +82,10 @@ async function edition(app){
   await p.waitForFunction(()=>!!window.__heard&&/Fitting the lyrics/.test(document.getElementById('loadS').textContent));assert.deepEqual(await p.evaluate(()=>[__bb.lyrics().lines,!!__bb.lyrics().draft,document.querySelector('.scr.on').id,document.getElementById('loadOnce').textContent]),[null,true,'load','This only takes longer the first time. The result is kept.']);await p.evaluate(()=>window.__heard());await ready;assert(await p.evaluate(()=>__bb.lyrics().ok===1&&document.getElementById('loadOnce').hidden),'ready with the song');
   const got=(await p.evaluate(()=>__bb.lyrics().lines)).filter(l=>l[1]);for(const i of [0,3,7,16,20,23]){const g=got.find(l=>l[1]==='Line number '+i),want=at[i]-(i>15?cut:0);assert(g&&Math.abs(g[0]-want)<.6,'line '+i+' at '+g?.[0]+', sung at '+want)}assert(!got.some(l=>/ (1[0-3])$/.test(l[1])),'lines that were cut out');
   const db=f=>p.evaluate(f=>new Promise(r=>{const q=indexedDB.open('beatblobs',1);q.onsuccess=()=>{const s=q.result.transaction('songs','readwrite').objectStore('songs'),g=s.getAll();g.onsuccess=()=>{const x=g.result[0];if(f){delete x.lyrics.ok;x.lyrics.lines=[[1,'old and wrong']];s.put(x).onsuccess=()=>r(1)}else r([x.lyrics.src,x.lyrics.ok,!!x.lyrics.draft,x.lyrics.lines?.length])}}}),f);
-  await p.waitForTimeout(200);assert.deepEqual((await db()).slice(0,3),['net',1,false]);const again=async()=>{await p.locator('#bSongBack').click();await p.locator('#lib.on #libList button').first().click();await p.locator('#song.on #bSongGo').waitFor();await p.waitForFunction(()=>__bb.lyrics()?.buf===__bb.game.buf&&__bb.lyrics().lines)};
-  await again();assert.deepEqual([asked,await p.evaluate(()=>window.__runs)],[1,1],'kept: neither asked nor listened to again');
-  await db(true);await again();await p.waitForFunction(()=>__bb.lyrics().ok===1&&__bb.lyrics().lines.some(l=>l[1]==='Line number 20'));assert.equal(asked,2);
+  await p.waitForTimeout(200);assert.deepEqual((await db()).slice(0,3),['net',1,false]);const again=async()=>{await p.locator('#bSongBack').click();await p.locator('#lib.on #libList [data-play]').first().click();await p.locator('#song.on #bSongGo').waitFor();await p.waitForFunction(()=>__bb.lyrics()?.buf===__bb.game.buf&&__bb.lyrics().lines)};
+  // By artist and title, and once more with all words, as the first answer is of another length.
+  assert.equal(asked,2);await again();assert.deepEqual([asked,await p.evaluate(()=>window.__runs)],[2,1],'kept: neither asked nor listened to again');
+  await db(true);await again();await p.waitForFunction(()=>__bb.lyrics().ok===1&&__bb.lyrics().lines.some(l=>l[1]==='Line number 20'));assert.equal(asked,4,'asked for again');
   // Searched for by hand and played at once: the text is there from the start as it is, and moves to its place during the song. Nothing is written to the library until the song is over.
   await p.locator('#song-tab-more').click();await p.locator('#bLyricOff').click();await p.waitForFunction(()=>__bb.lyrics().src==='off');await p.evaluate(()=>{__bb.game.heard=null;window.__heard=null});
   await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('beatblobs',1);q.onsuccess=()=>{const s=q.result.transaction('songs','readwrite').objectStore('songs'),g=s.getAll();g.onsuccess=()=>{const x=g.result[0];delete x.vocals;s.put(x).onsuccess=()=>r()}}}));

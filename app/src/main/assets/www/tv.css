@@ -17,8 +17,10 @@ body.bb-tv #bbVersusRoot .vsPanel{max-width:min(920px,100%);padding:16px}
 body.bb-tv #bbVersusRoot .vsOverlay .vsPanel{max-width:500px}
 body.bb-tv #bbVersusRoot .vsOverlay.vsResult .vsPanel{padding:10px}
 body.bb-tv #bbVersusRoot button{font-size:clamp(12px,1.6vw,16px);min-height:40px}
-body.bb-tv .bb-tv-focus{outline:3px solid var(--tv-outline)!important;outline-offset:3px!important;box-shadow:0 0 0 1px #161521,0 0 18px #ffdb5880!important}
-body.bb-tv .bb-tv-edit{outline-color:#62f9ff!important;box-shadow:0 0 0 1px #161521,0 0 18px #62f9ff80!important}
+body.bb-knob{--tv-outline:#ffdb58}
+body:not(.bb-tv):not(.bb-knob) #bbTvHint{display:none}
+body.bb-tv .bb-tv-focus,body.bb-knob .bb-tv-focus{outline:3px solid var(--tv-outline)!important;outline-offset:3px!important;box-shadow:0 0 0 1px #161521,0 0 18px #ffdb5880!important}
+body.bb-tv .bb-tv-edit,body.bb-knob .bb-tv-edit{outline-color:#62f9ff!important;box-shadow:0 0 0 1px #161521,0 0 18px #62f9ff80!important}
 #bbTvHint{position:fixed;z-index:11000;left:4vw;bottom:3vh;max-width:62vw;padding:4px 9px;border-radius:7px;background:#11182be6;color:#f1f5ff;font-size:clamp(11px,1.5vw,15px);pointer-events:none}
 body.bb-tv #tvModeRow{margin-top:5px}
 body.bb-tv #stTvRemote{min-height:44px}

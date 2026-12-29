@@ -15,7 +15,7 @@ const canvas=()=>({width:1,height:1,getContext:()=>new Proxy({
   measureText:t=>({width:String(t).length*20}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})
 },{get:(o,k)=>k in o?o[k]:noop})});
 const context={THREE,document:{createElement:t=>t==='canvas'?canvas():{},body:{classList:{add:noop,toggle:noop,remove:noop}}},
-  window:{matchMedia:()=>({matches:false}),BBRenderPolicy:require(path.join(root,'render-policy.js'))},matchMedia:()=>({matches:false}),performance:{now:()=>20000},
+  window:{BBSceneBatch:require(path.join(root,'scene-batch.js')),matchMedia:()=>({matches:false}),BBRenderPolicy:require(path.join(root,'render-policy.js'))},matchMedia:()=>({matches:false}),performance:{now:()=>20000},
   console,innerWidth:1280,innerHeight:720,devicePixelRatio:1,
   S:{theme:'adult',adultStyle:'neon',env:'club',lang:'en',input:'virtual',letters:false,mirror:false,menuMusic:true},
   game:{on:true,mode:'game',paused:false,failed:false,beatR:.5,beat0R:0,lastSt:20,durReal:218,meter:.78,groove:false,hype:.7,combo:72,score:28450,free:false,rec:false,calRun:false,notes:[],next:0},

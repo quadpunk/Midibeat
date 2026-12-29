@@ -17,6 +17,12 @@ assert.equal(id('MPC Touch'),'akai-mpc-touch');
 assert.equal(id('LPD8 mk2'),'akai-lpd8-mk2');
 assert.equal(id('Launch Control'),'novation-launch-control');
 assert.equal(id('nanoPAD2'),'korg-nanopad2');
+// ---- a TV box has a port of its own. Seen alone for a moment it must not cost the player the learned pads ----
+{const map8={'1:36':0,'1:37':1},padOrder=['1:36','1:37',null,null,null,null,null,null],H={devId:'auto',lang:'sv',led:false,padsOwner:'Pads X',map8,padOrder};d.init({S:H,saveS(){},laneCount:()=>4});
+ const pads=()=>[H.padsOwner,Object.keys(H.map8).length,H.padOrder.filter(Boolean).length];for(const n of [['Pads X port 1'],['SHIELD port 1','Pads X port 1']]){d.ports(n);assert.deepEqual(pads(),['Pads X',2,2])}
+ d.ports(['SHIELD port 1']);assert.deepEqual(pads(),['SHIELD',0,0]);d.ports([]);d.ports(['SHIELD port 1','Pads X port 1']);assert.deepEqual(pads(),['Pads X',2,2],'back again');
+ // Two devices that both have pads: the one in use stays.
+ d.ports(['Pads Y port 1']);H.map8={'1:50':0};H.padOrder=['1:50',...Array(7).fill(null)];d.ports(['Pads X port 1','Pads Y port 1']);assert.deepEqual(pads(),['Pads Y',1,1]);}
 // ---- every device has a complete guide: short steps in both languages and a drawing ----
 const db=ctx.window.MB_DEVICE_DB;
 for(const x of db.devices){const g=db.guides[x.guide];assert(g,x.id+' guide');

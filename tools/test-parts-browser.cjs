@@ -1,7 +1,7 @@
 // Singing in the real game: listened to on the device, an instrumental says so, saved notes are played with results of their own, and the drums come back unchanged.
 //   node tools/test-parts-browser.cjs [OUT_PREFIX for screenshots]
 'use strict';
-const {VERSION,versionOf}=require('../app/src/main/assets/www/parts.js'),GUITAR=versionOf('guitar');
+const {VERSION,versionOf}=require('../app/src/main/assets/www/parts.js'),GUITAR=versionOf('guitar'),BASS=versionOf('bass');
 const assert=require('node:assert/strict'),{open,page}=require('./ultra-page.cjs'),out=process.argv[2];
 function wav(seconds,bpm=120){const sr=44100,n=Math.round(sr*seconds),b=Buffer.alloc(44+n*2);b.write('RIFF');b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
   const beat=60/bpm;for(let i=0;i<n;i++){const u=i/sr%beat;b.writeInt16LE(Math.sin(2*Math.PI*55*u)*Math.exp(-u*14)*24000|0,44+i*2)}return b}
@@ -19,6 +19,10 @@ const chart=p=>p.evaluate(()=>{const g=__bb.game;return {part:g.part,mode:g.drum
   await p.waitForFunction(()=>__bb.game.lastSt>2);if(out)await p.screenshot({path:out+'-play.png'});await p.keyboard.press('Escape');await p.locator('#pause.on').waitFor();await p.locator('#bQuit').click();await p.locator('#menu.on').waitFor();
   // The bass has notes of its own beside the singing.
   await p.locator('#bFile').click();await p.locator('#libList [data-play]').first().click();await p.locator('#song.on #bSongGo').waitFor();await p.locator('#partSeg [data-p="bass"]').click();await p.waitForFunction(()=>!/Listening/.test(document.getElementById('partInfo').textContent));const both=await lib(p);assert(both.bass&&Array.isArray(both.bass.notes)&&both.sing.notes.length===40);
+  // Under the pads: the tone that comes next, from what was heard.
+  const low=Array.from({length:40},(_,i)=>[1+i*.4,1.2+i*.4,28+[0,3,5,7,5,3][i%6],.8]);await p.locator('#partSeg [data-p="drums"]').click();await lib(p,{bass:{v:BASS,notes:low}});await p.locator('#bSongBack').click();await p.locator('#libList [data-play]').first().click();await p.locator('#song.on #bSongGo').waitFor();await p.locator('#partSeg [data-p="bass"]').click();await p.waitForFunction(()=>__bb.game.part==='bass');await p.locator('#songModeSeg [data-m="0"]').click();await p.locator('#bSongGo').click();await p.waitForFunction(()=>__bb.game.on&&__bb.game.lastSt>1.5);
+  for(let i=0;i<4;i++){const r=await p.evaluate(()=>{const g=__bb.game,shown=[...document.querySelectorAll('#laneLbls .tone')].map(e=>e.textContent);return {t:g.lastSt,shown,notes:g.notes.filter(n=>!n.bomb).map(n=>[n.t,n.end,n.lane])}});assert.equal(r.shown.length,4);r.shown.forEach((s,l)=>{const next=r.notes.filter(n=>n[2]===l&&n[0]>r.t+.05)[0],near=r.notes.filter(n=>n[2]===l&&n[0]>r.t-.6).slice(0,3).map(n=>'EGAB'[[0,3,5,7].indexOf([0,3,5,7,5,3][Math.round((n[0]-1)/.4)%6])]);if(next)assert(near.includes(s),'lane '+l+' '+s+' '+near)});if(out&&i===1)await p.screenshot({path:out+'-bass.png'});await p.waitForTimeout(500)}
+  await p.keyboard.press('Escape');await p.locator('#pause.on').waitFor();await p.locator('#bQuit').click();await p.locator('#menu.on').waitFor();await p.locator('#bFile').click();await p.locator('#libList [data-play]').first().click();await p.locator('#song.on #bSongGo').waitFor();
   // So has the guitar: saved notes are played under its own name.
   await lib(p,{guitar:{v:GUITAR,notes}});await p.locator('#partSeg [data-p="guitar"]').click();await p.waitForFunction(()=>__bb.game.part==='guitar');assert.match(await p.locator('#songInfo').textContent(),/\d+ notes/);assert.equal(await p.locator('#bPartHold').textContent(),'Hold notes: On');if(out)await p.screenshot({path:out+'-guitar.png'});await p.locator('#bSongBack').click();
   // Back in the song the drums are first, exactly as before.

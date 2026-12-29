@@ -11,7 +11,7 @@ const server=http.createServer((q,s)=>{const n=new URL(q.url,'http://x').pathnam
   s.writeHead(200,{'Content-Type':mime[path.extname(n)]||'application/octet-stream','Cache-Control':/index\.html|sw\.js/.test(n)?'no-cache':'max-age=86400'});s.end(body)});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/',sys='/opt/pw-browsers/chromium',exe=process.env.BB_CHROMIUM||(fs.existsSync(sys)&&fs.statSync(sys).isFile()?sys:undefined);
   const b=await chromium.launch({executablePath:exe,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-  try{const ctx=await b.newContext({viewport:{width:640,height:360}});await ctx.addInitScript(()=>{if(!localStorage.getItem('bb_settings')){localStorage.setItem('bb_settings',JSON.stringify({lang:'en',input:'virtual',graphics:'high',ultra:true,theme:'adult',adultStyle:'neon'}));localStorage.setItem('bb_profile',JSON.stringify({nick:'Demo'}))}});
+  try{const ctx=await b.newContext({viewport:{width:640,height:360}});await ctx.addInitScript(()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>{self.__swap=document.readyState==='complete'&&document.getElementById('sceneLoading').hidden?'nothing loading':'still loading'});if(!localStorage.getItem('bb_settings')){localStorage.setItem('bb_settings',JSON.stringify({lang:'en',input:'virtual',graphics:'high',ultra:true,theme:'adult',adultStyle:'neon'}));localStorage.setItem('bb_profile',JSON.stringify({nick:'Demo'}))}});
     const p=await ctx.newPage(),both=v=>p.waitForFunction(v=>self.__v&&__v['ultra-performer.js']===v&&__v['ultra-performer-neon.js']===v,v,{timeout:45000});let loads=0;p.on('load',()=>loads++);
     await p.goto(url);await both('A');await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:45000});
     await p.reload();await both('A'); // now served by the service worker
@@ -21,6 +21,8 @@ const server=http.createServer((q,s)=>{const n=new URL(q.url,'http://x').pathnam
     const n=asked.length;await p.reload();await both('B');assert.equal(asked.filter(x=>x.includes('/graphics/')).length,asked.slice(0,n).filter(x=>x.includes('/graphics/')).length,'and then kept');
     // Under somebody's hands nothing reloads by itself.
     version='C';await p.evaluate(()=>sessionStorage.removeItem('bb_updated'));await p.goto(url);await p.mouse.click(3,3);loads=0;await p.waitForTimeout(6000);assert.equal(loads,0,'no reload after a touch');
+    // The new worker takes over by itself, but only when nothing is loading: a reload just before a worker is stopped in the middle of its work got no answer.
+    await p.waitForFunction(()=>self.__swap,null,{timeout:45000});assert.equal(await p.evaluate(()=>__swap),'nothing loading');
     console.log('PASS: an update replaces every saved script and performer, boots once, and never disturbs a player');
   }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);console.error(asked);process.exit(1)});

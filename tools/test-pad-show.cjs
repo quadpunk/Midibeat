@@ -25,6 +25,7 @@ const plain=c=>!c.encoder; // a simple note message: easy to read back
     const play=(state,n=30,each)=>{for(let i=0;i<n;i++){clock.t+=100;const a=sent.length;g.w.mbLed.show({beat:i*.2,bands:[.9,.7,.8],look:i>>3,stage:'neon',since:99,build:0,...state,u:i/n});each?.(sent.length-a)}};
     // While playing: lanes keep their glow, at most ten messages every tenth of a second, and a hit goes out at once.
     play({kind:'play'},40,n=>assert(n<=10,p.device_id+' messages '+n));if(sent.length)shown++;else none.push(p.device_id);if(plain(c))assert(!sent.some(m=>m.length===3&&g.pads.includes(m[1])),p.device_id+' lanes are left alone');read();
+    if(c.gap_ms)clock.t+=10; // its messages go one at a time, so not in the same instant as the show's own
     g.w.mbLed.hit(2);assert(sent.length>=1&&(!plain(c)||sent[0][1]===g.pads[2]&&sent[0][2]===c.hit),p.device_id+' hit at once');read();
     const same=sent.length;clock.t+=10;assert.equal(g.w.mbLed.show({kind:'play',beat:1}),0,'not more often than ten times a second');assert.equal(sent.length,same);
     // Intro and the end may use the lanes; afterwards everything is as it was.
@@ -32,6 +33,7 @@ const plain=c=>!c.encoder; // a simple note message: easy to read back
     if(plain(c)){for(const [n,v] of dark)assert.equal(v,idle.get(n)??c.off,p.device_id+' pad '+n+' as before')}
     sent.length=0;g.S.padShow=0;clock.t+=200;play({kind:'play'},10);assert.equal(sent.length,0,'off is off');
     g.S.padShow=2;play({kind:'play'},10,n=>assert(n<=20));sent.length=0;g.w.mbLed.clear();read();
+    if(c.gap_ms){clock.t+=1000;await wait(30)} // messages that wait for their turn
   }
   assert.deepEqual(none,['akai-lpd8-mk2','arturia-minilab-3','novation-launch-control','novation-launch-control-xl'],'only devices whose pads are all lanes, or whose places are not known, stay without one');
   { // Dark after clear, also in the middle of a show.
@@ -46,4 +48,4 @@ const plain=c=>!c.encoder; // a simple note message: easy to read back
     const colours=id=>new Set(sent.filter(m=>m[0]===id&&m[3]).map(m=>m[3]));assert(colours('d1').has(p.commands.colors[7]),'the winner in green');assert(!colours('d2').has(p.commands.colors[7])&&colours('d2').size,'the other player has another ending');
     await wait(2000);const last=new Map(sent.map(m=>[m[0]+m[2],m[3]]));assert([...last.values()].every(v=>v===0),'dark afterwards');const n=sent.length;await wait(250);assert.equal(sent.length,n);
     await w.mbLed.vsStart(ports.map(x=>({mode:'midi',led:true,maps:{midi:[0,1,2,3].map(n=>({device:x.id,note:'1:'+n}))}})));w.mbLed.vsWinner(-1);w.mbLed.vsStop();const k=sent.length;await wait(250);assert.equal(sent.length,k,'a new round stops the celebration')}
-  console.log('PASS pad show: '+on.length+' profiles, '+shown+' with room for a show, lanes untouched while playing')})().catch(e=>{console.error(e);process.exit(1)});
+  console.log('PASS pad show: '+on.length+' profiles, '+shown+' with room for a show, lanes untouched while playing');process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

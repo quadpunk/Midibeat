@@ -33,6 +33,9 @@ for(const bpm of [70,120,174,220]){const s=60/bpm,near=.42/s,every=n=>{const k=M
   c.BBVocals={stage:{voice:true}};const v=run({...base,loud:false,quiet:true},8).pop();assert(v.l[3]>.44&&v.l[0]<.1,'the singer is lit');delete c.BBVocals}
 // Menus: a slow sway without a song.
 {const r=run({...base,live:false},32).slice(60);assert(r.every(x=>x.name==='sway')&&flashes(r.map(x=>x.l[0]))<.3)}
+// With the menu tune the menu has the same show: every other sixteen beats the stage goes nearly black and opens again. Calm for those who want calm.
+{const s={live:false,menu:true,build:0,since:99,next:99,seed:0,part:0,hits:null};for(const bpm of [100,132]){const r=run(s,256,{bpm}),names=new Set(r.map(x=>x.name));assert(r[30].name==='wave'&&names.has('blackout')&&names.has('pulse')&&names.size>=6);const m=r.slice(60),dark=m.filter(x=>x.room<.12).length/m.length;assert(dark>.12&&dark<.35&&m.filter(x=>x.room>.95).length>m.length*.55,'menu '+dark);assert(flashes(m.map(x=>x.room),.5)<=.6&&[0,3,7].every(i=>flashes(m.map(x=>x.l[i]))<=2.4))}
+  assert(run(s,256,{calm:true}).every(x=>x.room>.75));N.listen(null,0,0,true);assert(N.song.menu&&!N.song.live);N.listen(null);assert(!N.song.menu)}
 // Parts are found where the sound changes character, at a musical distance, and never in an even song.
 {const T=c.BBTimeline,src=fs.readFileSync(path.join(www,'timeline.js'),'utf8');assert(/PART:9/.test(src));const s={parts:[10,40,70],quiet:[],drops:[],builds:[],level:new Float32Array(400)};assert.deepEqual([5,10,41,80].map(t=>T.at(s,t).part),[0,1,2,3])}
 console.log('PASS light show:',[...seen].join(', '));

@@ -47,8 +47,9 @@ function directional(rect,rects,dir){
   });
   return best;
 }
-function create(host){
-  if(!enabled)return null;
+// knob: without TV mode, for a wheel or knob on a MIDI device. Then the keyboard, gamepads and Android's remote work as they always do.
+function create(host,{knob=false}={}){
+  if(!enabled&&!knob)return null;
   let focus=null,scope=null,pending=false,edit=null,typing=null,armed=false,calNav=false,lastScreen='',observer=null,stampOffset=0;
   let focusIndex=0,activationPending=0,activationFallbackAt=-Infinity;
   const held=new Set(),webHeld=new Map();
@@ -81,6 +82,7 @@ function create(host){
   const adjustable=e=>!!e&&(e.tagName==='SELECT'||e.tagName==='INPUT'&&['range','number'].includes(e.type));
   function hint(){
     const s=state();
+    if(knob&&!enabled){ui.textContent=edit?(edit.el.tagName==='SELECT'?(edit.el.options[edit.el.selectedIndex]?.textContent||''):edit.el.value)+' · '+host.hint(true):scope?host.hint(false):'';ui.hidden=!ui.textContent;return}
     if(edit)ui.textContent=(edit.el.tagName==='SELECT'?(edit.el.options[edit.el.selectedIndex]?.textContent||''):edit.el.value)+' · '+local('Pilar: ändra  •  OK: spara  •  Bakåt: avbryt','Arrows: adjust  •  OK: save  •  Back: cancel');
     else if(typing)ui.textContent=local('Skriv med tangentbordet  •  Bakåt: stäng','Type using the keyboard  •  Back: close');
     else if(s.versus?.capture)ui.textContent=local('Tryck önskad knapp  •  Start/Bakåt: avsluta inlärning','Press the desired button  •  Start/Back: cancel learning');
@@ -117,7 +119,7 @@ function create(host){
     }
   }
   function update(){
-    pending=false;const s=state(),next=activeScope();
+    pending=false;if(asleep)return;const s=state(),next=activeScope();
     if(lastScreen!==s.screen){if(s.screen!=='keywiz')armed=false;if(s.screen!=='cal')calNav=false;lastScreen=s.screen}
     if(armed&&s.learnDone){armed=false;mark(null);focusIndex=999}
     if(next!==scope){
@@ -136,12 +138,26 @@ function create(host){
     }
     hint();
   }
-  function refresh(){if(!pending){pending=true;requestAnimationFrame(update)}}
+  let asleep=knob&&!enabled; // the mouse, touch or keyboard is in use: no mark and no focus until the knob is used again
+  function refresh(){if(!pending&&!asleep){pending=true;requestAnimationFrame(update)}}
   function move(dir){
     update();const a=items();if(!a.length)return;
     if(!a.includes(focus)){mark(a[0]);return}
     const candidates=a.filter(x=>x!==focus),i=directional(focus.getBoundingClientRect(),candidates.map(x=>x.getBoundingClientRect()),dir);
     if(i>=0){mark(candidates[i]);focusIndex=a.indexOf(focus)}
+  }
+  // One wheel goes through everything on the screen in reading order, and round again. A knob with an end stop does not go round, and points straight at a value.
+  function step(n,round=true){
+    update();if(edit){const down=n<0;for(let i=Math.min(5,Math.abs(n));i>0;i--)changeValue(down?'left':'right');return true}
+    if(typing)endText();const a=items();if(!a.length)return false;const i=a.indexOf(focus),at=i<0?0:i+Math.sign(n);
+    if(!round&&(at<0||at>=a.length))return false;
+    mark(a[(at+a.length)%a.length]);focusIndex=a.indexOf(focus);return true
+  }
+  function value(x){
+    const el=edit?.el;if(!el)return;
+    if(el.tagName==='SELECT'){const list=[...el.options].filter(o=>!o.disabled);if(list.length)el.value=list[Math.round(x*(list.length-1))].value}
+    else if(el.min!==''&&el.max!==''){const min=Number(el.min),s=Number(el.step)||1;el.value=String(Math.round((min+Math.round(x*(Number(el.max)-min)/s)*s)*1e6)/1e6)}
+    hint()
   }
   function changeValue(dir){
     if(!edit)return;
@@ -273,11 +289,11 @@ function create(host){
     screens.forEach(root=>top.observe(root,{attributes:true,attributeFilter:['class']}));
     const v=document.getElementById('bbVersusRoot');if(v)top.observe(v,{subtree:true,attributes:true,attributeFilter:['hidden']});
   }
-  document.addEventListener('focusin',e=>{if(scope?.contains(e.target)&&visible(e.target)&&!typing){focus?.classList.remove('bb-tv-focus');focus=e.target;focus.classList.add('bb-tv-focus')}});
+  document.addEventListener('focusin',e=>{if(!asleep&&scope?.contains(e.target)&&visible(e.target)&&!typing){focus?.classList.remove('bb-tv-focus');focus=e.target;focus.classList.add('bb-tv-focus')}});
   document.addEventListener('focusout',e=>{if(typing===e.target)endText()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){held.clear();if(typing)endText();if(edit)endEdit(false)}else{syncClock();refresh()}});
   window.addEventListener('resize',refresh);
-  window.__bbTvNative=native;
+  if(enabled)window.__bbTvNative=native;
   // Browser TV mode uses Web Gamepad where the TV browser actually implements it.
   // Native Android is event-driven instead, so there is no double triggering.
   function pollWeb(){
@@ -294,9 +310,9 @@ function create(host){
     for(const id of webHeld.keys())if(!seen.has(id)){const [g,b]=id.split(':').map(Number);webHeld.delete(id);native('pad',g,b,false,false,now)}
     requestAnimationFrame(pollWeb)
   }
-  if(!bridge)requestAnimationFrame(pollWeb);
+  if(!bridge&&enabled)requestAnimationFrame(pollWeb);
   refresh();
-  return {refresh,dom,back:()=>goBack(true),arm,isArmed:()=>armed};
+  return {refresh,dom,back:()=>goBack(true),arm,isArmed:()=>armed,step,value,go(el){update();if(items().includes(el)){mark(el);focusIndex=items().indexOf(el)}},press:activate,leave:()=>goBack(false),editing:()=>!!edit,wake(){const was=asleep;asleep=false;if(was)update();return was},rest(){if(asleep)return;asleep=true;if(edit)endEdit(false);if(typing)endText();mark(null);ui.hidden=true}};
 }
 window.BBTVUI={enabled,mode,setMode,detectWebTv,controllers,resolution,directional,padCode,isPadCode,buttonLabel,starterKeys,create};
 })();

@@ -69,19 +69,43 @@ function read(data){
   return {title:t(o.title),artist:t(o.artist),lines:lines?.filter(x=>x[1]).length>=2?lines:null};
 }
 /* ---------- LRCLIB (lrclib.net): only title and artist are sent, only while lyrics are switched on ---------- */
-/** "03. Artist - Title (Official Video)" → {artist,title}. Tags in the file win. */
+/* What a file name says besides the song: the site it was saved from, how it was saved and what kind of video it was. Words that may belong to a title go only
+ * from the end, and only together with what gives them away ("Official Video", not "Video"); a title is never emptied. */
+const SITE=/(?:https?:\/\/)?(?:www\.)?\b[a-z0-9][a-z0-9-]*\.(?:com|net|org|io|cc|to|me|app|is|nu|biz|info|tube|ws|mobi|guru|download|site|online|pro|xyz|dev|gg|vip|ch|la)\b/gi,
+  // The same without an ending, as the sites sign their files.
+  SAVED=/\b(?:y2(?:mate|meta|down|save)|yt(?:1s|2mp3|5s|mp3(?:free|cc)?|mp4|mate|save|dl)|(?:ss|10|go)youtube|youtube(?:[- ]?(?:to[- ]?mp3|mp3|converter|downloader|dl))|spotif(?:y|ier)[- ]?(?:down(?:loader)?|mate|dl)|(?:save|get|keep|cnv|ez|only|x2|320|free|fast|top4|loader|convert2?|to)(?:from|tube|vid|mp3|mp4|ytmp3|download)s?|mp3(?:juices?|quack|skull|clan|goo|paw|boo|now|y|download)|vid(?:mate|ssave|sser|save|down)|snap(?:tube|save|download)|tube(?:mate|nator|rip)|tubidy|savefrom|9convert|clipconverter|notube|videoder|loader|4k ?(?:video ?)?downloader(?: ?plus)?|jdownloader|converted by|downloaded (?:from|by|with))\b[\s:.\-–—_]*/gi,
+  RATE=/(?:^|[\s\-–—])[\[(]?\s*(?:mp3[ -])?(?:\d{2,3}\s*k(?:bps|bit\/s|bits?)?|(?:144|240|360|480|720|1080|1440|2160)p\d{0,2}|[48]k|uhd|(?:full |ultra )?hd|hq|mp3|mp4|m4a|webm|flac|wav|aac|opus)\s*[\])]?(?=[\s\-–—]|$)/gi,
+  KIND=/[\s\-–—|,:~•*]*(?<![\p{L}\p{N}])(?:(?:the\s+)?(?:official|original|offici[aeë]+le?|oficial|ufficiale|offizielles?|officiell)\s+(?:[\p{L}\p{N}/]+\s+){0,2}(?:video|audio|visuali[sz]er|clip|musikvideo|videoclip|mv|m\/v)|(?:music\s*|lyrics?\s*|musik|promo\s*)video|video\s*clip|(?:video|audio|clip|videoclip)\s+(?:oficial|officiel|ufficiale|official|hq|hd|only)|(?:hq|hd|full)\s+(?:audio|video|song|version)|(?:with|w\/|con|mit|avec|med|on[- ]?screen|\+|and|&)\s*(?:the\s+)?(?:lyrics?|letra|songtext|text|paroles|testo|subtitles?)|(?:english|german|spanish|swedish|french|full|lyrics?)\s+(?:lyrics?|translation|subtitles?|subs?)|lyrics?|letra|songtext|paroles|testo|låttext|sångtext|subtitulado|sub(?:titulado)?\s+(?:español|english)|visuali[sz]er|official|(?:free\s+)?(?:mp3\s+)?download|high\s+quality|explicit|m\/v|copy|kopia)[\s!.*]*$/iu;
+const numbered=s=>s.replace(/^\s*\d{1,2}\s*[.\-)]\s+/,'');
+const NOISE=/\s*[\[(【「][^\])】」]*(?<![\p{L}\p{N}])(?:offici\p{L}*|oficial|ufficiale|offiziell\p{L}*|video|videoclip|audio|lyrics?|letra|songtext|paroles|testo|text|remaster(?:ed)?|hd|hq|uhd|4k|8k|visuali[sz]er|mv|m\/v|explicit|download|\d{3,4}p|\d{2,3}\s*k(?:bps)?|mp3[^\])]*|subtit\p{L}*|(?:english|eng|español)\s+subs?|prod\.?[^\])]*)(?![\p{L}\p{N}])[^\])】」]*[\])】」]/giu;
+function strip(name){
+  let s=String(name||'').replace(/\.(?:mp3|m4a|mp4|webm|wav|flac|ogg|opus|aac)$/i,'').replace(/_/g,' '),old;const tail=/[\s\-–—|~•:]+$/,word=x=>/[\p{L}\p{N}]/u.test(x);
+  // The number of a video: eleven characters at the end, with a mixture no word has; some sites add the bit rate and the time of day.
+  s=s.replace(/\s*(?:\[([\w -]{11})\]|\(([\w -]{11})\)|-([\w -]{11}))((?:\s*-\s*\d{2,4}[kp](?:bps)?)?(?:\s*-\s*\d{8,13})?)\s*$/i,(a,b,c,e,more)=>{const v=(b||c||e).replace(/ /g,'_');return more||/\d/.test(v)&&/[a-z]/.test(v)&&/[A-Z]/.test(v)||/[a-z][A-Z].*[a-z][A-Z]/.test(v)?'':a});
+  s=s.replace(/[\[(]\s*([^\])]*)\s*[\])]/g,(a,x)=>word(x.replace(SITE,'').replace(SAVED,''))?a:' ');{const t=s.replace(SITE,' ').replace(SAVED,' ');if(word(t))s=t}
+  s=s.replace(/^[\s\-–—|.:]+/,'').replace(/\s*\(\d{1,2}\)\s*$/,'');{const t=numbered(s).replace(NOISE,'');if(word(t))s=t}
+  // "Artist - Title | Name of the record company"
+  {const t=s.replace(/\s+[|•]\s+.*$/,'');if(parts(t).length>1)s=t}
+  do{old=s;for(const t of [s.replace(RATE,' ').replace(tail,'').trim(),s.replace(KIND,'').replace(tail,'').trim()])if(t!==s&&word(t)&&!(parts(s).length>1&&parts(t).length<2)){s=t;break}}while(s!==old);
+  return s.replace(/\s*[\[(]\s*[\])]/g,'').replace(/\s+/g,' ').trim();
+}
+/** "03. Artist - Title (Official Video)" → {artist,title}. Tags in the file win, cleaned in the same way: many of them come from the same site. */
 function guess(name,tags={}){
-  let s=String(name||'').replace(/_/g,' ').replace(/^\s*\d{1,2}\s*[.\-)]\s+/,'').replace(/\s*[\[(][^\])]*(official|video|audio|lyric|remaster|hd|hq|visuali[sz]er)[^\])]*[\])]/gi,'').trim();
-  const m=parts(s);return {title:tags.title||m[m.length-1]||s,artist:tags.artist||(m.length>1?m[0]:'')};
+  const s=strip(name),m=parts(s),t=strip(tags.title),a=strip(tags.artist).replace(/\s*-\s*topic$|\s*vevo$/i,'');
+  // "Artist - Title" as the title of a video, with the name of the channel as the artist.
+  const v=parts(t),flat=x=>plain(x).replace(/ /g,'');if(v.length===2&&(!a||flat(a).includes(flat(v[0]))||/\b(records?|music|official|channel|tv|lyrics?|entertainment)\b/i.test(tags.artist)))return {title:v[1],artist:v[0]};
+  return {title:t||m[m.length-1]||s,artist:a||(m.length>1?m[0]:'')};
 }
 /* The pieces of a file name, track numbers left out. */
 const parts=s=>String(s||'').split(/\s+[-–—]\s+/).map(x=>x.trim()).filter(x=>x&&!/^\d{1,3}\.?$/.test(x));
 /** Other ways to ask when the first gives nothing: without what stands in brackets, and the name read in another order (Album - Artist - Title). At most three. */
-function others(q,name){const out=[],seen=new Set([plain(q.artist)+'|'+plain(q.title)]),add=(title,artist)=>{const k=plain(artist)+'|'+plain(title);if(!title||!artist||!plain(title)||seen.has(k))return;seen.add(k);out.push({title,artist})};
-  add(q.title.replace(/\s*[\[(].*$/,'').trim(),q.artist);const p=parts(guess(name).artist?String(name).replace(/_/g,' ').replace(/^\s*\d{1,2}\s*[.\-)]\s+/,''):''),n=p.length;
+function others(q,name){if(q.any)return [];const out=[],seen=new Set([plain(q.artist)+'|'+plain(q.title)]),add=(title,artist)=>{const k=plain(artist)+'|'+plain(title);if(!title||!artist||!plain(title)||seen.has(k))return;seen.add(k);out.push({title,artist})};
+  add(q.title.replace(/\s*[\[(].*$/,'').trim(),q.artist);const p=parts(guess(name).artist?strip(name):''),n=p.length;
   if(n>2){add(p[n-1],p[n-2]);add(p[n-1],p[0]);add(p[1],p[0])}else if(n===2)add(p[1],p[0])
   return out.slice(0,3)}
-const query=q=>'?track_name='+encodeURIComponent(q.title)+(q.artist?'&artist_name='+encodeURIComponent(q.artist):'');
+/** The last way to ask: all words at once. It also finds editions of another length, and names where nothing tells artist from title. */
+const free=(q,name)=>{const s=tidy([q.artist,q.title].filter(Boolean).join(' '))||strip(name),n=plain(s).split(' ');return n.length>1?{title:q.title,artist:q.artist,any:s}:null};
+const query=q=>q.any?'?q='+encodeURIComponent(q.any):'?track_name='+encodeURIComponent(q.title)+(q.artist?'&artist_name='+encodeURIComponent(q.artist):'');
 const plain=s=>String(s||'').normalize('NFKD').replace(/\p{M}|['’‘`´]/gu,'').toLowerCase().replace(/\b(feat|ft)\b.*$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 /** Is there a title worth asking about? Not for recordings named by a machine. */
 const known=q=>{const t=plain(q.title);return q.artist?!!t:t.length>1&&!/^(new |img|vid|dsc|untitled|unknown|audio|track|recording|voice|sound|file|output|mix|inspelning|ljud|spar|rec|aud|ptt|whatsapp)?[a-z]{0,2} ?[\d ]*$/.test(t)};
@@ -89,8 +113,10 @@ const known=q=>{const t=plain(q.title);return q.artist?!!t:t.length>1&&!/^(new |
  * length and still carry the times of a longer edition: then it sings on after the end of the song. When nothing fits, the lines of the edition that is
  * nearest in length come back as a draft {draft,len}: fit() may find out what was cut, once the game has heard where somebody sings. */
 function choose(answers,q,dur,sure=false){
-  let best=null,near=null;for(const a of Array.isArray(answers)?answers.slice(0,100):[]){if(!a||typeof a.syncedLyrics!=='string'||!Number.isFinite(a.duration))continue;const off=Math.abs(a.duration-dur),whole=parse(a.syncedLyrics),last=whole?.filter(v=>v[1]).pop()?.[0]??0,x=plain(a.trackName),y=plain(q.title);if(!whole||!x||!(x===y||x.includes(y)||y.includes(x)))continue;
-    const who=plain(a.artistName),me=plain(q.artist);if(me&&who&&!who.includes(me)&&!me.includes(who))continue;
+  let best=null,near=null;for(const a of Array.isArray(answers)?answers.slice(0,100):[]){if(!a||typeof a.syncedLyrics!=='string'||!Number.isFinite(a.duration))continue;const off=Math.abs(a.duration-dur),whole=parse(a.syncedLyrics),last=whole?.filter(v=>v[1]).pop()?.[0]??0,who=plain(a.artistName);let x=plain(a.trackName),y=plain(q.title),me=plain(q.artist);if(!whole||!x)continue;
+    // Some answers have the artist in the title too. Without an artist of our own, all words must be there: the title and who sings it, nothing left over.
+    if(who&&x.startsWith(who+' '))x=x.slice(who.length+1);if(q.any&&!me&&who){const w=plain(q.any);if(w===who+' '+x||w===x+' '+who){me=who;y=x}}
+    if(!(x===y||x.includes(y)||y.includes(x)))continue;if(me&&who&&!who.includes(me)&&!me.includes(who))continue;
     if(off>3||last>dur+.5){if(me&&who&&x===y&&last<a.duration+.5&&off<=150&&(!near||off<near.off))near={off,draft:whole,len:a.duration,title:tidy(a.trackName),artist:tidy(a.artistName||'')};continue}
     // Nobody has looked at this answer: without an artist to compare, title and length must agree exactly.
     if(sure&&!me&&(x!==y||off>1.5))continue;const lines=parse(a.syncedLyrics,dur);if(!lines)continue;const score=off+(x===y?0:.8);if(!best||score<best.score)best={score,lines,title:tidy(a.trackName),artist:tidy(a.artistName||'')}}
@@ -152,5 +178,5 @@ const here=typeof document!=='undefined'?document.currentScript?.src:null;
 function fitAside(...a){return new Promise(res=>{let w=null;const done=v=>{w?.terminate();res(v)},self=()=>done(fit(...a));if(!here||typeof Worker==='undefined')return self();
   try{w=new Worker(here);w.onmessage=e=>e.data?.fitted===undefined?self():done(e.data.fitted);w.onerror=e=>{e.preventDefault?.();self()};w.postMessage({fit:a})}catch(e){self()}})}
 if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')globalThis.onmessage=e=>{if(e.data?.fit)postMessage({fitted:fit(...e.data.fit)})};
-return {LIMIT,SHOW,clean,parse,read,guess,others,query,known,choose,FIT,fit,fitAside,phrases,voices,plan,at};
+return {LIMIT,SHOW,clean,parse,read,strip,guess,others,free,query,known,choose,FIT,fit,fitAside,phrases,voices,plan,at};
 });

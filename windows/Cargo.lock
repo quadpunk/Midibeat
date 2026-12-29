@@ -1201,6 +1201,7 @@ dependencies = [
  "include_dir",
  "mdns-sd",
  "tao",
+ "webview2-com",
  "winresource",
  "wry",
 ]

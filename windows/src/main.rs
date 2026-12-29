@@ -39,8 +39,27 @@ fn window_icon() -> Option<tao::window::Icon> {
     None
 }
 
+// Windows räknar inte MIDI-pads och handkontroller som aktivitet och släckte skärmen mitt i en låt.
+// Gäller tråden som anropar, tills den säger något annat eller programmet stängs.
+fn keep_awake(on: bool) {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn SetThreadExecutionState(flags: u32) -> u32;
+        }
+        const CONTINUOUS: u32 = 0x8000_0000;
+        const SYSTEM_AND_DISPLAY: u32 = 0x1 | 0x2;
+        unsafe { SetThreadExecutionState(if on { CONTINUOUS | SYSTEM_AND_DISPLAY } else { CONTINUOUS }) };
+    }
+    #[cfg(not(windows))]
+    let _ = on;
+}
+
 enum Ask {
     Fullscreen,
+    /// Keep the screen on while somebody plays
+    Awake(bool),
     /// The page has loaded and wants to know if the window fills the screen
     IsFullscreen,
     /// From the page: what, with which text
@@ -63,6 +82,31 @@ fn quote(s: &str) -> String {
     }
     o.push('"');
     o
+}
+
+// Fönstret visar bara spelets egna filer, så MIDI får användas utan fråga: då kan man styra spelet från MIDI-enheten redan från start.
+// Går det inte frågar WebView2 som vanligt.
+#[cfg(windows)]
+fn allow_midi(webview: &wry::WebView) {
+    use webview2_com::{Microsoft::Web::WebView2::Win32::*, PermissionRequestedEventHandler};
+    use wry::WebViewExtWindows;
+    let mut token = Default::default();
+    let _ = unsafe {
+        webview.controller().CoreWebView2().and_then(|core| {
+            core.add_PermissionRequested(
+                &PermissionRequestedEventHandler::create(Box::new(|_, args| {
+                    let Some(args) = args else { return Ok(()) };
+                    let mut kind = COREWEBVIEW2_PERMISSION_KIND::default();
+                    args.PermissionKind(&mut kind)?;
+                    if kind == COREWEBVIEW2_PERMISSION_KIND_MIDI_SYSTEM_EXCLUSIVE_MESSAGES {
+                        args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?;
+                    }
+                    Ok(())
+                })),
+                &mut token,
+            )
+        })
+    };
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -102,7 +146,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // PC-versionen använder Chart Studio; dölj spelets enklare touch-editor.
         .with_initialization_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#bChartEdit,#bChartEdit+.small{display:none!important}';document.head.append(s)})")
         // F11 och knappen Helskärm i menyn.
-        .with_initialization_script("window.BBWindow={toggle:()=>window.ipc.postMessage('fs'),ask:()=>window.ipc.postMessage('fs?')}")
+        .with_initialization_script("window.BBWindow={toggle:()=>window.ipc.postMessage('fs'),ask:()=>window.ipc.postMessage('fs?'),awake:on=>window.ipc.postMessage(on?'awake':'rest')}")
         .with_initialization_script("addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();window.ipc.postMessage('fs')}},true)")
         .with_initialization_script("window.BBLan=Object.fromEntries(['host','find','join','joinAddress','accept','drop','stop','send','sendData','open','look','settings'].map(k=>[k,(v='')=>window.ipc.postMessage('lan '+k+' '+v)]))")
         .with_ipc_handler({
@@ -112,12 +156,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     Some((what, text)) => Ask::Lan(what.into(), text.into()),
                     None if r.body() == "fs" => Ask::Fullscreen,
                     None if r.body() == "fs?" => Ask::IsFullscreen,
+                    None if r.body() == "awake" => Ask::Awake(true),
+                    None if r.body() == "rest" => Ask::Awake(false),
                     None => return,
                 };
                 let _ = proxy.send_event(ask);
             }
         })
         .build()?;
+    #[cfg(windows)]
+    allow_midi(&webview);
     events.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
         match event {
@@ -125,6 +173,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Event::UserEvent(Ask::Told(kind, detail)) => {
                 let _ = webview.evaluate_script(&format!("window.__bbLan&&window.__bbLan({},{})", quote(&kind), quote(&detail)));
             }
+            Event::UserEvent(Ask::Awake(on)) => keep_awake(on),
             Event::UserEvent(Ask::Fullscreen) => {
                 let on = window.fullscreen().is_none();
                 window.set_fullscreen(on.then(|| Fullscreen::Borderless(None)));

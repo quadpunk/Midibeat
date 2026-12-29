@@ -1,3 +1,55 @@
+## M76 local checks
+
+Software WebGL in a container. Only the script time can be compared; it says nothing about a real graphics chip.
+
+| Scene | Script per picture before | after |
+|---|---|---|
+| Metal | 9.5 ms | 6.7 ms |
+| Neon | 7.5 ms | 6.0 ms |
+| Ibiza | 6.3 ms | 5.0 ms |
+
+One run of about 12 seconds each, 480×270. In Metal 1,413 of 1,542 mesh objects were never drawn (764 belong to the older scene that High replaces); they were still gone through several times for every picture.
+
+- `test-only-moved-browser.cjs`: the place of every drawn object and every bone is compared with one worked out from the beginning, in the menu, during a song, with three cameras, in portrait, and after switching to 2D and back.
+- `test-menu-control.cjs`, `test-menu-control-browser.cjs`: 26 models; the whole game from the first start with nothing but a pretended BeatStep.
+- Full run with browser tests: 101 passed the first time. Four failed: three scene tests did not load the new module, and one chose the wrong checkbox after a new one was added above it. The tests were corrected and all four pass.
+- Not done: menu control on any real device, and the rebuilt Windows program without the MIDI question (the code passes `cargo check` for Windows, and has not been run).
+
+## M75 local checks
+
+New `test-coop.cjs`: every sound goes to exactly one half of the drum kit, no two players get the same instrument, shared points and audience, the weighted result, and records with damaged contents and from backups. New `test-coop-browser.cjs`: a whole song together with the record afterwards, one audience that ends the song for both, small screens upright and face to face, and a team with the bass, where a song without singing gives that player half the drum kit instead. It also checks that Versus and Solo are as before. New `test-awake-browser.cjs`: the page asks for the screen to stay on only while somebody plays and for five minutes after, as a browser and as the Windows program.
+In the short demo the halves get 63 and 37 notes a minute on Very easy, 96 and 61 on Medium and 128 and 157 on Expert (kick, snare and toms; hi-hat and cymbals).
+The new Windows function was compiled for Windows by itself. The whole program was not built, and neither it nor co-op has been tried on real devices.
+The browser tests ran in both versions, 72 runs: 70 passed at the first attempt. One failure was a real fault: when a version from before M53 is replaced, a slow device could show the menu for a moment between two loading screens. The loading screen now stays until the page has loaded itself again, and `test-update-old-browser.cjs` waits longer so that it finds this every time. The other was `test-awake-browser.cjs`, where the game's own check ran in between; the test now stops it. Both passed when run again, as did the tests of start, update and co-op and the CPU tests in both versions. After that the lamps of the Arturia BeatStep were corrected. `test-midi-led-profiles.cjs` has a simulated BeatStep that loses messages closer than 2 ms and puts out its red light on release: the old code leaves pads 3 and 7 lit and others dark, as in the owner's picture, and the new code does not. Not tried on the real device.
+
+## M74 local checks
+
+New `test-duel.cjs`: who wins, results from another device with wrong or dangerous contents, the score over time, and challenge links there and back, cut off, changed, from a later version and with 3,000 random faults. New `test-social-browser.cjs`: players added, switched, renamed and removed with records and achievements in the right hands, favourites per player, renamed songs that are still recognised when added again, and a challenge sent from one browser, opened and played in another, answered, and read by the first; also with a song that is missing and then added under another name. `test-lan-browser.cjs` found that a Wi-Fi match ended in the menu instead of the result, because the result module was loaded after the one that needed it. Fixed.
+Seen on pictures: the new pages upright and on low wide screens. On low screens the cards have two facts a row, so both are seen whole.
+The Android code was compiled, not run. Not done: sending and opening a challenge on a phone, and Versus on two real devices.
+Challenge links point to the public web address, so a friend without the app needs a version there with M74.
+Tone names of the bass, counted with the game's own code on one minute each of 50 free test songs with known notes: 89 % of the strokes that were found have the right name, 95 % or more in half of the songs, 50 % or less in a tenth of them. These are synthesized songs; recordings are likely to be harder. Hiding unsure tones hardly helped, so all are shown. `test-parts.cjs` and `test-parts-browser.cjs` check what is written and when it changes.
+The browser tests ran in both versions, 68 runs: 62 passed at the first attempt. One of the six was a fault in the version without instruments, where the results page did not open after a song; fixed. Four were tests that looked for the old name line, pressed the first button in the song list or counted the new request for challenges; they were adapted. `test-update-old-browser.cjs` counted two loading screens once, probably because the files were given a new stamp while it ran. All six, and seven others near the changes, passed when run again, as did the CPU tests in both versions.
+
+## M73 local checks
+
+New `test-parts-slide.cjs`: which runs become one note, and that repeated notes, turns, jumps, very fast or slow runs and gaps do not. New `test-parts-slide-browser.cjs`, in Simplified and High: pressed pad by pad, one hand in the air between the pads, the next pad pressed long before, one finger dragged over the glass, never followed, and let go too early on the first and the second pad. Points, streak, misses and stray hits are compared each time. `test-parts-hold-midi-browser.cjs`: pads found out in the middle of a song get every tone of the runs back.
+Counted with the guitar engine on 70 songs with four lanes: the middle one has 5.5 runs a minute on Hard and 6.4 on Expert, a tenth of them has 10 or more, and there are nearly none on the easier levels. About 7 % fewer separate notes.
+Not done: physical touch screens and pads.
+`test-scene-batch-browser.cjs`: the same moment drawn part by part and together in Metal, Neon and Ibiza, menu and song: no pixel differs in the songs, and at most two of 129,600 when parts begin to move, hide, or change material or shape. The check before each picture took 0.13 ms on the test computer.
+From a performance log of a SHIELD TV Pro before this change: 27 pictures a second in Simplified with 838 parts and 24 ms of processor time, 41 in High with 130 parts and 15 ms, and Simplified had gone down to 624 x 351 without getting faster. `test-render-policy.cjs` has that case. `test-midi-devices.cjs`: a port without pads seen first hands over to the learned ones.
+Not done: a new log from the SHIELD with this version.
+
+All browser tests ran in both versions: 65 of 66 passed at the first attempt. `test-update-browser.cjs` timed out in the version without instruments and then passed two of three times; the version with instruments passed all four. The M72 code hangs in the same place now and then, so this is not new: reloading the page within the second when an update takes over can leave the page loading, although the server has answered. A new load worked.
+Fixed after the M73 packages were made: the page asks the new worker to take over only when nothing is being loaded. `test-update-browser.cjs` hung 4 of 21 times before and 0 of 21 after, with three running at once. `test-update-old-browser.cjs` now loads the page again 0.4 s late, as a slow device does: the M72 code then mixed old and new scripts every time tried, the new code never.
+
+## M72 local checks
+
+`test-artist-coat.cjs`: only the masked singer has mask and coat, both follow the skeleton (the coat the legs, the mask the jaw), they reach from the calf to the collar and out to the wrist, there are no sunglasses over the mask, and the model stays within its size. `test-ultra-moments.cjs`: this singer never leaves the floor. `test-ultra-show.cjs`: the menu goes nearly dark with two searchlights left and opens again, much milder for players who want less motion.
+`test-lyrics.cjs`: 36 ways of naming a file, most of them as download sites do. A song named the way such sites do found its 54 lines with the real lyrics service. `test-lyrics-browser.cjs` expects a second search when the first answer is of another length; what was found is still not asked for again.
+`test-shared-songs-browser.cjs`: songs handed over by another Android app, one and many, the same ones not twice, tracks of one song together, and the search box in a long list. The Android side is compiled and its manifest linked, and the hand-over itself is simulated.
+Not done: sharing from a file manager with a NAS on a real phone or tablet.
+
 ## M71 local checks
 
 New `test-fullscreen-browser.cjs`: the button is in both top bars, really switches the browser to full screen and back, and is absent in the Android app and where a browser has no full screen. In the Windows program it asks for the state, sends the switch and follows the answer in both languages. On 360 pixels it is an icon and the bar stays inside the screen. `test-parts-hold-browser.cjs` also covers the hold notes of the bass and the guitar. Counted with the shipped engine on 14 bass and guitar readings of real songs: 1-38 % of the notes on Easy are held, 0-26 % on Hard. `cargo check` for Windows passes.

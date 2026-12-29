@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     private BackupBridge backup;
     private TvBridge tv;
     private LanBridge lan;
+    private SharedFiles shared;
     private ValueCallback<Uri[]> fileCallback;
     private long lastBack = 0;
     private volatile boolean swedish = false;
@@ -60,15 +61,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** A challenge that the player sends: the system asks with which app. */
+    public final class ShareBridge {
+        @JavascriptInterface
+        public void text(String message) {
+            if (message == null || message.isEmpty() || message.length() > 20000) return;
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message);
+            runOnUiThread(() -> {
+                try { startActivity(Intent.createChooser(send, null)); } catch (RuntimeException nobody) { /* no app can send it */ }
+            });
+        }
+    }
+
     /**
      * The one question the page may ask the internet: synchronized lyrics from lrclib.net, while lyrics are switched on.
-     * Only the title and the artist are sent. Called on WebView's own background thread.
+     * Only the title and the artist are sent, apart or as one line (q). Called on WebView's own background thread.
      */
     private static WebResourceResponse searchLyrics(Uri page) {
         HttpURLConnection c = null;
         try {
             Uri.Builder u = Uri.parse("https://lrclib.net/api/search").buildUpon();
-            for (String k : new String[]{"track_name", "artist_name"}) {
+            for (String k : new String[]{"track_name", "artist_name", "q"}) {
                 String v = page.getQueryParameter(k);
                 if (v != null && !v.isEmpty()) u.appendQueryParameter(k, v.length() > 120 ? v.substring(0, 120) : v);
             }
@@ -107,6 +120,10 @@ public class MainActivity extends Activity {
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
 
+        shared = new SharedFiles(this);
+        // After a restart from the list of recent apps the old intent comes back: its songs are already taken.
+        if (savedInstanceState == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) shared.take(getIntent());
+
         web = new WebView(this);
         web.setBackgroundColor(0xFF1B1140);
         setContentView(web);
@@ -136,7 +153,8 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 if ("/lrclib/search".equals(request.getUrl().getPath())
                         && "appassets.androidplatform.net".equals(request.getUrl().getHost())) return searchLyrics(request.getUrl());
-                return loader.shouldInterceptRequest(request.getUrl());
+                WebResourceResponse file = shared.answer(request.getUrl());
+                return file != null ? file : loader.shouldInterceptRequest(request.getUrl());
             }
 
             @Override
@@ -186,6 +204,7 @@ public class MainActivity extends Activity {
         lan = new LanBridge(this, web);
         web.addJavascriptInterface(lan, "BBLan");
         web.addJavascriptInterface(new LanguageBridge(), "BBLocale");
+        web.addJavascriptInterface(new ShareBridge(), "BBShare");
         // Använd en ny URL för varje APK-version, utan att rensa IndexedDB eller inställningar.
         // Samma origin behåller användarens låtar, egna noter och kalibrering.
         String buildUrl = START_URL;
@@ -194,6 +213,13 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
         web.loadUrl(buildUrl);
         hideSystemUi();
+    }
+
+    /** The game is already open when songs are shared to it. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (shared.take(intent)) web.evaluateJavascript("try{window.__bbShared&&window.__bbShared()}catch(e){}", null);
     }
 
     @Override

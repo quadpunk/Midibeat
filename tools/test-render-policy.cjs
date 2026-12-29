@@ -21,4 +21,8 @@ for(const [w,h] of [[390,844],[1280,720],[1920,1080],[3840,2160]])for(const dpr 
 a(P.resolutionPixels('sharp',1920,1080,1).adult>1);
 a.equal(P.displayFilter({}),'none');
 a.equal(P.displayFilter({brightness:200,contrast:10,saturation:-1}),'brightness(150%) contrast(70%) saturate(0%)');
+// A slow picture because of the processor (SHIELD in 2D: 24 of 37 ms) says so, one because of the graphics chip does not.
+{const run=work=>{const b={last:null,n:0,ms:0,slow:0,ema:0,work:0};let r=null;for(let t=0;r===null&&t<9000;t+=37){r=P.sample(b,t,false);if(r===null)b.work+=work}return [r,b.busy,b.work]};
+ a.deepEqual(run(24),[true,true,0]);a.deepEqual(run(9),[true,false,0]);a.equal(P.processorBound(100,3,120),false);}
+a.equal(P.tvSharp('ANGLE (NVIDIA, NVIDIA Tegra)',960,540,2),1280/960);a.equal(P.tvSharp('NVIDIA Tegra',960,540,1),1);a.equal(P.tvSharp('Mali-G31',960,540,2),0);
 console.log('PASS: exact legacy standard resolution, economy, sharp, TV and Versus caps, neutral display settings');

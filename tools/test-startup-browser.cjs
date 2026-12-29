@@ -88,7 +88,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#nickOkFirst').click();
   await page.locator('#start.on #stVirt').waitFor({timeout:30000});
   await page.waitForFunction(()=>window.__bb.graphicsStatus().menuHigh,null,{timeout:60000});
-  assert.match(await page.locator('#start .profileDisplay').textContent(),/StartupTest/);
+  assert.match(await page.locator('#start .nickBadge').getAttribute('data-nick'),/StartupTest/);
   await checkPickerLayout('#startGraphicsChoice');
   await checkCameraLayout('#cameraStartB');
   assert.equal(await page.locator('#cameraStartB option[value="5"], #cameraMenuB option[value="5"]').count(),0);
@@ -137,7 +137,7 @@ const server=http.createServer((req,res)=>{
   assert(await page.locator('#cameraStartB').isHidden());
   await page.locator('#stVirt').click();
   await page.locator('#menu.on #bDemo').waitFor({timeout:30000});
-  assert.match(await page.locator('#menu .profileDisplay').first().textContent(),/StartupTest/);
+  assert.match(await page.locator('#menu .nickBadge').getAttribute('data-nick'),/StartupTest/);
   await page.locator('#bDemo').click();
   await page.locator('#demo.on [data-demo="short"]').waitFor({timeout:30000});
   await page.locator('#bDemoBack').click();

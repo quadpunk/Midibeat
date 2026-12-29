@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M71-Google-Play
+# MIDI-Beat-v1.2.0-Ultra-M76-MIDI-Menus
 
-Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
+Complete project, commit `4fed7d0`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (254)
+## Added (274)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -22,6 +22,8 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `GRAPHICS_VISUAL_STANDARDS.md`
 - `app/src/main/assets/www/brand.js`
 - `app/src/main/assets/www/concert.js`
+- `app/src/main/assets/www/coop.js`
+- `app/src/main/assets/www/duel.js`
 - `app/src/main/assets/www/fonts/OFL-Saira.txt`
 - `app/src/main/assets/www/fonts/saira-extra-condensed-latin-800-normal.woff2`
 - `app/src/main/assets/www/fonts/saira-extra-condensed-latin-ext-800-normal.woff2`
@@ -56,6 +58,7 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/lan.js`
 - `app/src/main/assets/www/lyrics.js`
 - `app/src/main/assets/www/midi/guides.json`
+- `app/src/main/assets/www/midi/menu-control.js`
 - `app/src/main/assets/www/midi/pad-show.js`
 - `app/src/main/assets/www/music/metal-menu.mp3`
 - `app/src/main/assets/www/parts.js`
@@ -65,7 +68,9 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/parts/sing.bin`
 - `app/src/main/assets/www/parts/worker.js`
 - `app/src/main/assets/www/perf-log.js`
+- `app/src/main/assets/www/players.js`
 - `app/src/main/assets/www/privacy.html`
+- `app/src/main/assets/www/scene-batch.js`
 - `app/src/main/assets/www/timeline.js`
 - `app/src/main/assets/www/ultra-band.js`
 - `app/src/main/assets/www/ultra-dance.js`
@@ -84,6 +89,7 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/vocals/worker.js`
 - `app/src/main/java/se/beatblobs/app/LanBridge.java`
 - `app/src/main/java/se/beatblobs/app/LanLink.java`
+- `app/src/main/java/se/beatblobs/app/SharedFiles.java`
 - `docs/GOOGLE-PLAY.md`
 - `docs/images/ibiza-dj.png`
 - `docs/images/kids-space-gameplay.png`
@@ -175,6 +181,7 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `tools/lan-test/rust/Cargo.lock`
 - `tools/lan-test/rust/Cargo.toml`
 - `tools/lan-test/rust/src/main.rs`
+- `tools/package-itch.py`
 - `tools/package-milestone.py`
 - `tools/parts/export.py`
 - `tools/parts/kernel.c`
@@ -188,15 +195,20 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `tools/read-perf-log.py`
 - `tools/run-tests.cjs`
 - `tools/swap-face-pictures.py`
+- `tools/test-artist-coat.cjs`
 - `tools/test-artist-focus.cjs`
 - `tools/test-artist-skin.cjs`
 - `tools/test-artist-stance.cjs`
 - `tools/test-artist-wardrobe.cjs`
+- `tools/test-awake-browser.cjs`
 - `tools/test-camera-fade-browser.cjs`
 - `tools/test-cold-boot.cjs`
 - `tools/test-concert-browser.cjs`
 - `tools/test-concert.cjs`
+- `tools/test-coop-browser.cjs`
+- `tools/test-coop.cjs`
 - `tools/test-dj-face.cjs`
+- `tools/test-duel.cjs`
 - `tools/test-fullscreen-browser.cjs`
 - `tools/test-input-clock.cjs`
 - `tools/test-input-pause-browser.cjs`
@@ -208,16 +220,21 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `tools/test-lyrics-browser.cjs`
 - `tools/test-lyrics.cjs`
 - `tools/test-menu-beat.cjs`
+- `tools/test-menu-control-browser.cjs`
+- `tools/test-menu-control.cjs`
 - `tools/test-menu-music-browser.cjs`
 - `tools/test-menu-small-browser.cjs`
 - `tools/test-menu-touch-browser.cjs`
 - `tools/test-midi-guide-browser.cjs`
 - `tools/test-neon-room-browser.cjs`
+- `tools/test-only-moved-browser.cjs`
 - `tools/test-pad-show-browser.cjs`
 - `tools/test-pad-show.cjs`
 - `tools/test-parts-browser.cjs`
 - `tools/test-parts-hold-browser.cjs`
 - `tools/test-parts-hold-midi-browser.cjs`
+- `tools/test-parts-slide-browser.cjs`
+- `tools/test-parts-slide.cjs`
 - `tools/test-parts.cjs`
 - `tools/test-party-browser.cjs`
 - `tools/test-percussion-browser.cjs`
@@ -228,6 +245,9 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `tools/test-privacy-browser.cjs`
 - `tools/test-reduced-motion-browser.cjs`
 - `tools/test-results-browser.cjs`
+- `tools/test-scene-batch-browser.cjs`
+- `tools/test-shared-songs-browser.cjs`
+- `tools/test-social-browser.cjs`
 - `tools/test-studio-browser.cjs`
 - `tools/test-timeline.cjs`
 - `tools/test-ultra-browser.cjs`
@@ -265,7 +285,7 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (95)
+## Modified (98)
 
 - `.github/workflows/build-apk.yml`
 - `.gitignore`
@@ -304,6 +324,7 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/sw.js`
 - `app/src/main/assets/www/tips.js`
 - `app/src/main/assets/www/tv.css`
+- `app/src/main/assets/www/tv.js`
 - `app/src/main/assets/www/versus.css`
 - `app/src/main/assets/www/versus.js`
 - `app/src/main/java/se/beatblobs/app/BackupBridge.java`
@@ -355,6 +376,8 @@ Complete project, commit `83b63b3`. Compared with Beta commit `0aad11a`.
 - `tools/test-midi-devices.cjs`
 - `tools/test-midi-led-profiles.cjs`
 - `tools/test-midi-reconnect.cjs`
+- `tools/test-render-policy.cjs`
+- `tools/test-scene-aspect.cjs`
 - `tools/test-startup-browser.cjs`
 - `tools/test-startup.cjs`
 - `version.json`
