@@ -46,9 +46,9 @@ Facts only. No manual text or file is included in the game.
 
 ## Menus from the device (menu-control.js, December 2026)
 
-Control numbers only, read as facts. Nothing is copied from these projects. None of it has been tried on real hardware yet.
+Control numbers only, read as facts. Nothing is copied from these projects. Only the BeatStep has been tried on real hardware (by the owner): the large knob, Play and Stop.
 
-- BeatStep: the set-up messages for Play, Stop and the large knob as documented and used on hardware by the open project raphaelquast/beatstep. They are not stored in the device.
+- BeatStep: the set-up messages for Shift, Play, Stop, the large knob and the sequencer's channel, and the questions about pad notes (03) and sequencer steps (53), as documented by the open projects raphaelquast/beatstep and konsumer/beatstep. They are not stored in the device. That Play starts the sequencer, and that Shift is only used in SEQ mode: Arturia's manual, 2.2.4 and 2.2.7. Seen on the owner's device: the sequencer plays note 60 on channel 1, its active steps stay lit in CNTRL mode, and the pads sent 35-42.
 - MiniLab 3, Akai Fire, MPC Studio mk2, APC40 mkII, Push, ATOM, ATOM SQ, Launchkey MK3 and Launchkey Mini MK3, Launch Control XL: public controller scripts (DrivenByMoss, Mixxx mappings and others on GitHub).
 - Launchkey MK2 and Launchpads: Novation's programmer's references. Knob 1 of the Launchkey models sends CC 21 when the DAW mode is on.
 - nanoPAD2: sideways CC 1 and height CC 2, reported in a user forum from Korg's editor; height CC 2 also in the open project benschmaus/nanopad2-bitwig. The touch message is not confirmed and not used.

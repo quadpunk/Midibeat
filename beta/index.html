@@ -7,7 +7,7 @@
 <title>MIDI-Beat</title>
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
-<link rel="stylesheet" href="fonts/fonts.css?build=1798568891814663507-52585251145-1">
+<link rel="stylesheet" href="fonts/fonts.css?build=1798577390815507589-52610162826-1">
 <link rel="manifest" href="manifest.webmanifest?v=1.2.0">
 <link rel="icon" href="icons/favicon.ico?v=1.2.0-logo" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.2.0-logo">
@@ -88,7 +88,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 </style>
 <div id="midiAsk" role="status" hidden><b aria-hidden="true">↖</b><p><strong>Tillåt MIDI</strong><span>Svara Tillåt i den lilla rutan uppe till vänster, så hittar spelet din enhet.</span></p></div>
 <div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" id="sceneTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="sceneLoadingLabel"><i></i></div><div class="slPct" id="scenePct" aria-hidden="true">0 %</div></div></div>
-<script src="brand.js?build=1798568891814663507-52585251145-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
+<script src="brand.js?build=1798577390815507589-52610162826-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
 if(!window.BBTaggedAssets&&navigator.serviceWorker&&navigator.serviceWorker.controller)try{if(!sessionStorage.getItem('bb_left')){sessionStorage.setItem('bb_left','1');window.BBLeaving=true;navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()}).catch(function(){location.reload()});/* The loading screen stays until then (sceneUncover), so nothing may stop it. */setTimeout(function(){location.reload()},9000)}}catch(e){}</script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';// How far the loading has come: 0-1, from finished steps and received bytes. Never runs backwards within one load.
 window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};var resume=0;try{resume=Number(sessionStorage.getItem('bb_resumeBoot'))||0;sessionStorage.removeItem('bb_resumeBoot')}catch(e){}sceneStep(Math.max(.05,resume/100),true);
@@ -1398,45 +1398,45 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 @media(hover:none){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.scr:not(#hud)>.panel[data-scroll],#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{scrollbar-width:none}}
 #scrollMark{position:fixed;z-index:60;left:0;top:0;width:3px;border-radius:3px;background:var(--scroll-hover);opacity:0;pointer-events:none;transition:opacity .35s}#scrollMark.on{opacity:.85;transition:none}
 </style>
-<link rel="stylesheet" href="versus.css?build=1798568891814663507-52585251145-1">
-<link rel="stylesheet" href="ultra-menu.css?build=1798568891814663507-52585251145-1">
-<link rel="stylesheet" href="tv.css?build=1798568891814663507-52585251145-1">
-<script src="tv.js?build=1798568891814663507-52585251145-1"></script>
-<script src="versus.js?build=1798568891814663507-52585251145-1"></script>
-<script src="input-clock.js?build=1798568891814663507-52585251145-1"></script>
-<script src="lan.js?build=1798568891814663507-52585251145-1"></script>
-<script src="duel.js?build=1798568891814663507-52585251145-1"></script>
-<script src="coop.js?build=1798568891814663507-52585251145-1"></script>
-<script src="players.js?build=1798568891814663507-52585251145-1"></script>
+<link rel="stylesheet" href="versus.css?build=1798577390815507589-52610162826-1">
+<link rel="stylesheet" href="ultra-menu.css?build=1798577390815507589-52610162826-1">
+<link rel="stylesheet" href="tv.css?build=1798577390815507589-52610162826-1">
+<script src="tv.js?build=1798577390815507589-52610162826-1"></script>
+<script src="versus.js?build=1798577390815507589-52610162826-1"></script>
+<script src="input-clock.js?build=1798577390815507589-52610162826-1"></script>
+<script src="lan.js?build=1798577390815507589-52610162826-1"></script>
+<script src="duel.js?build=1798577390815507589-52610162826-1"></script>
+<script src="coop.js?build=1798577390815507589-52610162826-1"></script>
+<script src="players.js?build=1798577390815507589-52610162826-1"></script>
 <script>BBDuel.mount(document.getElementById('lan'));BBPlayers.mount(document.getElementById('lan'))</script>
-<script src="concert.js?build=1798568891814663507-52585251145-1"></script>
-<script src="help.js?build=1798568891814663507-52585251145-1"></script>
-<script src="tips.js?build=1798568891814663507-52585251145-1"></script>
-<script src="midi/devices-data.js?build=1798568891814663507-52585251145-1"></script>
-<script src="midi/menu-control.js?build=1798568891814663507-52585251145-1"></script>
-<script src="midi/pad-show.js?build=1798568891814663507-52585251145-1"></script>
-<script src="midi/devices.js?build=1798568891814663507-52585251145-1"></script>
-<script src="three.min.js?build=1798568891814663507-52585251145-1"></script>
+<script src="concert.js?build=1798577390815507589-52610162826-1"></script>
+<script src="help.js?build=1798577390815507589-52610162826-1"></script>
+<script src="tips.js?build=1798577390815507589-52610162826-1"></script>
+<script src="midi/devices-data.js?build=1798577390815507589-52610162826-1"></script>
+<script src="midi/menu-control.js?build=1798577390815507589-52610162826-1"></script>
+<script src="midi/pad-show.js?build=1798577390815507589-52610162826-1"></script>
+<script src="midi/devices.js?build=1798577390815507589-52610162826-1"></script>
+<script src="three.min.js?build=1798577390815507589-52610162826-1"></script>
 <script>sceneStep(.15)</script>
-<script src="crowd-audio.js?build=1798568891814663507-52585251145-1"></script>
-<script src="render-policy.js?build=1798568891814663507-52585251145-1"></script>
-<script src="perf-log.js?build=1798568891814663507-52585251145-1"></script>
-<script src="scene-batch.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-performer.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-neon.js?build=1798568891814663507-52585251145-1"></script>
-<script src="vocals.js?build=1798568891814663507-52585251145-1"></script>
-<script src="parts.js?build=1798568891814663507-52585251145-1"></script>
-<script src="lyrics.js?build=1798568891814663507-52585251145-1"></script>
-<script src="timeline.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-sides.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-ibiza.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-metal.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-kids.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-band.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-dance.js?build=1798568891814663507-52585251145-1"></script>
-<script src="ultra-lane.js?build=1798568891814663507-52585251145-1"></script>
-<script src="adtof/engine.js?build=1798568891814663507-52585251145-1"></script>
+<script src="crowd-audio.js?build=1798577390815507589-52610162826-1"></script>
+<script src="render-policy.js?build=1798577390815507589-52610162826-1"></script>
+<script src="perf-log.js?build=1798577390815507589-52610162826-1"></script>
+<script src="scene-batch.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-performer.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-neon.js?build=1798577390815507589-52610162826-1"></script>
+<script src="vocals.js?build=1798577390815507589-52610162826-1"></script>
+<script src="parts.js?build=1798577390815507589-52610162826-1"></script>
+<script src="lyrics.js?build=1798577390815507589-52610162826-1"></script>
+<script src="timeline.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-sides.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-ibiza.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-metal.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-kids.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-band.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-dance.js?build=1798577390815507589-52610162826-1"></script>
+<script src="ultra-lane.js?build=1798577390815507589-52610162826-1"></script>
+<script src="adtof/engine.js?build=1798577390815507589-52610162826-1"></script>
 <script>sceneStep(.25)</script>
 
 <style>
@@ -1465,7 +1465,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
 const BUILD='v1.2.0-public';
-const ASSET_REV='1798568891814663507-52585251145-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
+const ASSET_REV='1798577390815507589-52610162826-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
 if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
@@ -2795,7 +2795,8 @@ function drum(c,dest,ins,t,vol=1,nb=noiseBuf){
   }
 }
 // Menu soundtrack: bundled MP3s, each decoded once into the existing AudioContext. The Metal scene has its own rock loop (tools/build-menu-rock.py),
-// which carries a little of itself on both sides: exactly `length` seconds are cut out, so the loop has no gap in any decoder.
+// which carries a little of itself on both sides: exactly `length` seconds from `from` are looped, so there is no gap in any decoder. The sound is played as
+// it was decoded and not copied: a browser that protects against tracking (Brave) may alter what a page reads out of a sound.
 const MB_TRACKS={future:{url:'music/FutureAmbient_3.mp3',P:60/100},metal:{url:'music/metal-menu.mp3',P:60/132,from:.25,length:64*60/132}};
 /* The scene's own tune. It is given a few seconds to arrive; until it has, or when it could not be read, the ordinary one plays instead of
  * silence, and the scene's own takes over as soon as it is there. */
@@ -2820,11 +2821,8 @@ function mbSoftenLoop(buf){
   for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++){const f=i/n;d[i]*=f;d[d.length-1-i]*=f}}
   return buf;
 }
-function mbCut(audio,buf,{from=0,length=0}){
-  if(!length)return mbSoftenLoop(buf);
-  const rate=buf.sampleRate,a=Math.round(from*rate),n=Math.round(length*rate);if(a+n>buf.length)return mbSoftenLoop(buf);
-  const out=audio.createBuffer(buf.numberOfChannels,n,rate);for(let c=0;c<buf.numberOfChannels;c++)out.getChannelData(c).set(buf.getChannelData(c).subarray(a,a+n));return out;
-}
+/* What is looped of a tune: [start, seconds]. */
+function mbSpan(name=MB.track,buf=MB.buf){const {from=0,length=0}=MB_TRACKS[name];return length&&from+length<=buf.duration?[from,length]:[0,buf.duration]}
 // Fetch and decode the bundled MP3s. A stale/incorrect cached response can
 // fail to decode even when HTTP reports 200; retry the actual server once.
 async function decodeBundledAudio(audio,url){
@@ -2849,7 +2847,7 @@ function mbLoad(){
 function mbFetch(name){
   const audio=ctx,track=MB_TRACKS[name];if(MB.bufs[name]||MB.jobs[name]||performance.now()<(track.again||0))return;MB.ctx=audio;
   MB.jobs[name]=decodeBundledAudio(audio,track.url)
-    .then(buf=>{if(MB.ctx===audio&&ctx===audio&&buf.duration>0){MB.bufs[name]=mbCut(audio,buf,track);if(MB.track===name)MB.buf=MB.bufs[name]}})
+    .then(buf=>{if(MB.ctx===audio&&ctx===audio&&buf.duration>0){MB.bufs[name]=mbSpan(name,buf)[1]<buf.duration?buf:mbSoftenLoop(buf);if(MB.track===name)MB.buf=MB.bufs[name]}})
     .catch(e=>{if(MB.ctx===audio){if(name!=='future')track.again=performance.now()+MB_AGAIN;else MB.retryAt=performance.now()+10000;console.warn('Menu soundtrack unavailable',e)}})
     .finally(()=>{if(MB.ctx===audio){delete MB.jobs[name];mbTick()}});
 }
@@ -2879,11 +2877,11 @@ function mbTick(){
   let source,bus;
   try{source=ctx.createBufferSource();bus=ctx.createGain()}catch(e){MB.retryAt=performance.now()+10000;console.warn('Menu soundtrack voice unavailable',e);return}
   const now=ctx.currentTime;
-  source.buffer=MB.buf;source.loop=true;source.loopStart=0;source.loopEnd=MB.buf.duration;
+  const [from,seconds]=mbSpan();source.buffer=MB.buf;source.loop=true;source.loopStart=from;source.loopEnd=from+seconds;
   bus.gain.value=0;source.connect(bus);bus.connect(ctx.destination);
   source.onended=()=>{try{source.disconnect();bus.disconnect()}catch(e){}if(MB.retiring?.source===source)MB.retiring=null;if(MB.src===source){MB.src=null;MB.bus=null;MB.on=false}};
   MB.src=source;MB.bus=bus;MB.ctx=ctx;MB.t0=now;MB.on=true;
-  try{source.start(now);bus.gain.setTargetAtTime(.22,now,.18)}
+  try{source.start(now,from);bus.gain.setTargetAtTime(.22,now,.18)}
   catch(e){mbStop(true);MB.retryAt=performance.now()+10000;console.warn('Menu soundtrack start failed',e)}
 }
 // Low-frequency attack landmarks measured from the bundled 24s FutureAmbient_3 loop.
@@ -2892,7 +2890,7 @@ const metalMenuHits=Array.from({length:64},(_,i)=>i*60/132);
 function menuHits(){return MB.track==='metal'?metalMenuHits:menuBassHits}
 function menuSpeakerPhase(){
   if(!MB.on||!MB.buf||!ctx||ctx.state!=='running'||S.menuMusic===false||speakerReduced?.matches)return -1;
-  const t=(ctx.currentTime-MB.t0)%MB.buf.duration;
+  const t=(ctx.currentTime-MB.t0)%mbSpan()[1];
   const hitList=menuHits();let lo=0,hi=hitList.length;while(lo<hi){const m=(lo+hi)>>1;if(hitList[m]<=t)lo=m+1;else hi=m}
   return lo?(t-hitList[lo-1])/.52:-1;
 }
@@ -2904,7 +2902,7 @@ const menuCrowdJumpDuration=.50,menuCrowdDelay=.055,menuCrowdLanding=.075;
 let crowdHitSource=null,crowdHitDuration=0,crowdFilteredHits=[];
 function menuCrowdJump(){
   if(!MB.on||!MB.buf||!ctx)return {age:10,phase:0};
-  const hitList=menuHits(),duration=MB.buf.duration,elapsed=Math.max(0,ctx.currentTime-MB.t0),loop=Math.floor(elapsed/duration),local=elapsed%duration;
+  const hitList=menuHits(),duration=mbSpan()[1],elapsed=Math.max(0,ctx.currentTime-MB.t0),loop=Math.floor(elapsed/duration),local=elapsed%duration;
   const gap=menuCrowdJumpDuration+menuCrowdDelay+menuCrowdLanding;
   if(crowdHitSource!==hitList||crowdHitDuration!==duration){
   let hits=[],last=-Infinity;
@@ -7189,7 +7187,7 @@ function midiPadSlot(ch,note){
 // A wheel, knob or arrows on the MIDI device chooses in the menus (midi/menu-control.js). It uses the marks of the TV mode. While a song is played only Back does something: it pauses.
 let knobUi=null,knobAt=0,knobPot=null,knobRoll=null,menuHost=null;
 function menuControl(e){
-  const c=mbDevices.menuRead(e);if(!c)return false;if(c.learn)return true;
+  const c=mbDevices.menuRead(e);if(!c)return false;if(c.learn||c.skip)return true;
   const [st,n]=e.data,ch=(st&15)+1,pad=(st&0xf0)!==0xb0&&(midiPadSlot(ch,n)>=0||Object.hasOwn(S.map8||{},ch+':'+n)),vs=vsHost?.active?vsHost.tvState():null,live=vs?vs.phase==='running':game.on&&(!game.paused||game.counting);
   if(pad&&(live||wiz.on||learning!=null||game.mode==='cal'||vs?.capture))return false; // a pad that plays is a pad first
   if(c.idle)return !pad;
@@ -7296,7 +7294,7 @@ function requestMidiAccess(){
   }).finally(()=>{midiPending=null});return midiPending
 }
 $('midiTxt').textContent=T('MIDI: tryck för att ansluta');
-if(!VS_ROLE){mbDevices.init({S,saveS,requireLearn:true,fbChanged:()=>segSel('fbSeg','v',S.fb||'off'),padsChanged:()=>renderLanes(),scan:()=>{window.BBNative?.midiStart();return requestMidiAccess().then(a=>{if(a)refreshMidi()})},laneCount:()=>game.on?NL:S.lanes,padKey:i=>S.padOrder[i]||Object.keys(S.map8).find(k=>S.map8[k]===i)});$('bSet').addEventListener('click',()=>mbDevices.refresh())}
+if(!VS_ROLE){mbDevices.init({S,saveS,notice:midiNotice,requireLearn:true,fbChanged:()=>segSel('fbSeg','v',S.fb||'off'),padsChanged:()=>renderLanes(),scan:()=>{window.BBNative?.midiStart();return requestMidiAccess().then(a=>{if(a)refreshMidi()})},laneCount:()=>game.on?NL:S.lanes,padKey:i=>S.padOrder[i]||Object.keys(S.map8).find(k=>S.map8[k]===i)});$('bSet').addEventListener('click',()=>mbDevices.refresh())}
 
 // MIDI is opened when the game starts, so a player with only a MIDI device can choose everything from it, also before anything is set up.
 // The app and the Windows program need no permission. A browser is not asked at the start: there it is opened by itself once MIDI has been allowed.
@@ -12009,10 +12007,13 @@ function refreshGraphicsUI(){
  updateHighLoading();
 }
 let graphicsNoticeTimer=null;
+// A line from the MIDI device that stays until it is taken away with ''. Not over a song that is being played.
+function midiNotice(text){const el=$('graphicsNotice');if(!text||game.on&&!game.paused||vsHost?.active&&vsHost.tvState().phase==='running'){if(el.dataset.midi){delete el.dataset.midi;el.hidden=true}return}
+ clearTimeout(graphicsNoticeTimer);el.dataset.midi='1';el.textContent=text;el.hidden=false}
 function showGraphicsFallback(ultra=false){
  const el=$('graphicsNotice');if(!el)return;
  el.textContent=S.lang==='sv'?'3D-grafiken kunde inte visas. Förenklad används. Välj Hög för att försöka igen.':'The 3D graphics could not be displayed. Using Simplified. Select High to try again.';
- if(ultra)el.textContent=S.lang==='sv'?'Hög grafik kunde inte visas på den här enheten. Enkel 3D används. Välj Hög för att försöka igen.':'High graphics could not be displayed on this device. Using Basic 3D. Select High to try again.';
+ delete el.dataset.midi;if(ultra)el.textContent=S.lang==='sv'?'Hög grafik kunde inte visas på den här enheten. Enkel 3D används. Välj Hög för att försöka igen.':'High graphics could not be displayed on this device. Using Basic 3D. Select High to try again.';
  el.hidden=false;clearTimeout(graphicsNoticeTimer);graphicsNoticeTimer=setTimeout(()=>{el.hidden=true},7000);
 }
 // Native's packaged assets use its unchanged script-loading route. Web/PWA

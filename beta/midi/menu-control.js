@@ -6,13 +6,18 @@
 // The names are what is printed on the device: [Swedish, English].
 const PLAY=['Play','Play'],STOP=['Stop','Stop'];
 const arrows=(up,down,left,right,k='cc')=>({next:[k+':'+down],prev:[k+':'+up],press:[k+':'+right],back:[k+':'+left],name:{turn:['pilarna ▲ ▼','the arrows ▲ ▼'],press:['►','►'],back:['◄','◄']}});
-// BeatStep: Play and Stop send machine control and the large knob has end stops. While the game uses it they send ordinary numbers and the knob has none.
+// BeatStep: Stop sends machine control, Shift is only for the sequencer and the large knob has end stops. While the game uses it the buttons send ordinary numbers and the knob has no stops.
+// Play also starts the BeatStep's own sequencer (manual 2.2.4), whose notes were taken for pads: it was heard as a kick that played by itself. So Shift opens, and Play is only understood if it is pressed all the same.
+// The sequencer gets a channel of its own (seq, 0-15), so that its notes can be told from the pads.
 // These settings are not stored in the device: a memory recalled on it, or the cable out and in, brings its own back.
 const BS=(p,id,v)=>[0xF0,0,0x20,0x6B,0x7F,0x42,2,0,p,id,v,0xF7],bsKey=(id,cc)=>[BS(1,id,8),BS(3,id,cc),BS(4,id,0),BS(5,id,127),BS(6,id,1)];
+// Asks for the note of every pad (03) and every step of the sequencer (53). The steps only the first time: after that they are off because of us.
+const BS_ASK=steps=>[...Array(steps?32:16)].map((_,i)=>[0xF0,0,0x20,0x6B,0x7F,0x42,1,0,i<16?3:0x53,i<16?0x70+i:i-16,0xF7]);
+const BS_ANSWER=d=>{if(d.length!==12||BS(0,0,0).some((v,i)=>(i<8||i===11)&&d[i]!==v))return null;const [p,id,value]=[d[8],d[9],d[10]];return p===3&&id>=0x70&&id<0x80?{pad:id-0x70,value}:p===0x53&&id<16?{step:id,value}:null};
 const KNOB1=['ratt 1','knob 1'];
 const DEVICES={
-  'arturia-beatstep':{turn:{cc:104,kind:'low'},press:['cc:102'],back:['cc:103'],
-    setup:[...bsKey(0x58,102),...bsKey(0x59,103),BS(3,0x30,104),BS(6,0x30,2)],restore:[BS(1,0x58,7),BS(3,0x58,2),BS(1,0x59,7),BS(3,0x59,1),BS(6,0x30,0),BS(3,0x30,7)],name:{turn:['den stora ratten','the large knob'],press:PLAY,back:STOP}},
+  'arturia-beatstep':{turn:{cc:104,kind:'low'},press:['cc:105','cc:102'],back:['cc:103'],seq:14,ask:BS_ASK,answer:BS_ANSWER,step:(i,v)=>BS(0x53,i,v),
+    setup:[BS(0x50,1,14),...bsKey(0x5E,105),...bsKey(0x58,102),...bsKey(0x59,103),BS(3,0x30,104),BS(6,0x30,2)],restore:[BS(0x50,1,0),BS(1,0x5E,1),BS(1,0x58,7),BS(3,0x58,2),BS(1,0x59,7),BS(3,0x59,1),BS(6,0x30,0),BS(3,0x30,7)],name:{turn:['den stora ratten','the large knob'],press:['Shift','Shift'],back:STOP}},
   'arturia-minilab-3':{turn:{cc:28,kind:'center'},press:['cc:118'],back:['cc:106'],name:{turn:['den stora ratten','the large knob'],press:['samma ratt','the same knob'],back:['Shift + pad Stop','Shift + pad Stop']}},
   'akai-fire':{turn:{cc:118,kind:'low'},press:['note:25','note:51'],back:['note:52'],name:{turn:['Select-ratten','the Select knob'],press:['samma ratt eller Play','the same knob or Play'],back:STOP}},
   'akai-mpc-studio-mk2':{turn:{cc:100,kind:'low'},press:['note:111@1','note:82@1'],back:['note:81@1'],name:{turn:['hjulet','the wheel'],press:['hjulet eller Play','the wheel or Play'],back:STOP}},

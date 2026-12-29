@@ -621,10 +621,12 @@
       "CNTRL"
     ],
     "steps_sv": [
-      "Tryck på CNTRL/SEQ tills knappen lyser rött (CNTRL). I blått läge är padsen stegknappar."
+      "Tryck på CNTRL/SEQ tills knappen lyser rött (CNTRL). I blått läge är padsen stegknappar.",
+      "Vandrar ett ljus över padsen? Då spelar BeatSteps egen sequencer. Tryck på Stop på enheten."
     ],
     "steps_en": [
-      "Press CNTRL/SEQ until the button is red (CNTRL). In the blue mode the pads are step buttons."
+      "Press CNTRL/SEQ until the button is red (CNTRL). In the blue mode the pads are step buttons.",
+      "Does a light wander over the pads? Then the BeatStep's own sequencer is playing. Press Stop on the device."
     ],
     "basis": "official"
   },

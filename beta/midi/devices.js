@@ -17,7 +17,15 @@ const RGB={0:[0,0,0],3:[110,110,110],5:[127,0,0],7:[24,0,0],9:[127,50,0],11:[24,
 const frames=new Map(),pumps=new Map(),shown=new Map(); // shown: what every pad of a port was last told
 const needsSysex=p=>!!p.mode_sysex_prefix||/^sysex/.test(p.encoder||'');
 // A pad is addressed by its note. Where the light follows the learned channel, the channel is part of the address.
-const address=(p,key)=>{const [ch,n]=String(key).split(':').map(Number);return p.learned_channel?ch*128+n:n};
+const address=(p,key)=>{const [ch,n]=String(key).split(':').map(Number);return p.learned_channel?ch*128+n:p.own_notes?lampNote(p,n):n};
+// Where the lamp belongs to the pad and not to the note (BeatStep), other notes than the factory ones have to be translated: seen on a BeatStep whose pads
+// sent 35-42 and not 36-43, so that every lamp was one pad off. The device is asked what its pads send (padNotes, from menuSetup). Without an answer:
+// taught pads that are all the same number of steps from the ones in the guide's picture, and not all possible as factory notes, are moved that far.
+const padNotes=new Map(); // note → place in p.notes
+function lampNote(p,n){
+  if(padNotes.size)return padNotes.has(n)?p.notes[padNotes.get(n)]:-1;
+  const s=H&&current().start_pads,taught=!s?[]:s.notes.map((f,i)=>{const k=learning?learnState.keys[i]:i<count()?H.padKey(i):null;return k?[+String(k).split(':')[1],f]:null}).filter(Boolean);
+  const d=taught.length?taught[0][0]-taught[0][1]:0;return d&&taught.every(([m,f])=>m-f===d)&&taught.some(([m])=>!p.notes.includes(m))?n-d:n}
 function validPad(p,a){const n=a%128;return p.layout==='any'?a>=0:p.layout==='list'?p.notes.includes(n):p.layout==='legacy'?n>=0&&n<=119&&n%16<8:p.layout==='apc'?n>=0&&n<=63:p.layout==='push'?n>=36&&n<=99:n>=11&&n<=88&&n%10>=1&&n%10<=8}
 function encode(p,a,color,portId=''){
   if(!p.encoder)return [[p.learned_channel?144+(Math.floor(a/128)+15)%16:p.note_status,a%128,color]];
@@ -144,7 +152,7 @@ function renderFound(box,d){
 let sendError='', probe=null, cal=null, calMsg='';
 // LED port check. MIDI cannot report whether a lamp lit, so each output is tried and the user confirms.
 function calNote(p,i){const k=H.S.ledLayouts?.[deviceKey()]?.[i]||(p.default_pads?null:H.padKey(i));return k?address(p,k):suggested(p,i)}
-const suggested=(p,i)=>{if(p.default_pads)return p.default_pads[i];const s=current().start_pads;return s?address(p,s.channel+':'+s.notes[i]):null};
+const suggested=(p,i)=>{if(p.default_pads)return p.default_pads[i];const s=current().start_pads;return !s?null:p.own_notes?s.notes[i]:address(p,s.channel+':'+s.notes[i])}; // own_notes: the pad in the picture, whatever it sends
 function calShow(on){const o=cal.list[cal.i],p=cal.p;try{if(on)mode2(o,p,1);for(let i=0;i<8;i++){const n=calNote(p,i);if(n!=null&&validPad(p,n))emit(o,p,n,on?lampOf(p,i):p.off)}if(!on)mode2(o,p,0)}catch(e){sendError=String(e);calMsg=sendError;return false}return true}
 const mode2=(o,m,on)=>{if(m.mode_sysex_prefix)o.send([...m.mode_sysex_prefix,on?(m.mode_on??1):(m.mode_off??0),0xF7]);for(const b of (on?m.mode_on_messages:m.mode_off_messages)||[])o.send([...b])};
 // Which outputs may carry lights. Most pads want the plain MIDI port; a few want their DAW or User port.
@@ -284,11 +292,35 @@ async function menuSetup(again=false){
   if(H.S.menuKnob===false)return;
   const outs=[...menuAccess.outputs.values()].filter(o=>o.state!=='disconnected');for(const k of [...menuPorts.keys()])if(!outs.some(o=>(o.id||o.name)===k))menuPorts.delete(k);
   for(const o of outs){const k=o.id||o.name,m=menuDevice(detect([o.name]).id);if(!m?.setup||!again&&menuPorts.has(k))continue;
-    try{say(o,m.setup);menuPorts.set(k,{o,m})}catch(e){console.warn('Menu buttons',e)}}
+    try{const was=menuPorts.get(k);if(m.ask)listen(o,m);say(o,m.setup);if(m.ask)say(o,m.ask(!was));menuPorts.set(k,{o,m,steps:was?.steps||new Map()})}catch(e){console.warn('Menu buttons',e)}}
   if(!again&&menuPorts.size)setTimeout(()=>{if(H?.S.menuKnob!==false&&menuPorts.size)menuSetup(true)},1500)} // a device that has just been plugged in may miss the first
-function menuRestore(){for(const {o,m} of menuPorts.values())try{say(o,m.restore)}catch(e){}menuPorts.clear()}
+function menuRestore(){for(const {o,m,steps} of menuPorts.values())try{say(o,[...m.restore,...[...steps].map(([i,v])=>m.step(i,v))])}catch(e){}menuPorts.clear();padNotes.clear()}
+// What the device answers: the note of each pad, and which steps of its sequencer are on. Those shine blue on pads the game does not use, so they are
+// off while the game is running and on again afterwards. Nothing is changed that was not read first, and no memory in the device is touched.
+const heard=new WeakSet();
+function listen(o,m){
+  for(const i of menuAccess.inputs?.values?.()||[]){if(heard.has(i)||menuDevice(detect([i.name]).id)!==m||!i.addEventListener)continue;heard.add(i);
+    const got=new Map();
+    i.addEventListener('midimessage',e=>{const a=m.answer(e.data);if(!a)return;
+      if(a.step!=null){const port=menuPorts.get(o.id||o.name);if(port&&a.value>0&&!port.steps.has(a.step)){port.steps.set(a.step,a.value);say(port.o,[m.step(a.step,0)]);again()}return}
+      got.set(a.pad,a.value);if(got.size<16||new Set(got.values()).size<16)return; // two pads with the same note: nothing to go by
+      const old=JSON.stringify([...padNotes]);padNotes.clear();for(const [pad,n] of got)padNotes.set(n,pad);if(JSON.stringify([...padNotes])!==old)again()});
+    i.open?.()?.catch?.(()=>{})}
+  const again=()=>{clearTimeout(listen.timer);listen.timer=setTimeout(()=>{if(out?.name===o.name)reassertSingle()},150)}}
+// A device with a sequencer of its own (BeatStep) plays notes nobody has pressed. They come on their own channel (menu-control.js) and are no pads: not to play with, not to teach and not to listen to.
+let seqAt=-1e9,seqTimer=null;
+function sequencer(id,d){
+  const known=menuDevice(id),cmd=d[0]&0xF0,now=performance.now();if(known?.seq==null)return null;
+  const quiet=()=>{clearTimeout(seqTimer);seqAt=-1e9;H?.notice?.('')};
+  if(known.back.includes('cc:'+d[1])&&cmd===0xB0&&d[2]>0&&now-seqAt<2500){quiet();return {idle:true}} // this press stopped the sequencer, it is not Back
+  const note=(cmd===0x90||cmd===0x80)&&(d[0]&15)===known.seq&&!Object.keys(H.S.map8||{}).some(k=>k.startsWith(known.seq+1+':')); // unless somebody has pads there
+  if(!note&&d[0]!==0xFA&&d[0]!==0xFB)return null;
+  if(cmd!==0x80&&(cmd===0xF0||d[2]>0)){seqAt=now;clearTimeout(seqTimer);seqTimer=setTimeout(quiet,2500);
+    H.notice?.(L('Enhetens egen sequencer spelar (Play). Tryck på Stop på enheten.','The sequencer in the device is playing (Play). Press Stop on the device.'))}
+  return {skip:true}}
 function menuRead(e){
   if(!H||!window.BBMenuControl)return null;const M=window.BBMenuControl,id=menuId(String(e.target?.name||'')),d=[...e.data];
+  if(H.S.menuKnob!==false){const s=sequencer(id,d);if(s)return s}
   if(menuLearn){
     const k=M.key(d);if(!k)return null;const c=menuLearn;
     if(!c.map.turn){const t=c.turn.feed(d);if(t){c.id=id;c.map.turn=t;render()}return {learn:true}}
@@ -343,7 +375,7 @@ function renderLED(box,d,style){
   if(H.S.led&&window.BBPadShow){
     const amount=el('select',{style,onchange:()=>{H.S.padShow=+amount.value;H.saveS();if(!H.S.padShow)showStop();render()}},...[[0,L('Av','Off')],[1,L('Lugn','Calm')],[2,L('Full','Full')]].map(([value,textContent])=>el('option',{value,textContent})));amount.value=String(H.S.padShow??1);
     const same=el('input',{type:'checkbox',checked:H.S.padStage!==false,disabled:H.S.padShow===0,onchange:()=>{H.S.padStage=same.checked;H.saveS()}});
-    box.append(el('label',{className:'f'},L('Ljusshow på padsen','Light show on the pads'),amount),el('label',{},same,L(' Samma färger som scenen',' Same colours as the stage')),el('p',{className:'small',textContent:L('Inräkning, musik, streak och slutet av låten. Under låten används bara pads som inte är banor.','Count-in, music, streaks and the end of the song. While playing, only pads that are not lanes are used.')}))}
+    box.append(el('label',{className:'f'},L('Ljusshow på padsen','Light show on the pads'),amount),el('label',{},same,L(' Samma färger som scenen',' Same colours as the stage')),el('p',{className:'small',textContent:plain(LED[d.id])?L('Inräkning och slutet av låten. Under låten lyser bara padsen du spelar på.','Count-in and the end of the song. During the song only the pads you play on are lit.'):L('Inräkning, musik, streak och slutet av låten. Under låten används bara pads som inte är banor.','Count-in, music, streaks and the end of the song. While playing, only pads that are not lanes are used.')}))}
   if(H.S.fb&&H.S.fb!=='off')box.append(el('p',{className:'small',textContent:H.S.led?L('Ljud tillbaka till padsen är pausat medan lamporna är på.','Sound back to the pads is paused while the lights are on.'):L('Du har valt ljud tillbaka till padsen. Slår du på lamporna pausas det.','You chose sound back to the pads. Turning the lights on pauses it.')}));
   if(!H.S.led)return;
   const more=el('details',{className:'mbTrouble',open:!!cal||!!calMsg||moreLight,ontoggle:()=>{moreLight=more.open}},el('summary',{textContent:L('Lyser fel pad, eller ingen?','Wrong pad lit, or none?')}));box.append(more);box=more;
@@ -367,6 +399,8 @@ function stagePads(p,d,lanes){
   lanes.forEach((a,i)=>{if(a!=null&&!seen.has(a))cells.push({a,x:i,y:0,lane:i})});return cells}
 const showBudget=(p,n)=>Math.max(1,Math.floor(n/(p.encoder==='atom'?4:p.encoder==='sysex_rgb_all'?8:p.gap_ms>2?3:1)));
 const showColour=(p,c,level)=>level===2?p.colors[c]:level===1?p.dim[c]:p.off;
+// One colour for every lane (BeatStep): there a lit pad means a pad to play on, so the other pads stay dark during the song.
+const plain=p=>p.own_notes&&new Set(p.dim).size===1;
 let show=null,showAt=0,showStreak=0;
 const showPads=()=>JSON.stringify([current().id,count(),layoutKeys()||Array.from({length:count()},(_,i)=>H.padKey(i)||(factory()?window.mbDevices.startKey(i):null))]);
 function showDark(){if(!show)return;if(out&&outModel===show.p)for(const c of show.play.shown)if(c.lane<0)put(c.a,show.p.off);const lanes=show.lanes;show=null;return lanes}
@@ -374,7 +408,7 @@ function showStop(){if(showDark())idle()}
 /** state: see pad-show.js, or null for dark. At most ten times a second. → messages used. */
 function showState(state){
   if(!window.BBPadShow||vsActive||cal||learning||!out||!outModel||!ready())return 0;const strength=H.S.padShow??1;
-  if(!state||!strength){showStop();return 0}
+  if(!state||!strength||state.kind==='play'&&plain(outModel)){showStop();return 0}
   const now=performance.now();if(now-showAt<95)return 0;showAt=now;const key=showPads();
   if(!show||show.key!==key||show.p!==outModel){showDark();const p=outModel,keys=JSON.parse(key)[2],cells=stagePads(p,current(),keys.slice(0,count()).map(k=>k?address(p,k):null));
     show={key,p,cells,free:cells.filter(c=>c.lane<0),lanes:false,wide:Math.max(...cells.map(c=>c.x),0)>=4&&Math.max(...cells.map(c=>c.y),0)>=4};
@@ -429,7 +463,7 @@ window.mbDevices={detect,menuRead,menuHint,menuStop(){if(menuLearn){menuLearn=nu
   vsGuide(name){const d=name?detect([name]):current();return H?{title:L('Så ställer du in ','How to set up ')+(d.id==='generic'?L('din enhet','your device'):d.model),svg:picture(d,4),steps:guideSteps(d,4),note:guideNote(d)}:null},
   picture:id=>picture(byId.get(id)||byId.get('generic')),steps:id=>guideSteps(byId.get(id)||byId.get('generic')),candidates,
   // Factory notes of the model in use, until the player has connected the pads.
-  startKey(lane){if(!H)return null;const s=current().start_pads;return s?s.channel+':'+s.notes[lane]:null},
+  startKey(lane){if(!H)return null;const d=current(),s=d.start_pads;if(!s)return null;const p=LED[d.id],sent=p?.own_notes&&[...padNotes].find(([,i])=>p.notes[i]===s.notes[lane]);return s.channel+':'+(sent?sent[0]:s.notes[lane])},
   // Drum modules send note off after a fixed time of their own, however long the pad is pressed. A name that fits several models counts when all of them do.
   fixedGate(name){const d=detect([name]),all=d.id==='generic'?candidates([name]):[d],kit=x=>guideOf(x).picture.type==='kit'||['spd','samplepad'].includes(x.guide);
     return all.length?all.every(kit):/\b(TD-?\d+\w*|VAD-?\d+|SPD-?\w+|DTX\w*|V-?Drums?|E-?Drums?|Drum Module|PercPad|SamplePad|Crimson|Nitro|Strike)\b/i.test(String(name||''))},
@@ -449,7 +483,7 @@ window.mbDevices={detect,menuRead,menuHint,menuStop(){if(menuLearn){menuLearn=nu
   soundBack(){if(!H?.S.led||!H.S.fb||H.S.fb==='off')return false;H.S.led=false;H.saveS();connect();return true},
   resetLayout:()=>{if(!outModel?.default_pads)return;const layouts={...H.S.ledLayouts};delete layouts[deviceKey()];delete layouts[current().id];H.S.ledLayouts=layouts;H.saveS();idle()},
   setupHelp:()=>H?help(current()):'',
-  defaultPadSlot:(ch,note)=>{const s=H&&current().start_pads;return s?s.notes.indexOf(note):null},
+  defaultPadSlot:(ch,note)=>{const d=H&&current(),s=d?.start_pads,p=s&&LED[d.id];return s?s.notes.indexOf(p?.own_notes&&padNotes.size?lampNote(p,note):note):null},
   init(h){generation++;release();unwatch();access=null;H=h;names=[];migrateLight();render();if(!pagehideBound){addEventListener('pagehide',()=>{vsStop(false);release();menuRestore();for(const q of pumps.values())try{pour(q,true)}catch{}});pagehideBound=true}},
   ports(n){if(!H||String(n)===String(names))return;if(!cal){release()}const old=portKey();names=n;const key=portKey();
     if(key&&key!==old){const saved=H.S.devProfiles?.[key];
