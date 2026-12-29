@@ -35,8 +35,8 @@ function validate(configs){
   return null
 }
 function create(host){
-  const tvMode=host.tvMode===true,KEY=tvMode?'bb_tvVersusSettingsV1':BASE_KEY;
-  let draft=null,setupOnly=false,setupStep=0,layout='side',active=false,phase='closed',configs=[],data=null,frames=[],players=[],results=[],learn=null,cal=null,
+  const C=()=>window.BBCoop,tvMode=host.tvMode===true,KEY=tvMode?'bb_tvVersusSettingsV1':BASE_KEY;
+  let draft=null,coop=false,band=null,setupOnly=false,setupStep=0,layout='side',active=false,phase='closed',configs=[],data=null,frames=[],players=[],results=[],learn=null,cal=null,
     source=null,sourceGain=null,startAt=0,frozen=-2.5,serial=0,raf=0,padDown=new Map(),resumeTimer=0,lockMidi=false;
   const en=()=>host.settings().lang==='en',tr=(sv,english)=>en()?english:sv, t=host.translate;
   const cleanGuest=v=>typeof v==='string'?Array.from(v.replace(/[\x00-\x1f\x7f]/g,'').trim()).slice(0,16).join(''):'';
@@ -86,13 +86,16 @@ function create(host){
     return (b.name?b.name+' · ':b.device==='*'?'':b.device+' · ')+b.note
   }
   function message(s){status.textContent=s}
+  // Together: what each player plays. A stored choice may be missing in this version of the game.
+  const partName=c=>host.parts().find(p=>p.id===c.part)?.name||'';
+  function fitParts(keep=0){const p=C().fit(configs.map(c=>c.part),host.parts().map(p=>p.id),keep);configs.forEach((c,i)=>{c.part=p[i]})}
   function render(){
     cards.replaceChildren();
     configs.forEach((c,i)=>{
       if(setupOnly&&i!==setupStep)return;
       const card=document.createElement('div');card.className='vsCard';
       const title=document.createElement('h3');title.textContent=(i+1)+' · '+name(i);card.append(title);
-      const note=document.createElement('small');note.textContent=i?tr('Gästresultatet sparas inte','Guest results are not saved'):tr('Resultat sparas på ditt smeknamn','Results are saved to your nickname');card.append(note);
+      const note=document.createElement('small');note.textContent=coop?partName(c):i?tr('Gästresultatet sparas inte','Guest results are not saved'):tr('Resultat sparas på ditt smeknamn','Results are saved to your nickname');card.append(note);
       function row(label,control){const r=document.createElement('label');r.className='vsField';const x=document.createElement('span');x.textContent=label;r.append(x,control);card.append(r)}
       function select(opts,val,change){const s=document.createElement('select');for(const [v,label] of opts){const o=document.createElement('option');o.value=v;o.textContent=label;s.append(o)}s.value=val;s.onchange=()=>change(s.value);return s}
       if(i===1){const input=document.createElement('input');input.type='text';input.maxLength=32;input.value=c.guestName||'';input.placeholder=tr('Gäst','Guest');input.oninput=()=>{c.guestName=cleanGuest(input.value);title.textContent=(i+1)+' · '+name(i)};input.onchange=()=>{input.value=c.guestName};row(tr('Smeknamn','Nickname'),input)}
@@ -180,6 +183,7 @@ function create(host){
   }
   function midi(e){
     const [s,n,v]=e.data||[],cmd=s&240;if(cmd!==128&&cmd!==144)return;
+    if(cmd===128||!v)window.mbLed?.up((s&15)+1,n);
     const note=((s&15)+1)+':'+n,device=String(e.target?.id||''),b={device,note,name:String(e.target?.name||'')};
     route('midi',b,cmd===144&&v>0,host.midiTime(e),'midi:'+device+':'+note,v)
   }
@@ -216,12 +220,13 @@ function create(host){
   }
   function open(configure=false){
     if(active||(!configure&&host.mode()!=='song'))return;
-    setupOnly=configure;setupStep=0;setup.classList[setupOnly?'add':'remove']('vsWizard');try{layout=localStorage.getItem(KEY+':layout')==='above'?'above':'side'}catch(e){layout='side'}
+    setupOnly=configure;if(configure)coop=false;setupStep=0;setup.classList[setupOnly?'add':'remove']('vsWizard');try{layout=localStorage.getItem(KEY+':layout')==='above'?'above':'side'}catch(e){layout='side'}
     if(tvMode)layout='side';
     el('.vsLayoutRow').hidden=tvMode||setupOnly;el('.vsLayoutLabel').textContent=tr('Spelplaner','Playfields');el('.vsLayout').value=layout;
     host.audio();active=true;phase='setup';host.stopMenu();root.hidden=false;stage.hidden=true;setup.hidden=false;configs=!setupOnly&&draft||loadConfigs();learn=null;
-    el('.vsIntro').textContent=tr('Samma låt, två spelplaner med fyra pads var. Välj styrning och svårighet för varje spelare.','One song, two playfields with four pads each. Choose controls and difficulty for each player.');
-    el('.vsBack').textContent=tr('Tillbaka','Back');el('.vsGo').textContent=setupOnly?tr('Nästa: spelare 2','Next: player 2'):tr('Starta Versus','Start Versus');message('');render();
+    setup.querySelector('h2').textContent=coop?tr('Samarbete','Co-op'):'Versus';if(coop)fitParts();
+    el('.vsIntro').textContent=coop?tr('Ett lag med varsitt instrument. Välj styrning och svårighet för varje spelare.','One team, an instrument each. Choose controls and difficulty for each player.'):tr('Samma låt, två spelplaner med fyra pads var. Välj styrning och svårighet för varje spelare.','One song, two playfields with four pads each. Choose controls and difficulty for each player.');
+    el('.vsBack').textContent=tr('Tillbaka','Back');el('.vsGo').textContent=setupOnly?tr('Nästa: spelare 2','Next: player 2'):coop?tr('Spela tillsammans','Play together'):tr('Starta Versus','Start Versus');message('');render();
     if(configs.some(c=>c.mode==='midi'))connectMidi();if(!tvMode)poll()
   }
   function waitPlayers(token){
@@ -248,17 +253,18 @@ function create(host){
     if(setupOnly&&setupStep===0){cancelCal();learn=null;setupStep=1;el('.vsGo').textContent=tr('Spara kontroller','Save controls');message('');render();return}
     const err=validate(configs);
     if(err){if(setupOnly){setupStep=err.player;el('.vsGo').textContent=setupStep===0?tr('Nästa: spelare 2','Next: player 2'):tr('Spara kontroller','Save controls');render()}message(tr('Spelare ','Player ')+(err.player+1)+': '+(err.reason==='shared'?tr('Kontrollerna överlappar. Välj olika pads eller enheter.','Controls overlap. Choose separate pads or devices.'):tr('Koppla fyra olika pads och välj giltig timing.','Map four distinct pads and choose valid timing.')));return}
-    if(!setupOnly&&configs.some(c=>!host.valid(c))){message(tr('En spelare har inga noter i avsnittet. Byt svårighet eller chart.','One player has no notes in this section. Change difficulty or chart.'));return}
+    if(!setupOnly&&coop&&!host.partsReady(configs)){message(tr('Noterna är inte klara än. Gå tillbaka och vänta tills knappen visar Spela tillsammans.','The notes are not ready yet. Go back and wait until the button says Play together.'));return}
+    if(!setupOnly&&configs.some(c=>!host.valid(c,coop))){message(tr('En spelare har inga noter i avsnittet. Byt svårighet eller chart.','One player has no notes in this section. Change difficulty or chart.'));return}
     if(configs.some(c=>c.mode==='midi')){const a=await host.midi();if(!active||phase!=='setup')return;if(!a?.inputs?.size){message(tr('Ingen MIDI-enhet ansluten.','No MIDI device connected.'));return}
       for(const c of configs.filter(c=>c.mode==='midi'))if(c.maps.midi.some(b=>b.device!=='*'&&!a.inputs.has(b.device))){message(tr('En inlärd MIDI-enhet saknas. Lär in på nytt.','A mapped MIDI device is missing. Learn again.'));return}}
     if(configs.some(c=>c.mode==='gamepad')){const gp=tvMode?host.tvControllers():Array.from(navigator.getGamepads?.()||[]);if(configs.filter(c=>c.mode==='gamepad').some(c=>c.maps.gamepad.some(b=>!gp[b.device]?.buttons[b.button]))){message(tr('Aktivera handkontrollen och lär in fyra knappar.','Activate the gamepad and learn four buttons.'));return}}
     if(setupOnly){try{localStorage.setItem(KEY,JSON.stringify(configs))}catch(e){message(tr('Kunde inte spara','Could not save'));return}close();host.configured?.();return}
     if(layout==='above')stage.classList.add('vsAbove');else stage.classList.remove('vsAbove');
     host.audio();cancelCal();learn=null;phase='loading';const token=++serial;message('');setup.hidden=true;stage.hidden=false;document.body.classList.add('bb-versus-host');
-    el('.vsName1').textContent='1 · '+name(0);el('.vsName2').textContent='2 · '+name(1);el('.vsPause').textContent=tr('Paus','Pause');el('.vsPause').disabled=true;
-    overlayShow(tr('Laddar Versus…','Loading Versus…'),tr('Förbereder båda spelplanerna.','Preparing both playfields.'),[[tr('Avbryt','Cancel'),close]]);
+    el('.vsName1').textContent='1 · '+name(0);el('.vsName2').textContent='2 · '+name(1);el('.vsPause').textContent=tr('Paus','Pause');el('.vsPause').disabled=true;stage.classList[coop?'add':'remove']('vsCoop');el('.vsTitle').textContent=coop?'':'Versus';
+    overlayShow(coop?tr('Laddar…','Loading…'):tr('Laddar Versus…','Loading Versus…'),tr('Förbereder båda spelplanerna.','Preparing both playfields.'),[[tr('Avbryt','Cancel'),close]]);
     try{
-      data=await host.song();if(token!==serial)return;
+      data=await host.song(coop?configs:null);if(token!==serial)return;
       try{localStorage.setItem(KEY,JSON.stringify(configs))}catch(e){}
       frames=[1,2].map(n=>{const f=document.createElement('iframe');f.title=tr('Spelare ','Player ')+n;return f});
       frames.forEach((f,i)=>{frameBox.append(f);const url=new URL(location.href);url.search='?bbvs='+(i+1);url.hash='';f.src=url.href});
@@ -267,14 +273,14 @@ function create(host){
     }catch(e){if(token===serial)error(e)}
   }
   async function startRound(token){
-    phase='loading';results=[];frozen=-2.5;stopAudio();
+    phase='loading';results=[];band=coop?C().team():null;bandShow();frozen=-2.5;stopAudio();frames.forEach(f=>f?.classList?.remove('vsWon'));
     if(!await host.readyAudio()||token!==serial||document.hidden){if(token===serial)throw Error('Audio unavailable');return}
     await host.ledStart?.(configs);if(token!==serial)return;
-    players.forEach((p,i)=>{p.prepare(data,{...configs[i],playerName:name(i)})});
+    players.forEach((p,i)=>{p.prepare(data,{...configs[i],playerName:name(i),...(coop?{team:true,...data.parts[i]}:{part:null})})});
     if(token!==serial)return;
     audioStart(-2.5,.1);phase='running';players.forEach(p=>p.begin());overlay.hidden=true;el('.vsPause').disabled=false;checkOrientation();
   }
-  function error(e){host.ledStop?.();console.error('Versus',e);stopAudio();phase='error';el('.vsPause').disabled=true;overlayShow(tr('Versus kunde inte starta','Versus could not start'),String(e?.message||e),[[tr('Tillbaka','Back'),close]])}
+  function error(e){host.ledStop?.();console.error('Versus',e);stopAudio();phase='error';el('.vsPause').disabled=true;overlayShow(coop?tr('Spelet kunde inte starta','The game could not start'):tr('Versus kunde inte starta','Versus could not start'),String(e?.message||e),[[tr('Tillbaka','Back'),close]])}
   function pause(){
     if(!active)return;
     if(phase==='resume'){clearTimeout(resumeTimer);stopAudio();phase='paused'}
@@ -307,27 +313,45 @@ function create(host){
     results[n-1]=r;
     if(!results[0]||!results[1])return;
     stopAudio();phase='results';el('.vsPause').disabled=true;
+    if(band)return teamDone();
     const [a,b]=results,w=a.failed!==b.failed?(a.failed?1:0):a.score===b.score?-1:a.score>b.score?0:1;
     if(host.ledWinner)host.ledWinner(w);else host.ledStop?.();
     const headline=w<0?tr('Oavgjort!','Draw!'):name(w)+tr(' vinner!',' wins!');
-    overlayShow(headline,name(0)+' '+a.score.toLocaleString()+' · '+name(1)+' '+b.score.toLocaleString(),[[tr('Spela igen','Play again'),rematch],[tr('Tillbaka','Back'),toSetup],[tr('Till låten','Back to song'),close]]);
+    overlayShow(headline,[a,b].map((r,i)=>name(i)+' '+r.score.toLocaleString()+(r.failed?tr(' (klarade inte låten)',' (did not finish)'):Number.isFinite(r.acc)?' ('+r.acc+' %)':'')).join(' – '),[[tr('Spela igen','Play again'),rematch],[tr('Tillbaka','Back'),toSetup],[tr('Till låten','Back to song'),close]]);
+    overlay.classList.add('vsResult');frames.forEach((f,i)=>f?.classList?.[i===w?'add':'remove']('vsWon'));
+  }
+  // The bar above the players: the points of the team, and when both streaks count double.
+  let bandText='';
+  function bandShow(){
+    if(!band){bandText='';return}
+    const t=band.score.toLocaleString(en()?'en-US':'sv-SE')+(band.together?' ×2':'');if(t===bandText)return;bandText=t;const e=el('.vsTitle');e.textContent=t;e.classList[band.together?'add':'remove']('vsTogether');
+  }
+  function teamDone(){
+    const r=C().result(results,band),num=n=>n.toLocaleString(en()?'en-US':'sv-SE'),rec=r.failed||r.early?null:host.teamResult?.(configs,r,[name(0),name(1)]);
+    bandShow();if(host.ledWinner)host.ledWinner(r.failed?'none':'both');else host.ledStop?.();
+    const names=name(0)+tr(' och ',' and ')+name(1);
+    overlayShow(r.failed?tr('Publiken gick hem! Försök igen.','The audience left! Try again.'):names+': '+num(r.score),
+      [r.failed?names+': '+num(r.score):tr('Betyg ','Grade ')+r.grade+' · '+r.acc+' %',r.times?tr('Tillsammans-bonus ','Together bonus ')+'+'+num(r.bonus):'',rec?rec.best?tr('Nytt lagrekord!','New team record!'):tr('Lagrekord: ','Team record: ')+num(rec.old.score):r.early&&!r.failed?tr('Räknas inte som rekord: låten spelades inte klart.','Not a record: the song was not finished.'):''].filter(Boolean).join(' · ')
+        +'\n'+results.map((x,i)=>name(i)+' ('+partName(configs[i])+') '+num(x.score)+' · '+x.acc+' %').join('\n'),
+      [[tr('Spela igen','Play again'),rematch],[tr('Tillbaka','Back'),toSetup],[tr('Till låten','Back to song'),close]]);
     overlay.classList.add('vsResult');
   }
   // The Versus side of the song menu: who plays, with what and how hard. Pads and calibration stay in the full setup.
-  function menu(box,fresh){
-    if(fresh||!draft)draft=loadConfigs();
+  function menu(box,fresh,together=false){
+    if(fresh||!draft)draft=loadConfigs();coop=together&&!!C();
     const make=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
     const pick=(opts,val,change)=>{const s=make('select',{},...opts.map(([value,textContent])=>make('option',{value,textContent})));s.value=val;s.onchange=()=>change(s.value);return s};
     // An unfinished setup is kept for this song only: a stored one must always be playable.
     const keep=()=>{if(!validate(draft))try{localStorage.setItem(KEY,JSON.stringify(draft))}catch(e){}};
     try{layout=localStorage.getItem(KEY+':layout')==='above'?'above':'side'}catch(e){layout='side'}
-    configs=draft;
+    configs=draft;if(coop)fitParts();
     box.replaceChildren(...draft.map((c,i)=>{
       const title=make('b',{textContent:name(i)}),card=make('div',{className:'duelCard'},title);
       if(i){const input=make('input',{type:'text',maxLength:32,value:c.guestName||'',placeholder:tr('Gäst','Guest'),oninput:()=>{c.guestName=cleanGuest(input.value);title.textContent=name(i)},onchange:()=>{input.value=c.guestName;keep()}});input.onkeydown=e=>e.stopPropagation();title.textContent=name(i);card.append(make('label',{},tr('Smeknamn','Nickname'),input))}
-      else card.append(make('small',{textContent:tr('Resultatet sparas på ditt smeknamn','The result is saved to your nickname')}));
+      else card.append(make('small',{textContent:coop?tr('Ert bästa resultat sparas som lagrekord','Your best result is saved as a team record'):tr('Resultatet sparas på ditt smeknamn','The result is saved to your nickname')}));
+      if(coop)card.append(make('label',{},'Instrument',pick(host.parts().map(p=>[p.id,p.name]),c.part,v=>{c.part=v;fitParts(i);keep();menu(box,false,true);host.partsChanged?.()})));
       card.append(make('label',{},tr('Styrning','Controls'),pick(Object.entries(modeNames).filter(([v])=>!tvMode||v!=='virtual').map(([v,n])=>[v,n[en()?1:0]]),c.mode,v=>{c.mode=v;keep()})),
-        make('label',{},tr('Svårighet','Difficulty'),pick(diffs.map((v,n)=>[v,t(diffNames[n])]),c.diff,v=>{c.diff=v;keep()})));
+        make('label',{},tr('Svårighet','Difficulty'),pick(diffs.map((v,n)=>[v,t(diffNames[n])]),c.diff,v=>{c.diff=v;keep();if(coop)host.partsChanged?.()})));
       return card}));
     if(!tvMode)box.append(make('label',{className:'duelLayout'},tr('Spelplaner','Playfields'),pick([['side',tr('Sida vid sida','Side by side')],['above',tr('Mitt emot varandra','Face to face')]],layout,v=>{layout=v;try{localStorage.setItem(KEY+':layout',v)}catch(e){}})));
   }
@@ -346,10 +370,14 @@ function create(host){
   window.addEventListener('resize',checkOrientation);
   window.addEventListener('orientationchange',checkOrientation);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pause()});
-  window.__bbVersus={accept:(n,w)=>active&&frames[n-1]?.contentWindow===w,audio:host.audio,output:host.output,heard:host.heard,position,
+  window.__bbVersus={
+    // Together: every player tells the team, and the crowd is one. An empty crowd ends the song for both.
+    team:(n,score,combo)=>{if(!band||phase!=='running'||results[n-1])return;if(band.told(n,score,combo)&&band.together)players.forEach(p=>p?.together?.());bandShow()},
+    crowd:d=>{if(!band)return null;const life=band.crowd(d||0);if(d<0&&life<=0&&phase==='running')players.forEach(p=>p?.fail?.());return life},
+    accept:(n,w)=>active&&frames[n-1]?.contentWindow===w,audio:host.audio,output:host.output,heard:host.heard,position,
     led:(n,kind,lane)=>{if(active&&phase==='running')host.ledEvent?.(n,kind,lane)},
     ready:(n,p)=>{if(active&&frames[n-1])players[n-1]=p},key,pause,done,fail:(n,e)=>{if(active&&phase!=='error')error(Error('Player '+n+': '+e))}};
-  return {get active(){return active},open,menu,play,pause,back,midi,tvState,tvInput,tvCancelCapture}
+  return {get active(){return active},get coop(){return coop},get configs(){return configs},usePart:(i,part)=>{if(draft){draft[i].part=part;configs=draft;fitParts(i)}},open,menu,play,pause,back,midi,tvState,tvInput,tvCancelCapture}
 }
 window.BBVersus={role,create,validate,conflict};
 })();

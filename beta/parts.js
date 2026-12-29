@@ -36,7 +36,24 @@ function within(notes,phrases,slack=.6){if(!phrases?.length)return notes;const o
 const PADS=[0,1,3,5];
 /* The vocals are heard a little after they begin, measured over 14 songs; the bass and the guitar are not. Seconds. */
 const LATE=Object.freeze({sing:.02,bass:0,guitar:0});
-function chart(notes,{part='sing',diff='medium',lanes:L=4,beat,offset,phrases}={}){const all=part==='sing'?within(notes,phrases):notes,n=thin(all,GAP[diff]??GAP.medium,{beat,offset}),/* A word is drawn out over several tones. A string rings only as long as its own note: notes that were left out are new strokes. */e=part==='sing'?ends(n,all):n.map(x=>x[1]),k=lanes(n.map(x=>x[0]),n.map(x=>x[2]),L);return n.map(([t],i)=>({t:Math.max(0,t-(LATE[part]||0)),ins:L===4?PADS[k[i]]:k[i],end:e[i]-(LATE[part]||0)}))}
+function chart(notes,{part='sing',diff='medium',lanes:L=4,beat,offset,phrases}={}){const all=part==='sing'?within(notes,phrases):notes,n=thin(all,GAP[diff]??GAP.medium,{beat,offset}),/* A word is drawn out over several tones. A string rings only as long as its own note: notes that were left out are new strokes. */e=part==='sing'?ends(n,all):n.map(x=>x[1]),k=lanes(n.map(x=>x[0]),n.map(x=>x[2]),L);return n.map(([t],i)=>({t:Math.max(0,t-(LATE[part]||0)),ins:L===4?PADS[k[i]]:k[i],end:e[i]-(LATE[part]||0),...(part==='bass'&&{p:n[i][2]})}))}
+/* What to write under each pad: the tone that comes next there. A pad has no tone of its own, it changes with the melody.
+ * notes: t, end, lane and p. Per lane [from which moment the next one is shown, name]. A long note keeps its name while it rings. */
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],toneName=p=>Number.isFinite(p)?NAMES[(Math.round(p)%12+12)%12]:'';
+function tones(notes,L=4){const out=Array.from({length:L},()=>[]);for(const n of notes)if(!n.bomb&&!n.demo&&out[n.lane]&&toneName(n.p))out[n.lane].push({t:n.t,till:n.end-n.t>=.4?n.end:n.t+.1,name:toneName(n.p)});return out}
+/* The tone to show in one lane at time now; at: where the last search ended. Nothing when the next one is far away. */
+function toneAt(list,now,at=0,ahead=8){if(at&&list[at-1]?.till>now)at=0;while(at<list.length&&list[at].till<=now)at++;const n=list[at];return {at,name:n&&n.t-now<=ahead?n.name:''}}
+/* A run of joined tones over neighbouring lanes, 1 to 2 to 3, is one long note that moves: which notes, and where the last one ends.
+ * With eight lanes the melody spreads out, so a step may be two lanes wide.
+ * Notes with t, end and lane, in order. Seconds: a step no shorter or longer than these, and room to let go before the next note. */
+const SLIDE=Object.freeze({step:[.15,1.2],joined:.12,most:5,ring:.2,tail:.06,free:.1,whole:.4});
+function slides(notes,duration=Infinity,wide=1){const out=[],plain=n=>n.demo||n.bomb||!Number.isFinite(n.end);
+  for(let i=0;i<notes.length-2;){let j=i,d=0;
+    while(j+1<notes.length&&j-i<SLIDE.most-1){const a=notes[j],b=notes[j+1],s=b.lane-a.lane,step=b.t-a.t;if(plain(a)||plain(b)||!s||Math.abs(s)>wide||d&&Math.sign(s)!==d||b.t-a.end>SLIDE.joined||step<SLIDE.step[0]||step>SLIDE.step[1])break;d=Math.sign(s);j++}
+    // Too close to the next note to let go in time: that last tone is played on its own.
+    let end=0;for(;j-i>=2;j--){end=Math.min(Math.max(notes[j].end,notes[j].t+SLIDE.ring),(notes[j+1]?.t??duration)-SLIDE.free,duration-.12);if(end-notes[j].t>=SLIDE.tail&&end-notes[i].t>=SLIDE.whole)break}
+    if(j-i>=2){out.push({from:i,to:j,end});i=j+1}else i++}
+  return out}
 /* Can these pads tell how long they are held? Measured from the presses themselves: a person never lets go after exactly the same time again and again.
  * down(id,ms) and up(id,ms) return 'no', 'can' or null, null until it is certain. */
 const HOLD_TEST=Object.freeze({presses:6,same:4,instant:12,long:300,spread:40,silent:2000});
@@ -61,5 +78,5 @@ function listen(buf,part,{busy=()=>false,progress=()=>{}}={}){let worker=null,ti
       worker.onmessage=({data:d})=>{if(d.error)rej(new Error(d.error));else if(d.done)res(d.notes);else progress(d.progress)};
       timer=root.setInterval(()=>{const h=!!busy();if(h!==held)worker?.postMessage({hold:held=h})},200);worker.postMessage({part,voice,model,L,R},[voice,model,L.buffer,R.buffer].filter(Boolean))})})().finally(stop);
   return {promise,stop(){stop();settle?.(null)}}}
-return {VERSION,versionOf,FEWEST,ENOUGH,GAP,lanes,thin,perMinute,enough,ends,holdTest,within,chart,valid,listen};
+return {VERSION,versionOf,FEWEST,ENOUGH,GAP,lanes,thin,perMinute,enough,ends,slides,toneName,tones,toneAt,holdTest,within,chart,valid,listen};
 });

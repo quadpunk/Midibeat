@@ -768,7 +768,8 @@
         "off": 0,
         "hit": 21,
         "miss": 5,
-        "streak": 9
+        "streak": 9,
+        "gap_ms": 2
       },
       "status": "implemented_beta_hardware_untested",
       "hardware_tested": false,
@@ -833,7 +834,8 @@
         "off": 0,
         "hit": 21,
         "miss": 5,
-        "streak": 9
+        "streak": 9,
+        "gap_ms": 2
       },
       "status": "implemented_beta_hardware_untested",
       "hardware_tested": false,
@@ -948,7 +950,8 @@
         "off": 0,
         "hit": 21,
         "miss": 5,
-        "streak": 9
+        "streak": 9,
+        "gap_ms": 2
       },
       "status": "implemented_beta_hardware_untested",
       "hardware_tested": false,
@@ -991,7 +994,8 @@
           43
         ],
         "first_id": 112,
-        "gap_ms": 1,
+        "gap_ms": 5,
+        "relight": true,
         "palette": "beatstep",
         "colors": [
           1,

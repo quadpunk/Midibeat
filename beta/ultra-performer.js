@@ -18,11 +18,11 @@ function decode(d){
   g.boundingSphere=new THREE.Sphere(V(0,d.height*.55,0),d.height*.95);return g;
 }
 // One forward-lit shader for every surface: skin with soft terminator, cloth sheen, hair highlight, metal and LEDs.
-function material(light){
+function material(light,coated){
   const L=light||{},c=v=>({value:new THREE.Color(v)}),v=(x,y,z)=>({value:V(x,y,z).normalize()});
-  const u={dye:{value:[0,1,2,3,4,5,6].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},hem:{value:new THREE.Vector4()},hemAt:{value:new THREE.Vector4(1,0,1,0)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
-  return new THREE.ShaderMaterial({name:'ultra performer',uniforms:u,skinning:true,extensions:{derivatives:true},side:THREE.DoubleSide,toneMapped:false,
-    vertexShader:`uniform vec3 dye[7];varying float vG;varying float vD;uniform vec3 face2,paintAt;attribute vec3 f_grit;attribute vec3 f_sing;attribute vec3 f_smirk;varying float vF;varying vec3 vT;varying vec3 vB;uniform float jaw,faceScale,lowLash;uniform vec4 face;uniform vec2 gaze;uniform vec3 eyeL;uniform vec4 hair,flow,hem,hemAt;attribute vec3 f_smile;attribute vec3 f_blink;attribute vec3 f_brow;attribute vec3 f_frown;attribute vec3 f_jaw;attribute vec4 tone;attribute vec4 surf;varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
+  const u={dye:{value:[0,1,2,3,4,5,6,7].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},hem:{value:new THREE.Vector4()},hemAt:{value:new THREE.Vector4(1,0,1,0)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
+  return new THREE.ShaderMaterial({name:'ultra performer',defines:coated?{COAT:1}:{},uniforms:u,skinning:true,extensions:{derivatives:true},side:THREE.DoubleSide,toneMapped:false,
+    vertexShader:`uniform vec3 dye[8];varying float vG;varying float vD;uniform vec3 face2,paintAt;attribute vec3 f_grit;attribute vec3 f_sing;attribute vec3 f_smirk;varying float vF;varying vec3 vT;varying vec3 vB;uniform float jaw,faceScale,lowLash;uniform vec4 face;uniform vec2 gaze;uniform vec3 eyeL;uniform vec4 hair,flow,hem,hemAt;attribute vec3 f_smile;attribute vec3 f_blink;attribute vec3 f_brow;attribute vec3 f_frown;attribute vec3 f_jaw;attribute vec4 tone;attribute vec4 surf;varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
       #include <skinning_pars_vertex>
       void main(){
         #include <skinbase_vertex>
@@ -56,6 +56,13 @@ function material(light){
       float ggx(vec3 N,vec3 H,vec3 Vw,float r){float a=r*r,d=max(dot(N,H),0.);d=d*d*(a*a-1.)+1.;return a*a/(3.1416*d*d)*(.25/max(.2,dot(N,Vw)));}
       void main(){
         vec3 Vw=normalize(cameraPosition-vP),N=normalize(vN);if(dot(N,Vw)<0.&&!gl_FrontFacing)N=-N;
+        #ifdef COAT
+        // How far the coat stands open at each height (half the gap), and what is cut away: the gap itself, and eyes and mouth of the mask.
+        float coatK=step(4.5,vG)*step(vG,5.5),maskK=step(6.5,vG)*is(2.),gapX=vO.y>1.12?mix(.040,.082,smoothstep(1.12,1.46,vO.y)):mix(.040,.105,smoothstep(1.12,.45,vO.y)),edge=abs(vO.x)-gapX;
+        if(coatK>.5&&edge<0.&&vO.z>.0)discard;
+        vec2 mE=(vec2(abs(vO.x),vO.y)-vec2(eyeL.x+.0005,eyeL.y+.0005)),mM=vO.xy-vec2(0.,paintAt.x*0.+eyeL.y-.0745);mE=vec2(mE.x*.96+mE.y*.28,mE.y*.96-mE.x*.28);
+        float eyeD=length(mE/vec2(.0205,.0132)),mouD=length(pow(abs(mM)/vec2(.0335,.0150),vec2(1.35)));if(maskK>.5&&min(eyeD,mouD)<1.)discard;
+        #endif
         float skin=is(0.),cloth=is(1.),leather=is(2.),hair=is(3.),eye=is(4.),metal=is(5.),glow=is(6.);
         // Torn jeans: rips holds the holes (middle, half width, half height), ripSkin what shows behind them and where the front of the leg begins.
         // tear: 1 in the hole, thread: the white weft left across it, worn: the frayed and washed-out cloth around it.
@@ -102,8 +109,39 @@ function material(light){
         if(tear+worn>.001){vC=mix(vC,vC*.45+vec3(.30,.31,.33),worn*.55);vC=mix(vC,mix(ripSkin.rgb*(1.-.55*deep),vec3(.52,.51,.49),thread),tear);}
         if(legwear>.5)vC=mix(vec3(.050,.046,.050),vec3(.022,.021,.024),cloth);
         // Tartan: broad red and black bands, a thin dark and a thin pale line, woven so that they cross. Finer than the picture it goes over into its average.
+        #ifdef COAT
+        // The skin that shows in the holes is painted black, and so are the lips.
+        if(skin>.5&&vO.y>eyeL.y-.12&&vO.z>.05)vC=mix(vC,vec3(.040,.032,.034)+vec3(.13,.035,.035)*smoothstep(.62,.30,mouD),max(1.-smoothstep(1.2,1.5,eyeD),1.-smoothstep(1.2,1.5,mouD)));
+        if(coatK>.5){
+          if(!gl_FrontFacing)vC=vec3(.20,.018,.022)*(.75+.25*vA); // the lining
+          else{float w=fwidth(vO.x)+fwidth(vO.y)*.4+.0004,up=smoothstep(1.13,1.16,vO.y)*step(vO.y,1.505),lap=(.020+.052*smoothstep(1.14,1.36,vO.y)*(1.-smoothstep(1.40,1.50,vO.y)))*up,front=step(.02,vO.z)*step(abs(vO.x),.21);
+            // Lapels with a notch, a stitched edge all the way down, a belt with a buckle, buttons on one side, and a slit seam down the back.
+            float in_=front*up*(1.-smoothstep(lap-w,lap+w,edge)),notch=front*(1.-smoothstep(.0018,.0018+w,abs(vO.y-1.405+(edge-.03)*.45)))*step(.022,edge)*step(edge,lap);
+            vC*=1.+.55*in_;vC*=1.-.75*front*up*(1.-smoothstep(.0015,.0015+w,abs(edge-lap)))-.7*notch;
+            vC*=1.+.35*front*(1.-up)*(1.-smoothstep(.0012,.0012+w,abs(edge-.012)))*step(.4,fract(vO.y*85.));
+            float belt=step(abs(vO.x),.26)*(1.-smoothstep(.021,.021+w,abs(vO.y-1.085)));vC=mix(vC,vec3(.050,.040,.036),belt);leather=max(leather,belt);cloth*=1.-belt;
+            float buck=belt*front*step(0.,vO.x)*(1.-smoothstep(.016,.016+w,edge))*step(.004,max(abs(edge-.008)-.003,abs(vO.y-1.085)-.012)+.004);metal=max(metal,buck);leather*=1.-buck;vC=mix(vC,vec3(.55,.53,.50),buck);
+            vec2 b=vec2(edge-.030,(fract((1.02-vO.y)/.115)-.5)*.115);float but=front*step(0.,vO.x)*step(vO.y,.91)*step(.56,vO.y)*(1.-smoothstep(.0088,.0088+w,length(b)));metal=max(metal,but);cloth*=1.-but;vC=mix(vC,vec3(.38,.36,.34)*(.7+.3*smoothstep(.003,.006,length(b))),but);
+            vC*=1.-.6*step(vO.z,-.02)*(1.-smoothstep(.0016,.0016+w,abs(vO.x)))*step(vO.y,1.06);}
+        }
+        if(maskK>.5){
+          // Old leather, painted pale: worn patches, fine cracks, soot round the eyes that has run, an iron-stitched seam over the brow and rust from the rivets.
+          vec3 mp=mat3(.71,.45,-.54,-.29,.88,.37,.64,-.10,.76)*vO;float w=fwidth(vO.x)+fwidth(vO.y)+.0002,n1=grain(mp*38.),n2=grain(mp*95.+7.),n3=grain(mp*210.),fineM=1.-smoothstep(.0010,.0040,w);
+          vC=mix(vec3(.66,.64,.59),vec3(.40,.365,.315),smoothstep(.40,.82,n1*.6+n2*.4));vC*=.88+.20*n3*fineM;
+          float soot=1.-smoothstep(1.05,1.62,eyeD+.40*(n2-.5)),down=eyeL.y-vO.y,run=(1.-smoothstep(.0008,.0030,abs(abs(vO.x)-eyeL.x-.0015*(n1-.5))-.0052*(1.-down/.058)))*step(.004,down)*step(down,.036+.018*step(0.,vO.x))*(.70+.30*n2);
+          float lipD=1.-smoothstep(1.05,1.40,mouD+.30*(n2-.5));vC=mix(vC,vec3(.030,.026,.028),clamp(max(max(soot,run*.92),lipD),0.,1.));
+          // The seam runs slanting from the hair over one brow to the cheek, past the eye.
+          float sx=vO.x+.012+(vO.y-eyeL.y)*.34,on=step(eyeL.y+.017,vO.y),line=on*(1.-smoothstep(.0008,.0008+w,abs(sx))),st=fract(vO.y*105.),stitch=on*(1.-smoothstep(.0062,.0062+w,abs(sx)))*(1.-smoothstep(.13,.13+w*60.,abs(st-.5)));
+          float cut=(1.-smoothstep(.0008,.0008+w,abs(mM.y-(abs(mM.x)-.030)*.35)))*step(.0295,abs(mM.x))*step(abs(mM.x),.0485),cst=(1.-smoothstep(.0055,.0055+w,abs(mM.y-(abs(mM.x)-.030)*.35)))*(1.-smoothstep(.16,.16+w*110.,abs(fract(abs(mM.x)*190.)-.5)))*step(.0320,abs(mM.x))*step(abs(mM.x),.0475);
+          vC*=1.-.85*max(line,cut);float iron=max(stitch,cst);vC=mix(vC,vec3(.10,.095,.095),iron);
+          // The edge is folded over, darker, with a row of rivets; the outline follows the jaw up to the temple.
+          float side=eyeL.z-.060-vO.z+.25*max(0.,eyeL.y-.050-vO.y),brim=smoothstep(-w,w,side);vC*=1.-.62*brim;
+          vec2 rv=vec2(side-.0065,(fract(vO.y/.021)-.5)*.021);float rivet=brim*(1.-smoothstep(.0028,.0028+w,length(rv)));metal=max(metal,rivet);leather*=1.-rivet;vC=mix(vC,vec3(.42,.36,.30),rivet);
+        }
+        #else
         if(vG>4.5&&vG<5.5){vec2 q=vec2(atan(vO.x,vO.z-.022)*.19,vO.y)/.074;float w=(fwidth(vO.x)+fwidth(vO.z)+fwidth(vO.y))/.074+.015;vec2 f=abs(fract(q)-.5),b=smoothstep(.27-w,.27+w,f),l=1.-smoothstep(.016,.016+w,abs(f-.13)),y=1.-smoothstep(.010,.010+w,abs(f-.42));
           float fine=1.-smoothstep(.35,.9,w),k=mix(.46,(b.x+b.y)*.5,fine),line=max(l.x,l.y)*fine,pale=max(y.x,y.y)*fine;vC=mix(vec3(.62,.035,.045),vec3(.026,.023,.027),k);vC=mix(vC,vec3(.035,.028,.032),line*.8);vC=mix(vC,vec3(.44,.37,.31),pale*.45);vC*=.55+.45*vA;}
+        #endif
         // The print on a band shirt: two inks, lying on the chest. printAt = height, half width, front of the body, which one (-1 none).
         if(printAt.w>-.5&&vG>.5&&vG<1.5&&vO.z>printAt.z){vec2 q=vec2(vO.x,printAt.x-vO.y)/printAt.y;if(max(abs(q.x),abs(q.y))<1.){
           vec2 cell=vec2(mod(printAt.w,4.),floor(printAt.w/4.+.01)),pu=(cell+q*.5+.5)*vec2(.25,.5),ps=vec2(.125,-.25)/printAt.y;
@@ -119,7 +157,11 @@ function material(light){
         float pore=0.,poreK=0.;if(skin>.5){vC*=complexion;float own=(1.-.65*fw)*(1.-.7*step(5.5,vG)),m=sin(vO.x*67.+2.*sin(vO.y*41.+vO.z*59.))*sin(vO.y*53.+2.*sin(vO.z*47.-vO.x*37.))+.5*sin(vO.y*131.+2.*sin(vO.x*113.+vO.z*89.)),see=fwidth(vO.x)+fwidth(vO.y)+fwidth(vO.z);
           vC*=1.+own*m*vec3(.030,.052,.056);poreK=own*(1.-smoothstep(.0012,.0042,see));if(poreK>.01)pore=(grain(vO*430.)-.5)*poreK;vC*=1.+.13*pore;}
         // Folds where cloth gives way: round elbows, knees, hips and waist, a trace of them elsewhere. vD: how close the joint is.
-        float seam=vO.y+abs(vO.x)*.55+vO.z*.30,bend=vD*cloth,slack=(.13*(1.-step(1.5,vG)*step(vG,2.5))+.87*bend)*cloth*(1.-smoothstep(.25,.9,fwidth(seam)*170.))*(1.-clamp((tear+worn)*1.4,0.,1.));
+        float seam=vO.y+abs(vO.x)*.55+vO.z*.30,bend=vD*cloth,slack=
+          #ifdef COAT
+          (1.-.72*coatK*step(vO.y,1.12))*
+          #endif
+          (.13*(1.-step(1.5,vG)*step(vG,2.5))+.87*bend)*cloth*(1.-smoothstep(.25,.9,fwidth(seam)*170.))*(1.-clamp((tear+worn)*1.4,0.,1.));
         float ridge=sin(seam*165.+2.2*sin(vO.x*31.+vO.z*23.))*.65+sin(seam*88.-vO.x*37.+1.7*sin(vO.z*29.))*.55;
         {vec3 px3=dFdx(vP),py3=dFdy(vP),r1=cross(py3,N),r2=cross(N,px3);float dt=dot(px3,r1),hh=ridge*slack*.0075+pore*.00032;N=normalize(abs(dt)*N-sign(dt)*(clamp(dFdx(hh),-.02,.02)*r1+clamp(dFdy(hh),-.02,.02)*r2)+N*1e-9);}
         // Denim on the legs: a slanted twill, worn paler on the thighs and at the knees. Cotton above it is plain and dull.
@@ -136,6 +178,8 @@ function material(light){
             near=max(near,on*(1.-smoothstep(.02,.15,abs(q.z)))*clamp(.25-.85*dot(N,f)*sign(q.z),0.,1.));}
           k*=1.-.62*near;f*=1.-.55*near;ao*=1.-.52*near;above*=1.-.45*near;}
         // the chin, the hair and the chest keep the lamps above from what is below them
+        // The inside of the jaw, seen through an open mouth, is dark.
+        if(!gl_FrontFacing&&skin>.5&&vO.y>eyeL.y-.16)alb*=.05;
         float inMouth=clamp(leather*step(.3,vTone.r)+skin*step(vTone.g,.01),0.,1.)*step(max(fe.x,fe.y),.6);k*=1.-.45*inMouth;f*=1.-.6*inMouth;rl*=1.-inMouth;rr*=1.-inMouth; // no stage light from behind reaches the teeth
         float fr=pow(1.-max(0.,dot(N,Vw)),4.),up=N.y*.5+.5;
         vec3 scatter=vec3(.16,.05,.03)*skin*smoothstep(0.,.35,k)*(1.-smoothstep(.35,.8,k));
@@ -266,6 +310,62 @@ function beard(g,d,{length,root,tip}){
 const COMPLEXION={singer:[.915,.885,.855],neon:[.895,.875,.855],bassist:[.942,.941,.982]}; // the bassist has the singer's tone, the Neon DJ is a shade darker
 /* Holes in the jeans: leg, sideways and upward from the knee, half width, half height, in metres. */
 const TORN={guitarist:[['l',.004,.012,.052,.034],['r',-.012,.150,.036,.017],['r',.010,-.028,.030,.013],['l',.014,.205,.024,.010]],bassist:[['r',0,.006,.054,.030],['l',.010,.125,.042,.021],['l',-.006,.010,.034,.015]]};
+/* The masked singer in Metal: a long coat, open in front, and a mask of our own over the whole face. Both are sewn onto the model as it is loaded, from the
+ * surface they cover, so they bend with the body and the mask moves with the mouth. Garment 5 is the coat, garment 7 the mask; edges, seams, buttons,
+ * cracks and holes are drawn per pixel (COAT in the shader), which only this performer's program has. */
+const COATED={vocalist:{waist:1.115,hem:.400,flare:.100}};
+/* A second surface over the vertices ok(i) chooses: welded, evened out, and nowhere closer to what is under it than gap(x,y,z) metres. */
+function shell(g,{ok,gap,rounds,kind,part,tone,ao=255}){
+  const A=g.attributes,P=A.position.array,N0=A.normal.array,I=g.index.array,n0=P.length/3,weld=new Map(),to=new Int32Array(n0).fill(-1),at=[];
+  for(let i=0;i<n0;i++)if(ok(i)){const k=(Math.round(P[i*3]*2e4)+16384)*2**33+(Math.round(P[i*3+1]*2e4)+4096)*2**16+Math.round(P[i*3+2]*2e4)+16384;let h=weld.get(k);if(h===undefined){weld.set(k,h=at.length);at.push(i)}to[i]=h}
+  const m=at.length,F=[],E=new Map();for(let t=0;t<I.length;t+=3){const a=to[I[t]],b=to[I[t+1]],c=to[I[t+2]];if(a<0||b<0||c<0||a===b||b===c||a===c)continue;F.push(a,b,c);for(const [x,y] of[[a,b],[b,c],[c,a]]){const k=Math.min(x,y)*65536+Math.max(x,y);E.set(k,(E.get(k)||0)+1)}}
+  // Along an open edge a vertex is only drawn toward its neighbours on that edge: it becomes a clean line and does not creep inward.
+  const near=Array.from({length:m},()=>[]),rim=new Uint8Array(m);for(const [k,n] of E)if(n===1){rim[Math.floor(k/65536)]=1;rim[k%65536]=1}
+  for(const [k,n] of E){const x=Math.floor(k/65536),y=k%65536;if(!rim[x]||n===1)near[x].push(y);if(!rim[y]||n===1)near[y].push(x)}
+  let Q=new Float32Array(m*3),old=new Float32Array(m*3);const own=new Float32Array(m*3);for(let i=0;i<m;i++){const l=Math.hypot(N0[at[i]*4],N0[at[i]*4+1],N0[at[i]*4+2])||1;for(let j=0;j<3;j++){own[i*3+j]=N0[at[i]*4+j]/l;Q[i*3+j]=P[at[i]*3+j]}}
+  const even=r=>{for(let n=0;n<r;n++){[Q,old]=[old,Q];for(let i=0;i<m;i++){const L=near[i],q=i*3;let x=0,y=0,z=0;for(const o of L){x+=old[o*3];y+=old[o*3+1];z+=old[o*3+2]}const c=L.length||1,k=L.length?.5:0;Q[q]=old[q]+(x/c-old[q])*k;Q[q+1]=old[q+1]+(y/c-old[q+1])*k;Q[q+2]=old[q+2]+(z/c-old[q+2])*k}}};
+  const keep=()=>{for(let i=0;i<m;i++){const q=i*3,o=at[i]*3,d=(Q[q]-P[o])*own[q]+(Q[q+1]-P[o+1])*own[q+1]+(Q[q+2]-P[o+2])*own[q+2],w=gap(P[o],P[o+1],P[o+2]);if(d<w)for(let j=0;j<3;j++)Q[q+j]+=own[q+j]*(w-d)}};
+  for(const r of rounds){even(r);keep()}even(2);
+  const nor=new Float32Array(m*3);for(let t=0;t<F.length;t+=3){const a=F[t]*3,b=F[t+1]*3,c=F[t+2]*3,ux=Q[b]-Q[a],uy=Q[b+1]-Q[a+1],uz=Q[b+2]-Q[a+2],wx=Q[c]-Q[a],wy=Q[c+1]-Q[a+1],wz=Q[c+2]-Q[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx;for(const i of[a,b,c]){nor[i]+=x;nor[i+1]+=y;nor[i+2]+=z}}
+  const add={};for(const k in A){const a=A[k],z=a.itemSize,out=add[k]=new a.array.constructor(m*z);for(let i=0;i<m;i++)for(let j=0;j<z;j++)out[i*z+j]=a.array[at[i]*z+j]}
+  for(let i=0;i<m;i++){const l=Math.hypot(nor[i*3],nor[i*3+1],nor[i*3+2])||1;for(let j=0;j<3;j++){add.position[i*3+j]=Q[i*3+j];add.normal[i*4+j]=Math.round(nor[i*3+j]/l*127)}add.tone.set([...tone,0],i*4);add.surf.set([kind,ao,part,0],i*4)}
+  return {add,tri:F,rim:[...rim].flatMap((r,i)=>r?[[Q[i*3],Q[i*3+1],Q[i*3+2],at[i]]]:[])};
+}
+function coat(g,d,{waist,hem,flare}){
+  const at=n=>d.bones.find(b=>b.name===n).head,no=n=>d.bones.findIndex(b=>b.name===n),[ex,ey,ez]=d.eyes[0],my=d.mouth[1],head=at('head'),wrist=at('hand_l'),elbow=at('lowerarm_l'),arm=at('upperarm_l'),len=Math.hypot(wrist[0]-elbow[0],wrist[1]-elbow[1],wrist[2]-elbow[2]);
+  let A=g.attributes;const P=A.position.array,S=A.surf.array,B=A.skinIndex.array,W=A.skinWeight.array,T=A.tone.array,n0=P.length/3,CLOTH=[12,12,14];
+  const main=i=>{let b=0;for(let k=1;k<4;k++)if(W[i*4+k]>W[i*4+b])b=k;return d.bones[B[i*4+b]].name},name=Array.from({length:n0},(_,i)=>main(i));
+  const along=i=>((Math.abs(P[i*3])-elbow[0])*(wrist[0]-elbow[0])+(P[i*3+1]-elbow[1])*(wrist[1]-elbow[1])+(P[i*3+2]-elbow[2])*(wrist[2]-elbow[2]))/len;
+  const sleeve=i=>S[i*4]<20&&(name[i].startsWith('upperarm')||name[i].startsWith('lowerarm')&&along(i)<len-.012);
+  // The face: skin that looks out of the head, from under the chin to the hair. The dark inside of the mouth stays inside.
+  const face=i=>S[i*4]<20&&T[i*4+1]>3&&P[i*3+2]>head[2]-.004&&P[i*3+1]>my-.066&&P[i*3+1]<ey+.074&&Math.abs(P[i*3])<.084&&/^(head|neck)/.test(name[i]);
+  const mask=shell(g,{ok:face,gap:(x,y,z)=>{const e=Math.hypot((Math.abs(x)-ex)/.026,(y-ey)/.017),m=Math.hypot(x/.036,(y-my)/.020);return Math.min(e,m)<1?-.004:.0050+.0030*clamp((ez-.02-z)/.05)},rounds:[26,10,6,4],kind:80,part:7,tone:[50,50,50]});
+  const arms=shell(g,{ok:sleeve,gap:(x,y,z)=>{const t=clamp((Math.abs(x)-arm[0])/(wrist[0]-arm[0]));return .013+.011*t*t},rounds:[16,8,5],kind:40,part:5,tone:CLOTH});
+  const body=shell(g,{ok:i=>i<n0&&S[i*4+2]%8===1,gap:(x,y)=>.013+.007*clamp((Math.abs(x)-.17)/.06),rounds:[14,8,5],kind:40,part:5,tone:CLOTH});
+  // What lies under it all is never seen again: bare arms, the back of the shirt, forehead, cheeks and chin. It goes, triangles and vertices, and makes room.
+  {const I=g.index.array,out=[],deep=(i,x,y,z)=>{if(S[i*4+2]%8===1)return z<-.045&&y<1.40&&Math.abs(x)<.17;if(S[i*4]>=20)return false;if(sleeve(i))return name[i].startsWith('upperarm')||along(i)<len-.045;
+      return face(i)&&y>my-.055&&y<ey+.055&&Math.abs(x)<.068&&z>head[2]+.02&&Math.hypot((Math.abs(x)-ex)/.031,(y-ey)/.022)>1&&Math.hypot(x/.042,(y-my)/(y>my?.017:.026))>1},gone=new Uint8Array(n0);for(let i=0;i<n0;i++)gone[i]=deep(i,P[i*3],P[i*3+1],P[i*3+2])?1:0;
+    const no=new Int32Array(n0).fill(-1);let c=0;for(let t=0;t<I.length;t+=3){if(gone[I[t]]&&gone[I[t+1]]&&gone[I[t+2]])continue;for(let j=0;j<3;j++){const i=I[t+j];if(no[i]<0)no[i]=c++;out.push(no[i])}}
+    for(const k in A){const a=A[k],z=a.itemSize,all=new a.array.constructor(c*z);for(let i=0;i<n0;i++)if(no[i]>=0)for(let j=0;j<z;j++)all[no[i]*z+j]=a.array[i*z+j];g.setAttribute(k,new THREE.BufferAttribute(all,z,a.normalized))}g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}
+  for(const x of [mask,arms,body])attach(g,x.add,x.tri);
+  A=g.attributes;const grid=(R,C,put,closed)=>{const M=R*C,add={},tri=[];for(const k in A)add[k]=new A[k].array.constructor(M*A[k].itemSize);
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){const i=r*C+c,o=put(r,c);add.position.set(o.p,i*3);add.skinIndex.set(o.b,i*4);add.skinWeight.set(o.w,i*4);add.tone.set([...CLOTH,0],i*4);add.surf.set([40,o.ao,5,0],i*4);if(r<R-1&&(closed||c<C-1)){const b=r*C+(c+1)%C;tri.push(i,i+C,b,b,i+C,b+C)}}
+    const p=add.position,nor=new Float32Array(M*3),v=k=>V(p[k*3],p[k*3+1],p[k*3+2]);for(let i=0;i<tri.length;i+=3){const n=v(tri[i+1]).sub(v(tri[i])).cross(v(tri[i+2]).sub(v(tri[i])));for(let j=0;j<3;j++){const k=tri[i+j]*3;nor[k]+=n.x;nor[k+1]+=n.y;nor[k+2]+=n.z}}
+    for(let i=0;i<M;i++){const l=Math.hypot(nor[i*3],nor[i*3+1],nor[i*3+2])||1;for(let j=0;j<3;j++)add.normal[i*4+j]=Math.round(nor[i*3+j]/l*127)}attach(g,add,tri)};
+  // The skirt of the coat, from the waist to the shins: as wide as whatever is under it in every direction, and wider toward the hem.
+  const DIR=72,C=60,ROWS=[0,.03,.12,.24,.38,.52,.66,.80,.91,1],H=k=>waist+(hem-waist)*k,cz=.012,sup=ROWS.map(()=>new Float32Array(DIR).fill(-9)),SP=A.position.array,SS=A.surf.array,span=(waist-hem)*.09,pel=no('pelvis'),SB=A.skinIndex.array,SW=A.skinWeight.array,cover=[];for(let i=0;i<SP.length/3;i++){const q=SS[i*4+2]%8;if((q===2||q===1)&&SP[i*3+1]<waist+.08&&SP[i*3+1]>hem-.10&&chance(i,3.1)<(d.vertices>25000?.22:.5))cover.push(i)}
+  for(let i=0;i<SP.length/3;i++){const part=SS[i*4+2]%8,x=SP[i*3],y=SP[i*3+1],z=SP[i*3+2]-cz;if(part!==1&&part!==2&&part!==5||Math.abs(x)>(y>.95?.215:.32)||part===5&&y<waist-.2)continue;ROWS.forEach((k,r)=>{if(Math.abs(y-H(k))<span)for(let a=0;a<DIR;a++){const t=a/DIR*Math.PI*2,h=x*Math.sin(t)+z*Math.cos(t);if(h>sup[r][a])sup[r][a]=h}})}
+  for(let r=1;r<ROWS.length;r++)for(let a=0;a<DIR;a++)sup[r][a]=Math.max(sup[r][a],sup[r-1][a]*(r>5?.985:1));
+  const reach=(r,t)=>{let m=9;for(let a=0;a<DIR;a++){const c=Math.cos(t-a/DIR*Math.PI*2);if(c>.2)m=Math.min(m,sup[r][a]/c)}return m},smooth=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+  grid(ROWS.length,C,(r,c)=>{const k=ROWS[r],t=(c+.5)/C*Math.PI*2,fold=smooth(.15,1,k)*.017*Math.sin(t*7+.6*Math.sin(t*3)),rad=reach(r,t)+.012+flare*Math.pow(k,1.5)*(.62+.38*(1-Math.cos(t))/2)+fold,x=Math.sin(t)*rad,z=Math.cos(t)*rad+cz,y=H(k);
+    // In front and at the sides it lies on the legs and goes exactly where they go; behind it hangs more from the hips.
+    const sum=new Float32Array(d.bones.length);let all=0;for(const i of cover){const dy=(SP[i*3+1]-y)*.9;if(dy>.17||dy<-.17)continue;const dx=SP[i*3]-x,dz=SP[i*3+2]-z,q=Math.exp(-(dx*dx+dy*dy+dz*dz)/.0050);if(q<1e-9)continue;all+=q;for(let j=0;j<4;j++)sum[SB[i*4+j]]+=q*SW[i*4+j]/255}
+    const back=Math.pow((1-Math.cos(t))/2,1.4)*.50*smooth(.05,.4,k),most=[...sum].map((v,j)=>[v/(all||1)*(1-back)+(j===pel?back:0),j]).sort((u,v)=>v[0]-u[0]).slice(0,4),tot=most.reduce((n,v)=>n+v[0],0),w=most.map(v=>Math.round(v[0]/tot*255));w[0]+=255-w[0]-w[1]-w[2]-w[3];
+    return {p:[x,y,z],b:most.map(v=>v[1]),w,ao:Math.round(205+50*Math.sin(t*7+.6*Math.sin(t*3)))}},true);
+  // A collar that stands up, from the edge of the neck hole.
+  {const ring=body.rim.filter(v=>v[1]>at('neck_01')[1]-.15&&Math.abs(v[0])<.135),K=36,base=[];for(let c=0;c<K;c++){const t=c/K*Math.PI*2;let x=0,y=0,z=0,s=0,b=null,bd=9;for(const v of ring){let a=Math.atan2(v[0],v[2]-.005)-t;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));const w=Math.exp(-a*a/.12);x+=v[0]*w;y+=v[1]*w;z+=v[2]*w;s+=w;if(a<bd){bd=a;b=v[3]}}base.push([x/s,y/s,z/s,b])}
+    if(ring.length)grid(5,K,(r,c)=>{const [x,y,z,b]=base[c],t=c/K*Math.PI*2,l=Math.hypot(x,z-.005)||1,u=(r-1)/3,h=.040+.022*(1-Math.cos(t))/2,o=[.004,.004,-.006,-.007,.004][r];return {p:[x+x/l*o,y+(r?u*h:-.020),z+(z-.005)/l*o],b:[0,1,2,3].map(j=>B[b*4+j]),w:[0,1,2,3].map(j=>W[b*4+j]),ao:r<2?170:235}},true)}
+}
 const BOOT=.30,SKIRTED={singer:{top:1.012,hem:.655,pleats:26,flare:.052}},TROUSERS={singer:{share:.35,dye:[.06,.055,.06]}}; // every third song or so the long black trousers instead of the skirt
 function skirt(g,d,{top,hem,pleats,flare}){
   const A=g.attributes,P=A.position.array,S=A.surf.array,I=g.index.array,n0=P.length/3,DIR=72,ROWS=[0,.075,.0751,.20,.36,.52,.68,.84,1],C=pleats*4,bone=n=>d.bones.findIndex(b=>b.name===n),pel=bone('pelvis'),sp=bone('spine_01'),L=bone('thigh_l'),R=bone('thigh_r'),cz=.022;
@@ -380,7 +480,7 @@ const K=.075,DARK=[.05,.05,.052],WARDROBE={
  percussion:[null,{top:[.42,.10,.13],legs:[.52,.49,.42],p:[0,1,0,[0,0,0]]},{top:[.46,.25,.08],legs:[.16,.22,.32],p:[0,1,0,[0,0,0]]},{top:[.24,.14,.15],legs:[.42,.36,.28],p:[0,1,0,[0,0,0]]}],
  metal:[null,{top:[.20,.035,.03],legs:[K,K,.085],p:[2,.085,.8,[.045,.043,.045]]},{top:[.13,.17,.22],legs:[.06,.06,.065],p:[3,.12,.55,[.24,.29,.35]]},{top:[.17,.17,.165],legs:[.09,.09,.08],shoes:[.13,.09,.06],p:[0,1,0,[0,0,0]]}],
  singer:[{g:['bat',BONE,BLOOD]},{top:[.085,.080,.085],legs:[.06,.055,.06],p:[0,1,0,[0,0,0]],g:['skull',BONE,BLOOD]},{top:[.12,.15,.20],legs:[.055,.055,.06],p:[3,.10,.6,[.25,.30,.37]],g:['ram',BONE,RUST]},{top:[.085,.080,.085],legs:[K,K,.082],p:[0,1,0,[0,0,0]],g:['bolt',BONE,BLOOD]}],
- vocalist:[{g:['hammer',BONE,ICE]},{top:[.10,.10,.105],legs:[.17,.035,.03],p:[0,1,0,[0,0,0]],g:['wolf',BONE,BLOOD]},{top:[.13,.16,.21],legs:[.055,.055,.06],p:[3,.11,.55,[.26,.31,.38]],g:['skull',BONE,BLOOD]},{top:[.36,.35,.33],legs:[K,K,.082],shoes:[.17,.11,.07],p:[0,1,0,[0,0,0]],g:['bolt',COAL,BLOOD]}],
+ vocalist:[{g:['hammer',BONE,ICE]},{top:[.10,.10,.105],legs:[.17,.035,.03],p:[0,1,0,[0,0,0]],g:['wolf',BONE,BLOOD]},{top:[.13,.16,.21],legs:[.055,.055,.06],p:[3,.11,.55,[.26,.31,.38]],g:['skull',BONE,BLOOD]},{top:[.36,.35,.33],legs:[K,K,.082],p:[0,1,0,[0,0,0]],g:['bolt',COAL,BLOOD]}],
  guitarist:[{soles:DARK},{top:[.07,.07,.075],legs:[.16,.035,.03],soles:DARK,p:[2,.09,.6,[.20,.035,.03]]},{top:[.14,.18,.24],legs:[.07,.07,.075],shoes:[.17,.11,.07],soles:DARK,p:[3,.13,.5,[.27,.32,.38]],g:['skull',BONE,RUST]},{top:[.10,.10,.10],legs:[.17,.17,.165],soles:DARK,p:[0,1,0,[0,0,0]],g:['sword',BONE,ICE]}],
  bassist:[null,{top:[.16,.025,.035],legs:[K,K,.08],shoes:[.20,.03,.03],p:[0,1,0,[0,0,0]]},{top:[.10,.12,.17],legs:[.13,.17,.23],p:[3,.11,.45,[.20,.24,.32]]},{top:[.20,.20,.20],legs:[.06,.06,.065],p:[0,1,0,[0,0,0]]}],
  drummer:[{g:['bolt',BONE,RUST]},{top:[.06,.058,.06],legs:[.17,.035,.03],p:[0,1,0,[0,0,0]]},{top:[.12,.15,.20],legs:[.06,.06,.065],p:[0,1,0,[0,0,0]],g:['guitars',BONE,RUST]},{top:[.30,.29,.28],legs:[.10,.10,.095],p:[3,.12,.6,[.09,.088,.09]]}]};
@@ -407,9 +507,9 @@ function light(style,colors,ph,e,t,moving){const s=stageWash,dt=s.t===undefined?
   const step=moving&&s.ph!==undefined&&ph>=s.ph&&ph-s.ph<1?ph-s.ph:dt*.7;s.ph=moving?ph:undefined;s.phase=(s.phase+step)%3200;s.energy+=((moving?clamp(e):.25)-s.energy)*(dt?1-Math.exp(-dt*3):1);if(GELS[style]){gels(style,s.phase+16*(root.BBUltraNeon?.song?.part||0),s.toL,s.toR);const f=dt?1-Math.exp(-dt*4):1;s.left.lerp(s.toL,f);s.right.lerp(s.toR,f)}s.pulse=moving?accent(ph):0;
   // The lamps over the stage swell on every beat and dim or open with the song (ultra-neon.js); the light on the performers does the same, a little softer.
   s.live+=((moving?1:0)-s.live)*(dt?1-Math.exp(-dt*4):1);s.pump=1+s.live*((.36+.27*s.energy)*(s.pulse-.58)+.30*(clamp(root.BBUltraNeon?.rig?.gain??1,.5,1.4)-1));s.swap+=((Math.floor(s.phase/32)%2)-s.swap)*(1-Math.exp(-dt*1.2))}
-/* Dark glasses of the classic, square kind, thick frame and wide at the top; an own shape, no maker's mark. The singers in Metal wear them in about
+/* Dark glasses of the classic, square kind, thick frame and wide at the top; an own shape, no maker's mark. The female singer in Metal wears them in about
  * every other song. They sit on the head bone: one small draw, and only while they are worn. */
-const SHADED={singer:.5,vocalist:.5};
+const SHADED={singer:.5};
 function glasses(d,H,u){
   const [ex,ey,ez]=d.eyes[0],P=d.tmpHead,pos=[],kind=[],nor=[],idx=[];let hw=.066;for(let i=0;i<P.pos.length/3;i++)if(P.surf[i*4]<20&&Math.abs(P.pos[i*3+1]-ey-.008)<.008&&P.pos[i*3+2]<ez-.03&&P.pos[i*3+2]>ez-.08)hw=Math.max(hw,Math.min(.082,Math.abs(P.pos[i*3])));
   const front=ez+.0285,at=x=>-(x*x)*2.9; // the front follows the face a little to the sides
@@ -439,8 +539,8 @@ function create(id,light,{hideBelow=0}={}){
   const bones=d.bones.map(b=>{const o=new THREE.Bone();o.name=b.name;return o}),by={};
   d.bones.forEach((b,i)=>{by[b.name]=bones[i];const p=b.parent<0?[0,0,0]:d.bones[b.parent].head;bones[i].position.set(b.head[0]-p[0],b.head[1]-p[1],b.head[2]-p[2]);if(b.parent>=0)bones[b.parent].add(bones[i])});
   for(const s of 'lr'){const o=new THREE.Bone();o.name='wrist_'+s;o.position.copy(by['hand_'+s].position);by['lowerarm_'+s].add(o);bones.push(by[o.name]=o)}
-  const sew=key=>{const long=key===true,g=decode(d);if(typeof key==='string')swapTop(g,d,root.BBUltraWear[id],key);if(BEARDED[id])beard(g,d,BEARDED[id]);shadeFromAbove(g,d);markFolds(g,d);if(SKIRTED[id]&&!long)skirt(g,d,SKIRTED[id]);tintSkin(g,d);wrists(g,d,{l:d.bones.length,r:d.bones.length+1});if(hideBelow){const P=g.attributes.position.array,I=g.index.array,out=[];for(let i=0;i<I.length;i+=3)if(Math.max(P[I[i]*3+1],P[I[i+1]*3+1],P[I[i+2]*3+1])>hideBelow)out.push(I[i],I[i+1],I[i+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}return g},lot=()=>{const T=root.BBUltraWear?.[id]&&TOPS[id];second=null;if(T){const i=topOn??(Math.random()<T.share?Math.floor(Math.random()*T.list.length):-1);second=T.list[i]||null;if(second)return second.cut}return !!TROUSERS[id]&&(longOn??Math.random()<TROUSERS[id].share)};let second=null;
-  let long=lot(),g=sew(long);const m=material(light),u=m.uniforms;if(d.detail)m.uniforms.detail.value.set(d.detail.bandY,d.detail.arm,...d.detail.zip);
+  const sew=key=>{const long=key===true,g=decode(d);if(typeof key==='string')swapTop(g,d,root.BBUltraWear[id],key);if(BEARDED[id])beard(g,d,BEARDED[id]);if(COATED[id])coat(g,d,COATED[id]);shadeFromAbove(g,d);markFolds(g,d);if(SKIRTED[id]&&!long)skirt(g,d,SKIRTED[id]);tintSkin(g,d);wrists(g,d,{l:d.bones.length,r:d.bones.length+1});if(hideBelow){const P=g.attributes.position.array,I=g.index.array,out=[];for(let i=0;i<I.length;i+=3)if(Math.max(P[I[i]*3+1],P[I[i+1]*3+1],P[I[i+2]*3+1])>hideBelow)out.push(I[i],I[i+1],I[i+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}return g},lot=()=>{const T=root.BBUltraWear?.[id]&&TOPS[id];second=null;if(T){const i=topOn??(Math.random()<T.share?Math.floor(Math.random()*T.list.length):-1);second=T.list[i]||null;if(second)return second.cut}return !!TROUSERS[id]&&(longOn??Math.random()<TROUSERS[id].share)};let second=null;
+  let long=lot(),g=sew(long);const m=material(light,!!COATED[id]),u=m.uniforms;if(d.detail)m.uniforms.detail.value.set(d.detail.bandY,d.detail.arm,...d.detail.zip);
   const mesh=new THREE.SkinnedMesh(g,m),group=new THREE.Group();mesh.name='ultra-performer-'+id;mesh.frustumCulled=false;mesh.add(bones[0]);group.add(mesh);
   let lists=[g.index];const eye=V(),size=new THREE.Vector2();let detail=0;
   mesh.onBeforeRender=(r,scene,cam)=>{const t=r.getRenderTarget(),h=t?t.height:r.getDrawingBufferSize(size).y,e=mesh.matrixWorld.elements,far=-eye.set(e[12],e[13],e[14]).applyMatrix4(cam.matrixWorldInverse).z,unit=Math.hypot(e[4],e[5],e[6]);
@@ -502,11 +602,11 @@ function create(id,light,{hideBelow=0}={}){
   const hairLen=crown-hairLow,hairAmount=clamp((hairLen-.06)/.05),hang={x:V(),v:V(),yaw:0,yv:0,t:null};m.uniforms.hair.value.set(crown,hairLow,H0.z,hairAmount);
   // up: how much of a jump the hair does not feel, in metres.
   /* Clothes: the hem is another pendulum, stiffer and shorter, hung from the hips. */
-  const low=n=>{let y=9;for(let i=0;i<hairS.length/4;i++)if(hairS[i*4]===40&&hairS[i*4+2]%8===n)y=Math.min(y,hairP[i*3+1]);return y},tail=low(1),frill=low(5),cloth={x:V(),v:V(),yaw:0,yv:0,t:null},cQ=new THREE.Quaternion(),cP=V();m.uniforms.hemAt.value.set(tail+.20,tail,frill<9?frill+.27:1,frill<9?frill:0);
+  const low=n=>{let y=9;for(let i=0;i<hairS.length/4;i++)if(hairS[i*4]===40&&hairS[i*4+2]%8===n)y=Math.min(y,hairP[i*3+1]);return y},tail=low(1),frill=low(5),cloth={x:V(),v:V(),yaw:0,yv:0,t:null},cQ=new THREE.Quaternion(),cP=V();m.uniforms.hemAt.value.set(tail+.20,tail,frill<9?frill+(COATED[id]?.62:.27):1,frill<9?frill:0);
   function drape(t,up){const Q=worldQ(by.pelvis,cQ),P=local(by.pelvis,cP).add(group.position);P.y-=up;const fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z),dt=cloth.t===null?0:t-cloth.t;cloth.t=t;
     if(!(dt>0&&dt<.4)||cloth.x.distanceTo(P)>1){if(dt!==0||cloth.x.lengthSq()===0){cloth.x.copy(P);cloth.v.set(0,0,0);cloth.yaw=yaw;cloth.yv=0}}
     else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){cloth.v.addScaledVector(P,210*h).addScaledVector(cloth.x,-210*h).multiplyScalar(Math.exp(-8*h));cloth.x.addScaledVector(cloth.v,h);cloth.yv=(cloth.yv+(yaw-cloth.yaw)*190*h)*Math.exp(-8*h);cloth.yaw+=cloth.yv*h}}
-    const o=b.copy(cloth.x).sub(P).multiplyScalar(1.6).applyQuaternion(Q.invert()),l=o.length();if(l>0)o.multiplyScalar(.045*Math.tanh(l/.045)/l);m.uniforms.hem.value.set(o.x,o.y,o.z,clamp((cloth.yaw-yaw)*1.4,-.30,.30))}
+    const o=b.copy(cloth.x).sub(P).multiplyScalar(1.6).applyQuaternion(Q.invert()),l=o.length(),far=COATED[id]?.11:.045;if(l>0)o.multiplyScalar(far*Math.tanh(l/far)/l);m.uniforms.hem.value.set(o.x,o.y,o.z,clamp((cloth.yaw-yaw)*1.4,-.30,.30))}
   function flow(t,up=0,loose=0){drape(t,up);if(!hairAmount)return;const Q=worldQ(by.head,q),P=local(by.head,a).add(group.position);P.y-=up;const rest=b.set(0,-hairLen,0).applyQuaternion(Q),goal=c.set(0,-hairLen,0).lerp(rest,.5-.32*loose).setLength(hairLen).add(P),fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z);
     const dt=hang.t===null?0:t-hang.t;hang.t=t;if(!(dt>0&&dt<.4)||hang.x.distanceTo(goal)>1){if(dt!==0||hang.x.lengthSq()===0){hang.x.copy(goal);hang.v.set(0,0,0);hang.yaw=yaw;hang.yv=0}}
     else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){hang.v.addScaledVector(goal,150*h).addScaledVector(hang.x,-150*h).multiplyScalar(Math.exp(-9*h));hang.x.addScaledVector(hang.v,h);hang.yv=(hang.yv+(yaw-hang.yaw)*130*h)*Math.exp(-8*h);hang.yaw+=hang.yv*h}}

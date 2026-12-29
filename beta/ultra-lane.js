@@ -45,9 +45,25 @@ function noteLook(time){
     fragmentShader:'uniform vec3 uC;uniform float uA;varying vec2 vC;void main(){float r=length(vC),a=1.-r;if(a<=0.)discard;gl_FragColor=vec4(uC*uA*a*a*1.6,1.);}'});
   const bodies=[],lights=[],bombs={body:body(true),light:light(true)};
   /* The ribbon ends exactly where the plain bar ends: the same box, drawn as a dark core between two bright edges, with light running to the player. */
-  const hold=()=>new T.ShaderMaterial({name:'ultra hold',uniforms:{uC:{value:new T.Color()},uOn:{value:0},uLong:{value:1},uTime:time},transparent:true,depthWrite:false,
-    vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform vec3 uC;uniform float uOn,uLong,uTime;varying vec3 vP;
+  /* A run that moves between lanes brings its own shape: aP is across and along, and the colour goes from lane to lane. */
+  const hold=(slide=false)=>new T.ShaderMaterial({name:'ultra hold',...(slide&&{defines:{SLIDE:''},side:T.DoubleSide}),uniforms:{uC:{value:new T.Color()},uOn:{value:0},uLong:{value:1},uTime:time},transparent:true,depthWrite:false,
+    vertexShader:`varying vec3 vP;
+      #ifdef SLIDE
+      attribute vec2 aP;attribute vec3 color;varying vec3 vCol;
+      #endif
+      void main(){vP=position;
+      #ifdef SLIDE
+      vP=vec3(aP.x,0.,aP.y-.5);vCol=color;
+      #endif
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`
+      #ifdef SLIDE
+      varying vec3 vCol;
+      #define uC vCol
+      #else
+      uniform vec3 uC;
+      #endif
+      uniform float uOn,uLong,uTime;varying vec3 vP;
       void main(){float x=abs(vP.x)*2.,z=(vP.z+.5)*uLong,edge=smoothstep(.62,.86,x),run=pow(.5+.5*cos(6.2832*(z*.55+x*.35-uTime*(.9+1.3*uOn))),6.),stop=smoothstep(.10,.0,z);
         vec3 c=uC*(.46+.16*uOn)+uC*run*(.34+.5*uOn)*(1.-edge)+mix(uC,vec3(1.),.30+.45*uOn)*edge*.85+stop*.5;gl_FragColor=vec4(min(c,vec3(1.2)),mix(.88,.97,max(edge,uOn)));}`});
   return {geo,bombs,hold,

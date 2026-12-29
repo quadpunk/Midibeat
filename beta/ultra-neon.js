@@ -8,12 +8,12 @@ const shared={uBeat:{value:0},uTime:{value:0},uEnergy:{value:0},uPhase:{value:0}
   uLamp:{value:new Float32Array(8)},uRoll:{value:new Float32Array(8)},uWashA:{value:new THREE.Vector3(1,.3,.1)},uWashB:{value:new THREE.Vector3(.3,.5,1)},uTone:{value:new THREE.Vector3(1,.95,.86)},uBase:{value:.5},uLow:{value:.5},uWarm:{value:1},uRoom:{value:1}};
 /* What the song sounds like right now, measured on the music itself: 24 bands for the LED walls, and whether the song is quiet, strong or
  * just lifting, for the performers. Without a measurement (menus) song.live is false and everything follows the beat as before. */
-const BANDS=24,song={live:false,quiet:false,loud:false,rise:false,level:0,seed:0,cheer:0,build:0,since:99,next:99,power:1,part:0,drums:null,notes:null,hits:null};
+const BANDS=24,song={live:false,menu:false,quiet:false,loud:false,rise:false,level:0,seed:0,cheer:0,build:0,since:99,next:99,power:1,part:0,drums:null,notes:null,hits:null};
 const ear={tex:null,show:new Float32Array(BANDS),peak:new Float32Array(BANDS),top:new Float32Array(BANDS).fill(.22),short:null,long:null,calm:0,lift:0,run:null};
-function listen(bytes,binHz,dt,run){
+function listen(bytes,binHz,dt,run){ // without a measurement, run says whether the menu tune plays
   if(!ear.tex&&THREE.DataTexture){ear.tex=new THREE.DataTexture(new Uint8Array(BANDS*4),BANDS,1,THREE.RGBAFormat);ear.tex.magFilter=ear.tex.minFilter=THREE.NearestFilter;shared.tSpec.value=ear.tex}
-  if(!bytes){song.live=song.quiet=song.loud=song.rise=false;song.drums=song.notes=song.hits=null;follow(null);shared.uLive.value=0;return song}
-  if(run!==ear.run){ear.run=run;song.seed=+run||0;ear.short=ear.long=null;ear.calm=ear.lift=0;ear.top.fill(.22)}
+  if(!bytes){song.menu=!!run;song.live=song.quiet=song.loud=song.rise=false;song.drums=song.notes=song.hits=null;follow(null);shared.uLive.value=0;return song}
+  song.menu=false;if(run!==ear.run){ear.run=run;song.seed=+run||0;ear.short=ear.long=null;ear.calm=ear.lift=0;ear.top.fill(.22)}
   dt=Math.max(0,Math.min(.2,dt));let sum=0;const raw=[];
   for(let i=0;i<BANDS;i++){const a=45*Math.pow(180,i/BANDS)/binHz,z=45*Math.pow(180,(i+1)/BANDS)/binHz;let v=0;for(let k=Math.max(1,Math.round(a)),e=Math.max(k,Math.round(z)-1);k<=e&&k<bytes.length;k++)v=Math.max(v,bytes[k]);raw.push(v/=255);sum+=v;ear.top[i]=Math.max(.22,v,ear.top[i]-dt*.012)}
   const all=Math.max(...ear.top);
@@ -39,7 +39,9 @@ function cue(f,ph,s=song){
  * faster than about twice a second, and more slowly still for players who want less motion or no streak lightning. */
 const CH=8,show={lamp:new Float32Array(CH),roll:new Float32Array(CH),base:.5,low:.5,room:1,spot:.4,mean:.4,tone:[1,.95,.86],name:'sway',key:null,ph:null,bps:2};
 /* room: how much all other light on the stage is up. In 'blackout' and 'pulse' the stage goes almost black with two searchlights left, and then everything opens. */
-const PLAN={strong:['wave','halves','snare','blackout','chase','pairs','pulse','rise'],calm:['wave','pairs','sway','blackout']},TONES=[[1,.95,.86],[1,.95,.86],[1,.72,.38],null];
+const PLAN={strong:['wave','halves','snare','blackout','chase','pairs','pulse','rise'],calm:['wave','pairs','sway','blackout'],
+  // The menu tune has been measured by nobody, so the menu goes through a fixed programme, sixteen beats of each, where every other one goes dark and opens again.
+  menu:['wave','blackout','halves','pulse','pairs','blackout','chase','pulse']},TONES=[[1,.95,.86],[1,.95,.86],[1,.72,.38],null];
 const swell=(x,a,b,up=.35)=>{const s=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};return s(x/up)*(1-s((x-a)/(b-a)))};
 /** Beats since the last stroke of a kind; without a measured song an even beat. */
 function struck(kind,ph,s=song){const l=s.hits?.[kind];if(!l)return kind==='kick'?((ph%1)+1)%1:kind==='snare'?(((ph+1)%2)+2)%2:((ph%32)+32)%32;let lo=0,hi=l.length;while(lo<hi){const m=(lo+hi)>>1;if(l[m]<=ph)lo=m+1;else hi=m}return lo?ph-l[lo-1]:99}
@@ -56,17 +58,17 @@ const PATTERN={
   pulse:(i,u,ph)=>night(ph,2)?spots(i,ph,4):1-.10*Math.abs(u),
   sway:(i,u,ph)=>.42+.34*Math.sin(ph*Math.PI/8+u*2)};
 function conduct(ph,dt,s=song,calm=false){
-  const q=show,first=q.ph===null||dt===0,strong=!!s.live&&s.loud,mean=()=>q.lamp.reduce((a,v)=>a+v,0)/CH;if(dt>.004&&ph>q.ph&&ph-q.ph<1)q.bps+=(Math.max(.8,Math.min(4,(ph-q.ph)/dt))-q.bps)*.08;q.ph=ph;
+  const menu=!s.live&&!!s.menu,on=!!s.live||menu,q=show,first=q.ph===null||dt===0,strong=!!s.live&&s.loud,mean=()=>q.lamp.reduce((a,v)=>a+v,0)/CH;if(dt>.004&&ph>q.ph&&ph-q.ph<1)q.bps+=(Math.max(.8,Math.min(4,(ph-q.ph)/dt))-q.bps)*.08;q.ph=ph;
   const key=(s.seed||0)*7919+(s.part||0)*31+Math.floor(Math.max(0,ph)/16);if(key!==q.key){q.key=key;const r=k=>{const x=Math.sin(key*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};q.pick=r(1);q.tint=TONES[Math.floor(r(2)*TONES.length)]}
-  const list=strong?PLAN.strong:PLAN.calm,name=!s.live?'sway':list[Math.floor(q.pick*list.length)],dark=s.live&&s.next<.45,voice=root.BBVocals?.stage?.voice,crash=strong?struck('crash',ph,s):99,kick=struck('kick',ph,s);
-  q.name=dark?'dark':s.since<3.5?'drop':s.build>0?'build':s.live&&s.quiet?'quiet':name;const cap=s.live?strong||name==='blackout'?1:.72:.62,up=calm?2:dark?20:15,down=calm?2:dark?16:5.5;
+  const list=strong?PLAN.strong:PLAN.calm,name=menu?PLAN.menu[Math.floor(Math.max(0,ph)/16)%PLAN.menu.length]:!s.live?'sway':list[Math.floor(q.pick*list.length)],dark=s.live&&s.next<.45,voice=root.BBVocals?.stage?.voice,crash=strong?struck('crash',ph,s):99,kick=struck('kick',ph,s);
+  q.name=dark?'dark':s.since<3.5?'drop':s.build>0?'build':s.live&&s.quiet?'quiet':name;const cap=on?strong||menu||name==='blackout'?1:.72:.62,up=calm?2:dark?20:15,down=calm?2:dark?16:5.5;
   for(let i=0;i<CH;i++){const u=i/(CH-1)*2-1,mid=Math.abs(u)<.2;
     let v=q.name==='dark'?0:q.name==='build'?(1-Math.abs(u)<s.build*1.12?.30+.70*s.build:.04):q.name==='quiet'?(mid?.36+.12*Math.sin(ph*Math.PI/8):.05):cap*PATTERN[name](i,u,ph,s);
     if(q.name==='drop')v=Math.max(v,Math.exp(-s.since*.55));if(!dark){if(crash<3)v=Math.max(v,Math.exp(-crash/1.3));if(voice&&mid)v=Math.max(v,.48)}if(calm)v=.25+.40*v;
     q.lamp[i]=first?v:q.lamp[i]+(v-q.lamp[i])*(1-Math.exp(-dt*(v>q.lamp[i]?up:down)))}
   q.mean=mean();const black=(q.name==='blackout'&&night(ph,4)||q.name==='pulse'&&night(ph,2))&&crash>=1.5,pulse=Math.exp(-kick/.5)*(q.bps>2.5?.6:1),to=(k,v,r)=>q[k]=first?v:q[k]+(v-q[k])*(1-Math.exp(-dt*r));
-  to('room',!s.live?1:calm?dark||black?.80:1:dark?.08:black?.07:q.name==='quiet'?.62:q.name==='build'?.30+.55*s.build:1,dark||black?9:14);to('spot',Math.max(q.lamp[3],q.lamp[4]),20);
-  to('base',dark||black&&!calm?.10:q.name==='quiet'?.72+.12*Math.sin(ph*Math.PI/8):.46+.26*(1-q.mean),dark||black?9:3);to('low',dark||black&&!calm?.05:q.name==='quiet'||calm||!s.live?.62+.14*Math.sin(ph*Math.PI/4):.42+.58*pulse,dark?14:12);
+  to('room',!on?1:calm?dark||black?.80:1:dark?.08:black?.07:q.name==='quiet'?.62:q.name==='build'?.30+.55*s.build:1,dark||black?9:14);to('spot',Math.max(q.lamp[3],q.lamp[4]),20);
+  to('base',dark||black&&!calm?.10:q.name==='quiet'?.72+.12*Math.sin(ph*Math.PI/8):.46+.26*(1-q.mean),dark||black?9:3);to('low',dark||black&&!calm?.05:q.name==='quiet'||calm||!on?.62+.14*Math.sin(ph*Math.PI/4):.42+.58*pulse,dark?14:12);
   const w=root.BBUltraPerformer?.stageWash,A=w?.on?w.left.toArray():[1,.3,.1],B=w?.on?w.right.toArray():[.3,.5,1],goal=q.tint||A.map((x,i)=>.35+.65*Math.max(x,B[i]));for(let i=0;i<3;i++)q.tone[i]+=(goal[i]-q.tone[i])*(first?1:1-Math.exp(-dt*3));
   shared.uWashA.value.set(...A);shared.uWashB.value.set(...B);shared.uTone.value.set(...q.tone);shared.uWarm.value=Math.min(1,.20+1.15*(A[0]+B[0])/2)*q.room;shared.uBase.value=q.base;shared.uLow.value=q.low;return q}
 /** Which channel a lamp at u (-1 left, 1 right) belongs to. */
@@ -307,20 +309,20 @@ function moving(parent,list,theme=THEMES.neon,{sky=false}={}){
   for(const b of [beams,lens]){b.frustumCulled=false;for(let i=0;i<n;i++)b.setColorAt(i,C(theme.led[list[i].c]));parent.add(b)}
   // Eight-beat looks, as a lighting designer would program them; positions glide, never jump.
   const looks=[(f,ph)=>[f.u*.42,.55+.12*Math.sin(ph*.39+f.i)],(f,ph)=>[-f.u*.75,.35+.10*Math.sin(ph*.785)],(f,ph)=>[Math.sin(ph*.39+f.i*.7)*.7,.42],(f,ph)=>[f.u*.95,.75-.15*Math.abs(f.u)],(f,ph)=>[(f.i%2?1:-1)*.5,.30+.25*(.5+.5*Math.sin(ph*.39))]];
-  const state=list.map(()=>[0,.5]),own=list.map(f=>C(theme.led[f.c])),tone=new THREE.Color(),wash=new THREE.Color(),paint=new THREE.Color(),tint=new THREE.Color(),still=root.matchMedia?.('(prefers-reduced-motion: reduce)');let first=true,glow=1;
+  const state=list.map(()=>[0,.5]),own=list.map(f=>C(theme.led[f.c])),tone=new THREE.Color(),wash=new THREE.Color(),paint=new THREE.Color(),tint=new THREE.Color(),still=root.matchMedia?.('(prefers-reduced-motion: reduce)');let first=true,glow=1,stands=false; // the housings never move, only the heads
   function tick(ph,dt,vol){bu.uGain.value=vol;beams.visible=vol>0;const live=list.length?cue(list[0],ph):null,to=(live?.gain??1);glow+=(to-glow)*(first?1:1-Math.exp(-dt*(live?.haste??3.2)));const air=conduct(ph,first?0:dt,song,!!still?.matches||!!song.soft);shared.uLamp.value.set(air.lamp);shared.uRoll.value.set(air.roll);shared.uRoom.value=theme.dusk?.45+.55*air.room:air.room;rig.spot=theme.dusk?0:air.spot;tone.setRGB(...air.tone);
-    bu.uGain.value=vol*1.45*Math.max(1,.4+.6*glow);rig.gain=song.live?Math.max(.5,Math.min(1.5,.55+.5*air.mean+.35*air.base+.35*(glow-1))):glow;const look=looks[Math.floor(Math.max(0,ph)/8)%looks.length],k=first?1:1-Math.exp(-dt*(live?.haste??3.2));first=false;
+    bu.uGain.value=vol*1.45*Math.max(1,.4+.6*glow);rig.gain=song.live||song.menu?Math.max(.5,Math.min(1.5,.55+.5*air.mean+.35*air.base+.35*(glow-1))):glow;const look=looks[Math.floor(Math.max(0,ph)/8)%looks.length],k=first?1:1-Math.exp(-dt*(live?.haste??3.2));first=false;
     list.forEach((f,i)=>{f.i=i;const m=cue(f,ph),w=m&&m.roll!==undefined?[m.roll,m.tilt]:look(f,ph),s=state[i];s[0]+=(w[0]-s[0])*k;s[1]+=(w[1]-s[1])*k;const up=f.floor?-1:1;
       // Its own light: lamps overhead carry the bursts, lamps on the floor the colour of the haze.
       const ch=channel(f.u),above=!f.floor||sky,a=above?air.lamp[ch]:air.low;if(above)air.roll[ch]=s[0]*(f.floor?-1:1);
       wash.setRGB(...shared[f.x<0?'uWashA':'uWashB'].value.toArray());paint.copy(own[i]).lerp(above?tone:wash,.7);beams.setColorAt(i,tint.copy(paint).multiplyScalar(.05+.95*a));lens.setColorAt(i,tint.copy(paint).multiplyScalar(.22+1.5*a));
       const put=(mesh,j,p,r,sc)=>{o.position.set(...p);o.quaternion.copy(r);o.scale.set(...sc);o.updateMatrix();mesh.setMatrixAt(j,o.matrix)};const z=f.size||1;q.identity();
-      put(bodies,i*3,[f.x,f.y+up*.02*z,f.z],q,[.24*z,.09*z,.20*z]);for(const e of [0,1])put(bodies,i*3+1+e,[f.x+(e?1:-1)*.105*z,f.y-up*.12*z,f.z],q,[.028*z,.22*z,.09*z]);
+      if(!stands){put(bodies,i*3,[f.x,f.y+up*.02*z,f.z],q,[.24*z,.09*z,.20*z]);for(const e of [0,1])put(bodies,i*3+1+e,[f.x+(e?1:-1)*.105*z,f.y-up*.12*z,f.z],q,[.028*z,.22*z,.09*z])}
       // roll = sideways fan, tilt = toward the audience
       q.setFromAxisAngle(new THREE.Vector3(0,0,1),up*s[0]);q2.setFromAxisAngle(X,-up*s[1]);q.multiply(q2);if(f.floor)q.multiply(q2.setFromAxisAngle(X,Math.PI));head.set(f.x,f.y-up*.17*z,f.z);
       put(heads,i,head.toArray(),q,[.17*z,.26*z,.17*z]);const tip=new THREE.Vector3(0,-.134*z,0).applyQuaternion(q).add(head);put(beams,i,tip.toArray(),q,[z,1,z]);
       put(lens,i,tip.toArray(),q2.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(X,Math.PI/2)),[.13*z,.13*z,1])});
-    for(const b of [bodies,heads,beams,lens])b.instanceMatrix.needsUpdate=true;beams.instanceColor.needsUpdate=lens.instanceColor.needsUpdate=true}
+    if(!stands){stands=true;bodies.instanceMatrix.needsUpdate=true}for(const b of [heads,beams,lens])b.instanceMatrix.needsUpdate=true;beams.instanceColor.needsUpdate=lens.instanceColor.needsUpdate=true}
   return {beams,tick};
 }
 function stage(parent,{compact=false}={}){

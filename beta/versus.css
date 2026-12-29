@@ -96,3 +96,13 @@ body.bb-versus-child #start,body.bb-versus-child #startNav{visibility:hidden}
 #bbVersusRoot .vsStage:not(.vsAbove) .vsResult .vsPanel h2{margin:0}
 #bbVersusRoot .vsStage:not(.vsAbove) .vsResult .vsActions{flex:1;padding:0;flex-wrap:nowrap;justify-content:flex-end}
 #bbVersusRoot .vsStage:not(.vsAbove) .vsResult .vsActions button{flex:0 1 170px;min-width:90px;min-height:44px}
+#bbVersusRoot .vsFrames iframe.vsWon{outline:4px solid #ffd25a;outline-offset:-4px}
+/* Together: the points of the team stand in the middle of the bar, and the summary has a line per player. */
+#bbVersusRoot .vsCoop .vsTitle{font-size:clamp(17px,3.4vmin,26px);font-weight:800;color:#fff;font-variant-numeric:tabular-nums;border-radius:8px;padding:0 10px}
+#bbVersusRoot .vsCoop .vsTitle.vsTogether{background:#ffd25a;color:#1a1408}
+#bbVersusRoot .vsCoop .vsResult p{white-space:pre-line;line-height:1.35}
+#bbVersusRoot .vsCoop:not(.vsAbove) .vsResult .vsPanel{flex-wrap:wrap}
+#bbVersusRoot .vsCoop:not(.vsAbove) .vsResult .vsOverlayTitle{flex:1 1 100%}
+#bbVersusRoot .vsCoop:not(.vsAbove) .vsResult p{flex:1 1 260px;min-width:0;margin:0;font-size:clamp(.8rem,2.4vmin,1.2rem)}
+#bbVersusRoot .vsCoop:not(.vsAbove) .vsResult .vsActions{flex:0 1 auto}
+#bbVersusRoot .vsCoop:not(.vsAbove) .vsResult .vsActions button{flex:0 1 auto}
