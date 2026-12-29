@@ -60,13 +60,23 @@ Före Play hette det `se.beatblobs.app.community`. Den som har en äldre apk få
 
 **Kategori:** Spel → Musik.
 
-## 5. Formulären
-- **Integritetspolicy:** https://quadpunk.github.io/Midibeat/privacy.html. Den finns där när betan är lyft till stabil. Kontrollera att sidan öppnas innan du klistrar in adressen.
-- **Annonser:** nej. **Inloggning krävs:** nej. **Köp:** nej.
-- **Datasäkerhet (förslag, läs Googles frågor själv):** appen skickar låtens artist och titel till lrclib.net när låttext är på. De läses ur filen eller filnamnet, så typen är **Filer och dokument** (uppgifter om filer, som filnamn). Ange: samlas in och delas, valfritt för användaren, för appens funktion, krypterat vid överföring. Inget konto finns. Spel på samma wifi startas av användaren och går direkt till den andra enheten, inte till dig.
-- **Innehållsklassning:** kategori Spel. Nej på våld, sex, droger, spel om pengar och köp. Spelare kan se varandras spelnamn och skicka en låt till varandra på samma wifi, så svara ja om det frågas om användare kan dela innehåll. Ingen chatt. Användaren väljer egen musik, och låttexter till den kan innehålla grovt språk.
-- **Myndighetsappar:** nej. **Finansiella funktioner:** inga. **Hälsa:** inga.
-- **Målgrupp:** svara ärligt. Spelet har ett eget barnläge, så räknar du in barn under 13 gäller Googles familjeregler. Spelet har ingen reklam, spårning, chatt eller köp, vilket är det reglerna främst handlar om. Låttexterna är det du bör tänka igenom.
+## 5. Formulären, i Googles ordning
+Svaren är förslag utifrån hur spelet fungerar. Läs frågorna själv, för det är du som intygar dem.
+
+1. **Integritetspolicy:** https://quadpunk.github.io/Midibeat/privacy.html
+2. **Inloggningsuppgifter:** allt går att använda utan inloggning eller särskild åtkomst.
+3. **Annonser:** nej, appen har inga annonser.
+4. **Innehållsklassificering:** din nya mejladress, kategorin Spel. Nej på våld, skräck, sex, droger, svordomar i spelets eget innehåll, spel om pengar, kontantbelöningar, köp och delning av plats. Ja om det frågas om användare kan kommunicera eller dela innehåll: två spelare på samma wifi ser varandras spelnamn och kan skicka en låt. Ingen chatt.
+5. **Målgrupp:** spelet har ett eget barnläge, så räkna in 6–8, 9–12, 13–15, 16–17 och 18+. Då gäller Googles familjeregler. Spelet har ingen reklam, spårning, chatt eller köp. Låttexter är av från början i barnläget och slås på för sig där.
+6. **Datasäkerhet:**
+   - Samlar in eller delar uppgifter: ja. Låtens artist och titel skickas till lrclib.net när låttext är på.
+   - Krypterat vid överföring: ja. Det gäller uppgifterna till lrclib.net. Spel på samma wifi är inte krypterat, men startas av spelaren och går direkt till den andra spelarens enhet.
+   - Konton: användarna kan inte skapa konto. Sätt att begära radering: nej, du har inga uppgifter att radera.
+   - Datatyp: **Filer och dokument**, för artist och titel läses ur filen eller filnamnet. Inget annat.
+   - Insamlad och delad. Inte tillfällig (vad lrclib.net sparar vet vi inte). Användaren kan välja bort det. Syfte: appens funktion.
+7. **Myndighetsappar:** nej.
+8. **Finansiella funktioner:** appen har inga finansiella funktioner.
+9. **Hälsa:** appen har inga hälsofunktioner.
 
 ## 6. Test och släpp
 1. Lägg upp filen som **stängt test**. Nya personliga konton behöver minst 12 testare som är med 14 dagar i sträck.

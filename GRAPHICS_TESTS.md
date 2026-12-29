@@ -1,3 +1,7 @@
+## M78: lyrics in Kids
+
+The 65 quick tests pass. The lyrics browser test passes in all its parts, with a new part for Kids: nothing is asked for on the internet until the switch is turned on, and neither theme changes the other's. The part that measures where the words stand in Kids now turns the switch on first. The other browser tests were not repeated, and no Android build was made here.
+
 ## M77: the menu
 
 Script per picture in the settled menu, before M76 and now, two runs each side by side (software WebGL): Metal 5.8 and 4.9 ms before, 4.7 and 4.2 ms now; Neon 4.0 and 3.7 ms before, 2.9 and 3.3 ms now. The crowd, integration and only-moved (Metal) tests pass; the full browser run was not repeated. All 65 quick tests pass on the final code, and so do the lyrics, co-op, social and results browser tests after the change of the Android app's ID. No Android build was made here.

@@ -1,3 +1,8 @@
+## 1.2.0 – Milestone M78
+
+- Kids: lyrics are off from the start and nothing is searched for on the internet until someone turns them on. Kids and Adult have a switch each, so turning lyrics on in one does not change the other.
+- Settings: the choice for lyrics was named "Streak lightning", like the one below it. It is now "Show lyrics".
+
 ## 1.2.0 – Milestone M77
 
 - Android: the app's ID is now `se.midibeat.app`, before the first release on Google Play. Android sees it as a new app beside the old one. To bring your songs and scores, make a full backup in the old app, open the file in the new one and then remove the old app.
