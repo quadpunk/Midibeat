@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M83-Sound
+# MIDI-Beat-v1.2.0-Ultra-M85-Pieces
 
-Complete project, commit `773c0d7`. Compared with Beta commit `0aad11a`.
+Complete project, commit `b250f58`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `773c0d7`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (280)
+## Added (284)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -71,6 +71,7 @@ Complete project, commit `773c0d7`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/players.js`
 - `app/src/main/assets/www/privacy.html`
 - `app/src/main/assets/www/scene-batch.js`
+- `app/src/main/assets/www/song-pieces.js`
 - `app/src/main/assets/www/timeline.js`
 - `app/src/main/assets/www/ultra-band.js`
 - `app/src/main/assets/www/ultra-dance.js`
@@ -232,6 +233,7 @@ Complete project, commit `773c0d7`. Compared with Beta commit `0aad11a`.
 - `tools/test-midi-guide-browser.cjs`
 - `tools/test-neon-room-browser.cjs`
 - `tools/test-only-moved-browser.cjs`
+- `tools/test-outro-browser.cjs`
 - `tools/test-pad-show-browser.cjs`
 - `tools/test-pad-show.cjs`
 - `tools/test-parts-browser.cjs`
@@ -253,6 +255,8 @@ Complete project, commit `773c0d7`. Compared with Beta commit `0aad11a`.
 - `tools/test-scenes-browser.cjs`
 - `tools/test-shared-songs-browser.cjs`
 - `tools/test-social-browser.cjs`
+- `tools/test-song-pieces-browser.cjs`
+- `tools/test-song-pieces-game-browser.cjs`
 - `tools/test-studio-browser.cjs`
 - `tools/test-timeline.cjs`
 - `tools/test-ultra-browser.cjs`

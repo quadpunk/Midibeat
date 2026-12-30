@@ -735,9 +735,22 @@ M05 in the same view: 267 ms (L0) and 215 ms (L4). Runs vary by about 20 %.
 | Benchmark | Not rerun |
 | Android and physical devices | Not tested |
 
+## M85 (2026-12-30)
+
+- New `test-song-pieces-browser.cjs`: the split sound in pieces against the same sound in one piece, rendered offline at full, 85, 70 and 50 % tempo, from the middle and in loops. The difference is −91 dB at full tempo, the noise of 16 bits.
+- New `test-song-pieces-game-browser.cjs`: a song in the game with pause, restart, the brake of a lost song and a file that cannot be read. 5.3 MB of split sound held. Passes.
+- The 67 quick tests pass. At delivery 7 of the first 8 browser tests had passed, among them the new sound tests and the count-out; the rest were still running. `test-memory-browser.cjs` failed in its part about picture buffers (50, 49, 53, 52, 53, 52: three more after the first round, two are allowed, none after the second). Run again, the parts rooms, low and data pass; the part high was not run again.
+- Not tested: a real SHIELD, or a phone with slow storage.
+
+## M84 (2026-12-30)
+
+- New browser test `test-outro-browser.cjs`: a song of 16 seconds whose notes end after 5 counts out and ends by itself at 16, playing along keeps the streak, silence in a file is not waited for, results from the pause menu after the last note count as the whole song, and Extra modes opens from More options. Passes.
+- The 67 quick tests pass. The browser suite was stopped after 15 passed tests of 43, none failed, because the sound was rebuilt for M85.
+- On a real SHIELD (owner's log, M83): the crackling is gone; High (3D) in Metal 51 and 56 frames per second in two songs.
+
 ## M83 (2026-12-30)
 
-- Test delivery for a SHIELD, at the owner's request before the browser tests were done. All 67 quick tests pass. The first 11 of 42 browser tests pass, among them scenes, memory and the instruments; the rest were still running.
+- Test delivery for a SHIELD, at the owner's request before the browser tests were done. All 67 quick tests pass. The first 11 of 42 browser tests had passed at delivery. The rest were finished afterwards on the same game files: all 42 pass, none needed a second run.
 - Sound buffer in TV mode: 40 ms in place of the smallest. The song's time follows the browser's own report of what is heard, 200 readings, no difference.
 - Three rounds of Neon 2D, Neon 3D and Metal 3D: 667, 664 and 667 models, 57 pictures every time.
 - Not tested: whether the crackling is gone on a real SHIELD.

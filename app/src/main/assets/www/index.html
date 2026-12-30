@@ -7,7 +7,7 @@
 <title>MIDI-Beat</title>
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
-<link rel="stylesheet" href="fonts/fonts.css?build=1798663373269029136-local-1">
+<link rel="stylesheet" href="fonts/fonts.css?build=1798667830348013819-local-1">
 <link rel="manifest" href="manifest.webmanifest?v=1.2.0">
 <link rel="icon" href="icons/favicon.ico?v=1.2.0-logo" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.2.0-logo">
@@ -88,7 +88,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 </style>
 <div id="midiAsk" role="status" hidden><b aria-hidden="true">↖</b><p><strong>Tillåt MIDI</strong><span>Svara Tillåt i den lilla rutan uppe till vänster, så hittar spelet din enhet.</span></p></div>
 <div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" id="sceneTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="sceneLoadingLabel"><i></i></div><div class="slPct" id="scenePct" aria-hidden="true">0 %</div></div></div>
-<script src="brand.js?build=1798663373269029136-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
+<script src="brand.js?build=1798667830348013819-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
 if(!window.BBTaggedAssets&&navigator.serviceWorker&&navigator.serviceWorker.controller)try{if(!sessionStorage.getItem('bb_left')){sessionStorage.setItem('bb_left','1');window.BBLeaving=true;navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()}).catch(function(){location.reload()});/* The loading screen stays until then (sceneUncover), so nothing may stop it. */setTimeout(function(){location.reload()},9000)}}catch(e){}</script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';// How far the loading has come: 0-1, from finished steps and received bytes. Never runs backwards within one load.
 window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};var resume=0;try{resume=Number(sessionStorage.getItem('bb_resumeBoot'))||0;sessionStorage.removeItem('bb_resumeBoot')}catch(e){}sceneStep(Math.max(.05,resume/100),true);
@@ -384,7 +384,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
   <div class="panel">
     <div class="songDetails"><h2 id="songT">Låt</h2>
     <div class="small" id="songInfo"></div>
-    </div><div class="menuTabs songWho" id="songWho" role="tablist" aria-label="Antal spelare" style="--tabs:3"><button class="sel" type="button" role="tab" data-who="solo" aria-selected="true"><b>Solo</b><span>Ditt eget rekord</span></button><button type="button" role="tab" data-who="versus" aria-selected="false"><b>Versus</b><span>Två spelare, samma skärm</span></button><button type="button" role="tab" data-who="coop" aria-selected="false"><b>Samarbete</b><span>Två spelare, ett lag</span></button></div><div class="songPart" data-for="solo"><div class="lbl">Spela som</div><div class="seg" id="partSeg" role="group" aria-label="Spela som"><button type="button" data-p="drums" class="sel">Trummor</button><button type="button" data-p="sing">Sång <small>(Beta)</small></button><button type="button" data-p="bass">Bas <small>(Beta)</small></button><button type="button" data-p="guitar">Gitarr <small>(Beta)</small></button></div><button class="alt partHold" type="button" id="bPartHold" aria-pressed="true" hidden>Hålltoner: På</button><div class="small" id="partInfo" role="status" hidden></div></div><div class="songPrimary" data-for="solo"><div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="veryeasy">Mycket lätt</button><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div><button id="bSongGo">Spela</button></div><div class="songPrimary" data-for="versus coop" hidden><button id="bDuelGo">Spela Versus</button></div><div class="menuTabs" id="songTabs" role="tablist" aria-label="Menyflikar" style="--tabs:4"><button type="button" role="tab" data-for="versus coop" data-menu-tab="players" aria-selected="false" aria-controls="song-page-players" id="song-tab-players" hidden>Två spelare</button><button class="sel" type="button" role="tab" data-for="solo" data-menu-tab="play" aria-selected="true" aria-controls="song-page-play" id="song-tab-play">Spelläge</button><button type="button" role="tab" data-for="solo" data-menu-tab="more" aria-selected="false" aria-controls="song-page-more" id="song-tab-more">Fler val</button><button type="button" role="tab" data-for="solo" data-menu-tab="notes" aria-selected="false" aria-controls="song-page-notes" id="song-tab-notes">Noter</button><button type="button" role="tab" data-menu-tab="section" aria-selected="false" aria-controls="song-page-section" id="song-tab-section">Avsnitt</button></div><div class="tabPage" data-menu-page="play" id="song-page-play" role="tabpanel" aria-labelledby="song-tab-play"><div class="optionGroup wide"><div class="playModeGroup"><div class="lbl">Spelläge</div><div class="seg" id="songModeSeg" role="group" aria-label="Spelläge"><button type="button" data-m="0">No Fail</button><button type="button" data-m="1">Utmaning</button></div><div class="small playModeHint" id="songModeHint"></div></div><div class="songQuick"><button class="alt" id="bSongExtra">Extra modes</button><button class="alt lyricToggle" type="button" id="bLyricToggle" aria-pressed="true">Låttext: På</button></div></div></div><div class="tabPage" data-menu-page="players" id="song-page-players" role="tabpanel" aria-labelledby="song-tab-players" hidden><div class="duelCards wide" id="duelCards"></div><div class="small wide" id="teamInfo" role="status" hidden></div><button class="alt" id="bVersus">Pads och kalibrering</button><button class="alt" id="bDuelExtra">Extra modes</button><button class="alt lyricToggle wide" type="button" id="bDuelLyric" aria-pressed="true">Låttext: På</button><button class="cy wide" id="bLanHost" hidden>Spela på två enheter</button><div class="small wide" id="lanInfo" role="status" hidden></div><div class="small wide">Fyra pads var. Avsnitt, tempo, trumljud och extra lägen gäller båda.</div></div><div class="tabPage" data-menu-page="more" id="song-page-more" role="tabpanel" aria-labelledby="song-tab-more" hidden><div class="optionGroup"><div><div class="lbl">Timing:</div><div class="seg" id="songTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div><div class="small" id="timingHint" style="margin-top:4px"></div></div></div><div class="optionGroup"><div class="lbl">Trumläge</div>
+    </div><div class="menuTabs songWho" id="songWho" role="tablist" aria-label="Antal spelare" style="--tabs:3"><button class="sel" type="button" role="tab" data-who="solo" aria-selected="true"><b>Solo</b><span>Ditt eget rekord</span></button><button type="button" role="tab" data-who="versus" aria-selected="false"><b>Versus</b><span>Två spelare, samma skärm</span></button><button type="button" role="tab" data-who="coop" aria-selected="false"><b>Samarbete</b><span>Två spelare, ett lag</span></button></div><div class="songPart" data-for="solo"><div class="lbl">Spela som</div><div class="seg" id="partSeg" role="group" aria-label="Spela som"><button type="button" data-p="drums" class="sel">Trummor</button><button type="button" data-p="sing">Sång <small>(Beta)</small></button><button type="button" data-p="bass">Bas <small>(Beta)</small></button><button type="button" data-p="guitar">Gitarr <small>(Beta)</small></button></div><button class="alt partHold" type="button" id="bPartHold" aria-pressed="true" hidden>Hålltoner: På</button><div class="small" id="partInfo" role="status" hidden></div></div><div class="songPrimary" data-for="solo"><div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="veryeasy">Mycket lätt</button><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div><button id="bSongGo">Spela</button></div><div class="songPrimary" data-for="versus coop" hidden><button id="bDuelGo">Spela Versus</button></div><div class="menuTabs" id="songTabs" role="tablist" aria-label="Menyflikar" style="--tabs:4"><button type="button" role="tab" data-for="versus coop" data-menu-tab="players" aria-selected="false" aria-controls="song-page-players" id="song-tab-players" hidden>Två spelare</button><button class="sel" type="button" role="tab" data-for="solo" data-menu-tab="play" aria-selected="true" aria-controls="song-page-play" id="song-tab-play">Spelläge</button><button type="button" role="tab" data-for="solo" data-menu-tab="more" aria-selected="false" aria-controls="song-page-more" id="song-tab-more">Fler val</button><button type="button" role="tab" data-for="solo" data-menu-tab="notes" aria-selected="false" aria-controls="song-page-notes" id="song-tab-notes">Noter</button><button type="button" role="tab" data-menu-tab="section" aria-selected="false" aria-controls="song-page-section" id="song-tab-section">Avsnitt</button></div><div class="tabPage" data-menu-page="play" id="song-page-play" role="tabpanel" aria-labelledby="song-tab-play"><div class="optionGroup wide"><div class="playModeGroup"><div class="lbl">Spelläge</div><div class="seg" id="songModeSeg" role="group" aria-label="Spelläge"><button type="button" data-m="0">No Fail</button><button type="button" data-m="1">Utmaning</button></div><div class="small playModeHint" id="songModeHint"></div></div><div class="songQuick"><button class="alt" id="bSongExtra">Extra modes</button><button class="alt lyricToggle" type="button" id="bLyricToggle" aria-pressed="true">Låttext: På</button></div></div></div><div class="tabPage" data-menu-page="players" id="song-page-players" role="tabpanel" aria-labelledby="song-tab-players" hidden><div class="duelCards wide" id="duelCards"></div><div class="small wide" id="teamInfo" role="status" hidden></div><button class="alt" id="bVersus">Pads och kalibrering</button><button class="alt" id="bDuelExtra">Extra modes</button><button class="alt lyricToggle wide" type="button" id="bDuelLyric" aria-pressed="true">Låttext: På</button><button class="cy wide" id="bLanHost" hidden>Spela på två enheter</button><div class="small wide" id="lanInfo" role="status" hidden></div><div class="small wide">Fyra pads var. Avsnitt, tempo, trumljud och extra lägen gäller båda.</div></div><div class="tabPage" data-menu-page="more" id="song-page-more" role="tabpanel" aria-labelledby="song-tab-more" hidden><div class="optionGroup wide"><button class="alt" id="bMoreExtra">Extra modes</button><div class="small">Quick Notes, Blind Mode, Hold Notes, No bombs och fler.</div></div><div class="optionGroup"><div><div class="lbl">Timing:</div><div class="seg" id="songTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div><div class="small" id="timingHint" style="margin-top:4px"></div></div></div><div class="optionGroup"><div class="lbl">Trumläge</div>
     <div class="seg" id="drumSeg"><button data-v="song">Låtens trummor</button><button data-v="samples">Samples</button><button data-v="custom">Egna samples</button></div>
     <div class="small" id="drumInfo"></div>
     <div class="small" id="vocalInfo" role="status" hidden></div>
@@ -821,7 +821,7 @@ body.adult #failNotice{font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-s
   #meterW[hidden],#prog[hidden]{display:none}</style>
   <div id="lifeW" hidden><div class="b"><i id="lifeI"></i></div><span>PUBLIKEN</span></div>
   <div id="meterW"><div id="meterL">GROOVE</div><div id="meter"><i id="meterI"></i></div></div>
-  <div id="introCount" hidden role="timer"><span id="introCountTitle">Inräkning:</span><b id="introCountN"></b></div>
+  <div id="introCount" hidden role="timer"><span id="introCountTitle">Inräkning:</span><b id="introCountN"></b></div><div id="outroCount" hidden role="timer"><span id="outroCountTitle">Låten slutar om:</span><b id="outroCountN"></b></div>
   <div id="big"></div>
   <div id="judgeZone" class="fx-zone"><div id="judge" class="side"><span class="rays"></span><span class="w"></span><span class="s"></span></div></div>
   <div id="shoutZone" class="fx-zone"><div id="shout" class="side"></div></div>
@@ -1125,11 +1125,11 @@ body.adult #judgeZone #judge,body.adult #shoutZone #shout{font-style:normal;lett
 @keyframes sideQuiet{0%,75%{opacity:.92;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
 @media(prefers-reduced-motion:reduce){#judgeZone #judge.go,#judgeZone #judge.go.pp{animation:sideQuiet .68s linear forwards!important}#shoutZone #shout.go{animation:sideQuiet 1.25s linear forwards!important}}
 
-#introCount{position:absolute;z-index:5;left:50%;top:27%;transform:translateX(-50%);display:grid;place-items:center;gap:3px;min-width:132px;padding:10px 24px;color:#fff;background:rgba(20,15,51,.88);border:1px solid rgba(138,241,255,.7);border-radius:16px;box-shadow:0 6px 24px #14162e70;text-align:center;pointer-events:none}
-#introCount[hidden]{display:none!important}
-#introCountTitle{font-size:clamp(12px,2.1vw,17px);font-weight:700;letter-spacing:.04em}
-#introCountN{font-size:clamp(30px,7vw,54px);line-height:1.04;font-weight:900;color:#b9f5ff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #51cfea90}
-@media (orientation:landscape) and (max-height:520px){#introCount{top:23%;padding:5px 16px}#introCountN{font-size:clamp(26px,8vh,40px)}}
+#introCount,#outroCount{position:absolute;z-index:5;left:50%;top:27%;transform:translateX(-50%);display:grid;place-items:center;gap:3px;min-width:132px;padding:10px 24px;color:#fff;background:rgba(20,15,51,.88);border:1px solid rgba(138,241,255,.7);border-radius:16px;box-shadow:0 6px 24px #14162e70;text-align:center;pointer-events:none}
+#introCount[hidden],#outroCount[hidden]{display:none!important}
+#introCountTitle,#outroCountTitle{font-size:clamp(12px,2.1vw,17px);font-weight:700;letter-spacing:.04em}
+#introCountN,#outroCountN{font-size:clamp(30px,7vw,54px);line-height:1.04;font-weight:900;color:#b9f5ff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #51cfea90}
+@media (orientation:landscape) and (max-height:520px){#introCount,#outroCount{top:23%;padding:5px 16px}#introCountN,#outroCountN{font-size:clamp(26px,8vh,40px)}}
 
 /* With Join a player (the apps) the last button is alone on its row. */
 #menu .menuActions #bLanJoin:not([hidden])~#bAchievements{grid-column:1/-1}
@@ -1398,45 +1398,46 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 @media(hover:none){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.scr:not(#hud)>.panel[data-scroll],#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{scrollbar-width:none}}
 #scrollMark{position:fixed;z-index:60;left:0;top:0;width:3px;border-radius:3px;background:var(--scroll-hover);opacity:0;pointer-events:none;transition:opacity .35s}#scrollMark.on{opacity:.85;transition:none}
 </style>
-<link rel="stylesheet" href="versus.css?build=1798663373269029136-local-1">
-<link rel="stylesheet" href="ultra-menu.css?build=1798663373269029136-local-1">
-<link rel="stylesheet" href="tv.css?build=1798663373269029136-local-1">
-<script src="tv.js?build=1798663373269029136-local-1"></script>
-<script src="versus.js?build=1798663373269029136-local-1"></script>
-<script src="input-clock.js?build=1798663373269029136-local-1"></script>
-<script src="lan.js?build=1798663373269029136-local-1"></script>
-<script src="duel.js?build=1798663373269029136-local-1"></script>
-<script src="coop.js?build=1798663373269029136-local-1"></script>
-<script src="players.js?build=1798663373269029136-local-1"></script>
+<link rel="stylesheet" href="versus.css?build=1798667830348013819-local-1">
+<link rel="stylesheet" href="ultra-menu.css?build=1798667830348013819-local-1">
+<link rel="stylesheet" href="tv.css?build=1798667830348013819-local-1">
+<script src="tv.js?build=1798667830348013819-local-1"></script>
+<script src="versus.js?build=1798667830348013819-local-1"></script>
+<script src="input-clock.js?build=1798667830348013819-local-1"></script>
+<script src="lan.js?build=1798667830348013819-local-1"></script>
+<script src="duel.js?build=1798667830348013819-local-1"></script>
+<script src="coop.js?build=1798667830348013819-local-1"></script>
+<script src="players.js?build=1798667830348013819-local-1"></script>
 <script>BBDuel.mount(document.getElementById('lan'));BBPlayers.mount(document.getElementById('lan'))</script>
-<script src="concert.js?build=1798663373269029136-local-1"></script>
-<script src="help.js?build=1798663373269029136-local-1"></script>
-<script src="tips.js?build=1798663373269029136-local-1"></script>
-<script src="midi/devices-data.js?build=1798663373269029136-local-1"></script>
-<script src="midi/menu-control.js?build=1798663373269029136-local-1"></script>
-<script src="midi/pad-show.js?build=1798663373269029136-local-1"></script>
-<script src="midi/devices.js?build=1798663373269029136-local-1"></script>
-<script src="three.min.js?build=1798663373269029136-local-1"></script>
+<script src="concert.js?build=1798667830348013819-local-1"></script>
+<script src="help.js?build=1798667830348013819-local-1"></script>
+<script src="tips.js?build=1798667830348013819-local-1"></script>
+<script src="midi/devices-data.js?build=1798667830348013819-local-1"></script>
+<script src="midi/menu-control.js?build=1798667830348013819-local-1"></script>
+<script src="midi/pad-show.js?build=1798667830348013819-local-1"></script>
+<script src="midi/devices.js?build=1798667830348013819-local-1"></script>
+<script src="three.min.js?build=1798667830348013819-local-1"></script>
 <script>sceneStep(.15)</script>
-<script src="crowd-audio.js?build=1798663373269029136-local-1"></script>
-<script src="render-policy.js?build=1798663373269029136-local-1"></script>
-<script src="perf-log.js?build=1798663373269029136-local-1"></script>
-<script src="scene-batch.js?build=1798663373269029136-local-1"></script>
-<script src="ultra.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-performer.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-neon.js?build=1798663373269029136-local-1"></script>
-<script src="vocals.js?build=1798663373269029136-local-1"></script>
-<script src="parts.js?build=1798663373269029136-local-1"></script>
-<script src="lyrics.js?build=1798663373269029136-local-1"></script>
-<script src="timeline.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-sides.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-ibiza.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-metal.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-kids.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-band.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-dance.js?build=1798663373269029136-local-1"></script>
-<script src="ultra-lane.js?build=1798663373269029136-local-1"></script>
-<script src="adtof/engine.js?build=1798663373269029136-local-1"></script>
+<script src="crowd-audio.js?build=1798667830348013819-local-1"></script>
+<script src="render-policy.js?build=1798667830348013819-local-1"></script>
+<script src="perf-log.js?build=1798667830348013819-local-1"></script>
+<script src="scene-batch.js?build=1798667830348013819-local-1"></script>
+<script src="song-pieces.js?build=1798667830348013819-local-1"></script>
+<script src="ultra.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-performer.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-neon.js?build=1798667830348013819-local-1"></script>
+<script src="vocals.js?build=1798667830348013819-local-1"></script>
+<script src="parts.js?build=1798667830348013819-local-1"></script>
+<script src="lyrics.js?build=1798667830348013819-local-1"></script>
+<script src="timeline.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-sides.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-ibiza.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-metal.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-kids.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-band.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-dance.js?build=1798667830348013819-local-1"></script>
+<script src="ultra-lane.js?build=1798667830348013819-local-1"></script>
+<script src="adtof/engine.js?build=1798667830348013819-local-1"></script>
 <script>sceneStep(.25)</script>
 
 <style>
@@ -1465,7 +1466,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
 const BUILD='v1.2.0-public';
-const ASSET_REV='1798663373269029136-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
+const ASSET_REV='1798667830348013819-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
 if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
@@ -1749,7 +1750,7 @@ Object.assign(EN,{'Fortsätt med nuvarande styrning':'Continue with current cont
 Object.assign(EN,{'Enkel 3D':'Basic 3D','Försök med Hög igen':'Try High again','Adult-tema':'Adult theme','Vuxentema':'Adult theme','På Ibizascenen':'On the Ibiza stage','Helskärm':'Full screen','Fönster':'Window','Ibiza-DJ':'Ibiza DJ','Neon-DJ':'Neon DJ','På metalscenen':'On the metal stage','Barn':'Kids','Vuxen':'Adult','Grafik':'Graphics','Hög (3D)':'High (3D)','Förenklad (2D)':'Simplified (2D)','Detaljerad (3D)':'Detailed (3D)','Låg':'Low','Hög':'High','Förenklad (2D)':'Simplified (2D)','Detaljerad (3D)':'Detailed (3D)','Laddar grafik…':'Loading graphics…','Använd originalgrafik':'Use original graphics','Använd förbättrad grafik':'Use enhanced graphics','Detaljerad grafik är inte tillgänglig':'Detailed graphics unavailable'});
 Object.assign(EN,{'Fyra pads använder de första fyra av dina åtta tangenter tills du skapar en egen fyrpadsbindning.':'Four pads use the first four of your eight keys until you create a separate four-pad mapping.','Styrning':'Controls','Utseende':'Appearance','Ljud & AI':'Audio & AI','Avsnitt':'Section','Info':'Info','Menyflikar':'Menu tabs'});
 Object.assign(EN,{'Bomber':'Bombs','Undvik grå taggiga noter (Svår / Expert).':'Avoid the grey spiked notes (Hard / Expert).','BOMB!':'BOMB!','−40 % groove · streak nollställd':'−40% groove · streak reset','Bomber: {0} undvikna · {1} träffade':'Bombs: {0} avoided · {1} hit','Bomber på':'Bombs on','Bomber av':'Bombs off','Utan bomber':'Without bombs','Med bomber':'With bombs','Lycka till!':'Good luck!','Ha kul!':'Have fun!','Dags för rekord?':'Highscore time?','Hitta groovet':'Find your groove','Släpp loss!':'Let the beat drop!','En till låt?':'One more song?','Håll takten':'Feel the rhythm','Kör hårt!':'You got this!','Spela med känsla':'Play with feeling','Dansgolvet väntar':'The dancefloor awaits'});
-Object.assign(EN,{'Inräkning:':'Count in:'});
+Object.assign(EN,{'Inräkning:':'Count in:','Låten slutar om:':'Song ends in:','Quick Notes, Blind Mode, Hold Notes, No bombs och fler.':'Quick Notes, Blind Mode, Hold Notes, No bombs and more.'});
 Object.assign(EN,{
   'Mycket lätt':'Very easy',
   'Mycket lätt: en not i taget, aldrig samtidiga slag.':'Very easy: one note at a time, never simultaneous hits.',
@@ -2357,7 +2358,7 @@ function renderExtraChoice(){
   const msg=T(rule.auto?'Auto Practice har alltid No Fail · {0}':rule.challenge?'Utmaning · {0}':'No Fail · kan inte förlora · {0}',scoreBonusText(rule.factor));
   $('songModeHint').textContent=$('extraModeHint').textContent=msg;
   for(const b of $('extraChoices').children){b.disabled=b.dataset.extra==='nobombs'&&!['adv','hard'].includes(S.diff)||b.dataset.extra==='hold'&&game.part==='sing';const on=b.dataset.extra==='normal'?modifier==='normal':hasExtra(modifier,b.dataset.extra);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
-  $('bSongExtra').textContent=$('bDuelExtra').textContent=T('Extra modes')+(modifier==='normal'?'':' · '+extraModeName(modifier));
+  $('bSongExtra').textContent=$('bMoreExtra').textContent=$('bDuelExtra').textContent=T('Extra modes')+(modifier==='normal'?'':' · '+extraModeName(modifier));
   if(game.song&&!game.lesson&&!game.free&&!game.calRun)updateSongStatsSummary();
 }
 function selectSongMode(challenge){
@@ -2367,7 +2368,7 @@ for(const id of ['songModeSeg','extraModeSeg'])$(id).onclick=e=>{
   const m=e.target.dataset.m;if(m==null||e.target.disabled||songStarting||!['song','extra'].includes(game.mode))return;
   selectSongMode(m==='1')
 };
-$('bSongExtra').onclick=$('bDuelExtra').onclick=()=>{if(songStarting||game.mode!=='song')return;renderExtraChoice();game.mode='extra';show('extra')};
+$('bSongExtra').onclick=$('bMoreExtra').onclick=$('bDuelExtra').onclick=()=>{if(songStarting||game.mode!=='song')return;renderExtraChoice();game.mode='extra';show('extra')};
 $('extraChoices').onclick=e=>{const b=e.target.closest('button[data-extra]');if(!b||b.disabled||!Object.hasOwn(EXTRA_NAMES,b.dataset.extra))return;
   const parts=extraParts(game.extraChoice),key=b.dataset.extra;game.extraChoice=key==='normal'?'normal':extraKey(parts.includes(key)?parts.filter(x=>x!==key):[...parts,key]);renderExtraChoice();refreshBest()
 };
@@ -3120,9 +3121,10 @@ function sepCore(){
 
 let sepW=null; // alive only while a song is being split
 function sepRun(msg,prog){return new Promise((res,rej)=>{
-  const src=sepCore.toString()+`
+  // The parts leave the worker as a 16-bit file, never as a whole song of playable sound (song-pieces.js).
+  const src=sepCore.toString()+';'+BBSongPieces.pack.toString()+`
 const S=sepCore();onmessage=e=>{const d=e.data;try{const r=S.separate(d,p=>postMessage({p}));
- const tr=[r.back[0].buffer,r.low.buffer,r.high.buffer];if(r.back[1])tr.push(r.back[1].buffer);postMessage({r},tr)}catch(err){postMessage({err:String(err)})}};`;
+ postMessage({r:pack([...r.back.filter(Boolean),r.low,r.high],d.sr)})}catch(err){postMessage({err:String(err)})}};`;
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=sepW=new Worker(url),done=()=>{w.terminate();URL.revokeObjectURL(url);if(sepW===w)sepW=null};
   w.onmessage=e=>{const d=e.data;if(d.p!=null){prog(d.p);return}done();if(d.err)rej(new Error(d.err));else res(d)};
   w.onerror=e=>{done();rej(new Error(e.message||'worker failed'))};
@@ -3136,8 +3138,8 @@ async function prepareDrums(){
   const i0=Math.floor(a0*sr),i1=Math.ceil(b0*sr),L=buf.getChannelData(0).slice(i0,i1),R=buf.numberOfChannels>1?buf.getChannelData(1).slice(i0,i1):null;
   const hits=buildChartRaw(game.raw,'hard').filter(h=>h.t>=a0-.5&&h.t<b0).map(h=>({t:h.t-a0,ins:h.ins,s:h.s}));
   const {r}=await sepRun({L,R,sr,hits},P);
-  const mk=(chs)=>{const b=ctx.createBuffer(chs.length,chs[0].length,sr);chs.forEach((c,i)=>b.copyToChannel(c,i));return b};
-  game.stems={key,off:a0,back:mk(r.back[1]?[r.back[0],r.back[1]]:[r.back[0]]),low:mk([r.low]),high:mk([r.high])};
+  const sound=BBSongPieces.create(ctx,r,a0);await sound.prime({a:g.a,b:g.b,loops:g.loops||1});
+  game.stems={key,sound};
   return game.stems;
 }
 function drumGroupGain(ins,on){const g=LOWI.has(ins)?game.gLow:game.gHigh;if(!g)return;g.gain.setTargetAtTime(on?1:.28,ctx.currentTime,on?.01:.06)}
@@ -3514,7 +3516,7 @@ function autoGameShot(g,state,reduced,ahead=3.5,holding=false,quiet=false,rise=f
   if(t<state.until)return state.shot;
   state.shot=1;state.kind=null;
   const last=g.notes?.length?Math.max(g.lastHoldEnd||0,g.notes[g.notes.length-1].t):null;
-  const end=last===null?g.durReal:Math.min(g.durReal,Math.max(last+1.5,Math.min(g.durReal,last+4)));
+  const end=last===null?g.durReal:g.endAt??Math.min(g.durReal,Math.max(last+1.5,Math.min(g.durReal,last+4)));
   if(t<state.next||end-t<8)return 1;
   if(gap&&gap.index!==state.gap&&gap.end-t>=8){
     const cuts=[5,2,3,4,6];state.shot=cuts[(state.gapCount||0)%cuts.length];state.calm=t+24;state.gapCount=(state.gapCount||0)+1;state.gap=gap.index;
@@ -6376,14 +6378,16 @@ function playFromElapsed(elapsed,delay=0){
   const seg=game.playback,Ls=seg.b-seg.a,rate=seg.rate,when=Math.max(now,game.startAt),
     pos=Math.max(0,elapsed)*rate;
   if(Ls<=0||pos>=Ls*seg.loops)return; // ljudet är slut, men sista noterna kan återstå
-  const into=seg.loops>1?pos%Ls:pos,o=game.drumOn?game.stems.off:0;
+  const into=seg.loops>1?pos%Ls:pos;
   const mk=(buf,dest)=>{
     const source=ctx.createBufferSource();game.srcs.push(source);source.buffer=buf;source.playbackRate.value=rate;source.connect(dest); // även delvis skapade källor kan städas vid fel
-    if(seg.loops>1){source.loop=true;source.loopStart=seg.a-o;source.loopEnd=seg.b-o;source.start(when,seg.a+into-o)}
-    else source.start(when,seg.a+into-o,Ls-into+.05);
+    if(seg.loops>1){source.loop=true;source.loopStart=seg.a;source.loopEnd=seg.b;source.start(when,seg.a+into)}
+    else source.start(when,seg.a+into,Ls-into+.05);
     return source;
   };
-  if(game.drumOn){mk(game.stems.back,musicGain);mk(game.stems.low,game.gLow);mk(game.stems.high,game.gHigh)}
+  // The split song is played a second at a time. Should its file not be readable any more, the song goes on with the original sound.
+  if(game.drumOn){const player=game.stems.sound.play({seg:{a:seg.a,b:seg.b,rate,loops:seg.loops},zero:when-pos/rate,v:pos,outs:[musicGain,game.gLow,game.gHigh],
+    failed:e=>{console.warn('Song pieces',e);if(game.src!==player)return;game.stems=null;game.drumOn=false;playFromElapsed(ctx.currentTime-game.startAt)}});game.srcs.push(player)}
   else mk(game.buf,musicGain);
   game.src=game.srcs[0]||null;
 }
@@ -6629,7 +6633,7 @@ function startGameRun(){
   nextWallMessage();
   Object.assign(djFx,{move:null,sad:-Infinity,start:0,end:0,seq:0,side:1});Object.assign(game,{vClk:null,vNow:0,lastSt:0,pauseSt:null,pauseElapsed:null,counting:false,party:0,on:true,paused:false,next:0,nearI:0,ev:0,score:0,rawScore:0,combo:0,maxCombo:0,cnt:[0,0,0,0],hype:0,meter:0,groove:false,grooveN:0,mode:'game',
     hits:[],steps:[],dynOk:0,dynTot:0,life:.75,danger:false,failed:false,firstFrame:true,missRow:0,phr:{},recNotes:[],challenge:rule.challenge});
-  markPhrases();initIntroCount();
+  markPhrases();initIntroCount();initOutro();
   stopSong();releaseStemGains();musicGain.gain.cancelScheduledValues(0);musicGain.gain.value=S.mix.music;
   game.playback=seg;game.sampleMode=!game.calRun&&selectedDrumSound()==='custom'?'custom':'samples';game.drumOn=VS_ROLE?game.drumMode:!!(game.drumMode&&game.stems&&!L&&!plain);
   if(game.drumOn&&!VS_ROLE){
@@ -6670,6 +6674,24 @@ function tickIntroCount(visualTime,ahead){
   if(remaining<=0){game.introPending=false;$('introCount').hidden=true;return}
   const seconds=Math.ceil(remaining);
   if(seconds!==game.introLast){game.introLast=seconds;$('introCountN').textContent=seconds>=60?mmss(seconds):String(seconds);$('introCount').hidden=false}
+}
+/* The song plays to its end, also when there is nothing left to hit. A count-out tells that no more notes are coming.
+ * Silence after the last sound of the file is not waited for. Lessons, free play and test runs end as they always did. */
+function soundEnd(buf){
+  let last=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);let i=d.length-1;while(i>last&&Math.abs(d[i])<.004)i--;last=Math.max(last,i)}
+  return last>0?last/buf.sampleRate:buf.duration;
+}
+function initOutro(){
+  game.endAt=null;game.outFrom=null;game.outLast=null;$('outroCount').hidden=true;
+  if(game.lesson||game.free||game.rec||game.calRun||game.chartTest||!game.notes.length)return;
+  const lastN=Math.max(game.lastHoldEnd||0,game.notes[game.notes.length-1].t),s=game.rt;let end=game.durReal;
+  if(!VS_ROLE&&game.buf&&end<=s.L/s.rate+.01&&s.a+s.L>=game.buf.duration-.05)end=Math.min(end,(soundEnd(game.buf)+.6-s.a)/s.rate);
+  game.endAt=VS_ROLE?Math.max(end+.5,lastN+.3):Math.max(end,lastN+1.5);game.outFrom=lastN+1.5;
+}
+function tickOutro(t){
+  if(game.endAt===null||t<game.outFrom||game.endAt-game.outFrom<2.5)return;
+  const seconds=Math.max(0,Math.ceil(game.endAt-t));
+  if(seconds!==game.outLast){game.outLast=seconds;$('outroCountN').textContent=seconds>=60?mmss(seconds):String(seconds);$('outroCount').hidden=!seconds}
 }
 function readyMessage(){if(game.lesson||game.free||game.introPending)return;const run=game.runId;const seq=game.readySeq=(game.readySeq||0)+1;bigText(T('Redo?'),'',1);setTimeout(()=>game.on&&!game.paused&&!game.failed&&game.runId===run&&game.readySeq===seq&&game.mode==='game'&&bigText(T(game.rec?'Spela in!':'Kör!'),'',1),Math.max(0,game.lead*1000-700))}
 // glödande fraser: träffa alla för en stor laddning av groove-mätaren
@@ -6803,8 +6825,9 @@ function showFailureNotice(){
 // The pitch falls naturally as the sample playback rate drops, like a record.
 // Schedule silence and stopping on the audio thread, independently of UI timers.
 function startVinylBrake(){
-  const sources=[...new Set([...(game.srcs||[]),game.src].filter(Boolean))];
-  if(!sources.length||!ctx||ctx.state!=='running')return false;
+  if(!ctx||ctx.state!=='running')return false;
+  const sources=[...new Set([...(game.srcs||[]),game.src].filter(Boolean))].map(s=>s.single?s.single(VINYL_SECONDS+.1):s).filter(Boolean);
+  if(!sources.length)return false;
   const at=ctx.currentTime,stopAt=at+VINYL_SECONDS;
   const volume=musicGain.gain,level=Number.isFinite(volume.value)?volume.value:1;
   game.brakeGain=level;
@@ -6840,7 +6863,7 @@ function toMenu(){if(game.chartTest){ceReturnTest();return}stopRun();safeClearRu
 function clearFx(){$('lyric').hidden=true;
   bombShake?.cancel();for(const p of parts)p.visible=false;for(const r of rings)r.visible=false;
   clearSideFx();
-  $('introCount').hidden=true;game.introLast=null;
+  $('introCount').hidden=true;game.introLast=null;$('outroCount').hidden=true;game.outLast=null;
   for(const id of ['big','shout','judge']){const el=$(id);el.getAnimations?.({subtree:true}).forEach(a=>a.cancel());el.classList.remove('go');
     if(id==='judge'){el.className='side';el.querySelector('.w').textContent='';el.querySelector('.s').textContent=''}else el.textContent=''}
   for(const el of popPool){clearTimeout(el._t);el.getAnimations?.({subtree:true}).forEach(a=>a.cancel());el.style.display='none';el.textContent='';el._used=0}
@@ -6960,7 +6983,7 @@ async function restartGame(d){
 }
 function leavePaused(toResults){
   cancelPauseTransition();game.paused=false;
-  if(toResults||game.rec){if(game.free)toMenu();else{game.statsEndedEarly=true;endGame()}}else toMenu();
+  if(toResults||game.rec){if(game.free)toMenu();else{game.statsEndedEarly=!(game.outFrom!==null&&game.lastSt>=game.outFrom);endGame()}}else toMenu();
 }
 window.__bbPause=()=>{MB.nativePaused=true;crowdAudio?.stop();mbStop(true);if(game.mode==='chartedit')ceStop();pauseGame()};
 window.__bbResume=()=>{MB.nativePaused=false;unlockMenuMusic();mbTick()};
@@ -7029,7 +7052,7 @@ function judge(ins,t,vel,inputId=null,src=null,laneOverride=null){
  * bounce of a drum pad that was just hit, or for a note that was pressed too late and is counted as missed anyway. */
 const STRAY={bounce:.075,late:.16};
 function strayHit(lane,t,b){
-  if(game.calRun||game.rec||game.free||game.chartTest||t<0||t<(game.graceT||0)||t>=game.durReal)return;
+  if(game.calRun||game.rec||game.free||game.chartTest||t<0||t<(game.graceT||0)||t>=Math.min(game.durReal,game.outFrom??Infinity))return;
   if(t-(game.laneHitAt?.[lane]??-9)<STRAY.bounce)return;
   for(let i=Math.max(0,game.next-24);i<game.notes.length;i++){const n=game.notes[i];if(n.t-t>1)break;if(n.demo&&Math.abs(n.t-t)<1||n.lane===lane&&(n.st===2||!n.st)&&!n.bomb&&t>n.t&&t-n.t<WIN.ok+STRAY.late)return;if(n.sus&&(n.slide?n.slide.legs.some(x=>x.lane===lane):n.lane===lane)&&t<n.holdEnd+WIN.ok)return}
   game.strays=(game.strays||0)+1;const had=game.combo;game.combo=0;addMeter(S.diff==='hard'?-.08:S.diff==='adv'?-.06:-.04);
@@ -8298,7 +8321,7 @@ for(const id of ['drumSeg','setDrumSeg'])$(id).onclick=e=>setDrumSound(e.target.
 let songStarting=false;
 async function beginSong(record=false){if(songStarting||chartFileBusy)return;if(partJob){if(!record&&partJob.buf===game.buf)return;stopPart()} // the notes first
   songStarting=true;window.BBUltraPerformer?.restyle?.();
-  const go=$('bSongGo'),rec=$('bRec');go.disabled=rec.disabled=$('bSongExtra').disabled=true;
+  const go=$('bSongGo'),rec=$('bRec');go.disabled=rec.disabled=$('bSongExtra').disabled=$('bMoreExtra').disabled=true;
   sceneCover('song');
   try{ensureCtx();await scenePaint();if(game.mode!=='song')return;sceneStep(.2);if(!record){crowdLoading=true;crowdAudio?.request('load')}if(record&&melodic())setPart('drums');game.rec=record;game.drumMode=selectedDrumSound()==='song'&&!melodic();if(!await prepareSelectedSamples()||game.mode!=='song')return;
     if(!record){await waitVocals();if(game.mode!=='song')return}
@@ -8306,7 +8329,7 @@ async function beginSong(record=false){if(songStarting||chartFileBusy)return;if(
     if(game.drumMode&&!record){try{await prepareDrums()}catch(e){console.warn(e);game.drumMode=false;if(concert?.live){show('conNext');game.mode='conNext'}else{openSong();$('impInfo').textContent=T('Trumläget kunde inte startas: {0}',e.message||e);return}}}
     // The stage is built in one go, so show the bar where it stands before that.
     const mode=game.mode;sceneStep(.9);await scenePaint();if(game.mode!==mode)return;startGame();
-  }catch(e){abortGame(e)}finally{sceneUncover();songStarting=false;crowdLoading=false;crowdAudio?.sync();rec.disabled=false;go.disabled=false;$('bSongExtra').disabled=false;if(game.mode==='song')renderSong()}
+  }catch(e){abortGame(e)}finally{sceneUncover();songStarting=false;crowdLoading=false;crowdAudio?.sync();rec.disabled=false;go.disabled=false;$('bSongExtra').disabled=$('bMoreExtra').disabled=false;if(game.mode==='song')renderSong()}
 }
 $('bSongGo').onclick=()=>beginSong(false);
 $('bRec').onclick=()=>beginSong(true);
@@ -12305,14 +12328,14 @@ function deviceMemory(){try{return JSON.parse(window.BBMemory.read())}catch(e){r
 /* What the game holds right now, shown or not: sound, pictures and models in MB, and the workers that are alive. */
 function perfMemory(){
   const MB1=1048576,sounds=new Set(),pics=new Set(),shapes=new Set(),mats=new Set(),v=game.stems||{};let objects=0,pic=0,shape=0;
-  for(const b of [game.buf,v.back,v.low,v.high,game.vocals?.buf,game.timeline?.buf,game.heard?.buf,...Object.values(MB.bufs),...sampleKit.map(x=>x?.buffer)])if(b?.length)sounds.add(b);
+  for(const b of [game.buf,game.vocals?.buf,game.timeline?.buf,game.heard?.buf,...Object.values(MB.bufs),...sampleKit.map(x=>x?.buffer)])if(b?.length)sounds.add(b);
   const material=m=>{if(!m||mats.has(m))return;mats.add(m);for(const x of [...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u?.value)])if(x?.isTexture)pics.add(x)};
   const walk=root=>root?.traverse?.(o=>{objects++;if(o.geometry)shapes.add(o.geometry);if(o.instanceMatrix)shape+=o.instanceMatrix.array.byteLength;Array.isArray(o.material)?o.material.forEach(material):material(o.material)});
   const roots=new Set([gameScene,menuScene,neonMenuScene]);for(const E of Object.values(ENVS))for(const x of [E.built,E.lowBuilt,E.highBuilt])if(x?.g)roots.add(x.g);for(const x of Object.values(adultMenus))roots.add(x.g);
   for(const r of roots){let top=r;while(top.parent)top=top.parent;if(top===r||!roots.has(top))walk(r)}
   for(const t of pics){const i=t.image;if(i?.width)pic+=i.width*i.height*4*(t.generateMipmaps?4/3:1)}
   for(const g of shapes){for(const a of [g.index,...Object.values(g.attributes)])shape+=(a?.array||a?.data?.array)?.byteLength||0}
-  let sound=0;for(const b of sounds)sound+=b.length*b.numberOfChannels*4;
+  let sound=v.sound?.bytes()||0;for(const b of sounds)sound+=b.length*b.numberOfChannels*4;
   return {workers:(window.BBAdtof?.workers?.()||0)+(sepW?1:0)+[vocalJob,timelineJob,partJob].filter(Boolean).length,soundMB:Math.round(sound/MB1),pictureMB:Math.round(pic/MB1),modelMB:Math.round(shape/MB1),objects,...(deviceMemory()||{})};
 }
 function perfMemorySafe(){try{return perfMemory()}catch(e){console.warn('Memory not measured',e);return null}}
@@ -12420,7 +12443,7 @@ function renderFrame(now){
     // Bedömningen av träffar använder fortfarande den exakta ljudklockan.
     {const e=st-game.vClk;if(!Number.isFinite(game.vClk)||Math.abs(e)>.1)game.vClk=st;else game.vClk+=(now-(game.vNow||now))/1000+e*.1}game.vNow=now;
     const sv=game.vClk+(S.videoMs||0)/1000; // bildjustering
-    tickIntroCount(sv,ahead);if(game.tones)showTones(sv);
+    tickIntroCount(sv,ahead);tickOutro(st);if(game.tones)showTones(sv);
     const uv=trackUV(sv,game.beat0R,game.beatR,spdU,hwGroup.userData);hwTex.repeat.set(1,uv.repeat);hwTex.offset.y=uv.offset;hwTexN.repeat.copy(hwTex.repeat);hwTexN.offset.copy(hwTex.offset);dashTex.repeat.copy(hwTex.repeat);dashTex.offset.copy(hwTex.offset);
     while(game.ev<game.events.length&&game.events[game.ev].t<=st+.02){const ev=game.events[game.ev++];bigText(ev.txt,'',/^\d$/.test(ev.txt));if(ev.lbl)$('stepLbl').textContent=ev.lbl}
     if(game.holds){advanceHolds(st);if(game.failed)return;for(const n of holdActive)drawHold(n,sv,spdU,targetZ,pads,true)}
@@ -12436,10 +12459,10 @@ function renderFrame(now){
       n.mesh.position.set(LX(n.lane),noteWorldY(z,sc,pads),z);n.mesh.scale.setScalar(sc);
       gemDeco(n.mesh,n,t);if(n.holdEnd)drawHold(n,sv,spdU,targetZ,pads);
     }
-    {const l=Math.max(0,Math.ceil(game.durReal-Math.max(0,st))),tx=game.free?'':String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');if($('timeL').textContent!==tx)$('timeL').textContent=tx}
+    {const l=Math.max(0,Math.ceil(Math.min(game.durReal,game.endAt??Infinity)-Math.max(0,st))),tx=game.free?'':String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');if($('timeL').textContent!==tx)$('timeL').textContent=tx}
     lyricPaint($('lyric'),game.free||game.calRun||game.lesson||game.rec||game.paused?null:sv,game.playback);
     $('progI').style.width=Math.min(100,Math.max(0,st/game.durReal*100))+'%';
-    if(!game.free&&!game.paused){const lastN=Math.max(game.lastHoldEnd||0,game.notes.length?game.notes[game.notes.length-1].t:0),endT=VS_ROLE?Math.max(game.durReal+.5,lastN+.3):(game.rec||game.chartTest)?game.durReal+.3:Math.max(lastN+1.5,Math.min(game.durReal,lastN+4));if(st>endT){endGame();return}}
+    if(!game.free&&!game.paused){const lastN=Math.max(game.lastHoldEnd||0,game.notes.length?game.notes[game.notes.length-1].t:0),endT=game.endAt??(VS_ROLE?Math.max(game.durReal+.5,lastN+.3):(game.rec||game.chartTest)?game.durReal+.3:Math.max(lastN+1.5,Math.min(game.durReal,lastN+4)));if(st>endT){endGame();return}}
     if(game.challenge){if(game.team){game.life=moveCrowd(0);updateChallengeDanger()}$('lifeI').style.width=(game.life*100).toFixed(1)+'%';$('lifeW').className=game.danger?'low':''}
     laneMats.forEach((m,i)=>{laneFlash[i]*=.88;m.opacity=ADULT()?.055+laneFlash[i]*.19:.1+laneFlash[i]*.35});
     targets.forEach((r,i)=>r.scale.setScalar(1+laneFlash[i]*.35));

@@ -73,7 +73,9 @@ Shield med M82 (30 december, annan låt än i M80-loggen, utan Neon 3D emellan):
 
 Kvar: menyerna i 3D hackar (23 till 26 bilder/s, stopp upp till 1 s). Ägaren hörde ljudet spraka ibland, i både 2D och 3D, så 3D-lasten är inte orsaken. Uteslut också överstyrning: det finns ingen begränsare på ljudet under spel. Ljuduppspelningen är inte ändrad sedan M80. Misstanke: ljudets buffert är den minsta möjliga (5,3 ms, `latencyHint:'interactive'`) och hinner inte fyllas. Prova en större på TV och mät att takten är exakt lika.
 
-Ordning efteråt: 1. ljudets sprakande på Shield, 2. Y4 publikens stora bild, 3. Y20 mät om något skapas mitt i en låt, 4. fråga ägaren om R4 färre ritanrop i 2D, 5. Y12, Y2, Y7, Y11 och resten. Före nästa ZIP: hela testomgången, ny `bump-cache.py`, ändringslogg och kod 106 om 105 är uppladdad på Google Play.
+**M83 på Shield, Metal 3D, låt på 3:54:** sprakandet är borta. 50,9 bilder/s med 840 noter och 56 med 521 noter, mot 54,6 med 236 noter i M82. Processorn 11,5 och 11,1 ms mot 11,2. Ryckigt mellan 1:13 och 1:30 i den första låten (upp till 0,42 s), när boxens lediga minne sjönk till 491 MB och sedan hoppade upp till 754. Det liknar att Android städade bort något annat. Efteråt var det jämnt. Menyn stod still 5 s en gång, orsaken är inte utredd. Ljudet för låten tar 268 MB: originalet, bakgrunden och två trumspår, vilket gör R1 mer värt.
+
+Ordning efteråt: 1. läs Shield-loggen från M85, därefter menyns stopp i 3D, 2. Y4 publikens stora bild, 3. Y20 mät om något skapas mitt i en låt, 4. fråga ägaren om R4 färre ritanrop i 2D, 5. Y12, Y2, Y7, Y11 och resten. Före nästa ZIP: hela testomgången, ny `bump-cache.py`, ändringslogg och kod 106 om 105 är uppladdad på Google Play.
 
 ## Regler
 1. En ändring i taget, med egen commit, så att varje steg kan tas tillbaka för sig.
@@ -150,6 +152,8 @@ Status: `[ ]` inte börjat, `[~]` pågår, `[x]` klart och testat, `[-]` struket
 | Klart | Nr | Ändring | Plattform | Vinst | Vad som kunde gå fel |
 |---|---|---|---|---|---|
 | [ ] | R1 | Originalljudet släpps under spel och läses in igen efteråt (fynd 13) | Alla | Cirka en tredjedel av låtens ljud | Omstart, övning av en del, resultat, Versus och konsert |
+| [x] | R1b | **Behövs inte längre**, R1c gav mer utan att ändra ljudet. Ägarens fråga: varför två kopior av samma låt? Alternativ till R1: släpp "musiken utan trummor" och spela originalet minus trumspåren (`low` och `high` med negativ volym när trummorna ska dämpas) | Alla | Cirka en tredjedel av låtens ljud, 90 MB för 3:54. Inget behöver läsas in igen, och utan missar hörs originalet orört | Trumspåren är i mono, så trummor långt ut åt sidorna dämpas inte helt. Spåren måste ligga exakt lika, på provet när, även i 50 till 85 % tempo. Prova med lyssning mot dagens ljud, särskilt i lägena Samples och Egna samples |
+| [x] | R1c | Ljudet i småbitar: packa upp låten en gång vid laddning, spara den på enhetens lagring och ha bara de närmaste cirka 10 sekunderna i minnet. Klart i M85 för de delade spåren, en sekund i taget. Originalet ligger kvar helt i minnet, se R1 | Alla | Uppskattat från 180 till 10 till 20 MB under spel. Toppen under laddningen är kvar | Hackar ljudet om lagringen är långsam. Skarvarna måste ligga exakt, även i 50 till 85 % tempo, paus och loop. Tar tillfälligt cirka 100 MB lagring. Fler låtanalyser läser originalet i dag och måste få vänta eller läsa från lagringen |
 | [ ] | R2 | Menyscenen släpps medan en låt spelas | Alla | Medel till stor | Hack eller tom bild tillbaka i menyn |
 | [ ] | R3 | 3D bygger inte den gamla scenen under den nya | Alla i 3D | Stor, både minne och processor | Nya scenen lånar delar av den gamla. Reservläget använder den |
 | [ ] | R4 | Färre ritanrop: miljö, lampramar och DJ-bås i 2D (78 % av anropen), pads och notbana i 3D (42 %, fynd 27) | Alla | Medel till stor på svaga enheter | Bilden ändras |
@@ -197,3 +201,4 @@ TV-läge, 960 x 540, på en utvecklingsdator utan riktig grafikkrets. Visar vad 
 | 2026-12-30 | Y3 | Metal 3D efter Neon: 916 MB | 658 MB, direkt start är 654 MB. Ingen gammal scen kvar i minnet efter byte av stil, grafik eller Kids. Bytet tar några sekunder längre första gången tillbaka | scenes styles och graphics, bild jämförd |
 | 2026-12-30 | Y1 | 640×512 punkter, 2,9 till 3,3 ms per överföring på provdatorn | 320×256 till 384×307 i Neon och Metal, 0,8 till 1,4 ms. Följer hur stor DJ:n visas, så stora skärmar får full skärpa | bild före och efter i Neon och Ibiza |
 | 2026-12-30 | Y19 | Varv 1 till 3: 690, 715 och 737 modeller, 62, 67 och 72 bilder | 667, 664 och 667 modeller, 57 bilder i alla tre varven | scenes, graphics-integrated, startup |
+| 2026-12-30 | R1c | Låt på 3:54: 268 MB ljud under spel | Cirka 100 MB (räknat): originalet 90 MB och 5 till 8 MB av de delade spåren. Uppmätt 5,3 MB i demolåten. Skillnad mot ljudet i ett stycke: −91 dB i full fart och 50 % tempo, −60 dB i 70 % | song-pieces, song-pieces-game |

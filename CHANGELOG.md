@@ -1,3 +1,16 @@
+## 1.2.0 – Milestone M85
+
+- A song uses much less memory while it is played. The music and the drums that the game splits it into are kept as 16-bit files on the device and played one second at a time (`song-pieces.js`). For a stereo song of four minutes that is some 6 MB instead of 180. The original song is still held whole.
+- Should such a file not be readable, the song goes on with its original sound.
+- Android: version code 108.
+
+## 1.2.0 – Milestone M84
+
+- A song now plays to its end, also when there are no more notes. A count-out, like the count-in, shows how long is left. Silence at the end of a file is not waited for.
+- Playing along after the last note does not break the streak. Choosing results from the pause menu after the last note gives the whole song's results.
+- Extra modes (Quick Notes, Blind Mode, Hold Notes, No bombs and more) is also at the top of More options on the song screen. It was only under Game mode, below the edge of a TV screen.
+- Android: version code 107.
+
 ## 1.2.0 – Milestone M83
 
 - Android TV and TV mode: a larger sound buffer, against crackling sound heard on a SHIELD. The beat follows what is heard, as before. The game's own pad sounds come about 35 ms later on a TV.
