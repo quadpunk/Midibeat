@@ -1,6 +1,7 @@
 package se.beatblobs.app;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -58,6 +59,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setLanguage(String language) {
             swedish = "sv".equals(language);
+        }
+    }
+
+    /** The device's memory for the performance log, which the page cannot see for itself. Read only while the player has the log switched on. */
+    public final class MemoryBridge {
+        @JavascriptInterface
+        public String read() {
+            ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
+            ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m);
+            return "{\"freeMB\":" + (m.availMem >> 20) + ",\"totalMB\":" + (m.totalMem >> 20)
+                    + ",\"limitMB\":" + (m.threshold >> 20) + ",\"low\":" + m.lowMemory + "}";
         }
     }
 
@@ -205,6 +217,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(lan, "BBLan");
         web.addJavascriptInterface(new LanguageBridge(), "BBLocale");
         web.addJavascriptInterface(new ShareBridge(), "BBShare");
+        web.addJavascriptInterface(new MemoryBridge(), "BBMemory");
         // Använd en ny URL för varje APK-version, utan att rensa IndexedDB eller inställningar.
         // Samma origin behåller användarens låtar, egna noter och kalibrering.
         String buildUrl = START_URL;

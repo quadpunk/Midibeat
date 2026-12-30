@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M80-BeatStep
+# MIDI-Beat-v1.2.0-Ultra-M82-Scenes
 
-Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
+Complete project, commit `3fa0b4b`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (275)
+## Added (280)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -91,6 +91,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 - `app/src/main/java/se/beatblobs/app/LanLink.java`
 - `app/src/main/java/se/beatblobs/app/SharedFiles.java`
 - `docs/GOOGLE-PLAY.md`
+- `docs/OPTIMERING.md`
 - `docs/images/ibiza-dj.png`
 - `docs/images/kids-space-gameplay.png`
 - `docs/images/kids-studio-gameplay.png`
@@ -167,6 +168,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 - `docs/ultra/sunset-ibiza-cam1.jpg`
 - `docs/ultra/sunset-ibiza-cam5.jpg`
 - `docs/ultra/sunset-ibiza-menu.jpg`
+- `tools/bench-score.cjs`
 - `tools/bench-ultra.cjs`
 - `tools/build-crowd.py`
 - `tools/build-icons.cjs`
@@ -202,6 +204,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 - `tools/test-artist-wardrobe.cjs`
 - `tools/test-awake-browser.cjs`
 - `tools/test-camera-fade-browser.cjs`
+- `tools/test-clarity.cjs`
 - `tools/test-cold-boot.cjs`
 - `tools/test-concert-browser.cjs`
 - `tools/test-concert.cjs`
@@ -219,6 +222,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 - `tools/test-logo.cjs`
 - `tools/test-lyrics-browser.cjs`
 - `tools/test-lyrics.cjs`
+- `tools/test-memory-browser.cjs`
 - `tools/test-menu-beat.cjs`
 - `tools/test-menu-control-browser.cjs`
 - `tools/test-menu-control.cjs`
@@ -246,6 +250,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 - `tools/test-reduced-motion-browser.cjs`
 - `tools/test-results-browser.cjs`
 - `tools/test-scene-batch-browser.cjs`
+- `tools/test-scenes-browser.cjs`
 - `tools/test-shared-songs-browser.cjs`
 - `tools/test-social-browser.cjs`
 - `tools/test-studio-browser.cjs`
@@ -286,7 +291,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (100)
+## Modified (101)
 
 - `.github/workflows/build-apk.yml`
 - `.gitignore`
@@ -296,6 +301,7 @@ Complete project, commit `74739c7`. Compared with Beta commit `0aad11a`.
 - `app/build.gradle`
 - `app/src/main/AndroidManifest.xml`
 - `app/src/main/assets/www/THIRD_PARTY_LICENSES.md`
+- `app/src/main/assets/www/adtof/engine.js`
 - `app/src/main/assets/www/crowd-audio.js`
 - `app/src/main/assets/www/editor.html`
 - `app/src/main/assets/www/help.js`

@@ -56,6 +56,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
    const src=script.getAttribute('src')?.split('?')[0];evalScript(src?fs.readFileSync(path.join(root,src),'utf8'):script.textContent);
    if(src==='three.min.js'){
     w.THREE.WebGLRenderer=class{
+      properties={get:()=>({})};renderLists={dispose(){}};
      constructor({canvas}){this.domElement=canvas;this.capabilities={isWebGL2:true};this.ratio=1;this.width=1;this.height=1;this.info={render:{calls:0,triangles:0}};this.shadowMap={}}
      setPixelRatio(n){this.ratio=n}getPixelRatio(){return this.ratio}setSize(x,y){this.width=x;this.height=y}
      getDrawingBufferSize(v){return v.set(this.width*this.ratio,this.height*this.ratio)}

@@ -46,11 +46,15 @@ const assert=require('node:assert/strict'),{open}=require('./ultra-page.cjs'),sh
     await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('studioTry').hidden);
     const after=await p.evaluate(()=>[window.eval('ce.cursor'),JSON.stringify(Object.entries(localStorage).filter(([k])=>!k.startsWith('bb_studio')).sort())]);
     assert.deepEqual(after,before);
+    // Behind Studio the game rests: nothing is drawn, and it keeps no sound of its own.
+    const rest=await frame.evaluate(async()=>{const R=__bb.R,a=R.info.render.frame;await new Promise(r=>setTimeout(r,900));return [R.info.render.frame-a,__bb.game.buf,__bb.game.stems]});assert.deepEqual(rest,[0,null,null]);
     await p.keyboard.press('t');await p.waitForFunction(()=>!document.getElementById('studioTry').hidden);await frame.waitForFunction(()=>window.__bb.game.mode==='game',null,{timeout:60000});
     await p.waitForTimeout(500);await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('studioTry').hidden);
     // Narrow phone: nothing runs off the side.
     await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);if(shots)await p.screenshot({path:shots+'-phone.png',fullPage:true});
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'phone width');
+    // Half speed makes a copy of the whole sound; it goes when another sound is opened.
+    const copies=await p.evaluate(async()=>window.eval(`(async()=>{await studioStretch(game.buf,.5);const kept=studioStretchCache.size;studioResetChart([],{title:'Next',duration:3,buf:ctx.createBuffer(1,3*44100,44100)});return [kept,studioStretchCache.size,studioStretchSource]})()`));assert.deepEqual(copies,[1,0,null]);
     assert.deepEqual(errors,[]);console.log('PASS studio: tabs, wave, levels',JSON.stringify(count),'uncertain',JSON.stringify(u0),'play test and back');
   }finally{await a.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

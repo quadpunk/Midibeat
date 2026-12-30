@@ -1,5 +1,7 @@
 # Known issues
 
+- A full round of Neon 2D, Neon 3D and Metal 3D still leaves about 25 models, 5 pictures and 10 to 25 MB behind. Before M82 whole scenes stayed (about 260 MB).
+- On a very slow computer the result of a two player game was once not shown after Pause and Show results (seen in one test under heavy load, never when it was run alone).
 - Ultra as the only 3D choice (M19) rests on software measurements and one older laptop reading. No phone, TV or graphics card has been measured. If Ultra fails to draw,
   the older Detailed look takes over ("Basic 3D") and is remembered; a device that is only slow stays in Ultra at lower levels.
 - Ultra still downloads the older crowd data (3.1 MB): the distant crowd and the safety net use it. Metal also fetches the older guitarist (1.3 MB), who stands beside the DJ.

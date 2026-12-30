@@ -1,3 +1,30 @@
+## 1.2.0 – Milestone M82
+
+The first two of the larger steps in `docs/OPTIMERING.md`. The picture and the rules are the same.
+
+- Scenes that nobody sees leave the memory. A change of scene, or between High (3D), Simplified (2D) and Kids, used to keep the earlier ones until the game was closed: about 260 MB after Neon and Metal in 3D. Going back to an earlier scene takes a few seconds more, since it is built again.
+- Simplified (2D): the DJ is drawn at the size it is shown, and no longer sent to the graphics chip at up to four times that size thirty times a second. On a large picture it gets full sharpness as before.
+- High (3D) menus: the scene behind the menu is drawn at the size its level says. It was always drawn in full, on the lowest level four times too many points.
+- Sharpness is only given up where that helps. When everything is as low as it goes and the pictures still come too slowly, the game tries full sharpness for a few seconds and keeps it if that is as fast. Before, a device held back by its processor or memory got a very blurred picture for nothing.
+- The remembered level of every scene starts over once, since it may have been set while old scenes filled the memory.
+- Android: version code 105, for the next upload to Google Play.
+
+## 1.2.0 – Milestone M81
+
+Less in memory on every device. Nothing in the rules, the sound or the picture is changed. The whole list, with what is still to come, is in `docs/OPTIMERING.md`.
+
+- The workers that listen for the drums (2 to 8) and the one that splits the sound are closed when they are done. They used to stay until the game was closed.
+- The last song's sound leaves the memory when another song is opened. After a change from High (3D) to Simplified (2D) it used to stay.
+- Restarts: the models of the old lane leave the graphics chip. Before, 19 to 26 were added at every restart.
+- High (3D): the menu's picture buffers are let go when a song starts, and the song's when the menu is back.
+- Menu music: only the chosen scene's tune is kept.
+- Library: the songs are read once for the list, not twice. Songs in several tracks are mixed one track at a time, with exactly the same result.
+- A demo song that is open already is not read again. Own pad sounds are read one at a time.
+- Chart Studio: the hidden play test rests between tries, and the half-speed copy goes when another sound is opened.
+- MIDI: a hit no longer writes a hidden text while a song runs.
+- Performance log: shows sound, pictures, models and workers in memory, and on Android how much the device has left. Stops longer than a quarter of a second are now shown with their real length in every column.
+- Android: version code 104, for the next upload to Google Play.
+
 ## 1.2.0 – Milestone M80
 
 - Arturia BeatStep: a kick that played by itself. Play on the BeatStep also starts its own sequencer, and the game took those notes for a pad. Shift now opens in the menus instead of Play. The sequencer gets a channel of its own, its notes are ignored, and a line says "Press Stop on the device" while it plays. If the kick was taught during such a moment, teach the pads once more.

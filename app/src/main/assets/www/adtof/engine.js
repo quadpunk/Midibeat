@@ -143,9 +143,11 @@ function adtofCore(){
  }
  return {createADTOF};
 }
-let aiPool=null,aiMain=null;
-async function aiInit(){
-  if(aiPool)return aiPool;
+/* The model and its workers are only alive while something is being analysed. AI_REST: several songs in a row share them. */
+let aiPool=null,aiReady=null,aiMain=null,aiUsers=0,aiTimer=0;const AI_REST=2000;
+function aiClose(){const ws=aiPool?.ws||[];aiPool=aiReady=aiMain=null;for(const w of ws)w.terminate()}
+function aiInit(){return aiReady||=aiOpen().catch(e=>{aiClose();throw e})}
+async function aiOpen(){
   const r=await fetch('adtof/adtof-f16.json');if(!r.ok)throw new Error('ADTOF model file missing');const j=await r.json();
   const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const buf=u8.buffer;
   aiMain=adtofCore().createADTOF(buf.slice(0),ADTOF_MAN);
@@ -159,10 +161,12 @@ let M=null;onmessage=e=>{const d=e.data;try{
 }catch(err){postMessage({id:d.id,err:String(err)})}};`;
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
   const n=Math.max(2,Math.min(8,navigator.hardwareConcurrency||4)),ws=[];
-  for(let i=0;i<n;i++){const w=new Worker(url);w.cb=new Map();w.onmessage=e=>{const f=w.cb.get(e.data.id);w.cb.delete(e.data.id);f&&f(e.data)};ws.push(w)}
+  for(let i=0;i<n;i++){const w=new Worker(url);w.cb=new Map();w.onmessage=e=>{const f=w.cb.get(e.data.id);w.cb.delete(e.data.id);f&&f(e.data)};
+    w.onerror=e=>{const l=[...w.cb.values()];w.cb.clear();for(const f of l)f({err:e.message||'worker failed'})};ws.push(w)}
+  aiPool={ws,call:null};
   let nid=0;const call=(w,msg,tr)=>new Promise((res,rej)=>{const id=++nid;w.cb.set(id,d=>d.err?rej(new Error(d.err)):res(d));w.postMessage(Object.assign({id},msg),tr||[])});
   await Promise.all(ws.map(w=>call(w,{type:'init',buf:buf.slice(0),man:ADTOF_MAN})));
-  aiPool={ws,call};return aiPool;
+  URL.revokeObjectURL(url);aiPool.call=call;return aiPool;
 }
 // Ljud till 44,1 kHz mono (som modellen vill ha)
 async function toMono44k(buf){
@@ -171,6 +175,10 @@ async function toMono44k(buf){
   return (await oc.startRendering()).getChannelData(0);
 }
 async function aiTranscribe(buf,prog){
+  clearTimeout(aiTimer);aiUsers++;
+  try{return await aiRun(buf,prog)}finally{if(!--aiUsers)aiTimer=setTimeout(aiClose,AI_REST)}
+}
+async function aiRun(buf,prog){
   const {ws,call}=await aiInit();prog(.03);
   const x=await toMono44k(buf),HOP=441,T=1+Math.floor(x.length/HOP),CH=400,g0=new Float32Array(T*180),g1=new Float32Array(T*180);
   const jobs=[];for(let t0=0;t0<T;t0+=CH)jobs.push([t0,Math.min(T,t0+CH)]);let done=0,next=0;
@@ -193,5 +201,5 @@ async function aiTranscribe(buf,prog){
 
 
 
-window.BBAdtof={aiTranscribe,toMono44k};
+window.BBAdtof={aiTranscribe,toMono44k,workers:()=>aiPool?.ws.length||0};
 })();

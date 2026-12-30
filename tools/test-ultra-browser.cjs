@@ -14,8 +14,9 @@ async function switching(app){
   await pick(p,'ultra');await active(p);await settled();await fall();await p.waitForFunction(()=>!window.__bb.graphicsStatus().ultra.active);
   // The first fall fetches the older DJ; count from when the simpler 3D is really on screen.
   await p.waitForFunction(()=>{const s=window.__bb.graphicsStatus();return s.highReady&&!s.loading&&typeof DJ10_MODELS!=='undefined'});await p.waitForTimeout(500);
-  const first=await settled();
-  for(let i=0;i<2;i++){await pick(p,'ultra');await active(p);await settled();await fall();await p.waitForFunction(()=>!window.__bb.graphicsStatus().ultra.active)}
+  // One round first: the 3D scene is let go and built again, and what is made only once is then in the count.
+  const round=async()=>{await pick(p,'ultra');await active(p);await settled();await fall();await p.waitForFunction(()=>!window.__bb.graphicsStatus().ultra.active)};
+  await round();const first=await settled();for(let i=0;i<2;i++)await round();
   const last=await settled();assert(last.textures<=first.textures&&last.geometries<=first.geometries,'switching must not accumulate GPU resources '+JSON.stringify([first,last]));
   // One menu design everywhere (owner's decision, M29); Kids keeps its own letters, and only High changes the text over a running song.
   const design=()=>p.evaluate(()=>[document.body.classList.contains('ultra-ui'),getComputedStyle(document.querySelector('#start .panel')).fontFamily.includes('BB Text')||getComputedStyle(document.getElementById('start')).fontFamily.includes('BB Text')].join());

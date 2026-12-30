@@ -8,6 +8,7 @@ function setup(hz=30,msaa=0){
     THREE:{ShaderMaterial:function(o){this.uniforms=o.uniforms},Vector2:function(){this.x=960;this.y=540},WebGLRenderTarget:function(w,h){this.width=w;this.height=h;this.texture={};this.dispose=()=>{}},LinearFilter:1}};
   c.LabPostFX=class{setMode(){}release(){}pass(){}render(w,e,draw,s,o,part){draw();log.push('old');return {calls:1,triangles:1}}};
   c.window={BBRenderPolicy:{venueTier:()=>({hz:30,scale:.8})},BBUltra:{tier:()=>({hz,scale:1,msaa}),PostFX:class{passes=11;setLevel(){}release(){}pass(){}render(w,e,draw,s,o,part=0){draw({});if(part!==1)log.push('finish');return {calls:1,triangles:1}}}}};
+  c.ultraTier=level=>c.window.BBUltra.tier('mobile',level);
   vm.createContext(c);vm.runInContext(cut('class HighVenueCache{','/* Kids High: reversible finish')+';this.H=HighVenueCache',c);
   const E={g:{id:7}},h=new c.H({getDrawingBufferSize(){},getRenderTarget:()=>null});let anim=0;
   return {c,log,h,frame(ms,shot=1){log.length=0;const plan=h.check(E,shot,ms/1000,4);if(plan.update)anim+=plan.elapsed;h.render({},E,shot,plan);return log.join(' ')},get anim(){return anim}};

@@ -735,6 +735,24 @@ M05 in the same view: 267 ms (L0) and 215 ms (L4). Runs vary by about 20 %.
 | Benchmark | Not rerun |
 | Android and physical devices | Not tested |
 
+## M82 (2026-12-30)
+
+- `run-tests.cjs`: all 66 quick tests pass. One, `test-venue-halves.cjs`, first failed because its stand-in page lacked a new function, and passed on its own after that. All 42 browser tests pass. `test-parts-slide-browser.cjs` failed once under load and passed when run again.
+- `test-scenes-browser.cjs` (new): old scenes and their parts are really gone after a change of style, graphics or Kids.
+- `test-clarity.cjs` (new): sharpness against made-up devices. Never kept where the graphics chip is the limit; kept in at least 36 of 40 songs in 3D and 30 of 40 in 2D where the processor is.
+- `test-memory-browser.cjs` and `test-ultra-browser.cjs` now count from the second round. The first round lacks what is made the first time a scene is built again; the count stood still for four rounds after that.
+- Rounds of Neon 2D, Neon 3D and Metal 3D with songs of the same length: 690, 715 and 737 models, 62, 67 and 72 pictures, and about 10 to 25 MB more for every round. Small, but not zero; see known issues.
+- Not tested: a real SHIELD, phone or Windows computer with this version.
+
+## M81 (2026-12-30)
+
+- `run-tests.cjs`: all 66 quick tests pass. All 41 browser tests pass. Two of them, `test-coop-browser.cjs` and `test-reduced-motion-browser.cjs`, ran out of time while other measurements used the same computer, and passed when they were run alone.
+- `test-memory-browser.cjs` (new): no workers are left after an analysis and the same notes come out when they are opened again; four restarts add no models; the last song's sound is gone after a change from 3D to 2D; the mix of a song's tracks is the same to the last bit in seven cases; the library is read once; an open demo song is not read again.
+- `test-studio-browser.cjs`: the hidden play test draws nothing between tries, keeps no sound, and starts again; the half-speed copy goes with its sound.
+- `test-perf-log.cjs`, `test-perf-log-browser.cjs`: times up to 5 seconds, memory in every row.
+- `bench-score.cjs` (new): one figure against M80. The result is in `docs/OPTIMERING.md`.
+- Not tested: a real SHIELD, phone or Windows computer with this version. The figures come from a computer without a graphics chip.
+
 ## M80 (2026-12-29)
 
 - `test-midi-led-profiles.cjs`: a pretended BeatStep like the owner's (pads send 35-42, steps 3, 7, 11 and 15 on), with and without answers, 4 and 8 lanes, playing and teaching. The first pad has the lamp of the first lane, no other pad is lit, and the steps are on again afterwards.

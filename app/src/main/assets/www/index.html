@@ -7,7 +7,7 @@
 <title>MIDI-Beat</title>
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
-<link rel="stylesheet" href="fonts/fonts.css?build=1798576592854287889-local-1">
+<link rel="stylesheet" href="fonts/fonts.css?build=1798657200246255559-local-1">
 <link rel="manifest" href="manifest.webmanifest?v=1.2.0">
 <link rel="icon" href="icons/favicon.ico?v=1.2.0-logo" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.2.0-logo">
@@ -88,7 +88,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 </style>
 <div id="midiAsk" role="status" hidden><b aria-hidden="true">↖</b><p><strong>Tillåt MIDI</strong><span>Svara Tillåt i den lilla rutan uppe till vänster, så hittar spelet din enhet.</span></p></div>
 <div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" id="sceneTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="sceneLoadingLabel"><i></i></div><div class="slPct" id="scenePct" aria-hidden="true">0 %</div></div></div>
-<script src="brand.js?build=1798576592854287889-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
+<script src="brand.js?build=1798657200246255559-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
 if(!window.BBTaggedAssets&&navigator.serviceWorker&&navigator.serviceWorker.controller)try{if(!sessionStorage.getItem('bb_left')){sessionStorage.setItem('bb_left','1');window.BBLeaving=true;navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()}).catch(function(){location.reload()});/* The loading screen stays until then (sceneUncover), so nothing may stop it. */setTimeout(function(){location.reload()},9000)}}catch(e){}</script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';// How far the loading has come: 0-1, from finished steps and received bytes. Never runs backwards within one load.
 window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};var resume=0;try{resume=Number(sessionStorage.getItem('bb_resumeBoot'))||0;sessionStorage.removeItem('bb_resumeBoot')}catch(e){}sceneStep(Math.max(.05,resume/100),true);
@@ -967,7 +967,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
       <select id="perfSel"><option value="0">Av</option><option value="1">På</option></select></label>
     <label class="f">Prestandalogg
       <select id="perfLogSel"><option value="0">Av</option><option value="1">På</option></select></label>
-    <div id="perfLogBox"><p class="small" style="margin:6px 0">Mäter hur jämnt bilden flyter på den här enheten medan du spelar. Allt stannar här tills du exporterar filen. Den innehåller enhetsmodell och bildtider, men inga namn, låtar eller resultat.</p>
+    <div id="perfLogBox"><p class="small" style="margin:6px 0">Mäter hur jämnt bilden flyter på den här enheten medan du spelar. Allt stannar här tills du exporterar filen. Den innehåller enhetsmodell, bildtider och minne, men inga namn, låtar eller resultat.</p>
     <div class="row"><button type="button" id="perfLogExport">Exportera loggen</button><button type="button" class="alt" id="perfLogClear">Töm loggen</button></div><p class="small" id="perfLogInfo" aria-live="polite" style="margin:6px 0 0"></p></div>
     </div></div><div class="tabPage" data-menu-page="audio" id="set-page-audio" role="tabpanel" aria-labelledby="set-tab-audio" hidden=""><div class="optionGroup"><div class="lbl" style="margin-top:14px">Trumläge</div>
     <div class="seg" id="setDrumSeg"><button data-v="song">Låtens trummor</button><button data-v="samples">Samples</button><button data-v="custom">Egna samples</button></div>
@@ -1398,45 +1398,45 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 @media(hover:none){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.scr:not(#hud)>.panel[data-scroll],#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{scrollbar-width:none}}
 #scrollMark{position:fixed;z-index:60;left:0;top:0;width:3px;border-radius:3px;background:var(--scroll-hover);opacity:0;pointer-events:none;transition:opacity .35s}#scrollMark.on{opacity:.85;transition:none}
 </style>
-<link rel="stylesheet" href="versus.css?build=1798576592854287889-local-1">
-<link rel="stylesheet" href="ultra-menu.css?build=1798576592854287889-local-1">
-<link rel="stylesheet" href="tv.css?build=1798576592854287889-local-1">
-<script src="tv.js?build=1798576592854287889-local-1"></script>
-<script src="versus.js?build=1798576592854287889-local-1"></script>
-<script src="input-clock.js?build=1798576592854287889-local-1"></script>
-<script src="lan.js?build=1798576592854287889-local-1"></script>
-<script src="duel.js?build=1798576592854287889-local-1"></script>
-<script src="coop.js?build=1798576592854287889-local-1"></script>
-<script src="players.js?build=1798576592854287889-local-1"></script>
+<link rel="stylesheet" href="versus.css?build=1798657200246255559-local-1">
+<link rel="stylesheet" href="ultra-menu.css?build=1798657200246255559-local-1">
+<link rel="stylesheet" href="tv.css?build=1798657200246255559-local-1">
+<script src="tv.js?build=1798657200246255559-local-1"></script>
+<script src="versus.js?build=1798657200246255559-local-1"></script>
+<script src="input-clock.js?build=1798657200246255559-local-1"></script>
+<script src="lan.js?build=1798657200246255559-local-1"></script>
+<script src="duel.js?build=1798657200246255559-local-1"></script>
+<script src="coop.js?build=1798657200246255559-local-1"></script>
+<script src="players.js?build=1798657200246255559-local-1"></script>
 <script>BBDuel.mount(document.getElementById('lan'));BBPlayers.mount(document.getElementById('lan'))</script>
-<script src="concert.js?build=1798576592854287889-local-1"></script>
-<script src="help.js?build=1798576592854287889-local-1"></script>
-<script src="tips.js?build=1798576592854287889-local-1"></script>
-<script src="midi/devices-data.js?build=1798576592854287889-local-1"></script>
-<script src="midi/menu-control.js?build=1798576592854287889-local-1"></script>
-<script src="midi/pad-show.js?build=1798576592854287889-local-1"></script>
-<script src="midi/devices.js?build=1798576592854287889-local-1"></script>
-<script src="three.min.js?build=1798576592854287889-local-1"></script>
+<script src="concert.js?build=1798657200246255559-local-1"></script>
+<script src="help.js?build=1798657200246255559-local-1"></script>
+<script src="tips.js?build=1798657200246255559-local-1"></script>
+<script src="midi/devices-data.js?build=1798657200246255559-local-1"></script>
+<script src="midi/menu-control.js?build=1798657200246255559-local-1"></script>
+<script src="midi/pad-show.js?build=1798657200246255559-local-1"></script>
+<script src="midi/devices.js?build=1798657200246255559-local-1"></script>
+<script src="three.min.js?build=1798657200246255559-local-1"></script>
 <script>sceneStep(.15)</script>
-<script src="crowd-audio.js?build=1798576592854287889-local-1"></script>
-<script src="render-policy.js?build=1798576592854287889-local-1"></script>
-<script src="perf-log.js?build=1798576592854287889-local-1"></script>
-<script src="scene-batch.js?build=1798576592854287889-local-1"></script>
-<script src="ultra.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-performer.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-neon.js?build=1798576592854287889-local-1"></script>
-<script src="vocals.js?build=1798576592854287889-local-1"></script>
-<script src="parts.js?build=1798576592854287889-local-1"></script>
-<script src="lyrics.js?build=1798576592854287889-local-1"></script>
-<script src="timeline.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-sides.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-ibiza.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-metal.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-kids.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-band.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-dance.js?build=1798576592854287889-local-1"></script>
-<script src="ultra-lane.js?build=1798576592854287889-local-1"></script>
-<script src="adtof/engine.js?build=1798576592854287889-local-1"></script>
+<script src="crowd-audio.js?build=1798657200246255559-local-1"></script>
+<script src="render-policy.js?build=1798657200246255559-local-1"></script>
+<script src="perf-log.js?build=1798657200246255559-local-1"></script>
+<script src="scene-batch.js?build=1798657200246255559-local-1"></script>
+<script src="ultra.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-performer.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-neon.js?build=1798657200246255559-local-1"></script>
+<script src="vocals.js?build=1798657200246255559-local-1"></script>
+<script src="parts.js?build=1798657200246255559-local-1"></script>
+<script src="lyrics.js?build=1798657200246255559-local-1"></script>
+<script src="timeline.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-sides.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-ibiza.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-metal.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-kids.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-band.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-dance.js?build=1798657200246255559-local-1"></script>
+<script src="ultra-lane.js?build=1798657200246255559-local-1"></script>
+<script src="adtof/engine.js?build=1798657200246255559-local-1"></script>
 <script>sceneStep(.25)</script>
 
 <style>
@@ -1465,7 +1465,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
 const BUILD='v1.2.0-public';
-const ASSET_REV='1798576592854287889-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
+const ASSET_REV='1798657200246255559-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
 if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
@@ -1479,7 +1479,12 @@ function highMode(){return ultraOn()?'ultra':'high'}
 function kidsUltraOn(){return S.ultra===true&&S.graphics==='high'&&!ultraFailed&&!kidsHighError&&!!window.BBUltra?.PostFX&&!!window.BBUltraKids?.mount&&!VS_ROLE&&!ADULT()}
 // The HDR renderer and its quality ladder are the same in both modes.
 function anyUltra(){return ultraOn()||kidsUltraOn()}
-function ultraTier(){return window.BBUltra.tier(ultraProfile,visualBudget.venueLevel)}
+// The level in use. Where fewer pixels have been shown not to help, the scene keeps its sharpness and only the rest of the level counts.
+const CLEAR_SCALE=.8,clearTiers=new Map();
+function ultraTier(level=visualBudget.venueLevel){
+  const t=window.BBUltra.tier(ultraProfile,level);if(!visualBudget.sharp||t.scale>=CLEAR_SCALE)return t;
+  let c=clearTiers.get(t);if(!c)clearTiers.set(t,c=Object.freeze({...t,scale:CLEAR_SCALE}));return c;
+}
 // END HIGH GRAPHICS STATE
 const VS_ROLE=window.BBVersus?.role()||0;var lanVs=null,duel=null,players=null;let vsHost=null,versusDisplayName='';
 // Chart Studio tries a chart in the real game, in a frame of its own. Nothing is saved from there.
@@ -1735,7 +1740,7 @@ Object.assign(EN,{'Sångerska':'Female singer','Sångare':'Male singer','På lin
 Object.assign(EN,{'Spara inspelning':'Save recording','Spara och avsluta':'Save and finish','Spela in på nytt':'Record again','Inspelning · {0} noter':'Recording · {0} notes','Sparar {0} noter…':'Saving {0} notes…','{0} egna noter sparade!':'{0} own notes saved!','Kunde inte spara noterna. De kan spelas nu, men försvinner om du byter låt eller stänger spelet.':'Could not save the notes. You can play them now, but they will disappear if you change song or close the game.','Försök spara igen':'Try saving again','Inga slag spelades in. Tidigare noter finns kvar.':'No hits were recorded. Your previous notes are unchanged.','Inga noter i den valda delen. Välj en annan del av låten.':'No notes in the selected part. Choose another part of the song.','{0} egna noter':'{0} own notes','Låtinställningar':'Song settings'});
 Object.assign(EN,{'Vibration vid streaks':'Streak vibration','Blixtar vid streaks':'Streak lightning','Testa vibration':'Test vibration'});
 Object.assign(EN,{'Prestandalogg':'Performance log','Exportera loggen':'Export the log','Töm loggen':'Empty the log','Ta bort alla mätningar i loggen?':'Remove every measurement in the log?','Loggen är tom.':'The log is empty.','Loggen sparad: {0}':'Log saved: {0}','Exporten misslyckades: {0}':'The export failed: {0}','Inget loggat än. Spela en låt och kom tillbaka hit.':'Nothing logged yet. Play a song and come back here.','{0} låtar och {1} menybesök loggade, {2} minuter.':'{0} songs and {1} menu visits logged, {2} minutes.',
-'Mäter hur jämnt bilden flyter på den här enheten medan du spelar. Allt stannar här tills du exporterar filen. Den innehåller enhetsmodell och bildtider, men inga namn, låtar eller resultat.':'Measures how smoothly the picture runs on this device while you play. Everything stays here until you export the file. It holds the device model and picture times, but no names, songs or results.'});
+'Mäter hur jämnt bilden flyter på den här enheten medan du spelar. Allt stannar här tills du exporterar filen. Den innehåller enhetsmodell, bildtider och minne, men inga namn, låtar eller resultat.':'Measures how smoothly the picture runs on this device while you play. Everything stays here until you export the file. It holds the device model, picture times and memory, but no names, songs or results.'});
 Object.assign(EN,{'Timing-justering':'Timing adjustment','Plus om dina slag räknas som för sena, minus om de räknas som för tidiga. Touch har egen timing, skild från pads och tangenter.':'Plus if your hits count as too late, minus if they count as too early. Touch has its own timing, separate from pads and keys.','Menymusik':'Menu music','Byt språk / Change language':'Change language','Kalibrering':'Calibration','tempo':'tempo','modellfil saknas':'model file missing','ingen MIDI-fil':'not a MIDI file','trasig zip':'corrupt ZIP file','inte en .sng-fil':'not an .sng file','bilder/s':'fps','värst':'worst','Bumm':'Boom','Pang':'Bang','Klapp':'Clap','Tiss':'Tss','Krasch':'Crash','Pads, tangenterna A S D F J K L Ö (eller 1–8), eller tryck på blobbarna':'Pads, keys A S D F J K L ; (or 1–8), or tap the blobs','Pads, tangenterna D F J K, eller tryck på blobbarna':'Pads, keys D F J K, or tap the blobs'});
 Object.assign(EN,{"Spela direkt på pekskärmen":"Play directly on the touchscreen","Tangentbord":"Keyboard","Koppla egna tangenter till padsen":"Map your own keys to the pads","Byt styrning":"Change controls","Styrning: {0}":"Controls: {0}","Låtens trummor":"Song's drums","Egna samples":"Custom samples","Redigera egna samples":"Edit custom samples","Koppla tangenter":"Map keyboard keys","Återställ standard":"Reset defaults","Spara tangenter":"Save keys","Tryck en tangent för pad {0}":"Press a key for pad {0}","Välj en pad för att ändra dess tangent, eller tryck en bunden tangent för att testa.":"Select a pad to change its key, or press a mapped key to test it.","Tryck tangenten du vill använda. Esc går tillbaka eller pausar spelet.":"Press the key you want to use. Esc goes back or pauses the game.","Tangenten är inte kopplad. Välj en pad för att ändra den.":"That key is not mapped. Select a pad to change it.","Välj en bokstav, siffra, piltangent eller annan speltangent.":"Choose a letter, digit, arrow key or another play key.","Tangentbord kopplat ({0} pads).":"Keyboard mapped ({0} pads).","Välj ett ljud per instrument. Saknade ljud använder spelets vanliga samples.":"Choose one sound per instrument. Missing sounds use the game's built-in samples.","Läs in ljud":"Load sound","Byt ljud":"Replace sound","Provlyssna":"Preview","Standardljud":"Built-in sample","Läser in sparade samples…":"Loading saved samples…","Sparar ljud…":"Saving sound…","Ljudet sparades.":"Sound saved.","Ljudet togs bort.":"Sound removed.","Kunde inte spara ljudet: {0}":"Could not save the sound: {0}","Kunde inte läsa sparade samples: {0}":"Could not load saved samples: {0}","Ljudfilen måste vara max 20 MB och högst 30 sekunder.":"Sound files must be at most 20 MB and 30 seconds long.","Spelar låtens trummor. Missar dämpar dem till nästa träff.":"Play the song's drums. Misses reduce them until the next hit.","Spelar spelets vanliga trumljud på varje pad.":"Play the game's built-in drum sounds on every pad.","Spelar dina egna samples. Saknade ljud ersätts med standardljud.":"Play your own samples. Missing sounds use built-in samples.","{0} av 8 egna samples sparade.":"{0} of 8 custom samples saved.","Ljudformatet stöds inte eller filen är skadad.":"Unsupported audio format or damaged file.","Kunde inte ta bort ljudet: {0}":"Could not remove the sound: {0}","Välj ett ljud som är högst 30 sekunder.":"Choose a sound no longer than 30 seconds.","Tryck valfri kopplad tangent i takt med klicket. 12 slag räcker.":"Press any mapped key in time with the click. 12 hits are enough.","Slå på valfri MIDI-pad i takt med klicket. 12 slag räcker.":"Hit any MIDI pad in time with the click. 12 hits are enough.","Spela med tangentbordet":"Play with the keyboard","Tryck på padsen på skärmen":"Tap the pads on screen","Spela med dina MIDI-pads":"Play with your MIDI pads","Virtuellt":"Virtual","Vibration vid streaks":"Streak vibration"});
 Object.assign(EN,{'Ogiltigt sample – byt ljud':'Invalid sample – replace sound','Auto – touch, tangentbord och egna samples':'Auto – touch, keyboard and custom samples'});
@@ -1796,7 +1801,6 @@ const lib={db:null,
   open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('beatblobs',1);
     r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
   async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('songs',mode),st=t.objectStore('songs');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
-  all(){return this.tx('readonly',st=>st.getAll())},
   // For lists: one record at a time and without its sound, so that hundreds of songs do not fill the memory.
   async rows(){const db=await this.open();return new Promise((res,rej)=>{const out=[],t=db.transaction('songs','readonly'),c=t.objectStore('songs').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;const r=k.value;out.push({...r,data:!!r.data,parts:r.parts?.length?r.parts.map(p=>({n:p.n})):null,onsets:!!r.onsets});k.continue()};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error)})},
   keys(){return this.tx('readonly',st=>st.getAllKeys())},
@@ -1832,7 +1836,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 async function renderLib(){
   const box=$('libList'),find=$('libFind');let songs=[];find.hidden=true;
-  cdbInfo();try{songs=(await lib.rows()).filter(r=>!r.chartOnly).sort((a,b)=>b.added-a.added)}catch(e){box.innerHTML=`<div id="libEmpty">${esc(T('Den här webbläsaren kan inte spara låtar. Du kan ändå lägga till och spela en låt.'))}</div>`;return}
+  try{const rows=await lib.rows();cdbInfo(rows);songs=rows.filter(r=>!r.chartOnly).sort((a,b)=>b.added-a.added)}catch(e){box.innerHTML=`<div id="libEmpty">${esc(T('Den här webbläsaren kan inte spara låtar. Du kan ändå lägga till och spela en låt.'))}</div>`;return}
   if(!songs.length){box.innerHTML=`<div id="libEmpty">${esc(T('Inga sparade låtar än. Lägg till en ljudfil så kommer den ihåg den till nästa gång.'))}</div>`;return}
   const scoreData=readSongStats(),active=songs.filter(x=>!x.archived),archived=songs.filter(x=>x.archived);
   const favs=players?.favs()||new Set();
@@ -2872,6 +2876,8 @@ function mbTick(){
   if(ctx.state!=='running')return;
   if(MB.ctx&&MB.ctx!==ctx){mbStop(true);MB.buf=null;MB.bufs={};MB.jobs={};MB.retryAt=0;MB.fadeUntil=0;MB.ctx=ctx}
   const track=mbWantedTrack();if(track!==MB.track){mbStop();MB.track=track;MB.P=MB_TRACKS[track].P;MB.buf=MB.bufs[track]||null}
+  // Only the tune that is heard stays in memory; another scene's is read again when it is wanted, with the same patience as the first time.
+  if(MB.buf&&track===mbStyleTrack()&&!MB.retiring)for(const name in MB.bufs)if(name!==track){delete MB.bufs[name];delete MB_TRACKS[name].since}
   mbLoad();if(!MB.buf)return;
   if(MB.src||ctx.currentTime<MB.fadeUntil||performance.now()<MB.retryAt)return;
   let source,bus;
@@ -2938,7 +2944,8 @@ let kitLoad=null;
 async function decodeSample(data){let buffer;try{buffer=await ctx.decodeAudioData(data.slice(0))}catch(e){throw new Error(T('Ljudformatet stöds inte eller filen är skadad.'))}
   if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0||buffer.duration>30)throw new Error(T('Välj ett ljud som är högst 30 sekunder.'));return buffer}
 function loadSampleKit(){if(kitLoad)return kitLoad;ensureCtx();
-  kitLoad=(async()=>{const rows=await sampleDB.all(),decoded=await Promise.all(rows.filter(r=>Number.isInteger(r.ins)&&r.ins>=0&&r.ins<8).map(async r=>{try{return {ins:r.ins,name:r.name,buffer:await decodeSample(r.data)}}catch(e){return {ins:r.ins,name:r.name,buffer:null,error:e.message}}}));
+  kitLoad=(async()=>{const decoded=[]; // one at a time: eight at once is a needless peak in memory
+    for(const r of await sampleDB.all())if(Number.isInteger(r.ins)&&r.ins>=0&&r.ins<8)try{decoded.push({ins:r.ins,name:r.name,buffer:await decodeSample(r.data)})}catch(e){decoded.push({ins:r.ins,name:r.name,buffer:null,error:e.message})}
     sampleKit.fill(null);decoded.forEach(r=>sampleKit[r.ins]=r);return sampleKit})().catch(e=>{kitLoad=null;throw e});return kitLoad}
 async function saveSample(ins,file){if(!Number.isInteger(ins)||ins<0||ins>=8||!file||file.size>20*1024*1024)throw new Error(T('Ljudfilen måste vara max 20 MB och högst 30 sekunder.'));
   await loadSampleKit();const data=await file.arrayBuffer(),buffer=await decodeSample(data),name=String(file.name||'Sample');
@@ -3110,14 +3117,15 @@ function sepCore(){
   return {separate};
 }
 
-let sepW=null;
+let sepW=null; // alive only while a song is being split
 function sepRun(msg,prog){return new Promise((res,rej)=>{
-  if(!sepW){const src=sepCore.toString()+`
+  const src=sepCore.toString()+`
 const S=sepCore();onmessage=e=>{const d=e.data;try{const r=S.separate(d,p=>postMessage({p}));
  const tr=[r.back[0].buffer,r.low.buffer,r.high.buffer];if(r.back[1])tr.push(r.back[1].buffer);postMessage({r},tr)}catch(err){postMessage({err:String(err)})}};`;
-    sepW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}
-  sepW.onmessage=e=>{const d=e.data;if(d.p!=null)prog(d.p);else if(d.err)rej(new Error(d.err));else res(d)};
-  sepW.postMessage(msg,[msg.L.buffer].concat(msg.R?[msg.R.buffer]:[]));
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=sepW=new Worker(url),done=()=>{w.terminate();URL.revokeObjectURL(url);if(sepW===w)sepW=null};
+  w.onmessage=e=>{const d=e.data;if(d.p!=null){prog(d.p);return}done();if(d.err)rej(new Error(d.err));else res(d)};
+  w.onerror=e=>{done();rej(new Error(e.message||'worker failed'))};
+  w.postMessage(msg,[msg.L.buffer].concat(msg.R?[msg.R.buffer]:[]));
 })}
 const LOWI=new Set([0,5,6]);
 async function prepareDrums(){
@@ -3390,13 +3398,19 @@ const gpuName=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_ren
 /* Simplified for adults on a strong TV box starts sharper than other TVs. */
 function flatPixel(){return Math.max(baseAdultPixel,TV_MODE&&!VS_ROLE&&S.resolution!=='economy'?window.BBRenderPolicy.tvSharp(gpuName,innerWidth,innerHeight,devicePixelRatio):0)}
 visualBudget.adultPixel=flatPixel();
-const ultraLevelKey=()=>[ultraProfile,gpuName,S.resolution,Math.round(innerWidth*innerHeight*baseAdultPixel**2/4e5)].join('|');
+const ultraLevelKey=()=>['m82',ultraProfile,gpuName,S.resolution,Math.round(innerWidth*innerHeight*baseAdultPixel**2/4e5)].join('|');
 // Every scene has its own level, remembered for this screen, resolution choice and graphics chip.
 let ultraPilot=null,ultraPilotKey='';
 function visualScene(){const env=game.mode==='game'&&envNow?envNow:selectedEnvironment();return ADULT()?env+(env==='metal'&&metalAct()==='dj'?'-dj':''):'kids-'+env}
 function venuePilot(){const key=ultraLevelKey();if(!ultraPilot||key!==ultraPilotKey){const was=store.get('ultraLevel',null);ultraPilotKey=key;ultraPilot=window.BBUltra.pilot(ultraProfile,window.BBUltra.startLevel(ultraProfile,gpuName),was?.key===key?was.scenes:null)}return ultraPilot}
 function firstVenueLevel(){return S.graphics==='high'&&S.ultra===true&&window.BBUltra?.pilot&&game?.mode?venuePilot().enter(visualScene()):0}
 function rememberVenueLevel(){if(!VS_ROLE&&ultraPilot)store.set('ultraLevel',{key:ultraPilotKey,scenes:ultraPilot.save()})}
+// One answer for each kind of scene, since what holds the pictures back differs between them. The 3D menus use the songs' answer.
+const CLEAR_AS={menuPixel:'highPixel',kidsMenuPixel:'kidsHighPixel'};let clearer={};
+function clarity(){const d=CLEAR_AS[visualBudget.domain]||visualBudget.domain;return clearer[d]||=window.BBRenderPolicy.clarity()}
+function fullPixel(domain){return domain==='adultPixel'?flatPixel():baseAdultPixel}
+/** Another scene or song. A test that was cut off goes back to the sharpness from before it. */
+function changeVisualDomain(domain){const b=visualBudget;if(b.domain&&clarity().rest()&&b.softPixel)b[b.domain]=b.softPixel;b.domain=domain;b.sharp=clarity().sharp}
 function resetVisualBudgetWindow(){visualBudget.last=null;visualBudget.n=visualBudget.ms=visualBudget.slow=visualBudget.ema=visualBudget.work=0}
 function setVisualPixel(pixel){
   if(TV_MODE)pixel=Math.min(pixel,Math.max(window.BBTVUI.resolution(innerWidth,innerHeight,devicePixelRatio),visualBudget.domain==='adultPixel'?flatPixel():0));
@@ -3408,7 +3422,7 @@ function refreshResolutionInfo(){const el=$('renderResolutionInfo');if(el)el.tex
 function resetResolutionPolicy(){
  const p=desiredResolution();defaultRenderPixel=p.normal;baseAdultPixel=p.adult;
  const b=visualBudget;for(const k of ['adultPixel','highPixel','menuPixel','kidsPixel','kidsHighPixel','kidsMenuPixel'])b[k]=baseAdultPixel;b.adultPixel=flatPixel();
- b.kidsVenueLevel=0;b.venueLevel=firstVenueLevel();b.domain=null;resetVisualBudgetWindow();syncVisualDomain();refreshResolutionInfo();
+ b.kidsVenueLevel=0;b.venueLevel=firstVenueLevel();clearer={};b.domain=null;resetVisualBudgetWindow();syncVisualDomain();refreshResolutionInfo();
 }
 function visualDomain(){
  if(game.mode==='game'&&game.on)return ADULT()?(highAvailable()?'highPixel':'adultPixel'):kidsHighAvailable()?'kidsHighPixel':ENVS[envNow]?.crowd?'kidsPixel':'default';
@@ -3417,9 +3431,9 @@ function visualDomain(){
 function syncVisualDomain(){
  const b=visualBudget,domain=visualDomain();if(domain===b.domain)return;
  // High menu and live song budgets are independent from the original renderer.
- b.domain=domain;resetVisualBudgetWindow();setVisualPixel(domain==='default'?defaultRenderPixel:b[domain]);
+ changeVisualDomain(domain);resetVisualBudgetWindow();setVisualPixel(domain==='default'?defaultRenderPixel:b[domain]);
 }
-function beginVisualBudget(){const b=visualBudget;if(typeof anyUltra==='function'&&anyUltra()){{const v=venuePilot();b.venueLevel=v.enter(visualScene());v.song();rememberVenueLevel()}b.wait=window.BBUltra.SETTLE.song;b.settle=null}else b.wait=0;b.domain=ADULT()?(highAvailable()?'highPixel':'adultPixel'):kidsHighAvailable()?'kidsHighPixel':ENVS[envNow]?.crowd?'kidsPixel':'default';setVisualPixel(b.domain==='default'?defaultRenderPixel:b[b.domain]);resetVisualBudgetWindow()}
+function beginVisualBudget(){const b=visualBudget;if(typeof anyUltra==='function'&&anyUltra()){{const v=venuePilot();b.venueLevel=v.enter(visualScene());v.song();rememberVenueLevel()}b.wait=window.BBUltra.SETTLE.song;b.settle=null}else b.wait=0;changeVisualDomain(ADULT()?(highAvailable()?'highPixel':'adultPixel'):kidsHighAvailable()?'kidsHighPixel':ENVS[envNow]?.crowd?'kidsPixel':'default');setVisualPixel(b.domain==='default'?defaultRenderPixel:b[b.domain]);resetVisualBudgetWindow()}
 function tickVisualBudget(now,idle=false){
  const b=visualBudget,domain=b.domain,pilot=typeof anyUltra==='function'&&anyUltra()?venuePilot():null;
  // Another scene, another level: chosen behind the cover that hides the change of scene.
@@ -3430,6 +3444,13 @@ function tickVisualBudget(now,idle=false){
  const change=(level,wait)=>{b.venueLevel=level;rememberVenueLevel();b.wait=wait;b.settle=null;resetVisualBudgetWindow()},T0=window.BBUltra?.SETTLE,song=domain==='highPixel'||domain==='kidsHighPixel';
  if(pilot&&song&&pilot.trying&&b.last!==null&&pilot.watch(now-b.last)){change(pilot.slow(b.venueLevel),T0.change);return}
  const slow=window.BBRenderPolicy.sample(b,now,idle,hi);if(slow===null)return;
+ const floor=TV_MODE?defaultRenderPixel*.65:(S.resolution==='standard'?.72:Math.min(baseAdultPixel,.72)),next=Math.max(floor,Math.round(b.pixel*(hi?.9:.86)*100)/100);
+ if(!idle&&!VS_ROLE&&S.resolution!=='economy'){
+   const c=clarity(),full=fullPixel(domain),lowest=(next>=b.pixel-.035||b.busy)&&(!pilot||b.venueLevel>=window.BBUltra.ladders[ultraProfile].length-1),lowered=b.pixel<full-.035||!!pilot&&ultraTier().scale<CLEAR_SCALE;
+   const say=c.testing||c.sharp||lowered?c.step(b.over,lowest):null;
+   if(say){b.sharp=c.sharp;if(say==='sharp')b.softPixel=b.pixel;b[domain]=say==='sharp'?full:b.softPixel;setVisualPixel(b[domain]);resetVisualBudgetWindow();return}
+   if(c.testing)return;
+ }
  if(!slow){if(pilot&&song&&b.share<.04){const to=pilot.even(b.venueLevel);if(to!==b.venueLevel)change(to,T0.trial)}return}
  // Give the background its own budget first; don't soften the moving notes
  // until the independent background has reached its lowest tier.
@@ -3437,8 +3458,7 @@ function tickVisualBudget(now,idle=false){
    if(pilot){const to=pilot.slow(b.venueLevel,b.over);if(to!==b.venueLevel){change(to,T0.change);return}}
    else{const key=domain==='highPixel'?'venueLevel':'kidsVenueLevel',next=window.BBRenderPolicy.nextVenueLevel(b[key]);if(next!==b[key]){b[key]=next;return}}
  }
- if(b.busy&&!idle)return;
- const floor=TV_MODE?defaultRenderPixel*.65:(S.resolution==='standard'?.72:Math.min(baseAdultPixel,.72)),next=Math.max(floor,Math.round(b.pixel*(hi?.9:.86)*100)/100);
+ if(b.busy&&!idle||b.sharp)return;
  if(next<b.pixel-.035){b[domain]=next;setVisualPixel(next);}
 }
 const cam=new THREE.PerspectiveCamera(55,1,.1,200);
@@ -4583,6 +4603,17 @@ function djDrawSilhouette(ctx,state){
   ctx.restore();ctx.restore();ctx.restore();
 }
 function cHeadphoneCupHighlight(c){c.moveTo(5,-9);c.quadraticCurveTo(7,-1,5,8);c.stroke()}
+/* The DJ is drawn again thirty times a second and sent to the graphics chip each time, so never larger than it shows: one of these steps of the full 640 x 512. */
+const DJ_STEPS=[.4,.5,.6,.75,1];
+/** Share of the full size that a figure of this height on the screen (in pixels) needs, with a little to spare. Goes down only when there is room, so it does not jump back and forth. */
+function djStep(height,now=1){const want=height/DJ_H*1.2;if(want<now&&want*1.08>now*.8&&now!==1)return now;return DJ_STEPS.find(s=>s>=want)||1}
+function djPaint(u){
+  const f=u.figure,e=f.matrixWorld.elements,view=venueViewCamera||cam,deep=-new THREE.Vector3().setFromMatrixPosition(f.matrixWorld).applyMatrix4(view.matrixWorldInverse).z;
+  const tall=Math.hypot(e[4],e[5],e[6])*DJ_H/DJ_PX,shown=deep>.1&&tall>0?tall*view.projectionMatrix.elements[5]/(2*deep)*R.domElement.height:DJ_H;
+  const k=djStep(shown,u.size||1);
+  if(k!==u.size){u.size=k;u.canvas.width=Math.round(DJ_W*k);u.canvas.height=Math.round(DJ_H*k);u.ctx.setTransform(u.canvas.width/DJ_W,0,0,u.canvas.height/DJ_H,0,0)}
+  djDrawSilhouette(u.ctx,u.pose);u.tex.needsUpdate=true;
+}
 function makeDJ(){
   const g=new THREE.Group(),canvas=document.createElement('canvas');canvas.width=DJ_W;canvas.height=DJ_H;
   const ctx=canvas.getContext('2d'),tex=new THREE.CanvasTexture(canvas);
@@ -4718,7 +4749,7 @@ function tickDJ(d,t,ph,dt){
       arm[6]=-181+p.sad*11+p.nod*3.5+45*Math.sin(a)+h*Math.cos(a)+16;
     }
   }
-  u.drawWait-=dt;if(u.drawWait<=0){if(!u.noDraw){djDrawSilhouette(u.ctx,p);u.tex.needsUpdate=true}u.drawWait+=1/30;if(u.drawWait<0)u.drawWait=0}
+  u.drawWait-=dt;if(u.drawWait<=0){if(!u.noDraw)djPaint(u);u.drawWait+=1/30;if(u.drawWait<0)u.drawWait=0}
 }
 // Adult audience: opaque human silhouettes on depth-tested 3D planes.
 // A small number of instanced batches, no separate object/animation per spectator.
@@ -5890,7 +5921,8 @@ function buildHighway(n,mode=selectedTiming()){
   if(typeof highGameOff==='function')highGameOff();
   NL=n;LW=n===8?.8:1.1;const W=NL*LW;
   adultNoteMats.forEach((m,i)=>{const c=adultLaneColor(i);m.color.setHex(c);m.emissive.setHex(c)});
-  gameScene.remove(hwGroup);hwGroup=new THREE.Group();gameScene.add(hwGroup);laneMats=[];targets=[];
+  // The lane of the last run leaves the graphics chip too. Its materials are left alone: their programs are used again at once.
+  gameScene.remove(hwGroup);hwGroup.traverse(o=>o.geometry?.dispose());hwGroup=new THREE.Group();gameScene.add(hwGroup);laneMats=[];targets=[];
   const AD=ADULT(),P=ADULT_STYLES[adultStyle()],NEON=P.pal,pads=mode==='pads',track=timingGeometry(mode),len=track.length,cz=track.center;
   Object.assign(hwGroup.userData,track,{timingTarget:pads?'pads':'line'});
   const hw=new THREE.Mesh(new THREE.PlaneGeometry(W+.3,len),new THREE.MeshBasicMaterial({map:AD?hwTexN:hwTex,color:AD?P.road:0xffffff}));hw.rotation.x=-Math.PI/2;hw.position.set(0,0,cz);hwGroup.add(hw);
@@ -6487,7 +6519,7 @@ function initMenuViewport(){
 
 /* Two devices: the inviting player's rules count for the round, without touching anybody's own settings. */
 function withLanRules(run){const r=lanVs?.rules();if(!r)return run();const old=[game.extraChoice,S.challenge,S.cmode];game.extraChoice=r.extra;S.challenge=r.challenge;S.cmode=r.cmode;try{return run()}finally{[game.extraChoice,S.challenge,S.cmode]=old}}
-function show(id){lanVs?.screen(id);duel?.screen(id);const previous=document.querySelector('.scr.on')?.id;if(id!=='hud'&&id!=='pause'&&(game.on||game.src||game.srcs?.length))stopRun();for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);if(previous!==id&&id!=='hud'&&!VS_ROLE){const panel=$(id)?.querySelector('.panel');if(panel?.animate&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){panel.getAnimations().filter(a=>a.id==='bb-screen').forEach(a=>a.cancel());const a=panel.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'ease-out'});a.id='bb-screen'}}if(id==='menu')refreshDaily();if(['menu','start','res'].includes(id))try{refreshProfileUI()}catch(e){}if(id!=='hud')scheduleMenuFit();else{document.activeElement?.blur();if(sourceAllowed('key'))canvas.focus?.({preventScroll:true})}if(id!=='hud')document.body.classList.remove('bb-camera-alt');concert?.screen(id);syncCameraButtons();mbTick();tvUi?.refresh()}
+function show(id){if(id==='set')midiSaidShow();lanVs?.screen(id);duel?.screen(id);const previous=document.querySelector('.scr.on')?.id;if(id!=='hud'&&id!=='pause'&&(game.on||game.src||game.srcs?.length))stopRun();for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);if(previous!==id&&id!=='hud'&&!VS_ROLE){const panel=$(id)?.querySelector('.panel');if(panel?.animate&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){panel.getAnimations().filter(a=>a.id==='bb-screen').forEach(a=>a.cancel());const a=panel.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'ease-out'});a.id='bb-screen'}}if(id==='menu')refreshDaily();if(['menu','start','res'].includes(id))try{refreshProfileUI()}catch(e){}if(id!=='hud')scheduleMenuFit();else{document.activeElement?.blur();if(sourceAllowed('key'))canvas.focus?.({preventScroll:true})}if(id!=='hud')document.body.classList.remove('bb-camera-alt');concert?.screen(id);syncCameraButtons();mbTick();tvUi?.refresh()}
 
 // chart = [{t,ins}] ; startar uppspelning
 // Övningsbanor följer också svårighetsgraden: Lätt = kick + hi-hat på åttondelar, Mellan = utan clap/crash som egna ljud, Svår = allt
@@ -7206,6 +7238,10 @@ function menuControl(e){
 }
 function knobRest(){clearInterval(knobRoll);knobRoll=null;if(knobUi&&document.body.classList.contains('bb-knob')){document.body.classList.remove('bb-knob');knobUi.rest()}}
 for(const type of ['pointerdown','keydown'])addEventListener(type,e=>{if(e.isTrusted)knobRest()},true);
+/** What a pad last sent, for the settings. While a song runs nobody sees it, and a hit has better things to do; it is written when the settings open. */
+let midiSaid=null;
+function midiSay(text){midiSaid=text;if(!(game.on&&game.mode==='game'))midiSaidShow()}
+function midiSaidShow(){if(midiSaid)$('lastMidi').textContent=midiSaid();midiSaid=null}
 function onMidi(e){
   if(VS_ROLE)return;
   if(menuControl(e))return;
@@ -7219,18 +7255,18 @@ function onMidi(e){
   if(cmd!==0x90||!v)return;
   {const sent=fbSent.get(ch+':'+n);if(sent&&Math.abs(perf-sent)<8)return} // eko av vår egen feedback
   holdMeasure(e.target,midiId,e.timeStamp,true);
-  $('lastMidi').textContent=T('Senaste: kanal {0}, not {1}, styrka {2}',ch,n,v);
+  const said=(more='')=>midiSay(()=>T('Senaste: kanal {0}, not {1}, styrka {2}',ch,n,v)+(more&&T(more)));said();
   if(wiz.on){wizHit(ch,n,e.target);return}
   if(learning!=null){S.map8[ch+':'+n]=learning;setPhysicalPadKey(learning,ch+':'+n);saveS();sfx(learning);bonk(menuBlobs[learning]);jump(menuBlobs[learning],4);
     if(learnAll&&learning<7)learning++;else{learning=null;learnAll=false}renderLanes();return}
   if(!sourceAllowed('midi'))return;
   if(game.mode==='game'&&game.on&&NL===4){
     const lane=midiPadSlot(ch,n);
-    if(lane<0||lane>=4){$('lastMidi').textContent+=T(' – endast pad 1–4 används i 4-padsläge');return}
+    if(lane<0||lane>=4){said(' – endast pad 1–4 används i 4-padsläge');return}
     ensureCtx();hit(instrumentForLane(lane,inTime(perf,'midi')),perf,'midi',v,midiId,lane);return;
   }
   const ins=insFor(ch,n);
-  if(ins==null){$('lastMidi').textContent+=T(' – inget ljud kopplat, använd Lär in');return}
+  if(ins==null){said(' – inget ljud kopplat, använd Lär in');return}
   ensureCtx();hit(ins,perf,'midi',v,midiId,game.mode==='game'&&NL===8?ins:null);
 }
 // Android-appen: WebView saknar Web MIDI, så appen tar emot MIDI med Androids eget MIDI-stöd (BBNative) och här görs det om till Web MIDI.
@@ -7331,6 +7367,12 @@ const P=x=>{const n=Math.max(0,Math.min(100,Math.round(x*100)));$('loadBar').sty
 // Ladda en låt: avkoda, analysera (eller använd sparad analys) och visa låtskärmen
 /** Says that this wait comes only once, because what is found is kept with the song. */
 const ONCE='Det här tar bara längre tid första gången. Resultatet sparas.';function loadOnce(on){const e=$('loadOnce');e.hidden=!on;e.textContent=on?T(ONCE):''}
+/** Everything that was found in a song points at its sound. When another song is open, what belongs to the last one is let go together with the sound. */
+function forgetLastSong(){
+  const now=game.buf,old=x=>x&&x.buf&&x.buf!==now;
+  for(const k of ['vocals','timeline','heard','lyrics','partNotes'])if(old(game[k]))game[k]=null;
+  if(old(bandHeard))bandHeard={buf:null};if(old(singerGuess))singerGuess=null;if(old(lyricHunt))lyricHunt=null;
+}
 async function loadSong(getBuf,name,opts={}){
   ensureCtx();clearFx();if(!opts.quiet){show('load');game.mode='load'}game.lesson=null;game.free=false;game.rec=false;game.extraChoice='normal';game.lead=2.5;$('loadT').textContent=T(ADULT()?'Analyserar låten…':'Blobbarna lyssnar…');
   try{
@@ -7357,7 +7399,7 @@ async function loadSong(getBuf,name,opts={}){
     else if(opts.matchLib&&!useC){$('loadS').textContent=T('Letar efter låten i notbiblioteket…');const m=await matchChartLib(name,raw,buf.duration);if(m){custom=m.notes;useC=true;game.chartNote=T('Hittade låten i ditt notbibliotek: {0} ({1} % av kick/virvel stämmer).',m.from,Math.round(m.score*100))}}
     const file=name;name=opts.title||name; // the file's own name stays with the sound
     Object.assign(game,{raw,buf,song:name,dur:buf.duration,beat0:bt.ph,beatDur:bt.P,custom,useCustom:useC,
-      part:'drums',partNotes:null,songRec:{id:opts.id||null,demo:!!opts.demo,demoKey:opts.demoKey||null,name,custom,customCharts,chartGrid:opts.chartGrid||null},events:[],stems:null,seg:{a:0,b:buf.duration,rate:1,loops:1}});
+      part:'drums',partNotes:null,songRec:{id:opts.id||null,demo:!!opts.demo,demoKey:opts.demoKey||null,name,custom,customCharts,chartGrid:opts.chartGrid||null},events:[],stems:null,seg:{a:0,b:buf.duration,rate:1,loops:1}});forgetLastSong();
     if(opts.save){$('loadS').textContent=T('Sparar i Mina låtar…');
       const id=reused?.id||'s'+Date.now();try{await lib.put({id,name:file,title:opts.title||null,added:Date.now(),dur:buf.duration,data:opts.save,parts:opts.parts||null,vocals:reused?.vocals||null,...(opts.lyrics?{lyrics:{v:1,src:'lrc',lines:opts.lyrics}}:reused?.lyrics?{lyrics:reused.lyrics}:{}),onsets:raw,weak:raw.weak||null,ana:ANA_VER,eng:opts.raw&&reused?reused.eng:eng,custom:opts.chart?custom:(useC?custom:null),customCharts,chartGrid:opts.chartGrid||null,chart:!!opts.chart||!!reused?.chart,chartMeta:opts.chartMeta||reused?.chartMeta||null,archived:false,missingAudio:false});game.songRec.id=id;game.songRec.custom=custom}catch(e){console.warn('kunde inte spara',e)}}
     P(1);$('impInfo').textContent='';if(opts.quiet){game.drumMode=selectedDrumSound()==='song';startVocals();return}if(await lyricsFirst(buf)&&(game.mode!=='load'||game.buf!==buf))return;openSong();if(game.chartNote){$('impInfo').textContent=game.chartNote;segSel('chartSeg','c','mine');$('chartSeg').children[1].disabled=false;renderSong()}
@@ -7623,7 +7665,7 @@ $('patFile').onchange=async e=>{const fl=[...e.target.files];e.target.value='';i
   store.set('myLessons',mine);for(let i=LESSONS.length-1;i>=0;i--)if(LESSONS[i].own)LESSONS.splice(i,1);loadMyLessons();renderLessons();
   $('patInfo').textContent=T('{0} mönster importerade',ok)+(bad?', '+T('{0} filer gick inte att läsa',bad):'')+'.'};
 loadMyLessons();
-async function cdbInfo(){const own=(await allCharts()).filter(c=>c.own).length;$('cdbInfo').textContent=T('{0} notark i ditt notbibliotek. Laddar du upp en låt med liknande namn används charten automatiskt.',own)}
+async function cdbInfo(rows){const own=(await allCharts(rows)).filter(c=>c.own).length;$('cdbInfo').textContent=T('{0} notark i ditt notbibliotek. Laddar du upp en låt med liknande namn används charten automatiskt.',own)}
 $('bCdb').onclick=()=>$('cdbFile').click();$('bCdbDir').onclick=()=>$('cdbDir').click();
 for(const id of ['cdbFile','cdbDir'])$(id).onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;$('cdbInfo').textContent=T('Läser notark…');
   try{const r=await importChartLib(fl);await cdbInfo();$('cdbInfo').textContent=T('{0} notark importerade, {1} hoppades över.',r.ok,r.skip)+' '+$('cdbInfo').textContent}catch(err){$('cdbInfo').textContent=T('Kunde inte läsa filen: {0}',err.message||err)}};
@@ -8204,10 +8246,12 @@ function ceTest(all=false){
   Object.assign(game,{chartTest:true,custom:ce.notes,useCustom:true,seg:{a,b,rate:1,loops:1},extraChoice:'normal',drumMode:false,beat0:ce.offset,beatDur:ce.beat});
   try{if(!startGame()&&game.chartTest)ceReturnTest(T('Kunde inte starta provkörningen.'))}catch(e){ceReturnTest(T('Kunde inte starta provkörningen.'))}
 }
+let studioRest=false;
 function ceReturnTest(msg=''){
   if(!game.chartTest)return false;
   stopRun();safeClearRunFx();const saved=ce.test;ce.test=null;game.chartTest=false;
-  if(STUDIO_TEST){game.mode='studiowait';parent.__bbStudioTest.done(msg);return true}
+  // Hidden behind Studio until the next try: nothing is drawn and the sound belongs to Studio.
+  if(STUDIO_TEST){game.mode='studiowait';studioRest=true;Object.assign(game,{buf:null,stems:null});forgetLastSong();parent.__bbStudioTest.done(msg);return true}
   if(saved)Object.assign(game,saved);
   game.mode='chartedit';show('chartedit');ceMessage(msg);ceSync();ceDraw();requestAnimationFrame(ceDraw);return true
 }
@@ -8318,11 +8362,13 @@ function chartFromPack(files){
   if(mid){const m=readMidi(mid.buffer.slice(mid.byteOffset,mid.byteOffset+mid.byteLength)),tempos=m.tracks.flatMap(t=>t.ev.filter(e=>e.tempo)),tt=tickTimer(tempos,m.div),rb=m.tracks.find(t=>/PART DRUMS$/i.test(t.name.trim()));
     return {notes:rb?rbDrums(rb,tt):gmDrums(m.tracks,tt),off:0}}
   return null}
-// Mixa ihop låtens stammar (song, guitar, bass, drums …) till en ljudbuffer
-async function mixParts(parts){const bufs=[];for(const p of parts)try{bufs.push(await ctx.decodeAudioData(p.bytes.slice(0).buffer))}catch(e){console.warn('kunde inte avkoda',p.n,e)}
-  if(!bufs.length)throw new Error(T('kunde inte avkoda ljudet (stöds inte formatet?)'));if(bufs.length===1)return bufs[0];
-  const len=Math.max(...bufs.map(b=>b.length)),sr=bufs[0].sampleRate,out=ctx.createBuffer(2,len,sr);
-  for(let c=0;c<2;c++){const o=out.getChannelData(c);for(const b of bufs){const x=b.getChannelData(Math.min(c,b.numberOfChannels-1));for(let i=0;i<x.length;i++)o[i]+=x[i]}}
+// Mixa ihop låtens stammar (song, guitar, bass, drums …) till en ljudbuffer. En i taget: bara mixen och den stam som läggs till finns i minnet.
+async function mixParts(parts){let first=null,out=null;
+  const add=b=>{if(out.length<b.length){const longer=ctx.createBuffer(2,b.length,out.sampleRate);for(let c=0;c<2;c++)longer.copyToChannel(out.getChannelData(c),c);out=longer}
+    for(let c=0;c<2;c++){const o=out.getChannelData(c),x=b.getChannelData(Math.min(c,b.numberOfChannels-1));for(let i=0;i<x.length;i++)o[i]+=x[i]}};
+  for(const p of parts){let b;try{b=await ctx.decodeAudioData(p.bytes.slice(0).buffer)}catch(e){console.warn('kunde inte avkoda',p.n,e);continue}
+    if(out)add(b);else if(first){out=ctx.createBuffer(2,Math.max(first.length,b.length),first.sampleRate);add(first);first=null;add(b)}else first=b}
+  if(!out){if(!first)throw new Error(T('kunde inte avkoda ljudet (stöds inte formatet?)'));return first}
   let pk=0;for(let c=0;c<2;c++)for(const v of out.getChannelData(c))if(Math.abs(v)>pk)pk=Math.abs(v);if(pk>.98)for(let c=0;c<2;c++){const o=out.getChannelData(c),k=.98/pk;for(let i=0;i<o.length;i++)o[i]*=k}
   return out}
 function prepChart(ch,meta,dur){const off=(ch.off||0)+(+(meta.delay||0))/1000,out=[];
@@ -8330,7 +8376,7 @@ function prepChart(ch,meta,dur){const off=(ch.off||0)+(+(meta.delay||0))/1000,ou
   return out}
 const normName=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/[^a-z0-9åäö]+/g,' ').split(' ').filter(w=>w.length>1&&!['the','and','feat','ft','official','audio','video','remaster','remastered','lyrics'].includes(w));
 // Notbiblioteket: när en ljudfil laddas jämförs den med låtar som har importerade notark (namn + längd + slagen i ljudet)
-async function allCharts(){let recs=[];try{recs=(await lib.all()).filter(r=>r.chart&&r.custom&&r.custom.length)}catch(e){}
+async function allCharts(rows=null){let recs=[];try{recs=(rows||await lib.rows()).filter(r=>r.chart&&r.custom&&r.custom.length)}catch(e){}
   return recs.map(r=>({notes:()=>r.custom,dur:r.dur,artist:(r.chartMeta&&r.chartMeta.artist)||'',name:(r.chartMeta&&r.chartMeta.name)||songName(r),charter:r.chartMeta&&r.chartMeta.charter,own:1}))}
 // Namnlikhet: andel av låttitelns ord som finns i filnamnet (artisten ger extra poäng)
 function nameScore(file,c){const wn=new Set(normName(file)),tn=normName(c.name),an=normName(c.artist);if(!tn.length)return 0;
@@ -8470,7 +8516,9 @@ async function loadDemo(key){
   ensureCtx();clearFx();game.mode='load';show('load');$('loadT').textContent=T(d.name);$('loadS').textContent=T('Avkodar ljudet…');P(0);
   const [rec,prepared]=await Promise.all([lib.get(d.id).catch(()=>null),demoAnalysis(d)]);
   if(token!==demoLoadToken||game.mode!=='load')return;
-  return loadSong(demoBuffer(key),d.name,{demo:true,demoKey:key,demoToken:token,custom:rec?.custom,customCharts:rec?.customCharts,chartGrid:rec?.chartGrid,raw:prepared?.raw,weak:prepared?.weak})
+  // The song that is open already is not read and decoded again.
+  const open=game.songRec?.demo&&game.songRec.demoKey===key&&game.song===d.name?game.buf:null;
+  return loadSong(open?async()=>open:demoBuffer(key),d.name,{demo:true,demoKey:key,demoToken:token,custom:rec?.custom,customCharts:rec?.customCharts,chartGrid:rec?.chartGrid,raw:prepared?.raw,weak:prepared?.weak})
 }
 $('bDemo').onclick=()=>{ensureCtx();openDemoMenu()};
 $('demoList').onclick=e=>{const b=e.target.closest('[data-demo]');if(b)return loadDemo(b.dataset.demo)};
@@ -8906,7 +8954,7 @@ function startCalDemo(){
   const keep={};for(const k of ['raw','buf','song','dur','beat0','beatDur','custom','useCustom','seg','songRec','lesson','chart','events','lead','free','rec','drumMode','sampleMode','stems'])keep[k]=game[k];cal.keep=keep;
   const sr=ctx.sampleRate,per=.6,t0=1.2,N=24,dur=t0+N*per+1.5,buf=ctx.createBuffer(1,Math.ceil(sr*dur),sr),d=buf.getChannelData(0),notes=[],cyc=[0,1,3,5];
   for(let k=0;k<N;k++){const t=t0+k*per,f=k%4===0?1800:1200,a=Math.round(t*sr),L=Math.round(.03*sr);notes.push({t,ins:cyc[k%4],s:1});for(let i=0;i<L&&a+i<d.length;i++)d[a+i]+=Math.sin(2*Math.PI*f*i/sr)*(1-i/L)*.5}
-  Object.assign(game,{raw:null,buf,song:'Kalibrering',dur,beat0:t0%per,beatDur:per,custom:notes,useCustom:true,seg:{a:0,b:dur,rate:1,loops:1},songRec:null,lesson:null,chart:null,events:[],lead:2.5,free:false,rec:false,drumMode:false,stems:null,calRun:true,srcN:{}});
+  Object.assign(game,{raw:null,buf,song:'Kalibrering',dur,beat0:t0%per,beatDur:per,custom:notes,useCustom:true,seg:{a:0,b:dur,rate:1,loops:1},songRec:null,lesson:null,chart:null,events:[],lead:2.5,free:false,rec:false,drumMode:false,stems:null,calRun:true,srcN:{}});forgetLastSong();
   startGame();game.challenge=false;$('stepLbl').textContent=T(onPads()?'Kalibrering: slå när noten når padden':'Kalibrering: slå när noten är på ringen')}
 function calDemoFinish(){
   const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;
@@ -10828,7 +10876,7 @@ function makeModelDJ10(E){
     active=id==='silhouette'?null:build(id);
     const u=E.dj.userData,wasHidden=u.noDraw;
     figure.visible=!active;root.visible=!!active;u.noDraw=!!active;if(active)active.armKey='';
-    if(wasHidden&&!active){djDrawSilhouette(u.ctx,u.pose);u.tex.needsUpdate=true;u.drawWait=1/30;}
+    if(wasHidden&&!active){djPaint(u);u.drawWait=1/30;}
     // The silhouette's additive plane sat just in front of the 3D face.
     // Move it behind every baked pose, restoring it exactly in A/B mode.
     if(backlight){backlight.position.z=active?(E.menuVisual?-3.55:-3.86):backlightZ;backlight.material.map=active?haloTex:oldMap;backlight.material.opacity=active?(metal?.56:ibiza?.30:.52):(!metal&&!ibiza&&quality!=='original'?.42:backlightOpacity);backlight.material.needsUpdate=true;}
@@ -11691,7 +11739,7 @@ class HighVenueCache{
   release(){this.cached?.dispose();this.before?.dispose();this.cached=this.before=this.cut=null;this.copy.uniforms.source.value=this.copy.uniforms.before.value=null;this.copy.uniforms.keep.value=0;this.fx.release();this.pending=this.last=this.deadline=this.key=null;}
   target(w,h){return new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false})}
   check(E,shot,t,level){
-    const base=window.BBRenderPolicy.venueTier(level),tier=!E.kidsVenueObjects&&typeof anyUltra==='function'&&anyUltra()?window.BBUltra.tier(ultraProfile,level):S.resolution==='sharp'&&(typeof TV_MODE==='undefined'||!TV_MODE)&&!VS_ROLE&&level===0?{hz:base.hz,scale:1}:base;
+    const base=window.BBRenderPolicy.venueTier(level),tier=!E.kidsVenueObjects&&typeof anyUltra==='function'&&anyUltra()?ultraTier(level):S.resolution==='sharp'&&(typeof TV_MODE==='undefined'||!TV_MODE)&&!VS_ROLE&&level===0?{hz:base.hz,scale:1}:base;
     const ultra=!E.kidsVenueObjects&&typeof anyUltra==='function'&&anyUltra();
     if(ultra!==!!this.ultra){this.release();this.ultra=ultra;this.fx=ultra?(this.ultraFx||=new window.BBUltra.PostFX(this.r)):this.labFx;}
     if(ultra)this.fx.setLevel(tier);else this.fx.setMode(E.kidsVenueObjects?'kids':'high');
@@ -11882,7 +11930,7 @@ function renderKidsMenu(t,ph){
   if(kidsUltraOn())try{
     kidsHighMenu?.setQuality(false);kidsUltraMenu ||= window.BBUltraKids.mount({g:menuScene,hosts:menuBlobs},{style:'menu',make:kidsMake});
     const motion=MB.on&&S.menuMusic!==false&&ctx?.state==='running',level=ultraTier();kidsUltraMenu.set(true,level);kidsUltraMenu.tick(Math.max(0,ph),motion?.4:.2,t,{moving:motion,still:kidsReduced.matches});
-    ultraFx ||= new window.BBUltra.PostFX(R);ultraFx.setLevel(level);ultraFx.render(menuScene,cam);return;
+    ultraFx ||= new window.BBUltra.PostFX(R);ultraFx.setLevel(level);ultraFx.render(menuScene,cam,null,level.scale);return;
   }catch(e){kidsUltraMenu?.set(false);disableUltra(e)}
   kidsUltraMenu?.set(false);
   if(!kidsHighAvailable()){kidsHighMenu?.setQuality(false);R.render(menuScene,cam);if(typeof recordRenderStats==='function')recordRenderStats(R);return;}
@@ -12210,7 +12258,7 @@ function highRender(world,t=0,venueAnimation=null){
     if(ultraOn()){
       const level=ultraTier();ultraFx ||= new window.BBUltra.PostFX(R);ultraFx.setLevel(level);
       if(!playing){R.getDrawingBufferSize(ultraFx.size);E.highPack.ultra.set(true,level);E.highPack.ultra.reflect(R,world,cam,ultraFx.size.x*level.scale,ultraFx.size.y*level.scale)}
-      ultraFx.render(world,cam,draw,playing?level.scale:1);return;
+      ultraFx.render(world,cam,draw,level.scale);return;
     }
     ultraFx?.release();
     highFx ||= new LabPostFX(R);highFx.setMode('high');highFx.render(world,cam,draw);
@@ -12248,8 +12296,24 @@ function perfTick(now){
   }
 }
 /* ---------- performance log (perf-log.js) ---------- */
-const perfLog=window.BBPerfLog.create({store});let perfGpu=null; // the chip's timer is made the first time the log runs
+const perfLog=window.BBPerfLog.create({store,room:()=>[performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,deviceMemory()?.freeMB??null]});let perfGpu=null; // the chip's timer is made the first time the log runs
 if(!VS_ROLE)perfLog.set(S.perfLog===true);
+/* What the Android app knows of the device's memory; a page cannot see it anywhere else. */
+function deviceMemory(){try{return JSON.parse(window.BBMemory.read())}catch(e){return null}}
+/* What the game holds right now, shown or not: sound, pictures and models in MB, and the workers that are alive. */
+function perfMemory(){
+  const MB1=1048576,sounds=new Set(),pics=new Set(),shapes=new Set(),mats=new Set(),v=game.stems||{};let objects=0,pic=0,shape=0;
+  for(const b of [game.buf,v.back,v.low,v.high,game.vocals?.buf,game.timeline?.buf,game.heard?.buf,...Object.values(MB.bufs),...sampleKit.map(x=>x?.buffer)])if(b?.length)sounds.add(b);
+  const material=m=>{if(!m||mats.has(m))return;mats.add(m);for(const x of [...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u?.value)])if(x?.isTexture)pics.add(x)};
+  const walk=root=>root?.traverse?.(o=>{objects++;if(o.geometry)shapes.add(o.geometry);if(o.instanceMatrix)shape+=o.instanceMatrix.array.byteLength;Array.isArray(o.material)?o.material.forEach(material):material(o.material)});
+  const roots=new Set([gameScene,menuScene,neonMenuScene]);for(const E of Object.values(ENVS))for(const x of [E.built,E.lowBuilt,E.highBuilt])if(x?.g)roots.add(x.g);for(const x of Object.values(adultMenus))roots.add(x.g);
+  for(const r of roots){let top=r;while(top.parent)top=top.parent;if(top===r||!roots.has(top))walk(r)}
+  for(const t of pics){const i=t.image;if(i?.width)pic+=i.width*i.height*4*(t.generateMipmaps?4/3:1)}
+  for(const g of shapes){for(const a of [g.index,...Object.values(g.attributes)])shape+=(a?.array||a?.data?.array)?.byteLength||0}
+  let sound=0;for(const b of sounds)sound+=b.length*b.numberOfChannels*4;
+  return {workers:(window.BBAdtof?.workers?.()||0)+(sepW?1:0)+[vocalJob,timelineJob,partJob].filter(Boolean).length,soundMB:Math.round(sound/MB1),pictureMB:Math.round(pic/MB1),modelMB:Math.round(shape/MB1),objects,...(deviceMemory()||{})};
+}
+function perfMemorySafe(){try{return perfMemory()}catch(e){console.warn('Memory not measured',e);return null}}
 function perfLogBegin(){(perfGpu||=window.BBPerfLog.gpuTimer(R.getContext(),ms=>{perfLog.gpu(ms);if(game.mode==='game')ultraPilot?.chip(ms)})).begin();return performance.now()}
 function perfLogFrame(now,work,live,editor){
   perfGpu.end();const cpu=performance.now()-work;
@@ -12257,7 +12321,7 @@ function perfLogFrame(now,work,live,editor){
   if(editor||game.mode==='game'&&(!live||game.counting||!(game.lastSt>=0))||!$('sceneLoading').hidden){perfLog.rest();return}
   const song=game.mode==='game',graphics=perfGraphics(),level=visualBudget[!anyUltra()&&!ADULT()?'kidsVenueLevel':'venueLevel'],pixel=Math.round(visualBudget.pixel*100)/100;
   perfLog.frame(now,cpu,{key:song?'s'+game.runId:'m'+graphics+selectedEnvironment()+S.resolution,kind:song?'song':'menu',level,pixel,meta:()=>({graphics,theme:ADULT()?'adult':'kids',venue:song?envNow:selectedEnvironment(),resolution:S.resolution,
-    ...(song?{pads:NL,camera:cameraEnabled()?cameraMode():'1',notes:game.notes?.length||0,length:game.durReal<1e8?Math.round(game.durReal):0}:{}),window:innerWidth+'x'+innerHeight,canvas:canvas.width+'x'+canvas.height,...(performance.memory?{heapMB:Math.round(performance.memory.usedJSHeapSize/1048576)}:{}),geometries:R.info.memory.geometries,textures:R.info.memory.textures})});
+    ...(song?{pads:NL,camera:cameraEnabled()?cameraMode():'1',notes:game.notes?.length||0,length:game.durReal<1e8?Math.round(game.durReal):0}:{}),window:innerWidth+'x'+innerHeight,canvas:canvas.width+'x'+canvas.height,...(performance.memory?{heapMB:Math.round(performance.memory.usedJSHeapSize/1048576)}:{}),geometries:R.info.memory.geometries,textures:R.info.memory.textures,memory:perfMemorySafe()})});
 }
 function perfGraphics(){return anyUltra()?'high3d':ADULT()?highAvailable()?'basic3d':'simplified2d':kidsHighAvailable()?'basic3d':'simplified2d'}
 async function perfDevice(){
@@ -12285,17 +12349,55 @@ addEventListener('pagehide',()=>perfLog.save());document.addEventListener('visib
 const shouldRenderFrame=window.BBRenderPolicy.cadence();
 function frame(now){
   requestAnimationFrame(frame);for(const k in inputClocks)inputClocks[k].frame(now);padShow(now);
-  if(vsHost?.active||VS_ROLE&&game.mode!=='game'&&game.mode!=='res'){lastT=now;return}
+  if(vsHost?.active||studioRest||VS_ROLE&&game.mode!=='game'&&game.mode!=='res'){lastT=now;return}
   const live=game.mode==='game'&&game.on&&!game.paused&&!game.failed,editor=game.mode==='chartedit';
   if(!shouldRenderFrame(now,live||editor,document.hidden)){if(document.hidden){perfLog.rest();lastT=now;resetVisualBudgetWindow()}return}
   const work=perfLog.on||live&&typeof anyUltra==='function'&&anyUltra()?perfLogBegin():0;
   try{if(game.mode!=='game'&&(game.on||game.src||game.srcs?.length))stopRun();if(!editor){syncVisualDomain();if(!live&&game.mode!=='game')tickVisualBudget(now,true)}{const from=performance.now();renderFrame(now);visualBudget.work+=performance.now()-from}const cover=$('sceneLoading');if(!cover.hidden&&['boot','scene'].includes(cover.dataset.kind)){if(S.graphics==='high'&&ADULT()&&!VS_ROLE&&!highAssetsReady&&!highAssetError){cover.dataset.frames='0'}else{cover.dataset.frames=String(Number(cover.dataset.frames||0)+1);sceneStep(.9+.03*Math.min(3,Number(cover.dataset.frames)));if(Number(cover.dataset.frames)>=3&&now-Number(cover.dataset.since)>=450)sceneUncover()}}}catch(e){if(game.on||game.src||game.srcs?.length||game.mode==='game')abortGame(e);else if(!editor&&ADULT()&&highAvailable()){console.warn('High menu construction failed; original restored',e);highAssetError=true;highLoadIssue=String(e?.message||e);S.graphics='low';saveS();refreshGraphicsUI();showGraphicsFallback()}else if(!game.menuRenderError){game.menuRenderError=true;console.warn('Menu render',e)}}
   if(work){if(perfLog.on)perfLogFrame(now,work,live,editor);else perfGpu.end()}
 }
+/* The menus and the songs draw through pictures of their own. When one of them takes over, the other's leave the graphics chip; they are made again when needed. */
+let bufferSide=null;
+function freeHiddenBuffers(playing){
+  if(playing){ultraFx?.release();highFx?.release();neonMenu?.highPack?.ultra?.mirror?.release()}
+  else{highVenueCache?.release();for(const E of Object.values(ENVS))for(const x of [E.lowBuilt,E.highBuilt,E.built])x?.highPack?.ultra?.mirror?.release()}
+}
+/* Only the scenes in use stay in memory: the menu's, the one the song is played in, and those of Kids. What a scene has to itself goes with it; what it shares with one that stays is left alone.
+   Going back to a scene builds it again behind the loading screen. */
+let scenesSeen='';
+function sceneParts(roots){
+  const shapes=new Set(),mats=new Set(),pics=new Set(),add=v=>{if(Array.isArray(v))v.forEach(add);else if(v?.isTexture)pics.add(v)};
+  const material=m=>{if(!m||mats.has(m))return;mats.add(m);Object.values(m).forEach(add);for(const u of [m.uniforms,R.properties.get(m).uniforms])if(u)for(const x of Object.values(u))add(x?.value)};
+  for(const r of roots)r?.traverse(o=>{if(o.geometry)shapes.add(o.geometry);for(const m of [o.material,o.customDepthMaterial,o.customDistanceMaterial].flat())material(m)});
+  return {shapes,mats,pics};
+}
+function releaseScenes(old,stay){
+  for(const E of old){E.highPack?.ultra?.mirror?.release();window.BBUltraPerformer?.release(E.g);E.g.parent?.remove(E.g)}
+  const mine=sceneParts(old.map(E=>E.g)),kept=sceneParts(stay),gone=k=>[...mine[k]].filter(x=>!kept[k].has(x));
+  for(const E of old)E.g.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();if(o.isSkinnedMesh)o.skeleton?.dispose?.()});
+  for(const x of [...gone('shapes'),...gone('mats')])x.dispose();
+  // A picture that is drawn into belongs to who draws it (it has a size but no contents).
+  const pics=new Set(gone('pics').filter(t=>t.image&&(t.image.data||t.image.nodeType||typeof t.image.close==='function')));for(const t of pics)t.dispose();
+  window.BBUltraDance?.release(t=>pics.has(t));
+  R.renderLists.dispose(); // the last picture's list of parts, kept for every scene until that scene is drawn again
+}
+function dropHiddenScenes(){
+  const playing=game.mode==='game',high=typeof highAvailable==='function'&&highAvailable(),seen=[playing,ADULT(),neonMenu?.cacheKey,envNow,high,selectedEnvironment()].join('|');if(seen===scenesSeen)return;scenesSeen=seen;
+  const old=[],E=ENVS[envNow],inUse=E?.built&&(playing||!E.adult||ADULT()&&envNow===selectedEnvironment()&&!!E.built.highVisual===high)?E.built:null;
+  if(!ADULT()&&neonMenu){neonMenuScene.remove(neonMenu.g);neonMenu=null}
+  for(const k of Object.keys(adultMenus))if(adultMenus[k]!==neonMenu){old.push(adultMenus[k]);delete adultMenus[k]}
+  for(const V of Object.values(ENVS))if(V.adult){for(const k of ['lowBuilt','highBuilt','built'])if(V[k]&&V[k]!==inUse){if(!old.includes(V[k]))old.push(V[k]);V[k]=null}}
+  if(!old.length)return;
+  if(old.includes(highGame?.E))highGameOff();if(old.includes(lastVenueCameraE))lastVenueCameraE=null;
+  releaseScenes(old,[gameScene,menuScene,neonMenuScene,inUse?.g,...Object.values(ENVS).flatMap(V=>[V.lowBuilt?.g,V.highBuilt?.g,V.built?.g])]);
+  warmed.clear(); // the programs went too, so the next song prepares them before it starts
+}
 const nearNoteLevels=new Float32Array(8),frameBgColor=new THREE.Color(),frameBgTint=new THREE.Color();
 function renderFrame(now){
   if(game.mode==='chartedit'){chartEditorTick(now);lastT=now;return}
   if(S.perf)perfTick(now);
+  if((game.mode==='game')!==bufferSide){bufferSide=game.mode==='game';freeHiddenBuffers(bufferSide)}
+  dropHiddenScenes();
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
   let bass=0;if(analyser&&game.on){analyser.getByteFrequencyData(anaData);bass=(anaData[1]+anaData[2]+anaData[3])/765}
   if(game.mode==='game'&&game.on){
@@ -12517,7 +12619,7 @@ if(!VS_ROLE&&window.BBLan&&window.BBLanVersus){
     begin:delay=>{sceneUncover();if(!game.on)return;Object.assign(game,{paused:false,counting:false,pauseSt:null,pauseElapsed:null,firstFrame:false,vClk:null,vNow:0});clearFx();initIntroCount();playFromElapsed(-game.lead,delay);game.lastSt=songTime();lastT=performance.now();resetVisualBudgetWindow();readyMessage()},
     quit:()=>{sceneUncover();stopRun();safeClearRunFx()},
     pause:m=>{pauseGame();if(game.paused&&!game.counting)pauseMessage(m)},resume:()=>resumeGame(),
-    release:borrowed=>{if(!borrowed)return;stopRun();if(vocalJob){vocalJob.api?.stop();vocalJob=null}singerGuess=null;Object.assign(game,{buf:null,raw:null,songRec:null,stems:null,vocals:null,custom:null,useCustom:false,song:'',dur:0,notes:[],seg:null,src:null,srcs:[]})},
+    release:borrowed=>{if(!borrowed)return;stopRun();if(vocalJob){vocalJob.api?.stop();vocalJob=null}singerGuess=null;Object.assign(game,{buf:null,raw:null,songRec:null,stems:null,vocals:null,custom:null,useCustom:false,song:'',dur:0,notes:[],seg:null,src:null,srcs:[]});forgetLastSong()},
     left:(wasHost,msg)=>{sceneUncover();if(wasHost){openSong();info(msg)}else{toMenu();if(msg)$('songname').textContent=msg}}
   });
   $('bLanHost').hidden=$('bLanJoin').hidden=false;$('bLanHost').onclick=()=>{info('');lanVs.invite()};$('bLanJoin').onclick=()=>{ensureCtx();lanVs.find()};$('bLanBack').onclick=()=>lanVs.back();
@@ -12601,17 +12703,17 @@ if(STUDIO_TEST){
   game.mode='studiowait';show('hud');$('sceneLoading').hidden=false;
   window.__bbStudioPlayer={
     async start(d){ // audio, notes and grid as they are in Studio right now, from the cursor
-      ensureCtx();if(S.input==='midi')requestMidiAccess();if(Object.hasOwn(DIFF,d.diff))S.diff=d.diff;
+      studioRest=false;ensureCtx();if(S.input==='midi')requestMidiAccess();if(Object.hasOwn(DIFF,d.diff))S.diff=d.diff;
       Object.assign(game,{raw:null,buf:d.buf||ctx.createBuffer(1,Math.ceil(d.dur*8000),8000),song:d.title,dur:d.dur,beat0:d.offset,beatDur:d.beat,custom:d.notes.map(n=>({...n})),useCustom:true,
         songRec:{id:null,demo:false,name:d.title,custom:null,customCharts:null,chartGrid:null},events:[],stems:null,vocals:null,lesson:null,free:false,rec:false,calRun:false,extraChoice:'normal',drumMode:false,lead:2.5,
-        chartTest:true,seg:{a:d.from,b:d.dur,rate:1,loops:1},mode:'studio'});
+        chartTest:true,seg:{a:d.from,b:d.dur,rate:1,loops:1},mode:'studio'});forgetLastSong();
       try{if(!await startCoveredGame()&&game.chartTest)ceReturnTest(T('Kunde inte starta provkörningen.'))}catch(e){console.error(e);ceReturnTest(T('Kunde inte starta provkörningen.'))}
     },
     stop:()=>ceReturnTest()
   };
   parent.__bbStudioTest.ready();
 }
-window.__bb={perfLog,sideFx,flat:()=>{const play=game.mode==='game',g=(play?ENVS[envNow]?.built:neonMenu)?.g;return {R,cam,g,world:play?gameScene:neonMenuScene,batch:flatBatches.get(g)}},audience:()=>({scene:ENVS[envNow]?.built?.g,flat:ENVS[envNow]?.built?.audience?.uniforms,kids:kidsUltraGame}),concert:()=>concert?.state,lyrics:()=>game.lyrics,rules:{judge,holdInputs,laneFx:()=>laneFxReady(),setCameraMode,autoGameShot,cameraDirector},renderStats:()=>({...renderedStats}),cameraFade:{share:()=>game.mode==='game'?highVenueCache?.copy.uniforms.keep.value||0:menuFade.keep,ready:()=>menuFade.ready,shot:()=>renderedStats.shot,cut(shot){if(game.mode==='game')Object.assign(cameraDirector,{shot,kind:null,until:game.lastSt+9,next:1e9});else menuCameraDirector.start=ctx.currentTime-11},choose:m=>setCameraMode(m)},setUltraLevel:n=>{visualBudget.venueLevel=n},graphicsStatus:()=>({requested:S.graphics,ultra:{active:ultraOn()&&(game.mode==='game'?highGame:neonMenu?.highPack)?.mode==='ultra'||kidsUltraOn()&&!!(game.mode==='game'?kidsUltraGame:kidsUltraMenu)?.group?.visible,failed:ultraFailed,profile:ultraProfile,level:visualBudget.venueLevel,hdr:!!(ultraFx||highVenueCache?.ultraFx)?.hdr},highReady:highAssetsReady,loading:highLoadingVisible(),loaded:loadedHighSources.size,loadIssue:highLoadIssue,menuHigh:ADULT()&&highAvailable()&&!!neonMenu?.highVisual&&!!neonMenu.highPack?.root.visible,kidsMenu:!!kidsHighMenu?.active||!!kidsUltraMenu?.group?.visible,kidsGame:!!kidsHighGame?.active||!!kidsUltraGame?.group?.visible,adultAssets:loadedHighSources.size,split:!!highVenueCache?.cached&&!(ADULT()?highSplitDisabled:kidsSplitDisabled),targetDefault:R.getRenderTarget()===null}),singleNotes,expertNeedsQuick,runtimeNotes,runScrollSpeed,blindHidesNote,addMeter,selectedChart,buildHighway,laneBlob,laneCol,getGem,MB,ctx:()=>ctx,ensureNeonMenu,crowd,startGame, startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
+window.__bb={perfLog,perfMemory,sideFx,flat:()=>{const play=game.mode==='game',g=(play?ENVS[envNow]?.built:neonMenu)?.g;return {R,cam,g,world:play?gameScene:neonMenuScene,batch:flatBatches.get(g)}},audience:()=>({scene:ENVS[envNow]?.built?.g,flat:ENVS[envNow]?.built?.audience?.uniforms,kids:kidsUltraGame}),concert:()=>concert?.state,lyrics:()=>game.lyrics,rules:{judge,holdInputs,laneFx:()=>laneFxReady(),setCameraMode,autoGameShot,cameraDirector},renderStats:()=>({...renderedStats}),cameraFade:{share:()=>game.mode==='game'?highVenueCache?.copy.uniforms.keep.value||0:menuFade.keep,ready:()=>menuFade.ready,shot:()=>renderedStats.shot,cut(shot){if(game.mode==='game')Object.assign(cameraDirector,{shot,kind:null,until:game.lastSt+9,next:1e9});else menuCameraDirector.start=ctx.currentTime-11},choose:m=>setCameraMode(m)},setUltraLevel:n=>{visualBudget.venueLevel=n},graphicsStatus:()=>({requested:S.graphics,ultra:{active:ultraOn()&&(game.mode==='game'?highGame:neonMenu?.highPack)?.mode==='ultra'||kidsUltraOn()&&!!(game.mode==='game'?kidsUltraGame:kidsUltraMenu)?.group?.visible,failed:ultraFailed,profile:ultraProfile,level:visualBudget.venueLevel,hdr:!!(ultraFx||highVenueCache?.ultraFx)?.hdr},highReady:highAssetsReady,loading:highLoadingVisible(),loaded:loadedHighSources.size,loadIssue:highLoadIssue,menuHigh:ADULT()&&highAvailable()&&!!neonMenu?.highVisual&&!!neonMenu.highPack?.root.visible,kidsMenu:!!kidsHighMenu?.active||!!kidsUltraMenu?.group?.visible,kidsGame:!!kidsHighGame?.active||!!kidsUltraGame?.group?.visible,adultAssets:loadedHighSources.size,split:!!highVenueCache?.cached&&!(ADULT()?highSplitDisabled:kidsSplitDisabled),targetDefault:R.getRenderTarget()===null}),singleNotes,expertNeedsQuick,runtimeNotes,runScrollSpeed,blindHidesNote,addMeter,selectedChart,buildHighway,laneBlob,laneCol,getGem,MB,ctx:()=>ctx,ensureNeonMenu,crowd,startGame, startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
 }
 </script>
 </body>

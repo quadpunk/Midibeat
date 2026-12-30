@@ -131,7 +131,7 @@ function studioResetView(beat=.5,offset=0){
 }
 function studioResetChart(notes,meta){
   const clean=chartClean(notes,studioDuration(meta.duration),true);
-  ceCancelDrag();ceStop();game.song=meta.title||T('Namnlöst notark');game.dur=meta.duration;game.raw=meta.raw||null;game.buf=meta.buf||null;
+  ceCancelDrag();ceStop();game.song=meta.title||T('Namnlöst notark');game.dur=meta.duration;game.raw=meta.raw||null;game.buf=meta.buf||null;studioStretchForget();
   studioAudioLabel=meta.audioLabel||'';studioImportedDuration=meta.exactDuration??null;studioBuildPeaks(game.buf);
   S.diff=DIFF[meta.diff]?meta.diff:'hard';$('studioDiff').value=$('ceDiff').value=S.diff;
   ce.charts=meta.charts?Object.fromEntries(Object.entries(meta.charts).map(([k,n])=>[k,chartClean(n,game.dur,true)])):{[S.diff]:clean};
@@ -148,7 +148,7 @@ async function studioLoadAudio(file){
     if(file.size>AUDIO_MAX)throw Error(T('Ljudfilen är för stor (max 256 MB).'));
     ensureCtx();let buf;try{buf=await ctx.decodeAudioData(await file.arrayBuffer())}catch{throw Error(T('Ljudformatet stöds inte eller filen är skadad.'))}
     studioDuration(buf.duration);studioAudioFits(buf);
-    const keep=studioTotalNotes()>0,oldTitle=game.song;game.buf=buf;game.dur=buf.duration;game.raw=null;studioAudioLabel=file.name;studioBuildPeaks(buf);
+    const keep=studioTotalNotes()>0,oldTitle=game.song;game.buf=buf;studioStretchForget();game.dur=buf.duration;game.raw=null;studioAudioLabel=file.name;studioBuildPeaks(buf);
     if(!keep){game.song=file.name.replace(/\.[^.]+$/,'');ce.charts={[S.diff]:[]};ce.notes=ce.charts[S.diff];studioHistories={};ce.undo=[];ce.redo=[];studioResetView();studioImportedDuration=null}
     else {game.song=oldTitle;ce.span=ceLimitSpan(ce.span);ce.start=ceBoundStart(ce.start);ce.cursor=Math.min(game.dur,ce.cursor);ceSetRange(ce.a,ce.b);ceSyncZoom()}
     studioDensity=null;$('studioClicks').checked=false;$('studioAnalysisStatus').textContent='';$('studioProgress').hidden=true;ce.dirty=true;
@@ -323,6 +323,8 @@ function studioStretch(buf,rate){
   const channels=Array.from({length:buf.numberOfChannels},(_,i)=>buf.getChannelData(i).slice());worker.postMessage({channels,rate},channels.map(v=>v.buffer));
  });
 }
+// Another sound is open: the stretched copy of the last one is of no use.
+function studioStretchForget(){if(studioStretchSource===game.buf)return;studioStretchSource=null;studioStretchCache.clear()}
 // Esc avbryter en pågående uttänjning (workern stoppas direkt).
 function studioStretchCancel(){const j=studioStretchJob;if(!j)return;studioStretchJob=null;j.worker.terminate();j.reject(Error('cancel'))}
 addEventListener('keydown',e=>{if(studioPreparing&&e.code==='Escape'){e.preventDefault();studioStretchCancel()}});

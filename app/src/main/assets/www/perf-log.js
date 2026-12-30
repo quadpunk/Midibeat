@@ -4,29 +4,31 @@
 'use strict';
 const FORMAT='MIDI-Beat performance log',VERSION=1,ROW=5000,LIMITS=Object.freeze({song:40,menu:12,rows:240,long:60,events:60}),SAVE=20000;
 const r1=x=>Math.round(x*10)/10;
-/* Picture times in half-millisecond steps: exact shares and percentiles without keeping every picture. */
+/* Picture times in half-millisecond steps, and in steps of 25 ms from 250 ms to 5 s: exact shares and percentiles without keeping every picture. */
+const FINE=500,BINS=FINE+191;
 function histogram(){
-  const bins=new Uint32Array(501);let n=0,sum=0,worst=0;
-  return {add(ms){bins[Math.min(500,Math.max(0,Math.round(ms*2)))]++;n++;sum+=ms;if(ms>worst)worst=ms},get n(){return n},get mean(){return n?sum/n:0},get worst(){return worst},
-    at(share){let left=share*n;for(let i=0;i<501;i++){left-=bins[i];if(left<=0&&n)return i/2}return 0},
-    over(ms){let c=0;for(let i=Math.floor(ms*2)+1;i<501;i++)c+=bins[i];return n?c/n:0}}
+  const bins=new Uint32Array(BINS);let n=0,sum=0,worst=0;
+  return {add(ms){bins[ms>250?Math.min(BINS-1,FINE+Math.ceil((ms-250)/25)):Math.max(0,Math.round(ms*2))]++;n++;sum+=ms;if(ms>worst)worst=ms},get n(){return n},get mean(){return n?sum/n:0},get worst(){return worst},
+    at(share){let left=share*n;for(let i=0;i<BINS;i++){left-=bins[i];if(left<=0&&n)return i>FINE?Math.min(worst,250+(i-FINE)*25):i/2}return 0},
+    over(ms){let c=0;for(let i=Math.floor(ms*2)+1;i<BINS;i++)c+=bins[i];return n?c/n:0}}
 }
 const share=x=>Math.round(x*1000)/10;
-/* store: {get(name),set(name,value)} for finished sessions ("perfLog") and the running one ("perfLogNow"). */
-function create({store,clock=()=>new Date().toISOString()}){
+/* store: {get(name),set(name,value)} for finished sessions ("perfLog") and the running one ("perfLogNow").
+ * room(): [memory the page uses, memory the device has left] in MB, null where unknown; asked once for every row. */
+function create({store,room=()=>[null,null],clock=()=>new Date().toISOString()}){
   let on=false,list=null,s=null,last=null;
   const all=()=>{if(!list){const v=store.get('perfLog',[]);list=Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&x.kind):[];
     // A session that never ended: the app was closed, or it crashed. Its last twenty seconds may be missing.
     const cut=store.get('perfLogNow',null);if(cut?.kind){list.push({...cut,end:'interrupted'});trim();store.set('perfLogNow',null);store.set('perfLog',list)}}return list};
   const trim=()=>{for(const kind of ['song','menu']){let extra=list.filter(x=>x.kind===kind).length-LIMITS[kind];if(extra>0)list=list.filter(x=>x.kind!==kind||extra--<=0)}};
   const bucket=()=>({ms:0,n:0,worst:0,cpu:0,gpu:0,gpuN:0,draws:0,drawN:0,tris:0,scene:0});
-  function row(){const b=s.b;if(!b.n)return;if(s.rows.length<LIMITS.rows&&s.kind==='song')s.rows.push([Math.round(s.ms/1000),r1(b.n*1000/b.ms),Math.round(b.worst),r1(b.cpu/b.n),b.gpuN?r1(b.gpu/b.gpuN):null,r1(b.scene*1000/b.ms),s.level,s.pixel,b.drawN?Math.round(b.draws/b.drawN):0,b.drawN?Math.round(b.tris/b.drawN/1000):0]);s.b=bucket()}
+  function row(){const b=s.b;if(!b.n)return;if(s.rows.length<LIMITS.rows&&s.kind==='song')s.rows.push([Math.round(s.ms/1000),r1(b.n*1000/b.ms),Math.round(b.worst),r1(b.cpu/b.n),b.gpuN?r1(b.gpu/b.gpuN):null,r1(b.scene*1000/b.ms),s.level,s.pixel,b.drawN?Math.round(b.draws/b.drawN):0,b.drawN?Math.round(b.tris/b.drawN/1000):0,...room()]);s.b=bucket()}
   function snapshot(end){
     const f=s.f,c=s.c,g=s.g;return {kind:s.kind,start:s.start,...s.meta,seconds:r1(s.ms/1000),frames:f.n,fps:s.ms?r1(f.n*1000/s.ms):0,
       frame:{p50:f.at(.5),p95:f.at(.95),p99:f.at(.99),worst:Math.round(f.worst)},over:{ms20:share(f.over(20)),ms34:share(f.over(34)),ms50:share(f.over(50))},
       cpu:{mean:r1(c.mean),p95:c.at(.95)},gpu:g.n?{mean:r1(g.mean),p95:g.at(.95),samples:g.n}:null,scene:s.ms?r1(s.scene*1000/s.ms):0,
       level:{first:s.level0,last:s.level},pixel:{first:s.pixel0,last:s.pixel},draws:s.drawN?Math.round(s.draws/s.drawN):0,ktri:s.drawN?Math.round(s.tris/s.drawN/1000):0,
-      opening:s.opening,longCount:s.longCount,long:s.long,events:s.events,...(s.rows.length?{columns:['s','fps','worst','cpu','gpu','scene','level','pixel','draws','ktri'],rows:s.rows}:{}),end}
+      opening:s.opening,longCount:s.longCount,long:s.long,events:s.events,...(s.rows.length?{columns:['s','fps','worst','cpu','gpu','scene','level','pixel','draws','ktri','heapMB','freeMB'],rows:s.rows}:{}),end}
   }
   function end(why='done'){last=null;if(!s)return;const was=s;row();if(was.ms>=5000){all().push(snapshot(why));trim();store.set('perfLog',list)}s=null;store.set('perfLogNow',null)}
   return {

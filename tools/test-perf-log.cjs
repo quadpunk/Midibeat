@@ -11,6 +11,9 @@ let f=log.file({gpu:'x'}),s=f.sessions[0];assert.equal(f.sessions.length,1);asse
 assert.deepEqual(s.level,{first:0,last:1});assert.deepEqual(s.events.map(e=>e[1]),['level','pixel']);assert.equal(s.gpu.mean,10);assert.equal(s.cpu.mean,4);assert(Math.abs(s.scene-s.fps/2)<.2);assert.equal(s.draws,100);assert.equal(s.ktri,200);assert.equal(s.rows[0].length,s.columns.length);assert(s.rows.length>=7&&s.rows.length<=9);assert.equal(s.opening.over50,0);assert.match(f.summary[0],/song high3d neon/);
 // A pause is not a slow picture; a sleeping device is only noted.
 log.rest();now+=60000;play('s2',600,16.67);log.rest();now+=3000;play('s2',600,16.67);now+=9000;play('s2',2,16.67);log.end();s=log.file({}).sessions[1];assert(s.frame.worst<25,'pause left out '+s.frame.worst);assert.deepEqual(s.events[0].slice(1),['gap','9017']);
+// Hard hitches keep their size in the percentiles too (they used to stop at 250 ms), and the memory is asked for once a row.
+{let asked=0;const L=P.create({store:{get:(k,d)=>d,set(){}},room:()=>[100+asked++,900]});L.set(true);let t=0;for(let i=0;i<400;i++){t+=i%20===10?1200:16.67;L.frame(t,4,{key:'h',kind:'song',level:0,pixel:1,meta:()=>({})})}L.end();
+  const h=L.file({}).sessions[0];assert.equal(h.frame.p99,1200);assert.equal(h.frame.worst,1200);assert.equal(h.over.ms50,5);assert.deepEqual(h.columns.slice(-2),['heapMB','freeMB']);assert.equal(h.rows.length,asked);assert.equal(h.rows[0].at(-1),900);assert.equal(h.rows[0].length,h.columns.length)}
 // Too short to say anything.
 play('s3',60,16.67);log.end();assert.equal(log.file({}).sessions.length,2);
 // Cut short: the next start finds what was saved on the way.

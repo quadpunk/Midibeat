@@ -22,6 +22,10 @@ def main(files):
             if len(r)>=12:
                 k=len(r)//3;a,b=[sum(x[1] for x in q)/k for q in (r[:k],r[-k:])]
                 if b<a*.9:print(f'       slower toward the end: {a:.0f} > {b:.0f} fps (heat?)')
+            m=s.get('memory')
+            if m:print('       memory: '+', '.join(f'{k} {v}' for k,v in m.items()))
+            free=[x[-1] for x in r if x[-1] is not None] if 'freeMB' in s.get('columns',[]) else []
+            if free:print(f'       free on the device: {max(free)} > {min(free)} MB')
             for t,kind,text in s['events']:
                 if kind in('fallback','graphics lost','gap'):print(f'       {t} s: {kind} {text}')
 if __name__=='__main__':
