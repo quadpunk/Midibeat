@@ -1,3 +1,9 @@
+## 1.2.0 – Milestone M83
+
+- Android TV and TV mode: a larger sound buffer, against crackling sound heard on a SHIELD. The beat follows what is heard, as before. The game's own pad sounds come about 35 ms later on a TV.
+- High (3D) in Neon: details on the pads and five pictures that were made again for every scene change now leave the memory with their scene. Nothing grows any more between rounds of scenes and songs.
+- Android: version code 106, for the next upload to Google Play.
+
 ## 1.2.0 – Milestone M82
 
 The first two of the larger steps in `docs/OPTIMERING.md`. The picture and the rules are the same.

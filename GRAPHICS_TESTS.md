@@ -735,6 +735,13 @@ M05 in the same view: 267 ms (L0) and 215 ms (L4). Runs vary by about 20 %.
 | Benchmark | Not rerun |
 | Android and physical devices | Not tested |
 
+## M83 (2026-12-30)
+
+- Test delivery for a SHIELD, at the owner's request before the browser tests were done. All 67 quick tests pass. The first 11 of 42 browser tests pass, among them scenes, memory and the instruments; the rest were still running.
+- Sound buffer in TV mode: 40 ms in place of the smallest. The song's time follows the browser's own report of what is heard, 200 readings, no difference.
+- Three rounds of Neon 2D, Neon 3D and Metal 3D: 667, 664 and 667 models, 57 pictures every time.
+- Not tested: whether the crackling is gone on a real SHIELD.
+
 ## M82 (2026-12-30)
 
 - `run-tests.cjs`: all 66 quick tests pass. One, `test-venue-halves.cjs`, first failed because its stand-in page lacked a new function, and passed on its own after that. All 42 browser tests pass. `test-parts-slide-browser.cjs` failed once under load and passed when run again.

@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M82-Scenes
+# MIDI-Beat-v1.2.0-Ultra-M83-Sound
 
-Complete project, commit `3fa0b4b`. Compared with Beta commit `0aad11a`.
+Complete project, commit `773c0d7`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.

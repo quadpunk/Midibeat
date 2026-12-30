@@ -9,21 +9,22 @@ M80 är alltid 100. Högre är bättre. Mäts med `tools/bench-score.cjs`, där 
 |---|---|---|---|---|---|
 | M80 | 100 | 100 | 100 | 100 | 100 |
 | M81, gröna steg klara (G1–G14) | 105 | 101 | 100 | 110 | 110 |
+| M82, plus Y1, Y3, Y17 och Y18 | 135 | 121 | 183 | 111 | 137 |
 
-Arbete och bilddata är i praktiken oförändrade: skillnaden är mindre än mätfelet. De gröna stegen gällde minnet.
+M81 gällde minnet: arbete och bilddata är där i praktiken oförändrade. I M82 kommer vinsten i arbete och bilddata från 2D-DJ:n i vuxenlägets 2D (cirka 35 % mindre eget arbete per bild på mätdatorn). I 3D och Kids är arbetet per bild oförändrat.
 
 Minne i webbläsarens alla processer, inklusive webbläsaren själv:
 
-| Läge | M80 | Efter gröna |
-|---|---|---|
-| neon 2D | 630 MB | 568 MB |
-| metal 2D | 647 MB | 584 MB |
-| ibiza 2D | 640 MB | 579 MB |
-| neon 3D | 828 MB | 764 MB |
-| metal 3D | 942 MB | 885 MB |
-| kids 2D | 600 MB | 545 MB |
-| kids 3D | 599 MB | 539 MB |
-| Efter en kväll: tre låtar, 2D och 3D, två scener | 1274 MB | 1160 MB |
+| Läge | M80 | M81 | M82 |
+|---|---|---|---|
+| neon 2D | 630 MB | 568 MB | 563 MB |
+| metal 2D | 647 MB | 584 MB | 578 MB |
+| ibiza 2D | 640 MB | 579 MB | 573 MB |
+| neon 3D | 828 MB | 764 MB | 746 MB |
+| metal 3D | 942 MB | 885 MB | 858 MB |
+| kids 2D | 600 MB | 545 MB | 536 MB |
+| kids 3D | 599 MB | 539 MB | 539 MB |
+| Efter en kväll: tre låtar, 2D och 3D, två scener | 1274 MB | 1160 MB | 924 MB |
 
 ### Vad som ligger kvar (mätt 2026-12-30, efter G1–G14)
 | Steg | Minne |
@@ -59,6 +60,20 @@ Fyra saker höll fast det gamla:
 Tiden i processorn var 15 mot 32 ms per bild, med samma skärpa. Det passar med att gamla scener låg kvar i minnet (Y3), men det är inte bevisat förrän M82 är provad. Versionerna, låtarna och nivån i början var inte heller desamma.
 
 Under låten ritades duken i 633×356 punkter och scenen till slut i cirka 316×178. Så få punkter kan knappast vara det som bromsar.
+
+## Paus till efter fredag 1 januari 2027
+Ägaren vill spara användning. Till dess görs bara det viktigaste: svar på Shield-loggen från M82 och allvarliga fel. Levererat: M82 (kod 105). Klart men inte levererat: Y19.
+
+Shield med M82 (30 december, annan låt än i M80-loggen, utan Neon 3D emellan):
+
+| | M80 | M82 |
+|---|---|---|
+| Metal 3D | 9,5 bilder/s, värsta stopp 3,2 s, duk 633×356 | 54,6 bilder/s, värsta stopp 0,07 s, duk 960×540 |
+| Neon 2D | 40,7 bilder/s, duk 624×351 | 47,5 bilder/s, duk 1280×720 |
+
+Kvar: menyerna i 3D hackar (23 till 26 bilder/s, stopp upp till 1 s). Ägaren hörde ljudet spraka ibland, i både 2D och 3D, så 3D-lasten är inte orsaken. Uteslut också överstyrning: det finns ingen begränsare på ljudet under spel. Ljuduppspelningen är inte ändrad sedan M80. Misstanke: ljudets buffert är den minsta möjliga (5,3 ms, `latencyHint:'interactive'`) och hinner inte fyllas. Prova en större på TV och mät att takten är exakt lika.
+
+Ordning efteråt: 1. ljudets sprakande på Shield, 2. Y4 publikens stora bild, 3. Y20 mät om något skapas mitt i en låt, 4. fråga ägaren om R4 färre ritanrop i 2D, 5. Y12, Y2, Y7, Y11 och resten. Före nästa ZIP: hela testomgången, ny `bump-cache.py`, ändringslogg och kod 106 om 105 är uppladdad på Google Play.
 
 ## Regler
 1. En ändring i taget, med egen commit, så att varje steg kan tas tillbaka för sig.
@@ -110,9 +125,25 @@ Status: `[ ]` inte börjat, `[~]` pågår, `[x]` klart och testat, `[-]` struket
 | [ ] | Y14 | Listan läser inte med analys, sång och noter den inte visar (fynd 12, steg 1) | Alla | Medel med stort bibliotek | Någon vy saknar en uppgift den använder |
 | [ ] | Y15 | Första installationen på webben hämtar inte samma filer två gånger (fynd 6) | Webb | Cirka 3 MB mindre första gången | Blandade versioner efter en uppdatering |
 | [ ] | Y16 | Studio läser inte hela historiken när inget ändrats (fynd 28) | Dator, webb | Liten: cirka 9 ms var tjugonde sekund | Osparat arbete får aldrig missas |
-| [ ] | Y19 | Det sista som blir kvar efter ett varv mellan scenerna: cirka 25 modeller, 5 bilder och 10 till 25 MB per varv | Alla | Liten, men växer | Något delat släpps av misstag |
+| [x] | Y19 | Det sista som blir kvar efter ett varv mellan scenerna: cirka 25 modeller, 5 bilder och 10 till 25 MB per varv | Alla | Liten, men växer | Något delat släpps av misstag |
+| [ ] | Y20 | Mät om bilder, modeller eller grafikprogram skapas mitt i en låt, i alla scener, och flytta det till laddskärmen | Alla | Färre korta stopp, om något hittas | Längre laddning |
 | [x] | Y17 | 3D-menyn ritar scenen i den storlek nivån säger. Den ritades alltid i full storlek, på lägsta nivån fyra gånger för många punkter | Alla i 3D | Medel, i menyn | Suddigare bakgrund i menyn på svaga enheter |
 | [x] | Y18 | Skärpan ges bara upp där det hjälper. När allt är nere i botten provas full skärpa några sekunder, och den behålls om det går lika fort | Alla | Ingen fart, men mycket bättre bild där processorn bromsar | Fel gissning ger samma bild som förut. Provat mot påhittade enheter, inte på en riktig Shield |
+
+### Tips från ägaren, jämförda med spelet (2026-12-30)
+| Tips | Läge |
+|---|---|
+| Förkompilera shaders på laddskärmen | Görs redan (`prewarm`). I provet byggdes 0 program mitt i en låt i Metal 3D. `compileAsync` finns inte i vår version av three.js (r128). Kvar att kolla: samma sak i alla scener och på en riktig Shield |
+| Komprimerade bilder (KTX2) | Nytt, se R8. Draco gör bara filerna mindre att hämta och hjälper varken minne eller bildhastighet under spel |
+| Släppa geometri, material och bilder | Det är Y3, Y19 och G6 |
+| WebGPU | Nytt, se R9 |
+| Färre ritanrop med InstancedMesh | Används redan för publiken. Resten är R4 |
+| Begränsad pixeltäthet | Görs redan, lägre än förslaget på 2 |
+| Lättare material långt bort | Nytt att mäta: 45 ställen i koden använder MeshStandardMaterial. Hör till R4 |
+| Ladda upp bilder på laddskärmen (`initTexture`) | Görs för publiken och bokstäverna, och allt i bild ritas en gång dolt innan låten. Kvar att mäta: om något ändå laddas upp eller skapas mitt i en låt (Y20) |
+| Återanvända objekt i stället för att skapa nya | Görs redan för noter, partiklar och ringar |
+| Högst 100 till 200 ritanrop | 3D ligger på cirka 130. 2D låg på 320 i Neon (41 bilder/s på Shield) och på 838 i Metal innan sammanslagningen i M73 (27 bilder/s). Talar för att R4 är viktigast för 2D |
+| Bakat ljus i stället för skuggor i realtid | Realtidsskuggor används inte alls |
 
 ## Rött: komplicerat, stor vinst men stor risk
 
@@ -125,6 +156,8 @@ Status: `[ ]` inte börjat, `[~]` pågår, `[x]` klart och testat, `[-]` struket
 | [ ] | R5 | Låtlista, analys och ljud sparas var för sig (fynd 12) | Alla | Stor med stort bibliotek | Rör spelarnas sparade låtar. Kräver säker flytt och återställning |
 | [ ] | R6 | Kod för Studio, Versus och hjälp laddas först när den används (fynd 1) | Alla | Snabbare start | Delar som väntar på varandra |
 | [ ] | R7 | Mindre offlinepaket på webben (fynd 2 och 6) | Webb | 25 MB mindre första gången | Demolåtarna finns inte offline direkt. Ägaren måste välja |
+| [ ] | R8 | Komprimerade bilder på grafikkretsen (KTX2, ASTC/ETC2) för publiken, väggar och artister. Provas efter Y4, som gör bilderna mindre först | Alla | Medel till stor i grafikminne, ungefär 4 till 8 gånger mindre per bild. Osäkert för bildhastigheten | Fula kanter där bilden är genomskinlig, extra avkodare i paketet, filer för flera sorters grafikkretsar |
+| [ ] | R9 | WebGPU i stället för WebGL. Undersöks sist | Nya datorer och mobiler | Osäker | Kräver en mycket nyare three.js och att alla egna shaders skrivs om. Äldre Android och TV saknar det ofta, så WebGL måste ändå finnas kvar |
 
 ## Mätt utgångsläge
 TV-läge, 960 x 540, på en utvecklingsdator utan riktig grafikkrets. Visar vad som ligger i minnet, inte bilder per sekund.
@@ -163,3 +196,4 @@ TV-läge, 960 x 540, på en utvecklingsdator utan riktig grafikkrets. Visar vad 
 | 2026-12-30 | G14 | Text skrevs vid varje slag | Skrivs när inställningarna öppnas | startup |
 | 2026-12-30 | Y3 | Metal 3D efter Neon: 916 MB | 658 MB, direkt start är 654 MB. Ingen gammal scen kvar i minnet efter byte av stil, grafik eller Kids. Bytet tar några sekunder längre första gången tillbaka | scenes styles och graphics, bild jämförd |
 | 2026-12-30 | Y1 | 640×512 punkter, 2,9 till 3,3 ms per överföring på provdatorn | 320×256 till 384×307 i Neon och Metal, 0,8 till 1,4 ms. Följer hur stor DJ:n visas, så stora skärmar får full skärpa | bild före och efter i Neon och Ibiza |
+| 2026-12-30 | Y19 | Varv 1 till 3: 690, 715 och 737 modeller, 62, 67 och 72 bilder | 667, 664 och 667 modeller, 57 bilder i alla tre varven | scenes, graphics-integrated, startup |

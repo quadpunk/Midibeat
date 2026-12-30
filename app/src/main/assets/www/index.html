@@ -7,7 +7,7 @@
 <title>MIDI-Beat</title>
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
-<link rel="stylesheet" href="fonts/fonts.css?build=1798657200246255559-local-1">
+<link rel="stylesheet" href="fonts/fonts.css?build=1798663373269029136-local-1">
 <link rel="manifest" href="manifest.webmanifest?v=1.2.0">
 <link rel="icon" href="icons/favicon.ico?v=1.2.0-logo" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.2.0-logo">
@@ -88,7 +88,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 </style>
 <div id="midiAsk" role="status" hidden><b aria-hidden="true">↖</b><p><strong>Tillåt MIDI</strong><span>Svara Tillåt i den lilla rutan uppe till vänster, så hittar spelet din enhet.</span></p></div>
 <div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" id="sceneTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="sceneLoadingLabel"><i></i></div><div class="slPct" id="scenePct" aria-hidden="true">0 %</div></div></div>
-<script src="brand.js?build=1798657200246255559-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
+<script src="brand.js?build=1798663373269029136-local-1"></script><script>/* A worker from before M53 answers with the scripts it has saved, whatever build the page asks for. Leave it at once, before anything has started. */
 if(!window.BBTaggedAssets&&navigator.serviceWorker&&navigator.serviceWorker.controller)try{if(!sessionStorage.getItem('bb_left')){sessionStorage.setItem('bb_left','1');window.BBLeaving=true;navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister()}).then(function(){location.reload()}).catch(function(){location.reload()});/* The loading screen stays until then (sceneUncover), so nothing may stop it. */setTimeout(function(){location.reload()},9000)}}catch(e){}</script><script>window.BBLogo&&BBLogo.place(document.querySelector('#sceneLoading .slBrand'),BBLogo.row())</script>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';// How far the loading has come: 0-1, from finished steps and received bytes. Never runs backwards within one load.
 window.sceneStep=function(x,fresh){var t=document.getElementById('sceneTrack'),n=Math.round(Math.max(0,Math.min(1,x))*100);if(!t||!fresh&&n<=+t.getAttribute('aria-valuenow'))return;t.setAttribute('aria-valuenow',n);t.firstChild.style.transform='translateX('+(n-100)+'%)';document.getElementById('scenePct').textContent=n+' %'};var resume=0;try{resume=Number(sessionStorage.getItem('bb_resumeBoot'))||0;sessionStorage.removeItem('bb_resumeBoot')}catch(e){}sceneStep(Math.max(.05,resume/100),true);
@@ -1398,45 +1398,45 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 @media(hover:none){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}.scr:not(#hud)>.panel[data-scroll],#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{scrollbar-width:none}}
 #scrollMark{position:fixed;z-index:60;left:0;top:0;width:3px;border-radius:3px;background:var(--scroll-hover);opacity:0;pointer-events:none;transition:opacity .35s}#scrollMark.on{opacity:.85;transition:none}
 </style>
-<link rel="stylesheet" href="versus.css?build=1798657200246255559-local-1">
-<link rel="stylesheet" href="ultra-menu.css?build=1798657200246255559-local-1">
-<link rel="stylesheet" href="tv.css?build=1798657200246255559-local-1">
-<script src="tv.js?build=1798657200246255559-local-1"></script>
-<script src="versus.js?build=1798657200246255559-local-1"></script>
-<script src="input-clock.js?build=1798657200246255559-local-1"></script>
-<script src="lan.js?build=1798657200246255559-local-1"></script>
-<script src="duel.js?build=1798657200246255559-local-1"></script>
-<script src="coop.js?build=1798657200246255559-local-1"></script>
-<script src="players.js?build=1798657200246255559-local-1"></script>
+<link rel="stylesheet" href="versus.css?build=1798663373269029136-local-1">
+<link rel="stylesheet" href="ultra-menu.css?build=1798663373269029136-local-1">
+<link rel="stylesheet" href="tv.css?build=1798663373269029136-local-1">
+<script src="tv.js?build=1798663373269029136-local-1"></script>
+<script src="versus.js?build=1798663373269029136-local-1"></script>
+<script src="input-clock.js?build=1798663373269029136-local-1"></script>
+<script src="lan.js?build=1798663373269029136-local-1"></script>
+<script src="duel.js?build=1798663373269029136-local-1"></script>
+<script src="coop.js?build=1798663373269029136-local-1"></script>
+<script src="players.js?build=1798663373269029136-local-1"></script>
 <script>BBDuel.mount(document.getElementById('lan'));BBPlayers.mount(document.getElementById('lan'))</script>
-<script src="concert.js?build=1798657200246255559-local-1"></script>
-<script src="help.js?build=1798657200246255559-local-1"></script>
-<script src="tips.js?build=1798657200246255559-local-1"></script>
-<script src="midi/devices-data.js?build=1798657200246255559-local-1"></script>
-<script src="midi/menu-control.js?build=1798657200246255559-local-1"></script>
-<script src="midi/pad-show.js?build=1798657200246255559-local-1"></script>
-<script src="midi/devices.js?build=1798657200246255559-local-1"></script>
-<script src="three.min.js?build=1798657200246255559-local-1"></script>
+<script src="concert.js?build=1798663373269029136-local-1"></script>
+<script src="help.js?build=1798663373269029136-local-1"></script>
+<script src="tips.js?build=1798663373269029136-local-1"></script>
+<script src="midi/devices-data.js?build=1798663373269029136-local-1"></script>
+<script src="midi/menu-control.js?build=1798663373269029136-local-1"></script>
+<script src="midi/pad-show.js?build=1798663373269029136-local-1"></script>
+<script src="midi/devices.js?build=1798663373269029136-local-1"></script>
+<script src="three.min.js?build=1798663373269029136-local-1"></script>
 <script>sceneStep(.15)</script>
-<script src="crowd-audio.js?build=1798657200246255559-local-1"></script>
-<script src="render-policy.js?build=1798657200246255559-local-1"></script>
-<script src="perf-log.js?build=1798657200246255559-local-1"></script>
-<script src="scene-batch.js?build=1798657200246255559-local-1"></script>
-<script src="ultra.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-performer.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-neon.js?build=1798657200246255559-local-1"></script>
-<script src="vocals.js?build=1798657200246255559-local-1"></script>
-<script src="parts.js?build=1798657200246255559-local-1"></script>
-<script src="lyrics.js?build=1798657200246255559-local-1"></script>
-<script src="timeline.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-sides.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-ibiza.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-metal.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-kids.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-band.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-dance.js?build=1798657200246255559-local-1"></script>
-<script src="ultra-lane.js?build=1798657200246255559-local-1"></script>
-<script src="adtof/engine.js?build=1798657200246255559-local-1"></script>
+<script src="crowd-audio.js?build=1798663373269029136-local-1"></script>
+<script src="render-policy.js?build=1798663373269029136-local-1"></script>
+<script src="perf-log.js?build=1798663373269029136-local-1"></script>
+<script src="scene-batch.js?build=1798663373269029136-local-1"></script>
+<script src="ultra.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-performer.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-neon.js?build=1798663373269029136-local-1"></script>
+<script src="vocals.js?build=1798663373269029136-local-1"></script>
+<script src="parts.js?build=1798663373269029136-local-1"></script>
+<script src="lyrics.js?build=1798663373269029136-local-1"></script>
+<script src="timeline.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-sides.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-ibiza.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-metal.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-kids.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-band.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-dance.js?build=1798663373269029136-local-1"></script>
+<script src="ultra-lane.js?build=1798663373269029136-local-1"></script>
+<script src="adtof/engine.js?build=1798663373269029136-local-1"></script>
 <script>sceneStep(.25)</script>
 
 <style>
@@ -1465,7 +1465,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
 const BUILD='v1.2.0-public';
-const ASSET_REV='1798657200246255559-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
+const ASSET_REV='1798663373269029136-local-1'; // written by tools/bump-cache.py; part of every graphics address, so an update never meets an older file
 if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
@@ -2773,7 +2773,8 @@ function drawHold(n,sv,speed,target,pads,active=false){
 let ctx=null,noiseBuf=null,musicGain,analyser,anaData;
 function ensureCtx(){
   if(ctx){if(ctx.state==='suspended'&&!game.paused)ctx.resume().catch(()=>{});return ctx}
-  ctx=VS_ROLE?parent.__bbVersus.audio():new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  // A TV box gets a larger sound buffer: with the smallest one (5 ms) the sound crackled on SHIELD when it was not filled in time. songTime reads what is heard, so the beat follows.
+  ctx=VS_ROLE?parent.__bbVersus.audio():new (window.AudioContext||window.webkitAudioContext)({latencyHint:TV_MODE?.04:'interactive'});
   noiseBuf=makeNoise(ctx);if(!VS_ROLE)ctx.addEventListener?.('statechange',()=>{if(ctx?.state==='running')mbTick()});
   musicGain=ctx.createGain();analyser=VS_ROLE?parent.__bbVersus.output():ctx.createAnalyser();analyser.fftSize=256;anaData=new Uint8Array(analyser.frequencyBinCount);
   musicGain.connect(analyser);if(!VS_ROLE)analyser.connect(ctx.destination);musicGain.gain.value=S.mix.music;preRender();
@@ -3824,7 +3825,8 @@ const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size
 
 /* ================= Miljöer runt notbanan ================= */
 const STAGE_H=1.15; // notbanan står på en upphöjd catwalk, publiken på golvet nedanför
-const ctex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+let picturesMade=null; // a list while High builds its parts on a scene: some of these pictures are only swapped in at times, so the scene cannot show them all
+const ctex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;picturesMade?.push(t);return t};
 const M=(geo,mat,pos,rot,sc)=>{const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);if(sc)m.scale.set(...sc);return m};
 const basic=(c,o={})=>new THREE.MeshBasicMaterial(Object.assign({color:c},o));
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
@@ -12211,7 +12213,7 @@ function highRender(world,t=0,venueAnimation=null){
       if(!highGame||highGame.E!==E||highGame.hw!==hwGroup){
         if(highGame)highGameOff();
         let pack=E.highPack;
-        if(!pack){pack=E.highPack={E,visuals:makeAdultLabVisuals15(E),dj:makeModelDJ10(E),hw:hwGroup}}
+        if(!pack){const made=picturesMade=[];try{pack=E.highPack={E,visuals:makeAdultLabVisuals15(E),dj:makeModelDJ10(E),hw:hwGroup,made}}finally{picturesMade=null}}
         else if(pack.hw!==hwGroup){pack.visuals.bindHighway();pack.hw=hwGroup}
         highGame=pack;setHighPackMode(pack,E);
       }
@@ -12372,12 +12374,15 @@ function sceneParts(roots){
   return {shapes,mats,pics};
 }
 function releaseScenes(old,stay){
+  // High's details on the pads sit on the pads, which every scene shares.
+  for(const E of old)for(const g of E.highPack?.visuals?.padDetails||[]){g.parent?.remove(g);g.traverse(o=>o.geometry?.dispose())}
   for(const E of old){E.highPack?.ultra?.mirror?.release();window.BBUltraPerformer?.release(E.g);E.g.parent?.remove(E.g)}
   const mine=sceneParts(old.map(E=>E.g)),kept=sceneParts(stay),gone=k=>[...mine[k]].filter(x=>!kept[k].has(x));
   for(const E of old)E.g.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();if(o.isSkinnedMesh)o.skeleton?.dispose?.()});
   for(const x of [...gone('shapes'),...gone('mats')])x.dispose();
+  // High's own pictures always go: the lane remembers the last one it was drawn with, which looks like use. One that is needed is sent again.
   // A picture that is drawn into belongs to who draws it (it has a size but no contents).
-  const pics=new Set(gone('pics').filter(t=>t.image&&(t.image.data||t.image.nodeType||typeof t.image.close==='function')));for(const t of pics)t.dispose();
+  const pics=new Set([...gone('pics'),...old.flatMap(E=>E.highPack?.made||[])].filter(t=>t.image&&(t.image.data||t.image.nodeType||typeof t.image.close==='function')));for(const t of pics)t.dispose();
   window.BBUltraDance?.release(t=>pics.has(t));
   R.renderLists.dispose(); // the last picture's list of parts, kept for every scene until that scene is drawn again
 }
