@@ -603,7 +603,7 @@ function create(id,light,{hideBelow=0}={}){
   let ready=Promise.resolve();
   if(d.paint){const u=m.uniforms;u.iris.value.setRGB(...d.iris);let far=0;const P=g.attributes.position.array,M=g.attributes.surf.array;for(let i=0;i<d.vertices;i++)if(M[i*4]===160){const l=Math.hypot(P[i*3]-d.eyes[0][0],P[i*3+1]-d.eyes[0][1],P[i*3+2]-d.eyes[0][2]);if(l<.0185)far=Math.max(far,l)}if(far)u.eyeR.value=far;
     // The picture arrives a moment after the body; until then the simple colours of the mesh are shown.
-    if(typeof Image!=='undefined')ready=(d.image||=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('face picture'));im.src='data:image/jpeg;base64,'+d.paint.picture})).then(im=>{if(gone)return;const x=face=new THREE.Texture(im);x.flipY=false;x.anisotropy=2;x.needsUpdate=true;u.paint.value=x;u.paintAt.value.set(d.paint.y,d.paint.r,1)}).catch(e=>console.warn('Face picture unavailable',id))}
+    if(typeof Image!=='undefined')ready=facePicture(d).then(im=>{if(gone)return;const x=face=new THREE.Texture(im);x.flipY=false;x.anisotropy=2;x.needsUpdate=true;u.paint.value=x;u.paintAt.value.set(d.paint.y,d.paint.r,1)}).catch(e=>console.warn('Face picture unavailable',id))}
   const dress=()=>{const o=second||WARDROBE[id]?.[outfit],U=m.uniforms;['top','legs','shoes','soles'].forEach((k,i)=>{const to=k==='legs'&&long===true?TROUSERS[id].dye:o?.[k],from=d.wear?.[i];U.dye.value[i+1].set(...(to&&from?to.map((v,j)=>v/Math.max(.01,from[j])):[1,1,1]))});const p=o?.p;U.pattern.value.set(p?p[0]:0,p?p[1]:1,p?p[2]:0,0);if(p)U.patternCol.value.set(...p[3]);
     // A print sits on the breastbone, between the collar and the ribs; lower and smaller on the singer's tank top, clear of the neckline.
     const G=o?.g,sheet=G&&printSheet(),ch=info.spine_03.head,nk=info.neck_01.head;U.print.value=sheet||null;const low=id==='singer'?.072:0;U.printAt.value.set(nk.y-(.200+low)*nk.y/1.45,low?.118:.150,ch.z+.02,sheet?PRINTS.indexOf(G[0]):-1);if(G){U.inkA.value.set(...G[1]);U.inkB.value.set(...G[2])}};
@@ -639,7 +639,7 @@ function create(id,light,{hideBelow=0}={}){
     /* The upper lid rides on the eyeball: it sinks as the eyes look down, without the squeeze of a blink. */
     const rest=clamp(-mood.gy*1.15,0,.42);m.uniforms.face.value.set(mood.smile*live,Math.max(lid,mood.blink,rest+lid*(1-rest)),mood.brow*(1+.2*Math.sin(t*1.3)),mood.frown*live);m.uniforms.jaw.value=mood.jaw-(gentle?.16*Math.min(mood.smile,.6)*Math.max(0,1-mood.jaw*8-mood.sing*4):0); // a quiet smile keeps the lips together
     m.uniforms.face2.value.set(mood.grit*live,mood.sing,mood.smirk);m.uniforms.gaze.value.set(mood.gx,mood.gy)}
-  return {id,ready,group,mesh,material:m,bones:by,info,turn,reach,plant,legs,hand,tip,held,flow,occlude,hairAmount,local,worldQ,express,mood,height:d.height,triangles:d.triangles,setGlow(v){m.uniforms.beat.value=v},dispose(){gone=true;dressed.delete(change);face?.dispose();for(const c of Object.values(cuts))c.g.dispose();m.dispose();mesh.skeleton.dispose?.()}};
+  const me={id,ready,group,mesh,material:m,bones:by,info,turn,reach,plant,legs,hand,tip,held,flow,occlude,hairAmount,local,worldQ,express,mood,height:d.height,triangles:d.triangles,setGlow(v){m.uniforms.beat.value=v},dispose(){gone=true;dressed.delete(change);face?.dispose();for(const c of Object.values(cuts))c.g.dispose();m.dispose();mesh.skeleton.dispose?.()}};change.who=me;return me;
 }
 /* Accent on the beat, 1 exactly on it. The last third of the beat gathers for the next one, so that nothing
  * goes from still to full in a single picture (visible as a jerk when the venue runs at 25-30 Hz). */
@@ -859,5 +859,9 @@ function djAct(d,gear){
     d.setGlow(moving?accent(ph,3)*e:.15);
   }};
 }
-return {STYLE,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,washAt,gels,GELS,stageWash,soft,travel,clapping,winding,palm:palmOf,aim,facing,unfold,blend,hop,leaps,JUMPS,LOT,anyJump};
+/* Made here and not in create(): the picture is kept, and what waits for it would keep the whole first performer with it. */
+function facePicture(d){return d.image||=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('face picture'));im.src='data:image/jpeg;base64,'+d.paint.picture})}
+/** Lets go of everybody who stands in this scene. Without it their clothes list would keep them for good. */
+function release(scene){for(const f of [...dressed]){let o=f.who.group;while(o&&o!==scene)o=o.parent;if(o)f.who.dispose()}}
+return {release,get people(){return dressed.size},STYLE,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,washAt,gels,GELS,stageWash,soft,travel,clapping,winding,palm:palmOf,aim,facing,unfold,blend,hop,leaps,JUMPS,LOT,anyJump};
 });

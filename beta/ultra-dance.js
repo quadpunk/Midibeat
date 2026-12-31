@@ -185,5 +185,7 @@ function create({list,people,material:base,palette,style,still=false}){
     end(){for(const s of sets){s.m.count=s.n;s.m.visible=s.n>0;for(const a of [s.m.instanceMatrix,s.m.instanceColor,s.qA,s.qB,s.qStance,s.qLook,s.qTint]){a.updateRange.offset=0;a.updateRange.count=s.n*a.itemSize;a.needsUpdate=true}}},
     get count(){return count},get triangles(){return triangles},get event(){return event}};
 }
-const api={create,choose,pits,shove,PIT,look,flight,bake};root.BBUltraDance=api;if(typeof module==='object'&&module.exports)module.exports=api;
+/** The worked out dances whose picture has left the graphics chip are forgotten too. */
+const release=gone=>{for(const [k,v] of baked)if(gone(v.tex))baked.delete(k)};
+const api={release,get kept(){return baked.size},create,choose,pits,shove,PIT,look,flight,bake};root.BBUltraDance=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

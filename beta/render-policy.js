@@ -39,6 +39,31 @@ function resolutionPixels(mode,w,h,dpr,{tvPixel=null,versus=false,maxSize=8192}=
 }
 // Fewer pixels help the graphics chip only. When the processor takes most of the time of a picture they would only make it blurred.
 const processorBound=(work,frames,ms)=>frames>=8&&ms>0&&work/ms>=.6;
+/* Do fewer pixels help at all? Tried out once everything is as low as it goes and the pictures still come too slowly: full sharpness for
+ * a few seconds, against the same few seconds before. As fast (or nearly) means that something else holds the pictures back, and the
+ * sharp picture stays. step() is called for every measured stretch of a song. over: picture time against the goal. low: nothing left to lower.
+ * Answers 'sharp' (draw everything sharp from now on), 'soft' (back to the lowest) or null (leave it). */
+function clarity({N=4,cost=1.12,far=1.6}={}){
+ let state='soft',skip=0,low=[],high=[],lost=0;const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ return {
+  get sharp(){return state!=='soft'&&state!=='final'},get testing(){return state==='test'},get state(){return state},
+  /** A new song or another kind of scene: what was half measured does not count. True when a test was cut off. */
+  rest(){const cut=state==='test';if(cut)state='soft';skip=0;low=[];high=[];return cut},
+  step(over,atLowest){
+   if(state==='sharp'||state==='final')return null;
+   if(skip>0){skip--;return null}
+   if(state==='soft'){
+    if(!atLowest){low=[];return null}
+    low.push(over);if(low.length>N)low.shift();if(low.length<N||mean(low)<=1)return null;
+    state='test';skip=1;high=[];return 'sharp';
+   }
+   high.push(over);const base=mean(low);
+   // Clearly slower: settled. A little slower can be the music's doing, so that gets a second try.
+   if(high.length>=2&&mean(high)>base*far||high.length>=N&&mean(high)>base*cost){state=mean(high)>base*1.35||++lost>1?'final':'soft';low=[];skip=1;return 'soft'}
+   if(high.length>=N)state='sharp';return null;
+  }
+ };
+}
 // The strongest TV boxes have pixels to spare in Simplified: up to 1280 x 720, where other TVs draw 960 x 540.
 const tvSharp=(gpu,w,h,dpr)=>/tegra/i.test(gpu||'')?Math.min(dpr||1,1280/Math.max(1,w),720/Math.max(1,h)):0;
 function displayFilter(prefs={}){
@@ -46,5 +71,5 @@ function displayFilter(prefs={}){
  const [b,c,s]=[val(prefs.brightness,70,150),val(prefs.contrast,70,150),val(prefs.saturation,0,150)];
  return b===100&&c===100&&s===100?'none':`brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
 }
-return {cadence,sample,venueTier,nextVenueLevel,resolutionPixels,processorBound,tvSharp,displayFilter};
+return {cadence,sample,venueTier,nextVenueLevel,resolutionPixels,processorBound,clarity,tvSharp,displayFilter};
 });
