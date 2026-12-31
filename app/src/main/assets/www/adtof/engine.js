@@ -183,10 +183,10 @@ async function aiRun(buf,prog){
   const x=await toMono44k(buf),HOP=441,T=1+Math.floor(x.length/HOP),CH=400,g0=new Float32Array(T*180),g1=new Float32Array(T*180);
   const jobs=[];for(let t0=0;t0<T;t0+=CH)jobs.push([t0,Math.min(T,t0+CH)]);let done=0,next=0;
   await Promise.all(ws.map(async w=>{while(next<jobs.length){const [t0,t1]=jobs[next++],a=Math.max(0,t0-4),b=Math.min(T,t1+4);
-    const s0=Math.max(0,a*HOP-1024),s1=Math.min(x.length,(b-1)*HOP+1024),r=await call(w,{type:'chunk',x:x.slice(s0,s1),xOff:s0,t0,t1,T});
+    const s0=Math.max(0,a*HOP-1024),s1=Math.min(x.length,(b-1)*HOP+1024),clip=x.slice(s0,s1),r=await call(w,{type:'chunk',x:clip,xOff:s0,t0,t1,T},[clip.buffer]);
     g0.set(r.g0,t0*180);g1.set(r.g1,t0*180);prog(.05+.75*(++done)/jobs.length)}}));
   let y=null;
-  for(let l=0;l<3;l++){const [f,b]=await Promise.all([0,1].map(d=>call(ws[d],{type:'gru',l,dir:d,T,x:l===0?(d?g1:g0):y})));
+  for(let l=0;l<3;l++){const [f,b]=await Promise.all([0,1].map(d=>call(ws[d],{type:'gru',l,dir:d,T,x:l===0?(d?g1:g0):y},l===0?[(d?g1:g0).buffer]:[])));
     y=new Float32Array(T*120);for(let t=0;t<T;t++){y.set(f.out.subarray(t*60,t*60+60),t*120);y.set(b.out.subarray(t*60,t*60+60),t*120+60)}prog(.8+.06*(l+1))}
   const W=aiMain.Wt,act=new Float32Array(T*5);for(let t=0;t<T;t++)for(let c=0;c<5;c++){let s=W.ob[c];for(let i=0;i<120;i++)s+=W.ow[c*120+i]*y[t*120+i];act[t*5+c]=1/(1+Math.exp(-s))}
   const ons=[0,1,2,3,4].map(c=>aiMain.peaks(act,T,c,aiMain.THR[c]));prog(1);

@@ -735,12 +735,25 @@ M05 in the same view: 267 ms (L0) and 215 ms (L4). Runs vary by about 20 %.
 | Benchmark | Not rerun |
 | Android and physical devices | Not tested |
 
+## M87 (2026-12-31)
+
+- `tools/test-refine-chart.cjs` (new): 24 made-up songs, 24,651 hits, the quick comparison gives the same notes as the plain one. Also compared once with the code of M86: identical; processor time 1.1 s against 7.9 s.
+- The quick tests were run on the final code. The browser tests were run on M86, before this one change.
+- Not tested: a real SHIELD.
+
+## M86 (2026-12-31)
+
+- 67 quick tests and 45 browser tests pass. Two browser tests were changed first: the startup test waited too short for a held-back download, and the log test expected the preparation on TV only.
+- Neon on a test computer, level 5 to 0 during a song: 47 to 52 graphics programs in M85, 52 from the start in M86. Metal 49 to 52, Ibiza 44 to 47; in M86 all from the start.
+- Not tested: a real SHIELD.
+
 ## M85 (2026-12-30)
 
 - New `test-song-pieces-browser.cjs`: the split sound in pieces against the same sound in one piece, rendered offline at full, 85, 70 and 50 % tempo, from the middle and in loops. The difference is −91 dB at full tempo, the noise of 16 bits.
 - New `test-song-pieces-game-browser.cjs`: a song in the game with pause, restart, the brake of a lost song and a file that cannot be read. 5.3 MB of split sound held. Passes.
-- The 67 quick tests pass. At delivery 7 of the first 8 browser tests had passed, among them the new sound tests and the count-out; the rest were still running. `test-memory-browser.cjs` failed in its part about picture buffers (50, 49, 53, 52, 53, 52: three more after the first round, two are allowed, none after the second). Run again, the parts rooms, low and data pass; the part high was not run again.
-- Not tested: a real SHIELD, or a phone with slow storage.
+- The 67 quick tests pass. 42 of 45 browser tests passed in the full run, finished after delivery. The other three pass when run alone: `test-memory-browser.cjs` (one more picture buffer than allowed after the first round, none after that), `test-coop-browser.cjs` (a time limit under load) and `test-results-browser.cjs`, which ended its songs by moving the notes to the start; songs now play to their end, so the test ends them itself.
+- On a real SHIELD (owner's log): High (3D) in Metal and Neon at 58 to 59 frames per second at the highest level; 102 MB of sound for a song of 3:54, 268 before.
+- Not tested: a phone with slow storage.
 
 ## M84 (2026-12-30)
 

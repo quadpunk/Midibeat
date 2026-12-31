@@ -28,7 +28,7 @@ function create({store,room=()=>[null,null],clock=()=>new Date().toISOString()})
       frame:{p50:f.at(.5),p95:f.at(.95),p99:f.at(.99),worst:Math.round(f.worst)},over:{ms20:share(f.over(20)),ms34:share(f.over(34)),ms50:share(f.over(50))},
       cpu:{mean:r1(c.mean),p95:c.at(.95)},gpu:g.n?{mean:r1(g.mean),p95:g.at(.95),samples:g.n}:null,scene:s.ms?r1(s.scene*1000/s.ms):0,
       level:{first:s.level0,last:s.level},pixel:{first:s.pixel0,last:s.pixel},draws:s.drawN?Math.round(s.draws/s.drawN):0,ktri:s.drawN?Math.round(s.tris/s.drawN/1000):0,
-      opening:s.opening,longCount:s.longCount,long:s.long,events:s.events,...(s.rows.length?{columns:['s','fps','worst','cpu','gpu','scene','level','pixel','draws','ktri','heapMB','freeMB'],rows:s.rows}:{}),end}
+      opening:s.opening,longCount:s.longCount,long:s.long,events:s.events,...(s.stalls?{stalls:s.stalls}:{}),...(s.rows.length?{columns:['s','fps','worst','cpu','gpu','scene','level','pixel','draws','ktri','heapMB','freeMB'],rows:s.rows}:{}),end}
   }
   function end(why='done'){last=null;if(!s)return;const was=s;row();if(was.ms>=5000){all().push(snapshot(why));trim();store.set('perfLog',list)}s=null;store.set('perfLogNow',null)}
   return {
@@ -37,7 +37,19 @@ function create({store,room=()=>[null,null],clock=()=>new Date().toISOString()})
     /* One displayed picture. cpu: the game's own work for it in ms. x: {key,kind,level,pixel,meta()}. A new key starts a new session. */
     frame(now,cpu,x){
       if(!on)return;if(!s||s.key!==x.key){end();s={key:x.key,kind:x.kind,start:clock(),meta:x.meta(),ms:0,f:histogram(),c:histogram(),g:histogram(),b:bucket(),scene:0,draws:0,drawN:0,tris:0,level0:x.level,level:x.level,pixel0:x.pixel,pixel:x.pixel,opening:{worst:0,over50:0},longCount:0,long:[],events:[],rows:[],saved:0}}
-      const d=last===null?null:now-last;last=now;const drawn=s.drawn;s.drawn=null;if(!(d>0))return;
+      const d=last===null?null:now-last;last=now;const drawn=s.drawn;s.drawn=null;
+      // The interval ends as this frame starts. Keep both CPU samples, not just the later one.
+      if(x.view&&d>=80){
+        const stalls=s.stalls||=[];
+        const a={s:r1((s.ms+(d<=5000?d:0))/1000),ms:Math.round(d),from:s.prevView,to:x.view,
+          prevCPU:Math.round(s.prevCPU),cpu:Math.round(cpu),before:s.level,after:x.level,
+          prevPrograms:s.prevPrograms,programs:x.programs,prevTextures:s.prevTextures,textures:x.textures,lag:x.lag};
+        if(stalls.length<24)stalls.push(a);
+        else{let min=0;for(let i=1;i<stalls.length;i++)if(stalls[i].ms<stalls[min].ms)min=i;
+          if(stalls[min].ms<a.ms){stalls.splice(min,1);stalls.push(a)}}
+      }
+      s.prevCPU=cpu;s.prevView=x.view;s.prevPrograms=x.programs;s.prevTextures=x.textures;
+      if(!(d>0))return;
       if(d>5000){this.event('gap',Math.round(d));return} // the device slept
       const b=s.b;s.ms+=d;s.f.add(d);s.c.add(cpu);b.ms+=d;b.n++;b.cpu+=cpu;if(d>b.worst)b.worst=d;
       if(drawn){s.draws+=drawn.calls;s.tris+=drawn.tris;s.drawN++;b.draws+=drawn.calls;b.tris+=drawn.tris;b.drawN++;if(drawn.scene){s.scene++;b.scene++}}

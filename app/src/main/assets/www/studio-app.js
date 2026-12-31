@@ -433,8 +433,18 @@ let studioSavedAt=0,studioSaveError=false,studioMetroState=null,studioEditGen=0,
 // Metadata kan vara skadad eller peka på versioner som en annan flik/webbläsaren rensat: städa vid inläsning.
 function studioRaw(slot){try{return localStorage.getItem('bb_studio_autosave_'+slot)}catch{return null}}
 // Each slot contains its own metadata and chart in one atomic localStorage write.
-function studioSlot(slot){try{const v=JSON.parse(studioRaw(slot));if(v?.doc?.format==='BeatBlobsChart'&&Number.isFinite(v.time))return v;if(v?.format==='BeatBlobsChart')return {doc:v};}catch{}return null}
-function studioMetaClean(m){const items=[];for(let slot=0;slot<10;slot++){const v=studioSlot(slot);if(!v)continue;const old=Array.isArray(m?.items)?m.items.find(x=>x?.slot===slot):null;const doc=v.doc;items.push({slot,time:v.time??(Number.isFinite(old?.time)?old.time:0),notes:v.notes??Object.values(doc.charts||{legacy:doc.notes||[]}).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0),title:String(v.title??doc.song??''),hash:v.hash??old?.hash})}items.sort((a,b)=>a.time-b.time||a.slot-b.slot);const free=Array.from({length:10},(_,i)=>i).find(i=>!items.some(x=>x.slot===i));return {next:free??items[0]?.slot??0,items}}
+function studioSlot(slot,raw=studioRaw(slot)){try{const v=JSON.parse(raw);if(v?.doc?.format==='BeatBlobsChart'&&Number.isFinite(v.time))return v;if(v?.format==='BeatBlobsChart')return {doc:v};}catch{}return null}
+const studioSummaries=new Map();
+function studioSummary(slot){
+  const raw=studioRaw(slot),prev=studioSummaries.get(slot);
+  if(prev&&prev.raw===raw)return prev.summary;
+  studioSummaries.delete(slot);
+  const v=studioSlot(slot,raw);if(!v)return null;
+  const summary={time:v.time,notes:v.notes??Object.values(v.doc.charts||{legacy:v.doc.notes||[]}).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0),title:String(v.title??v.doc.song??''),hash:v.hash};
+  if(raw.length<=131072)studioSummaries.set(slot,{raw,summary});
+  return summary;
+}
+function studioMetaClean(m){const items=[];for(let slot=0;slot<10;slot++){const v=studioSummary(slot);if(!v)continue;const old=Array.isArray(m?.items)?m.items.find(x=>x?.slot===slot):null;items.push({slot,time:v.time??(Number.isFinite(old?.time)?old.time:0),notes:v.notes,title:v.title,hash:v.hash??old?.hash})}items.sort((a,b)=>a.time-b.time||a.slot-b.slot);const free=Array.from({length:10},(_,i)=>i).find(i=>!items.some(x=>x.slot===i));return {next:free??items[0]?.slot??0,items}}
 
 let studioAutoMeta=studioMetaClean(studioGet('autosave_meta'));
 

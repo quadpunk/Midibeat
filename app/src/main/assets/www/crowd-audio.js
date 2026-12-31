@@ -15,6 +15,15 @@ function create({context,state,fetcher=url=>fetch(url),decode,random=Math.random
  function stop(){cue=null;stopVoice(true)}
  function choose(kind){const a=clips[kind],options=a.filter(x=>x!==last[kind]);return last[kind]=options[Math.min(options.length-1,Math.floor(random()*options.length))]||a[0]}
  function request(kind){if(!clips[kind]||kind==='menu')return;cue={kind,file:choose(kind),until:clock()+((kind==='load')?16000:10000),played:false};sync()}
+ // Warm only the same recordings as wait(). No playback, random choices or blocking.
+ async function prepareWait(){
+  const c=context();if(!c||audio!==c||c.state!=='running')return;
+  for(const name of new Set(warm.cuts.map(x=>x[0]))){
+   const s=state();
+   if(audio!==c||c!==context()||c.state!=='running'||!s.eligible||!s.reactions||!s.load||s.volume===0)return;
+   if(!cache.has(name)&&clock()>=(retryAt.get(name)||0))await buffer(name);
+  }
+ }
  function buffer(file){
   if(!cache.has(file)){
    const c=audio,entries=cache,retries=retryAt;
@@ -77,7 +86,7 @@ function create({context,state,fetcher=url=>fetch(url),decode,random=Math.random
   buffer(file).then(buf=>{const n=state();if(!buf||context()!==c||c.state!=='running'||!n.eligible||!n.reactions||next===0)return;const q=c.createBufferSource();q.buffer=buf;if(q.playbackRate)q.playbackRate.value=.90+.22*random();const from=Math.max(0,(buf.duration||len)-len*1.15-.3)*random();
    try{sound(c,q,()=>q.start(0,from),len,warm.gain*v*(.65+.35*random()),side,false)}catch(e){}})
  }
- return {wait,request,sync,stop:()=>{next=0;hush();stop()},get cue(){return cue?.kind||null}};
+ return {wait,prepareWait,request,sync,stop:()=>{next=0;hush();stop()},get cue(){return cue?.kind||null}};
 }
 return {create,clips,gain,warm};
 });

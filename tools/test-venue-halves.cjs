@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'../app/src/main/assets/www/index.html'),'utf8'),cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>0&&j>i,a);return html.slice(i,j)};
 function setup(hz=30,msaa=0){
-  const log=[],c={R:null,cam:{aspect:2},hwGroup:{id:1},game:{runId:1},S:{resolution:'standard'},VS_ROLE:null,ultraProfile:'desktop',on:true,CAMERA_FADE:500,
+  const log=[],c={warmPass:false,R:null,cam:{aspect:2},hwGroup:{id:1},game:{runId:1},S:{resolution:'standard'},VS_ROLE:null,ultraProfile:'desktop',on:true,CAMERA_FADE:500,
     LAB_SHADERS:{vertex:''},cameraFade:()=>0,cameraMode:()=>'1',ADULT:()=>true,anyUltra:()=>c.on,venueEye:()=>({}),renderLaneOnly:()=>log.push('lane'),recordRenderStats(){},renderVenueOnly:(r,w,e,E,shot,part)=>log.push('scene'+part),
     THREE:{ShaderMaterial:function(o){this.uniforms=o.uniforms},Vector2:function(){this.x=960;this.y=540},WebGLRenderTarget:function(w,h){this.width=w;this.height=h;this.texture={};this.dispose=()=>{}},LinearFilter:1}};
   c.LabPostFX=class{setMode(){}release(){}pass(){}render(w,e,draw,s,o,part){draw();log.push('old');return {calls:1,triangles:1}}};
@@ -12,6 +12,14 @@ function setup(hz=30,msaa=0){
   vm.createContext(c);vm.runInContext(cut('class HighVenueCache{','/* Kids High: reversible finish')+';this.H=HighVenueCache',c);
   const E={g:{id:7}},h=new c.H({getDrawingBufferSize(){},getRenderTarget:()=>null});let anim=0;
   return {c,log,h,frame(ms,shot=1){log.length=0;const plan=h.check(E,shot,ms/1000,4);if(plan.update)anim+=plan.elapsed;h.render({},E,shot,plan);return log.join(' ')},get anim(){return anim}};
+}
+{
+  const t=setup();
+  t.c.warmPass=true;t.frame(0);
+  assert.deepEqual([t.h.cached.width,t.h.cached.height],[120,67],'hidden pass uses one eighth on each axis');
+  t.c.warmPass=false;
+  assert.equal(t.frame(16),'scene0 finish lane','the first normal frame must be redrawn in full');
+  assert.deepEqual([t.h.cached.width,t.h.cached.height],[960,540],'normal frame restores full scale');
 }
 { // 60 Hz screen: after a short look at the pace, never both halves in one update, 30 new pictures a second
   const t=setup(),seen=[];for(let i=0;i<240;i++)seen.push(t.frame(i*1000/60));

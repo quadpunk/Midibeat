@@ -14,6 +14,7 @@ const canvasContext=(canvas)=>new Proxy({canvas,
  getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h})
 },{get:(o,k)=>k in o?o[k]:noop});
 async function launch(input,failOnce=false,defaultHigh=false){
+ const crowdRequests=new Set();
  let dropped=0,streamUpdates=0,observedProgress=[],releaseHigh,holdHigh=new Promise(r=>releaseHigh=r);
  const errors=[],frames=[],vc=new VirtualConsole();
  vc.on('jsdomError',e=>{if(!/Not implemented: (HTMLMediaElement|window.alert|window.scrollTo)/.test(e.message))errors.push(e)});
@@ -31,6 +32,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
    const p=path.join(root,name);if(!fs.existsSync(p)||!fs.statSync(p).isFile())return {ok:false,status:404};
    const b=fs.readFileSync(p);
    if(name.startsWith('graphics/')){
+     if(name.startsWith('graphics/quaternius-'))crowdRequests.add(name);
      await holdHigh;
      if(failOnce===true&&dropped<2){dropped++;return {ok:false,status:503}}
      if(failOnce==='repair'&&dropped===0){dropped++;return {ok:true,status:200,headers:{get:()=> 'text/html'},text:async()=>'<html>bad cache</html>'}}
@@ -96,11 +98,17 @@ async function launch(input,failOnce=false,defaultHigh=false){
 
   assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Loading graphics…':'Graphics: Simplified (2D)');
   d.querySelector('#nickInput').value='StartupTest';d.querySelector('#nickOkFirst').click();assert(d.querySelector('#start.on'),'name form reaches start');
-  const firstFrame=frames.find(f=>f.name==='frame');assert(firstFrame,'actual animation loop scheduled');let frameTime=w.performance.now();const drawFrame=(delta=120)=>firstFrame(frameTime=Math.max(frameTime+delta,w.performance.now()));drawFrame();assert(renders>0,'actual scene renderer was invoked');
+  const firstFrame=frames.find(f=>f.name==='frame');assert(firstFrame,'actual animation loop scheduled');let frameTime=w.performance.now();const drawFrame=(delta=120)=>firstFrame(frameTime=Math.max(frameTime+delta,w.performance.now()));const beforeLoad=renders;drawFrame();
+  if(defaultHigh){
+    assert(!d.querySelector('#sceneLoading').hidden,'the cover must be visible while skipping the menu');
+    assert.equal(renders,beforeLoad,'no hidden fallback menu drawn during the wait');
+  }else assert(renders>beforeLoad,'visible low scene was drawn');
   if(defaultHigh){
    assert(!d.querySelector('#graphicsLoading').hidden,'automatic High load has visible progress');
    releaseHigh();for(let i=0;i<30&&!w.__bb.graphicsStatus().highReady;i++)await new Promise(r=>setImmediate(r));
    assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High (3D)');drawFrame();
+   assert(renders>beforeLoad,'High scene rendered after loading');
+   assert.deepEqual([...crowdRequests],['graphics/quaternius-data.js']);
    assert(w.__bb.graphicsStatus().menuHigh,'automatic High scene without clicking the toggle');
    assert(d.querySelector('#graphicsLoading').hidden);assert.deepEqual(errors.map(String),[]);return;
   }
@@ -184,7 +192,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: High (3D)';i++)await new Promise(r=>setImmediate(r));
   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High (3D)','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=ultra]').getAttribute('aria-pressed'),'true');
   drawFrame();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High (3D)','High frame did not fall back: '+errors.map(String).join('; '));
-  assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert(streamUpdates>=6,'stream byte progress, two pieces for each of the three sources Ultra needs');assert.equal(evalScript('typeof DJ10_MODELS'),'undefined','older DJ not fetched');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
+  assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert.deepEqual([...crowdRequests],['graphics/quaternius-data.js'],'Neon avoids the unused Metal and Ibiza palettes');assert.equal(streamUpdates,2,'two chunks of the one required crowd source');assert.equal(evalScript('typeof DJ10_MODELS'),'undefined','older DJ not fetched');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
   for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','6']);
   assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','6','5']);
   for(const mode of ['2','3','4','A','1']){

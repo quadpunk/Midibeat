@@ -16,6 +16,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{open,page,play
   const got=p.waitForEvent('download');await p.locator('#perfLogExport').click();const d=await got;assert.match(d.suggestedFilename(),/^MIDI-Beat-performance-[\w-]+\.json$/);
   const text=fs.readFileSync(await d.path(),'utf8'),f=JSON.parse(text),s=f.sessions.find(x=>x.kind==='song');if(process.argv[2])fs.writeFileSync(process.argv[2],text);
   assert.equal(f.format,'MIDI-Beat performance log');assert(f.device.gpu&&f.device.userAgent&&f.device.screen);assert.equal(s.graphics,'high3d');assert.equal(s.venue,'neon');assert(s.seconds>=5&&s.fps>0&&s.cpu.mean>0&&s.scene>0&&s.draws>0,JSON.stringify(s).slice(0,400));
+  assert.match(f.device.build,/^v[\d.]+-public$/);
+  assert(Number.isFinite(s.startup.sceneBuildMs)&&s.startup.sceneBuildMs>=0);
+  assert(Number.isFinite(s.startup.sceneCoverMs)&&s.startup.sceneCoverMs>=s.startup.sceneBuildMs);
+  assert(s.startup.warmMs>0,'the best level is prepared before the song on a desktop too');
+  assert(Number.isFinite(s.memory.sharedCanvasMiB)&&s.memory.sharedCanvasMiB>=0);
   assert(s.memory.soundMB>0&&s.memory.pictureMB>0&&s.memory.modelMB>0&&s.memory.objects>50&&s.memory.workers>=0,'memory '+JSON.stringify(s.memory));assert.equal(s.rows[0].length,s.columns.length);assert(!/Demo|short/i.test(text),'no name and no song');assert(s.frame.worst<5000,'the pause is not a slow picture');
   await p.reload({waitUntil:'domcontentloaded'});await p.locator('#start.on #stVirt').waitFor();assert.equal(await p.evaluate(()=>window.__bb.perfLog.on),true,'stays on');assert(await p.evaluate(()=>window.__bb.perfLog.count().songs)>=1,'kept');
   assert.deepEqual(errors,[]);console.log('PASS performance log in the game:',f.summary.find(x=>/song/.test(x)));await ctx.close();

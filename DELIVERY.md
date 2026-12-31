@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M85-Pieces
+# MIDI-Beat-v1.2.0-Ultra-M87-Quick-Notes
 
-Complete project, commit `b250f58`. Compared with Beta commit `0aad11a`.
+Complete project, commit `efe2ba9`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `b250f58`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (284)
+## Added (285)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -250,6 +250,7 @@ Complete project, commit `b250f58`. Compared with Beta commit `0aad11a`.
 - `tools/test-play-rules-browser.cjs`
 - `tools/test-privacy-browser.cjs`
 - `tools/test-reduced-motion-browser.cjs`
+- `tools/test-refine-chart.cjs`
 - `tools/test-results-browser.cjs`
 - `tools/test-scene-batch-browser.cjs`
 - `tools/test-scenes-browser.cjs`
@@ -295,7 +296,7 @@ Complete project, commit `b250f58`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (101)
+## Modified (102)
 
 - `.github/workflows/build-apk.yml`
 - `.gitignore`
@@ -396,6 +397,7 @@ Complete project, commit `b250f58`. Compared with Beta commit `0aad11a`.
 - `version.json`
 - `windows/Cargo.lock`
 - `windows/Cargo.toml`
+- `windows/build.rs`
 - `windows/icon.ico`
 - `windows/src/main.rs`
 

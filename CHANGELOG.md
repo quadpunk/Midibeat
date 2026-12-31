@@ -1,3 +1,22 @@
+## 1.2.0 – Milestone M87
+
+- Opening a song, changing difficulty or player: the correction of the notes compares bars about eight times faster, with exactly the same notes. It held the picture still for a second or two on a SHIELD.
+- Android: version code 110.
+
+## 1.2.0 – Milestone M86
+
+The owner's trial of M85 (Prov 1), taken into the ordinary game, with some additions.
+
+- High (3D), every adult style and device: the graphics programs of the best level are built behind the loading screen. In Neon five were built in the middle of a song before, when the level was raised; now none. Loading may take a little longer.
+- High (3D): no Simplified menu is built and drawn behind the loading screen. Only the selected style's crowd colours are loaded. The same crowd picture is shared, not copied.
+- Only the selected scene is prepared in advance. Crowd sounds, and the bombs in Kids, are prepared before the song.
+- The drum analysis runs in a worker, and the AI analysis hands its sound over instead of copying it.
+- The song list and the Studio's save slots read less. Neon in Simplified: a shared material for the wall frames.
+- Web: High works offline after the first visit, and the start page is fetched once at installation.
+- The performance log says where a stop happened (`stalls`, `startup`).
+- Windows: a change in the web files always rebuilds the program.
+- Android: version code 109.
+
 ## 1.2.0 – Milestone M85
 
 - A song uses much less memory while it is played. The music and the drums that the game splits it into are kept as 16-bit files on the device and played one second at a time (`song-pieces.js`). For a stereo song of four minutes that is some 6 MB instead of 180. The original song is still held whole.

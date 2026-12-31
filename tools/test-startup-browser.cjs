@@ -65,6 +65,8 @@ const server=http.createServer((req,res)=>{
   const nickLow=page.locator('#nickGraphicsChoice [data-graphics="low"]');
   assert.equal(await nickLow.getAttribute('aria-pressed'),'true');
   await checkPickerLayout('#nickGraphicsChoice');
+  // The download is held back: the loading cover gives up after 30 seconds, whatever happens to it.
+  await page.waitForFunction(()=>document.querySelector('#sceneLoading').hidden,null,{timeout:45000});
   await page.locator('#nickLangB').click();
   assert.equal(await nickHigh.textContent(),'Hög (3D)');
   assert.equal(await nickLow.textContent(),'Förenklad (2D)');

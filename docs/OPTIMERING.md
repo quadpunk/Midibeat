@@ -75,7 +75,11 @@ Kvar: menyerna i 3D hackar (23 till 26 bilder/s, stopp upp till 1 s). Ägaren h�
 
 **M83 på Shield, Metal 3D, låt på 3:54:** sprakandet är borta. 50,9 bilder/s med 840 noter och 56 med 521 noter, mot 54,6 med 236 noter i M82. Processorn 11,5 och 11,1 ms mot 11,2. Ryckigt mellan 1:13 och 1:30 i den första låten (upp till 0,42 s), när boxens lediga minne sjönk till 491 MB och sedan hoppade upp till 754. Det liknar att Android städade bort något annat. Efteråt var det jämnt. Menyn stod still 5 s en gång, orsaken är inte utredd. Ljudet för låten tar 268 MB: originalet, bakgrunden och två trumspår, vilket gör R1 mer värt.
 
-Ordning efteråt: 1. läs Shield-loggen från M85, därefter menyns stopp i 3D, 2. Y4 publikens stora bild, 3. Y20 mät om något skapas mitt i en låt, 4. fråga ägaren om R4 färre ritanrop i 2D, 5. Y12, Y2, Y7, Y11 och resten. Före nästa ZIP: hela testomgången, ny `bump-cache.py`, ändringslogg och kod 106 om 105 är uppladdad på Google Play.
+**M85 på Shield, 3D:** Metal 58,2 och 58,6 bilder/s, Neon 58,6, alla på **högsta grafiknivån (0)**, som ingen tidigare logg nått. 95 % av bilderna inom 17 ms (33,5 i M82 och M83). Ljud för låten på 3:54: 102 MB mot 268. Sidans eget minne 93 MB mot 202. Ljudets fördröjning var också kortare (80 ms mot 368), så boxen kan ha startats om eller bytt ljudutgång: allt behöver inte bero på M85. Kvar: i Neon kommer stoppen (0,08 till 0,17 s) precis när grafiknivån höjs, vid 8,8, 25,3 och 32,9 s. Menyerna ligger på 24 till 26 bilder/s med ett stopp på 1,2 till 1,9 s strax före varje låt.
+
+**Ägarens M85 Prov 1 (patch, 31 december), granskad mot koden:** löser Y2, Y6, Y7, Y9, Y11, Y14, Y15 och Y16 samt nivåstoppen i Neon. Uppmätt i Neon från nivå 5 till 0: 5 grafikprogram byggs mitt i låten i M85, 0 med patchen (en till två bilder laddas fortfarande upp). Intagen i M86, utan provnamn, paketändelse, signering och provpaketering. I M86 följer cachenamnet versionen, och förberedelsen gäller alla vuxna stilar och alla enheter.
+
+Ordning efteråt: 1. menyns stopp i 3D, 2. Y4 publikens stora bild, 3. Y20 mät om något skapas mitt i en låt, 4. fråga ägaren om R4 färre ritanrop i 2D, 5. Y12, Y2, Y7, Y11 och resten. Före nästa ZIP: hela testomgången, ny `bump-cache.py`, ändringslogg och kod 106 om 105 är uppladdad på Google Play.
 
 ## Regler
 1. En ändring i taget, med egen commit, så att varje steg kan tas tillbaka för sig.
@@ -111,22 +115,22 @@ Status: `[ ]` inte börjat, `[~]` pågår, `[x]` klart och testat, `[-]` struket
 | Klart | Nr | Ändring | Plattform | Vinst | Vad som kunde gå fel |
 |---|---|---|---|---|---|
 | [x] | Y1 | 2D-DJ:ns bild ritas i den storlek som syns, och bara när den ändras | Alla i Förenklad | Troligen stor på svaga enheter | Suddig eller ryckig DJ |
-| [ ] | Y2 | Bara valda miljön byggs i förväg (fynd 4) | Mobil, dator, webb (redan så på TV) | Medel | Längre väntan första gången en annan miljö väljs. Slumpad bana och konsert måste testas |
+| [x] | Y2 | **M86.** Bara valda miljön byggs i förväg (fynd 4) | Mobil, dator, webb (redan så på TV) | Medel | Längre väntan första gången en annan miljö väljs. Slumpad bana och konsert måste testas |
 | [x] | Y3 | Scener av annan stil släpps vid scenbyte (fynd 18: sex menyscener kvar efter ett varv, sedan växer det inte mer) | Alla | Stor för den som byter scen | Fel eller tom scen när man byter tillbaka |
 |  |  | Så görs Y3: varje scen äger en lista över sina egna modeller, material och bilder. Bara det som ingen kvarvarande scen använder släpps, och scenen tas bort ur båda förråden. Bilder släpps för sig, eftersom ett material inte tar med sig sina bilder. Provet räknar buffertar, bilder, grafikprogram och minne per process: Neon 3D, Metal 3D och tillbaka, minst tre varv med samma låt |  |  |  |
 | [ ] | Y4 | Publikens stora bild (26 MB per stil, i Neon två gånger. Mätt i 3D på 1200×675: cirka 19 gånger skarpare än den visas) anpassas efter skärmen | TV, mobil | Medel | Suddig publik i 2D |
 | [-] | Y5 | Flyttad till G10 | | | |
-| [ ] | Y6 | Analysens kopior av ljudet lämnas över i stället för att kopieras igen (fynd 10) | Alla | Medel, bara under analys | Noterna måste bli exakt likadana. AI-delen är provad i testkopia med lika resultat på 30 s ljud |
-| [ ] | Y7 | 3D hämtar bara den valda stilens filer, och den gamla publiken bara om den behövs (fynd 8) | Alla i 3D | Liten till medel, 1 till 3 MB filer | Reservläget om nya publiken saknas måste fungera |
+| [x] | Y6 | **M86.** Analysens kopior av ljudet lämnas över i stället för att kopieras igen (fynd 10) | Alla | Medel, bara under analys | Noterna måste bli exakt likadana. AI-delen är provad i testkopia med lika resultat på 30 s ljud |
+| [x] | Y7 | **M86.** 3D hämtar bara den valda stilens filer, och den gamla publiken bara om den behövs (fynd 8) | Alla i 3D | Liten till medel, 1 till 3 MB filer | Reservläget om nya publiken saknas måste fungera |
 | [ ] | Y8 | Import läser låtens längd ur filen när det är säkert (fynd 7) | Alla | Snabbare import av många låtar | Fel längd ger missade dubbletter |
-| [ ] | Y9 | 3D fungerar offline redan efter första starten (fynd 17) | Webb | Rättar ett fel, ingen fart | Blandade versioner i det sparade. Appen och Windows-programmet berörs inte. Provat i testkopia: alla sex filer hämtades en gång var och 3D startade utan nät |
+| [x] | Y9 | **M86.** 3D fungerar offline redan efter första starten (fynd 17) | Webb | Rättar ett fel, ingen fart | Blandade versioner i det sparade. Appen och Windows-programmet berörs inte. Provat i testkopia: alla sex filer hämtades en gång var och 3D startade utan nät |
 | [ ] | Y10 | Lätt säkerhetskopia läser inte ljudet (fynd 19) | Alla | Medel, bara vid säkerhetskopiering | Kopian måste gå att läsa in precis som förut |
-| [ ] | Y11 | Den klassiska delen av trumanalysen flyttas till en bakgrundstråd (fynd 22) | Alla | Laddskärmen hackar inte. Ingen skillnad under själva låten | Noterna måste bli exakt likadana, och tråden måste stängas efteråt. Provat i testkopia: lika för 1 262 anslag, 15 till 16 stopp blev 0 till 1 |
-| [ ] | Y12 | De uppdelade trumspåren släpps när spelaren går till menyn (fynd 29) | Alla | Stor i menyn: två tredjedelar av låtens ljud, 147 MB för Glory Days | Ny uppdelning om samma låt väljs igen. Paus, repris och konsert ska behålla dem |
+| [x] | Y11 | **M86.** Den klassiska delen av trumanalysen flyttas till en bakgrundstråd (fynd 22) | Alla | Laddskärmen hackar inte. Ingen skillnad under själva låten | Noterna måste bli exakt likadana, och tråden måste stängas efteråt. Provat i testkopia: lika för 1 262 anslag, 15 till 16 stopp blev 0 till 1 |
+| [x] | Y12 | **Löst av R1c i M85:** spåren är cirka 6 MB i stället för 147. De uppdelade trumspåren släpps när spelaren går till menyn (fynd 29) | Alla | Stor i menyn: två tredjedelar av låtens ljud, 147 MB för Glory Days | Ny uppdelning om samma låt väljs igen. Paus, repris och konsert ska behålla dem |
 | [ ] | Y13 | Lampor utanför bilden ritas inte i Förenklad (fynd 26) | Alla i Förenklad | 11 % färre trianglar men bara 2 av cirka 280 ritanrop färre. Hjälper grafikkretsen, knappt processorn | Bilden ska vara exakt lika i alla kameror och skärmformat |
-| [ ] | Y14 | Listan läser inte med analys, sång och noter den inte visar (fynd 12, steg 1) | Alla | Medel med stort bibliotek | Någon vy saknar en uppgift den använder |
-| [ ] | Y15 | Första installationen på webben hämtar inte samma filer två gånger (fynd 6) | Webb | Cirka 3 MB mindre första gången | Blandade versioner efter en uppdatering |
-| [ ] | Y16 | Studio läser inte hela historiken när inget ändrats (fynd 28) | Dator, webb | Liten: cirka 9 ms var tjugonde sekund | Osparat arbete får aldrig missas |
+| [x] | Y14 | **M86.** Listan läser inte med analys, sång och noter den inte visar (fynd 12, steg 1) | Alla | Medel med stort bibliotek | Någon vy saknar en uppgift den använder |
+| [x] | Y15 | **M86.** Första installationen på webben hämtar inte samma filer två gånger (fynd 6) | Webb | Cirka 3 MB mindre första gången | Blandade versioner efter en uppdatering |
+| [x] | Y16 | **M86.** Studio läser inte hela historiken när inget ändrats (fynd 28) | Dator, webb | Liten: cirka 9 ms var tjugonde sekund | Osparat arbete får aldrig missas |
 | [x] | Y19 | Det sista som blir kvar efter ett varv mellan scenerna: cirka 25 modeller, 5 bilder och 10 till 25 MB per varv | Alla | Liten, men växer | Något delat släpps av misstag |
 | [ ] | Y20 | Mät om bilder, modeller eller grafikprogram skapas mitt i en låt, i alla scener, och flytta det till laddskärmen | Alla | Färre korta stopp, om något hittas | Längre laddning |
 | [x] | Y17 | 3D-menyn ritar scenen i den storlek nivån säger. Den ritades alltid i full storlek, på lägsta nivån fyra gånger för många punkter | Alla i 3D | Medel, i menyn | Suddigare bakgrund i menyn på svaga enheter |
