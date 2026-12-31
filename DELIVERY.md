@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.0-Ultra-M87-Quick-Notes
+# MIDI-Beat-v1.2.1-Ultra-M87-Quick-Notes
 
-Complete project, commit `efe2ba9`. Compared with Beta commit `0aad11a`.
+Complete project, commit `fa4408b`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -296,7 +296,7 @@ Complete project, commit `efe2ba9`. Compared with Beta commit `0aad11a`.
 - `tools/vocals/kernel.c`
 - `windows/src/lan.rs`
 
-## Modified (102)
+## Modified (103)
 
 - `.github/workflows/build-apk.yml`
 - `.gitignore`
@@ -387,6 +387,7 @@ Complete project, commit `efe2ba9`. Compared with Beta commit `0aad11a`.
 - `tools/test-graphics-integrated.cjs`
 - `tools/test-help-search.cjs`
 - `tools/test-high-cache.cjs`
+- `tools/test-local-audio.cjs`
 - `tools/test-midi-devices.cjs`
 - `tools/test-midi-led-profiles.cjs`
 - `tools/test-midi-reconnect.cjs`

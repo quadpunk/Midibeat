@@ -8,7 +8,7 @@ const publicMode=process.env.BB_TEST_PUBLIC==='1',poison=publicMode&&process.env
  let browser=await chromium.launch({executablePath:process.env.BB_CHROMIUM||undefined,headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
  try{
   const c=await browser.newContext({viewport:{width:960,height:600},locale:'en-US',reducedMotion:'reduce'});
-  await c.addInitScript(()=>{window.__played=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){if(this.buffer?.duration>3)window.__played.push({duration:this.buffer.duration,loop:this.loop});return start.apply(this,args)}});
+  await c.addInitScript(()=>{window.__played=[];window.__pieces=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){if(this.buffer?.duration>3)window.__played.push({duration:this.buffer.duration,loop:this.loop});else if(this.buffer?.duration>.9){const d=this.buffer.getChannelData(0);let top=0;for(let i=0;i<d.length;i+=8)top=Math.max(top,Math.abs(d[i]));window.__pieces.push({duration:this.buffer.duration,top})};return start.apply(this,args)}});
   const p=await c.newPage(),errors=[],media=[];
   p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(/\.mp3$/.test(r.url()))media.push({url:r.url(),status:r.status()})});
   await p.goto(url,{waitUntil:'domcontentloaded'});
@@ -32,7 +32,8 @@ const publicMode=process.env.BB_TEST_PUBLIC==='1',poison=publicMode&&process.env
    await p.locator('#demo.on [data-demo="'+key+'"]').click();await p.locator('#song.on #bSongGo').waitFor({timeout:90000});console.log('PASS: actual recorded demo loaded through UI',key);
    if(key==='glory-days'){
     await p.locator('#bSongGo').click();await p.locator('#hud.on #pauseB').waitFor({timeout:90000});
-    await p.waitForFunction(()=>__played.some(x=>!x.loop&&x.duration>200),null,{timeout:30000});
+    // The whole song at once, or since M85 second by second from its pieces: then many of the same length, with sound in them.
+    await p.waitForFunction(()=>__played.some(x=>!x.loop&&x.duration>200)||(l=>l.length>=8&&l.some(x=>x.top>.02))(__pieces.filter(x=>x.duration>1&&x.duration<1.3)),null,{timeout:30000});
     console.log('PASS: actual recorded song AudioBufferSource started');
     await p.locator('#pauseB').click();await p.locator('#bEndNow').click();await p.locator('#res.on #bMenu2').click();
    }

@@ -1,7 +1,8 @@
-## 1.2.0 – Milestone M87
+## 1.2.1 – Milestone M87
 
 - Opening a song, changing difficulty or player: the correction of the notes compares bars about eight times faster, with exactly the same notes. It held the picture still for a second or two on a SHIELD.
-- Android: version code 110.
+- The audio test that GitHub runs before the web page is updated knows that a song is played in short pieces (since M85). It stopped the web page from being updated.
+- Android: version code 111.
 
 ## 1.2.0 – Milestone M86
 
