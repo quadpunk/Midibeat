@@ -76,14 +76,16 @@ Five difficulty levels: Very Easy, Easy, Medium, Hard and Expert.
 
 ## Concert environments
 
-Choose between two visual styles and seven environments:
+Choose between two visual styles and eight environments:
 
-- **Adult:** Neon nightclub, Ibiza beach festival at sunset with a DJ (its own or the one from Neon) and a percussionist, and Metal stage with a full band, with a female singer or a masked male singer, or a DJ.
+- **Adult:** Neon nightclub, Ibiza beach festival at sunset with a DJ (its own or the one from Neon) and a percussionist, and Metal stage with a full band, with a female singer or a masked male singer, or a DJ. The Park is an evening concert on a lawn, where the sun goes down and the city lights up during the song, with an eighties pop band and a synth player.
 - **Kids:** Club, Studio, Beach and Space, with hosts who scratch, dance and wave.
 
 Performers have their own faces, expressions and movements that follow the tempo: they headbang, clap over their heads and jump on the drop, and in Metal the singer follows the vocals of your song. The audience jumps, waves and lights up their phones as your streak grows.
 
 In High the light show follows your music. Searchlights swell through drifting smoke in patterns that change with every part of the song and answer the drums, quiet parts rest in deep colour, and the stage goes dark just before a drop. Prefer it calm? Reduced motion keeps the light soft and slow.
+
+Scene and artist can be changed at the top of every menu.
 
 Switch freely between **Simplified (2D)**, for the lightest load, and **High (3D)**. High adjusts itself to your device and always puts the note lane first. Solo play in Adult has six cameras and an automatic one.
 

@@ -1,33 +1,75 @@
-#!/usr/bin/env python3
-"""Compare performance logs exported from the game (Settings > Graphics > Performance log): read-perf-log.py FILE [FILE ...]"""
-import json,sys
-def verdict(s):
-    f=s['frame'];gpu=s.get('gpu')
-    if s['kind']=='menu' and s['fps']>=28:return 'smooth (menus stop at 30)'
-    if s['fps']>=57 and s['over']['ms34']<1:return 'smooth'
-    if s['cpu']['p95']>14:return 'the processor is late (cpu p95 %.0f ms)'%s['cpu']['p95']
-    if gpu and gpu['mean']>14:return 'the graphics chip is late (gpu %.0f ms)'%gpu['mean']
-    if s['over']['ms34']<3:return 'even, below 60'
-    return 'waits outside the game code: probably the graphics chip' if s['cpu']['mean']<8 else 'mixed'
-def main(files):
-    for p in files:
-        with open(p,encoding='utf-8') as h:d=json.load(h)
-        if d.get('format')!='MIDI-Beat performance log':sys.exit(p+': not a performance log')
-        v=d['device'];print(f"\n{p}\n  {v.get('model') or v['userAgent'][:90]} | {v['app']} {v['build']}{' TV' if v['tv'] else ''} | {v['gpu']} | {v['cores']} cores, {v['memoryGB']} GB | screen {v['screen']} x{v['pixelRatio']}")
-        if v.get('fellBack'):print('  NOTE: High (3D) has failed on this device at some time')
-        print(f"  {'':5}{'graphics':13}{'venue':8}{'sec':>5}{'fps':>7}{'p95':>7}{'p99':>7}{'worst':>7}{'>34ms':>7}{'cpu':>6}{'gpu':>6}{'scene':>7} level  verdict")
-        for s in d['sessions']:
-            f=s['frame'];print(f"  {s['kind']:5}{s['graphics']:13}{s['venue']:8}{s['seconds']:5.0f}{s['fps']:7.1f}{f['p95']:7.1f}{f['p99']:7.1f}{f['worst']:7}{s['over']['ms34']:6}%{s['cpu']['mean']:6.1f}{(s['gpu'] or {}).get('mean','-'):>6}{s['scene']:7.1f} {s['level']['first']}>{s['level']['last']}    {verdict(s)}{' INTERRUPTED' if s['end']=='interrupted' else ''}")
-            r=s.get('rows') or []
-            if len(r)>=12:
-                k=len(r)//3;a,b=[sum(x[1] for x in q)/k for q in (r[:k],r[-k:])]
-                if b<a*.9:print(f'       slower toward the end: {a:.0f} > {b:.0f} fps (heat?)')
-            m=s.get('memory')
-            if m:print('       memory: '+', '.join(f'{k} {v}' for k,v in m.items()))
-            free=[x[-1] for x in r if x[-1] is not None] if 'freeMB' in s.get('columns',[]) else []
-            if free:print(f'       free on the device: {max(free)} > {min(free)} MB')
-            for t,kind,text in s['events']:
-                if kind in('fallback','graphics lost','gap'):print(f'       {t} s: {kind} {text}')
-if __name__=='__main__':
-    if len(sys.argv)<2:sys.exit(__doc__)
-    main(sys.argv[1:])
+"""Läs en eller flera lokala prestandaloggar från MIDI-Beat utan att ändra filerna."""
+import argparse
+import json
+from pathlib import Path
+
+def read(path):
+    doc=json.loads(path.read_text(encoding="utf-8-sig"))
+    if doc.get("format") != "MIDI-Beat performance log":
+        raise ValueError(f"{path.name} är ingen prestandalogg från MIDI-Beat")
+    device=doc["device"]
+    print(f"\n{path.name} • {device.get('model','?')} • {device.get('build','?')}")
+    delay=(device.get("audio") or {}).get("output")
+    if delay is not None:
+        print(f"Uppgiven utgångslatens vid export {delay*1000:.0f} ms")
+    groups={}
+    covered=built=length=0
+    for i,x in enumerate(doc["sessions"],1):
+        category=x["graphics"],x["kind"]
+        groups.setdefault(category,[]).append(x)
+        for event in x.get("events",[]):
+            if len(event)==3 and event[1] in ("lyrics","audio","batch","smb","shared"):
+                print(f"  #{i} vid {event[0]} s • {event[1]} • {event[2]}")
+        if x["kind"]!="song":
+            continue
+        print(f"\n#{i} {x['venue']} {x['graphics']} • {x.get('length','?')} s • {x.get('notes','?')} noter • {x['fps']} bilder/s")
+        t=x.get("startup") or {}
+        c,b=t.get("sceneCoverMs"),t.get("sceneBuildMs")
+        if c is None or b is None:
+            print("  Starttider saknas")
+            continue
+        before=(c-b)/1000
+        print(f"  Laddskärm {c/1000:.3f} s, före scenbygget {before:.3f} s, scenbygget {b/1000:.3f} s")
+        if t.get('warmMs') is not None:
+            print(f"  Därav förvärmning {t['warmMs']} ms i scenbygget")
+        if x.get("length",0)>0:
+            length+=x["length"]
+            covered+=c
+            built+=b
+            print(f"  Före bygget per minut musik {60*before/x['length']:.2f} s")
+        p=t.get("phases")
+        if p:
+            print("  Trumläge",p.get("drumMode"),"Återanvändning",p.get("reused","–"))
+            if 'disk' in p:
+                print(f"  Lokal trumcache {p['disk']}")
+            for k,title in [("setupMs","Förberedelser"), ("vocalsMs","Sångväntan"),
+                            ("assetsMs","Grafikfiler"), ("drumsMs","Trumläge totalt"),
+                            ("lookupMs","  Kontroll och läsning"), ("copyMs","  Kopiering"), ("writeMs","  Disklagring"), ("copyAndChartMs","  Kopia och notdata"), ("workerMs","  Tråden totalt"),
+                            ("splitMs","    Separering"), ("packMs","    Packning"),
+                            ("primeMs","  Förläsning"), ("paintMs","Väntan på bild")]:
+                if k in p:
+                    print(f"  {title:<26} {p[k]:>6} ms")
+            if 'packedBytes' in p:
+                print(f"  Packad ljudfil {p['packedBytes']/1048576:.1f} MiB, filstorlek säger inget om RAM")
+            if c>0 and 'splitMs' in p:
+                print(f"  Separering som andel av laddskärmen {100*p['splitMs']/c:.1f} %")
+    if covered>0:
+        print(f"\nTotalt under laddskärm {covered/1000:.3f} s. Före scenbygget {(covered-built)/1000:.3f} s ({100*(1-built/covered):.1f} %).")
+    for group,rows in groups.items():
+        seconds=sum(s["seconds"] for s in rows)
+        frames=sum(s["frames"] for s in rows)
+        if seconds and frames:
+            cpu=sum(s["frames"]*s["cpu"]["mean"] for s in rows)/frames
+            late=sum(s["frames"]*s["over"]["ms34"] for s in rows)/frames
+            print(f"  {' '.join(group)} • {seconds:.1f} s • {frames/seconds:.2f} bilder/s • CPU {cpu:.2f} ms • cirka {late:.2f} % över 34 ms")
+    for i,x in enumerate(doc["sessions"],1):
+        for a in x.get("stalls",[]):
+            if a["ms"]>5000:
+                print(f"  #{i} uppehåll utanför snittet {a['ms']} ms i {a['from']} → {a['to']}")
+            elif a['ms']>=(300 if x['kind']=='menu' else 80):
+                print(f"  #{i} {a['s']} s • {a['ms']} ms i {a['from']} → {a['to']} • nivå {a['before']} → {a['after']}")
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("filer",type=Path,nargs="+")
+    for path in parser.parse_args().filer:
+        read(path)

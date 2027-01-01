@@ -489,10 +489,11 @@ let vocalJob=null;
 function vocalInfo(text=''){const e=$('vocalInfo'),on=!!text&&ultraOn()&&adultStyle()==='metal'&&metalAct()==='band';e.hidden=!on;e.textContent=on?text:''}
 function vocalFound(buf,list){if(game.buf!==buf)return;game.vocals={buf,list,run:null,plan:null};vocalInfo(list.length?T('Sångaren på scenen följer sången i låten.'):T('Ingen sång hittades. Sångaren peppar publiken i stället.'))}
 async function startVocals(){
-  startTimeline();
-  const V=window.BBVocals,buf=game.buf,rec=game.songRec;
+  const V=window.BBVocals,buf=game.buf,rec=game.songRec,initial=openingDetails.get(rec);
+  if(initial)openingDetails.delete(rec);
+  startTimeline(initial);
   if(vocalJob&&vocalJob.buf!==buf){vocalJob.api?.stop();vocalJob=null}
-  if(buf&&rec&&!VS_ROLE){await songLyrics(buf,rec);if(game.buf!==buf)return}
+  if(buf&&rec&&!VS_ROLE){await songLyrics(buf,rec,initial);if(game.buf!==buf)return}
   // Lyrics from the net are checked once against the places where somebody is heard: the file may be another edition than the text.
   const l=game.lyrics?.buf===buf?game.lyrics:null,check=l?.src==='net'&&l.ok===0;
   if(!V||!buf||!rec||VS_ROLE||!ultraOn()&&!check){vocalInfo();return}
@@ -503,7 +504,7 @@ async function startVocals(){
   const demo=rec.demo?V.DEMOS[rec.demoKey]:null;if(demo){vocalFound(buf,demo);return}
   const job=vocalJob={buf,api:null,p:0,first:game.mode==='load'};
   try{
-    const saved=rec.id?(await lib.get(rec.id))?.vocals:null;if(vocalJob!==job)return;
+    const saved=rec.id?(initial||await lib.get(rec.id))?.vocals:null;if(vocalJob!==job)return;
     if(saved?.v===V.VERSION&&Array.isArray(saved.list)){vocalHeard(buf,saved.list);return}
     if(navigator.deviceMemory<3)return; // too little memory for a network beside the game
     // Stands still while somebody plays. Only when the lyrics wait for it does it go on, a quarter of the time.

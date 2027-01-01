@@ -17,6 +17,9 @@ The Windows program's Rust libraries (`windows/Cargo.toml`) likewise; `mdns-sd` 
 
 The optional High graphics use CC0 Quaternius Modular Men/Women meshes (see embedded original license notices). All eight bundled crowd recordings are CC0 1.0, individually verified on their original Freesound pages and processed locally. See app/src/main/assets/www/music/crowd/CROWD-AUDIO-SOURCES.txt for URLs, credits and file hashes.
 
+The Android app's NAS browser uses SMBJ 0.15.0, asn-one 0.6.0 (Apache License 2.0), Bouncy Castle 1.85.2 (MIT style licence), MBassador 1.3.2 and
+SLF4J 2.0.18 (MIT). Their texts are in [app/src/main/assets/NAS-LICENSES.txt](app/src/main/assets/NAS-LICENSES.txt).
+
 ## Ultra performers
 
 `graphics/ultra-performer-*.js`, `graphics/ultra-wear-*.js` and `graphics/ultra-crowd-*.js` are derived from the MakeHuman base mesh, targets, rig and mask textures by the MakeHuman Community

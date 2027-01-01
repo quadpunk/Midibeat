@@ -1,3 +1,7 @@
+## M88
+
+[x] The Park (M88): a venue of Metal, `S.adultStyle='metal'` with `S.metalVenue='park'`, so an older version still reads the settings. `parkOn()` and `uiStyle()` in `index.html`. Landscape `park.js` (2D and 3D; sky, sun, skyline and flat trees are one shader on one cylinder, the skyline a texture drawn once), concert stage `ultra-park.js`. `BBPark.night` (0 to 1) follows the song. The band gets `era:'pop'`: clothes and hair in `ultra-performer.js` (`PALE`, `over`, `socks`, `mane`), synth player, `disco`, `roll`, `run` and `POPMOVE` (no horns, no headbanging) in `ultra-band.js`. Cost in High, same level and camera: 125 draw calls and 408 000 triangles, Metal 134 and 365 000. Scene and artist row: `placeSceneBar` in `index.html`.
+
 ## M59
 
 [x] Metal stage rebuilt: `platform()` in `ultra-band.js` (cabinets by `cabinet()` in `ultra-metal.js`, stairs, deck to `REAR`, riser for the whole kit). Bass push of the speakers: `bass()` in `ultra-neon.js`, kind 2 in `ultra-metal.js`.

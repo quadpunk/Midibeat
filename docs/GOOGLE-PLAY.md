@@ -5,7 +5,7 @@ Allt som behövs för att lägga upp spelet, i ordning. Bara du publicerar.
 ## 1. Bygg filen
 **Actions → Build Android APK → Run workflow** på main. Hämta **MIDI-Beat-Google-Play** (AAB) under körningens Artifacts. Apk-filen byggs som förut.
 
-Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än den förra. 103 är uppladdad, så nästa är 111 (104 till 110 var leveranserna M81 till M87).
+Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än den förra. 111 är uppladdad, så nästa är 112 (M88).
 
 ## 2. Kontot
 - Nytt Google-konto bara för spelet, med tvåstegsverifiering. Personligt konto i Play Console.
@@ -35,7 +35,7 @@ Före Play hette det `se.beatblobs.app.community`. Den som har en äldre apk få
 > Play with a MIDI pad controller, a keyboard, an electronic drum kit, a gamepad or straight on the screen. On supported controllers the pads light up along with the game, and you can run the menus from the controller too.
 >
 > • Five levels, from very easy to expert, with 4 or 8 pads
-> • Neon, Ibiza and Metal stages with artists, crowd and light show, and playful worlds for kids
+> • Neon, Ibiza, Metal and The Park stages with artists, crowd and light show, and playful worlds for kids
 > • 2-player Versus on one screen, or on two devices on the same Wi-Fi
 > • Practice a difficult part, slow it down, play a whole setlist or turn off failing
 > • Works on phones, tablets and Android TV
@@ -49,7 +49,7 @@ Före Play hette det `se.beatblobs.app.community`. Den som har en äldre apk få
 > Spela med en MIDI-trumpad, ett keyboard, ett elektroniskt trumset, en handkontroll eller direkt på skärmen. På enheter som stöds lyser padsen i takt med spelet, och du kan styra menyerna från enheten också.
 >
 > • Fem nivåer, från mycket lätt till expert, med 4 eller 8 pads
-> • Scenerna Neon, Ibiza och Metal med artister, publik och ljusshow, och lekfulla världar för barn
+> • Scenerna Neon, Ibiza, Metal och The Park med artister, publik och ljusshow, och lekfulla världar för barn
 > • Versus för 2 spelare på samma skärm, eller på två enheter på samma wifi
 > • Öva på en svår del, sänk farten, spela en hel spellista eller stäng av att man kan förlora
 > • Fungerar på mobil, surfplatta och Android TV

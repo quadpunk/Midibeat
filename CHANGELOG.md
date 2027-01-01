@@ -1,3 +1,19 @@
+## 1.2.1 – Milestone M88
+
+- New adult stage: The Park. An evening concert on a lawn between big trees, with a city behind it. The sun goes down and the windows light up while the song is played. Works in Simplified (2D) and High (3D), and in Concert mode.
+- The Park in High (3D): an open stage with lattice masts, tubes of light, moving lamps from above and below, lasers and haze. Metal's band plays as an eighties pop band: big hair, moustaches, leather jacket and denim waistcoat, high socks and trainers, and a synth player in place of the guitarist. The singer has three new dance moves. They keep Metal's moves, without the horns and the headbanging.
+- Scene and artist can be chosen at the top of every menu. Artist is shown with High (3D), in Ibiza, Metal and The Park.
+
+The owner's trial of M87 (Start 4), taken into the ordinary game.
+
+- Android: songs can be fetched from a NAS (SMB 2 or 3) under My songs → More ways to add songs. Only reading, only local addresses, the password is never saved.
+- Android: Open with and Share can play a song once without saving it. File managers that do not know the type of a file on a NAS can also open it.
+- Drum mode: the parts of the last four songs are kept on the device, at most 384 MB, and are used the next time. They are written when the song stands still. Splitting is about a quarter faster and copies less, with the same sound.
+- The song list, opening a song and adding many songs read less. Fast import of many songs can be turned on in the settings.
+
+- Simplified (2D): lamps, strips and beams that stand still are drawn together, each with its own colour and strength. The same picture with fewer calls in a song: Neon 265 to 186, Metal 270 to 218, Ibiza 352 to 312.
+- Android: version code 112.
+
 ## 1.2.1 – Milestone M87
 
 - Opening a song, changing difficulty or player: the correction of the notes compares bars about eight times faster, with exactly the same notes. It held the picture still for a second or two on a SHIELD.
