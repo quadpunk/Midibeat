@@ -6,9 +6,9 @@
 'use strict';
 const KEY='concertsV1',LIMIT={lists:40,songs:60},DIFFS=['veryeasy','easy','medium','adv','hard'];
 // Stage → the four settings behind it. '' keeps the player's own, 'random' picks one in the same world.
-const SCENES={neon:{theme:'adult',adultStyle:'neon'},ibiza:{theme:'adult',adultStyle:'ibiza'},metal:{theme:'adult',adultStyle:'metal',metalAct:'band'},'metal-dj':{theme:'adult',adultStyle:'metal',metalAct:'dj'},
+const SCENES={neon:{theme:'adult',adultStyle:'neon'},ibiza:{theme:'adult',adultStyle:'ibiza'},metal:{theme:'adult',adultStyle:'metal',metalVenue:'hall',metalAct:'band'},'metal-dj':{theme:'adult',adultStyle:'metal',metalVenue:'hall',metalAct:'dj'},park:{theme:'adult',adultStyle:'metal',metalVenue:'park',metalAct:'band'},
   club:{theme:'kids',env:'club'},studio:{theme:'kids',env:'studio'},beach:{theme:'kids',env:'beach'},space:{theme:'kids',env:'space'}};
-const SCENE_NAMES={'':'Min vanliga scen',random:'Slumpad scen',neon:'Neon',ibiza:'Ibiza',metal:'Metal, band','metal-dj':'Metal, DJ',club:'Barn: Klubb',studio:'Barn: Studio',beach:'Barn: Strand',space:'Barn: Rymden'};
+const SCENE_NAMES={'':'Min vanliga scen',random:'Slumpad scen',neon:'Neon',ibiza:'Ibiza',metal:'Metal, band','metal-dj':'Metal, DJ',park:'The Park',club:'Barn: Klubb',studio:'Barn: Studio',beach:'Barn: Strand',space:'Barn: Rymden'};
 const DIFF_NAMES={'':'Min vanliga nivå',veryeasy:'Mycket lätt',easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'};
 // For the whole list: '' lets every song have its own.
 const ALL_SCENES={'':'Scen per låt',auto:'Automatisk scen'},ALL_DIFFS={'':'Nivå per låt',...Object.fromEntries(DIFFS.map(d=>[d,DIFF_NAMES[d]]))};

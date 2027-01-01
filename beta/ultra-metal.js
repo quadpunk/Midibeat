@@ -172,5 +172,5 @@ function mount(E,{menu=false}={}){
   return {jetLevel,get parts(){return v?.parts||[]},set(on,level){if(level)vol=level.vol;if(on&&!v)v=build(E,menu);if(v){v.air.set(vol);for(const p of v.parts)p.visible=on}if(on&&!hidden){hidden=new Map();mask()}else if(!on&&hidden){for(const [o,m] of hidden)o.layers.mask=m;hidden=null;last=null}},
     tick(ph,e,t,playing=true){if(!hidden)return;const dt=last===null?0:Math.max(0,Math.min(.1,t-last));last=t;v.at.uWall.value=Math.abs(v.walls[0]?.position.x||v.at.uWall.value);v.jet.fire.value=playing?jetLevel(ph,e,root.BBUltraNeon.song):0;v.jet.drop=root.BBUltraNeon.song.since<2.2;v.jet.mesh.visible=!v.lit||v.jet.fire.value>.01;v.lit=true;if(v.blind)v.blind.level.value=playing&&!calm?.matches&&!root.BBUltraNeon.song.soft?blinderLevel(ph,e,root.BBUltraNeon.song):0;v.heads.tick(ph,dt,vol*.95)}};
 }
-return {mount,jetLevel,blinderLevel,cabinet,surface,wallZ,REAR};
+return {mount,jetLevel,blinderLevel,blinders,cabinet,surface,wallZ,REAR};
 });

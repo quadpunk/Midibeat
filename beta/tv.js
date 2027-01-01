@@ -69,6 +69,7 @@ function create(host,{knob=false}={}){
       if(overlay&&!overlay.hidden)return overlay;
       const setup=v.querySelector('.vsSetup');return setup&&!setup.hidden?setup:null;
     }
+    const guide=document.getElementById('bbGuide');if(guide)return guide;
     const root=document.querySelector('.scr.on');
     return root&&root.id!=='hud'?root:null;
   }
@@ -286,6 +287,7 @@ function create(host,{knob=false}={}){
   const screens=[...document.querySelectorAll('.scr')];
   if(typeof MutationObserver==='function'){
     const top=new MutationObserver(refresh);
+    top.observe(document.body,{childList:true}); // a guide opens and closes
     screens.forEach(root=>top.observe(root,{attributes:true,attributeFilter:['class']}));
     const v=document.getElementById('bbVersusRoot');if(v)top.observe(v,{subtree:true,attributes:true,attributeFilter:['hidden']});
   }

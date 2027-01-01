@@ -76,14 +76,14 @@ const channel=u=>Math.max(0,Math.min(CH-1,Math.round((u+1)/2*(CH-1))));
 /* The haze the light falls through, behind the players: drifting smoke in the colours of the show, broad shafts under the lamps, and small lamps
  * on the floor that shine out toward the hall, so the players stand out as dark shapes. One card, one draw. half: half width and height. lamps:
  * how far out the row reaches and how high it hangs; up: the row stands on the floor. low: [x,y] of the lamps on the floor. All in the card's own measure. */
-function haze({w,h,lamps=.9,top=1,up=false,low=[],gain=1}){
+function haze({w,h,lamps=.9,top=1,up=false,low=[],gain=1,soft=.10}){
   const A=w/h,own={uGain:{value:gain},uLowAt:{value:[0,1,2,3].map(i=>new THREE.Vector2(...(low[i]||[0,-9])))}};
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h,72,36),new THREE.ShaderMaterial({name:'ultra show haze',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uTime:shared.uTime,uLamp:shared.uLamp,uRoll:shared.uRoll,uWashA:shared.uWashA,uWashB:shared.uWashB,uTone:shared.uTone,uBase:shared.uBase,uLow:shared.uLow,...own},
     // The shafts are soft, so they are worked out at the corners of a grid; a pixel only pays for the smoke and the four small lamps.
     vertexShader:`varying vec2 vU;varying vec3 vRay;uniform float uLow,uLamp[${CH}],uRoll[${CH}];uniform vec3 uWashA,uWashB,uTone;uniform vec2 uLowAt[4];
       void main(){vU=uv*2.-1.;vec2 p=vec2(vU.x*${A.toFixed(3)},vU.y);vRay=vec3(0.);
         for(int i=0;i<${CH};i++){float u=float(i)/${(CH-1).toFixed(1)}*2.-1.;vec2 o=p-vec2(u*${(lamps*A).toFixed(3)},${(up?-top:top).toFixed(3)}),d=vec2(sin(uRoll[i]),${up?'':'-'}cos(uRoll[i]));
-          float l=dot(o,d),x=abs(o.x*d.y-o.y*d.x)/(.055+.17*max(l,0.));vRay+=uTone*uLamp[i]*exp(-x*x)*smoothstep(0.,.10,l)*.62/(1.+1.1*l*l);}
+          float l=dot(o,d),x=abs(o.x*d.y-o.y*d.x)/(.055+.17*max(l,0.));vRay+=uTone*uLamp[i]*exp(-x*x)*smoothstep(0.,${soft.toFixed(2)},l)*.62/(1.+1.1*l*l);}
         for(int i=0;i<4;i++){vec2 o=p-vec2(uLowAt[i].x*${A.toFixed(3)},uLowAt[i].y),d=normalize(vec2(uLowAt[i].x<0.?-.42:.42,1.));float l=dot(o,d),x=abs(o.x*d.y-o.y*d.x)/(.05+.34*max(l,0.));
           vRay+=(mix(uWashB,uWashA,mod(float(i),2.))+.10)*uLow*(exp(-x*x)*smoothstep(0.,.05,l)*1.05/(1.+5.*l*l)+.06*exp(-dot(o,o)*16.));}
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -92,7 +92,7 @@ function haze({w,h,lamps=.9,top=1,up=false,low=[],gain=1}){
       void main(){vec2 p=vec2(vU.x*${A.toFixed(3)},vU.y);float s=n(p*1.7+vec2(uTime*.06,-uTime*.03))*.6+n(p*4.1+vec2(-uTime*.09,uTime*.05))*.4;s=.25+1.84*s*s;
         vec3 c=mix(uWashA,uWashB,smoothstep(-.7,.7,vU.x+.5*(s-.7)))*uBase*s*(.30+.45*smoothstep(-1.,.8,vU.y${up?'*-1.':''}))+vRay*s;
         ${low.length?`float r=9.;for(int i=0;i<4;i++){vec2 o=p-vec2(uLowAt[i].x*${A.toFixed(3)},uLowAt[i].y);r=min(r,dot(o,o));}c+=uLow*(.55*uWashB*exp(-r*260.)+exp(-r*2600.));`:''}
-        float edge=smoothstep(1.,.72,abs(vU.x))*smoothstep(1.,.80,${up?'vU.y':'-vU.y'});gl_FragColor=vec4(c*edge*uGain,1.);}`}));
+        float edge=smoothstep(1.,.72,abs(vU.x))*smoothstep(1.,.80,${up?'vU.y':'-vU.y'})${soft>.1?`*smoothstep(${top.toFixed(3)},${(top-.42).toFixed(3)},vU.y)`:''};gl_FragColor=vec4(c*edge*uGain,1.);}`}));
   m.name='ultra-show-haze';m.renderOrder=1;return {mesh:m,gain:own.uGain,set(vol,k=1){m.visible=vol>0;own.uGain.value=gain*k*(vol<.4?.8:1)}};
 }
 /* Shared equipment/architecture shader. Instance colour = paint; aKind.x: 0 powder coat, 1 metal, 2 speaker grille,
@@ -103,6 +103,8 @@ const THEMES={
   ibiza:{led:[0xffb24a,0xff7a4d,0x35d0c0,0xffe0a0],paint:(c,k)=>k===1?0xc9a468:({[0x15171f]:0x8a6a48,[BLACK]:0x4e3a2a,[0x11131a]:0xb08a5e,[0x14161e]:0x9a7650,[0x20232d]:0x6a5038}[c]??c),l1:[1.05,.72,.42],l2:[.50,.36,.30],l3:[1.10,.62,.30],lo:[.20,.13,.10],hi:[.34,.28,.26],pal:'mix(mix(vec3(1.,.62,.18),vec3(1.,.36,.20),smoothstep(0.,.5,t)),vec3(.15,.80,.72),smoothstep(.55,1.,t))'},
   // Cala: sun-bleached grey timber, cool dusk in the shadows, the sun only as an edge from behind
   cala:{dusk:true,led:[0xffc27a,0xff8a5a,0x35d0c0,0xffe2b0],edge:[.05,.045,.06],paint:(c,k)=>k===1?0x9a8a6c:({[0x15171f]:0x86674a,[BLACK]:0x3d332a,[0x11131a]:0xa0805c,[0x14161e]:0x7d6c59,[0x20232d]:0x54473a}[c]??c),l1:[.46,.45,.52],l2:[.52,.38,.30],l3:[1.25,.66,.32],lo:[.13,.12,.17],hi:[.27,.27,.36],pal:'vec3(1.,.6,.2)'},
+  // The Park: pale aluminium, warm and blue-white light; the evening reaches the stage from behind
+  park:{dusk:true,led:[0xffc22e,0xa9d8ff,0xff5a92,0xffe0a0],edge:[.10,.09,.11],paint:(c,k)=>c,l1:[.86,.74,.66],l2:[.42,.46,.72],l3:[1.15,.60,.34],lo:[.12,.10,.15],hi:[.26,.24,.36],pal:'mix(vec3(1.,.66,.20),vec3(.35,.62,1.),smoothstep(.05,.8,t))'},
   // Raw black steel, white and ember red
   metal:{led:[0xff4a22,0xd8dce4,0xff7a30,0xffb060],paint:(c,k)=>k===1?((c>>16)-(c&255)>0x40?0x8a5a1c:0x5e6064):c,l1:[.78,.80,.86],l2:[.62,.24,.14],l3:[.90,.50,.28],lo:[.09,.06,.05],hi:[.18,.18,.20],pal:'mix(vec3(.85,.88,.95),vec3(1.,.20,.06),smoothstep(.05,.8,t))'}};
 const vec=a=>'vec3('+a.map(x=>x.toFixed(3)).join(',')+')';
@@ -422,7 +424,7 @@ function mount(E,{menu=false}={}){
       const dt=last===null?0:Math.max(0,Math.min(.1,t-last));last=t;shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;lively(e);shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15;act.tick(ph,e,t,moving);desk.sync(act.desk);fog?.tick(moving);fan?.tick(moving);st.heads.tick(ph,dt,(st.vol??1)*(E.cameraShot===4?.62:1))}};
 }
 /* New performer and booth inside a venue that has not been rebuilt yet (Ibiza, Metal). */
-const STAGE_LIGHT={ibiza:{key:0xffe0b8,fill:0x8fc8d0,rimL:0xffa860,rimR:0xffd090,sky:0x6a6064,ground:0x4a3226,glow:0xffa24a},metal:{key:0xf0e6dc,fill:0x8a98b8,rimL:0xff6a3a,rimR:0xdfe6ff,sky:0x3c3e46,ground:0x2c1a14,glow:0xff4a22,level:.76}};
+const STAGE_LIGHT={ibiza:{key:0xffe0b8,fill:0x8fc8d0,rimL:0xffa860,rimR:0xffd090,sky:0x6a6064,ground:0x4a3226,glow:0xffa24a},metal:{key:0xf0e6dc,fill:0x8a98b8,rimL:0xff6a3a,rimR:0xdfe6ff,sky:0x3c3e46,ground:0x2c1a14,glow:0xff4a22,level:.76},park:{key:0xfff0e0,fill:0x93a4d6,rimL:0xffb45a,rimR:0x9fd0ff,sky:0x5a5470,ground:0x38301e,glow:0xffb040,level:.86}};
 /* The Metal stage is half as high as it was built: in the menu the band comes down all of the way; in a song the floor of the hall meets it
  * halfway (LOW.raise, in the hall's measure), or the far end of the lanes would hide the singer's legs. drop is in the band's metres. */
 const LOW={drop:.275,menu:1.295,raise:1.30};
@@ -430,8 +432,8 @@ function mountBand(E,{menu=false,lead='singer'}={}){
   const K=1.15,rx=Math.abs(E.stage.scale.x/E.stage.scale.z),set=new THREE.Group(),front=menu?2.2:5.1;
   set.name='ultra-band-set';set.scale.set(K,K,K*rx);const drop=(menu?LOW.menu:LOW.drop)*K;set.position.set(0,E.stageFloorY-drop,front);E.performerStage.add(set);
   // How far to the rear wall and down to the floor, in the band's own measure and at the smallest scale a camera uses (setPerformerShotScale).
-  const M=root.BBUltraMetal,at=E.g&&M?.wallZ?(()=>{const p=E.performerStage,own=p!==E.stage,k=p.scale.x,y=p.position.y;if(own){p.scale.setScalar(.70);p.position.y=E.stageFloorY*.30}E.g.updateWorldMatrix(true,true);const q=set.worldToLocal(E.g.localToWorld(new THREE.Vector3(0,menu?0:E.groundAt?.(-49)??0,M.wallZ(menu))));if(own){p.scale.setScalar(k);p.position.y=y}E.g.updateMatrixWorld(true);return q})():null;
-  const band=root.BBUltraBand.create({kit,theme:THEMES.metal,light:STAGE_LIGHT.metal,lead,depth:at?-at.z:undefined,foot:at?Math.max(-.8,-at.y):0,hall:at?{cabinet:M.cabinet,material:M.surface(menu)}:null});set.add(band.group);const smoke=lowSmoke(1.10,[-1.62,-1.05,-.62,-.24],5.3,.60);set.add(smoke.mesh);
+  const park=!!E.park,look=park?'park':'metal',M=root.BBUltraMetal,rear=park?root.BBUltraPark?.wallZ:M?.wallZ,at=E.g&&rear?(()=>{const p=E.performerStage,own=p!==E.stage,k=p.scale.x,y=p.position.y;if(own){p.scale.setScalar(.70);p.position.y=E.stageFloorY*.30}E.g.updateWorldMatrix(true,true);const q=set.worldToLocal(E.g.localToWorld(new THREE.Vector3(0,menu?0:E.groundAt?.(-49)??0,rear(menu))));if(own){p.scale.setScalar(k);p.position.y=y}E.g.updateMatrixWorld(true);return q})():null;
+  const band=root.BBUltraBand.create({kit,theme:THEMES[look],light:STAGE_LIGHT[look],lead,era:park?'pop':null,depth:at?-at.z:undefined,foot:at?Math.max(-.8,-at.y):0,hall:at?{cabinet:M.cabinet,material:M.surface(menu)}:null});set.add(band.group);const smoke=lowSmoke(1.10,[-1.62,-1.05,-.62,-.24],5.3,.60);set.add(smoke.mesh);
   const score=E.g.getObjectByName('dj-score-display'),keep=new Set();score?.traverse(o=>keep.add(o));const scoreZ=score?.position.z,late=E.g.getObjectByName('lab-model-dj');let hidden=null;
   const hide=o=>o.traverse(c=>{if(!keep.has(c)&&!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}});
   return {band,set(on){set.visible=on;E.deckDrop=on?drop:0;if(on===!!hidden)return;
@@ -456,7 +458,7 @@ function mountIbiza(E,{menu=false,act=()=>'ibiza'}={}){
     tick(ph,e,t,moving){if(on&&now)built[now].tick(ph,e,t,moving)}};
 }
 function mountPerformer(E,{menu=false,who=E.style}={}){
-  const P=root.BBUltraPerformer,K=1.15,rx=Math.abs(E.stage.scale.x/E.stage.scale.z),perf=new THREE.Group(),d=P.create(who,STAGE_LIGHT[E.style],{hideBelow:.74}),act=P.djAct(d,GEAR),front=menu?1.70:2.95,look=E.style==='ibiza'?THEMES.cala:THEMES[E.style];
+  const P=root.BBUltraPerformer,K=1.15,rx=Math.abs(E.stage.scale.x/E.stage.scale.z),perf=new THREE.Group(),d=P.create(who,STAGE_LIGHT[E.park?'park':E.style],{hideBelow:.74}),act=P.djAct(d,GEAR),front=menu?1.70:2.95,look=E.style==='ibiza'?THEMES.cala:THEMES[E.park?'park':E.style];
   perf.name='ultra-performance';perf.add(d.group);const desk=booth(perf,look);desk.sync(act.desk);microphone(d,act,look,menu);perf.scale.set(K,K,K*rx);perf.position.set(0,E.stageFloorY+LIFT,front-.86*K*rx);const base=podium(E.performerStage,look,K,rx,front);base.position.y=E.stageFloorY;E.performerStage.add(perf);
   // Ibiza: hand drums beside the DJ. Without the file (an interrupted download) the DJ plays alone.
   const beside=!menu&&E.style==='ibiza'&&root.BBUltraPerformers?.percussion&&root.BBUltraBand?.percussion?root.BBUltraBand.percussion({kit,theme:look,light:STAGE_LIGHT.ibiza}):null;if(beside){beside.group.position.set(2.86,0,.16);beside.group.rotation.y=-.26;perf.add(beside.group);

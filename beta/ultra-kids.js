@@ -324,7 +324,8 @@ function mount(E,{style,make}){
     tick(ph,e,t,{moving=true,play=true,streak=0,party=false,still=false}={}){if(!on)return;const dt=last===null?0:Math.max(0,Math.min(.1,t-last)),go=moving&&!still;last=t;energy+=(e-energy)*Math.min(1,dt*4+(dt?0:1));N.tick(moving?ph:0,energy,t,go); // still (reduced motion): small dances in place, no pulse, confetti or raised arms
       const a=v.at;a.uPlay.value+=((moving&&play?still?.5:1:0)-a.uPlay.value)*(dt?Math.min(1,dt*3.5):1);a.uHands.value+=((still?0:party?1.4:Math.max(0,(energy-.35)*1.5))-a.uHands.value)*Math.min(1,dt*3);
       // Confetti: each new 25 notes in a row, and when the groove starts
-      const step=Math.floor(streak/25);if(!still&&(step>combo||party&&!groove)){v.paper.age.value=0}combo=step;groove=party;v.paper.age.value+=go?dt:0;v.paper.mesh.visible=v.paper.age.value<6.5;
+      const step=Math.floor(streak/25);if(!still&&(step>combo||party&&!groove)){v.paper.age.value=0}combo=step;groove=party;v.paper.age.value+=go?dt:0;v.paper.mesh.visible=v.paper.age.value<6.5||(v.paper.seen=(v.paper.seen||0)+1)<4; // the first pictures too, where no paper is in the air, so that its program is ready
+
       if(!menu)v.hosts.forEach((b,i)=>{make.hostTick(b,go?dt:0,t,0,i?'prod':'dj');hostDance(b,i,Math.max(0,ph),dt,{live:a.uPlay.value,groove:party&&!still,energy:Math.min(still?.3:1,energy),t})})}};
 }
 return {mount,LOOK,H,SZ,HOST,hostPose};

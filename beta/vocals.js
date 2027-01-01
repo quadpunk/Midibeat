@@ -69,5 +69,11 @@ function analyse(buf,{busy=()=>false,progress=()=>{}}={}){
   return {promise,known,stop(){stop();settle?.(null)}};
 }
 /* stage: set by the game for every venue picture; null means "not known", and the singer follows the fixed plan. */
-return {VERSION,LIMITS,STAGE,DEMOS,segments,plan,at,band,analyse,stage:null};
+/* The song has words: nobody sings before the first of them (first = where in the song), whatever the sound or a guess says. null = the words have begun.
+ * So a long intro is never sung to. The microphone may begin to rise LEAD before, as at every other line. */
+function intro(first,t,{a=0,b=Infinity,rate=1}={}){
+  const L=(b-a)/rate,now=L>0&&Number.isFinite(L)&&t>0?t%L:t,left=(first-a)/rate-STAGE.LEAD-now;
+  return left>0?{mic:false,voice:false,since:Infinity,left:first<b?left:Infinity,breath:Infinity,phrase:-1}:null;
+}
+return {VERSION,LIMITS,STAGE,DEMOS,segments,plan,at,intro,band,analyse,stage:null};
 });

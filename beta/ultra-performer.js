@@ -18,10 +18,10 @@ function decode(d){
   g.boundingSphere=new THREE.Sphere(V(0,d.height*.55,0),d.height*.95);return g;
 }
 // One forward-lit shader for every surface: skin with soft terminator, cloth sheen, hair highlight, metal and LEDs.
-function material(light,coated){
+function material(light,coated,pale){
   const L=light||{},c=v=>({value:new THREE.Color(v)}),v=(x,y,z)=>({value:V(x,y,z).normalize()});
-  const u={dye:{value:[0,1,2,3,4,5,6,7].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},hem:{value:new THREE.Vector4()},hemAt:{value:new THREE.Vector4(1,0,1,0)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
-  return new THREE.ShaderMaterial({name:'ultra performer',defines:coated?{COAT:1}:{},uniforms:u,skinning:true,extensions:{derivatives:true},side:THREE.DoubleSide,toneMapped:false,
+  const u={sockTop:{value:0},dye:{value:[0,1,2,3,4,5,6,7].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},hem:{value:new THREE.Vector4()},hemAt:{value:new THREE.Vector4(1,0,1,0)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
+  return new THREE.ShaderMaterial({name:'ultra performer',defines:coated?{COAT:1}:pale?{PALE:1}:{},uniforms:u,skinning:true,extensions:{derivatives:true},side:THREE.DoubleSide,toneMapped:false,
     vertexShader:`uniform vec3 dye[8];varying float vG;varying float vD;uniform vec3 face2,paintAt;attribute vec3 f_grit;attribute vec3 f_sing;attribute vec3 f_smirk;varying float vF;varying vec3 vT;varying vec3 vB;uniform float jaw,faceScale,lowLash;uniform vec4 face;uniform vec2 gaze;uniform vec3 eyeL;uniform vec4 hair,flow,hem,hemAt;attribute vec3 f_smile;attribute vec3 f_blink;attribute vec3 f_brow;attribute vec3 f_frown;attribute vec3 f_jaw;attribute vec4 tone;attribute vec4 surf;varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
       #include <skinning_pars_vertex>
       void main(){
@@ -48,7 +48,7 @@ function material(light,coated){
         vT=mat3(modelMatrix)*(skinMatrix*vec4(1.,0.,0.,0.)).xyz;vB=mat3(modelMatrix)*(skinMatrix*vec4(0.,1.,0.,0.)).xyz;
         #endif
         {float z=surf.z*255.;vG=mod(z,8.);vD=floor(z/8.+.01)/31.;}vTone=tone.rgb*dye[int(vG+.5)];vM=surf.x*255./40.;vA=surf.y;vS=surf.w;vO=position;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader:`uniform vec4 rips[4],ripSkin;uniform vec3 complexion;uniform vec4 pattern,face,printAt;uniform sampler2D print;uniform vec3 inkA,inkB;uniform vec3 patternCol;varying float vG;varying float vD;uniform vec3 limbs[4];uniform mat4 prop;uniform float held;uniform sampler2D paint;uniform vec3 paintAt,iris,eyeL;uniform float eyeR;varying float vF;varying vec3 vT;varying vec3 vB;uniform vec3 keyDir,keyCol,fillDir,fillCol,rimLDir,rimLCol,rimRDir,rimRCol,sky,ground,glowCol;uniform float beat,mask,keyGain,pump,level;uniform vec3 washDirA,washDirB,washA,washB;uniform vec4 detail;
+    fragmentShader:`uniform float sockTop;uniform vec4 rips[4],ripSkin;uniform vec3 complexion;uniform vec4 pattern,face,printAt;uniform sampler2D print;uniform vec3 inkA,inkB;uniform vec3 patternCol;varying float vG;varying float vD;uniform vec3 limbs[4];uniform mat4 prop;uniform float held;uniform sampler2D paint;uniform vec3 paintAt,iris,eyeL;uniform float eyeR;varying float vF;varying vec3 vT;varying vec3 vB;uniform vec3 keyDir,keyCol,fillDir,fillCol,rimLDir,rimLCol,rimRDir,rimRCol,sky,ground,glowCol;uniform float beat,mask,keyGain,pump,level;uniform vec3 washDirA,washDirB,washA,washB;uniform vec4 detail;
       varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
       float is(float k){return max(0.,1.-abs(vM-k)*2.);}
       float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
@@ -72,7 +72,12 @@ function material(light,coated){
           float n=q.y*R.w/.0052+.22*sin(vO.x*70.+R.y*40.),k=floor(n),keep=step(.34,fract(sin(k*12.9898+R.x*78.2)*43758.5)),tw=fine/.0052*.6+.10,cross_=1.-smoothstep(.17,.17+tw,abs(fract(n)-.5));
           float reach=.55+.6*fract(sin(k*39.3+R.y*11.)*9631.);thread=max(thread,in_*cross_*keep*step(1.-reach,abs(q.x)*(.6+.4*sin(k*2.4)))*(1.-.5*smoothstep(.6,1.6,tw)));}
         float bareSkin=tear*(1.-thread);skin=max(skin,step(.5,bareSkin));cloth*=1.-step(.5,bareSkin);
-        float legwear=step(5.5,vG)*(step(.735,vO.y)+step(vO.y,.30));if(legwear>.5){skin=0.;cloth=step(.5,vO.y);leather=1.-cloth;}
+        #ifdef PALE
+        float legwear=0.; // garment 6 is a jacket here, not stockings
+        #else
+        float legwear=step(5.5,vG)*(step(.735,vO.y)+step(vO.y,.30));
+        #endif
+        if(legwear>.5){skin=0.;cloth=step(.5,vO.y);leather=1.-cloth;}
         // Zip and LED piping are drawn per pixel, so they stay crisp at any mesh density.
         float px=fwidth(vO.y)+.0004,body=cloth*step(abs(vO.x),detail.y);vec3 vC=vTone*(1.+.68*body*step(detail.x,vO.y)*step(.05,detail.y));
         float pipe=body*(1.-smoothstep(.0028,.0028+px,abs(vO.y-detail.x)));glow=max(glow,pipe);cloth*=1.-pipe;
@@ -106,6 +111,9 @@ function material(light,coated){
         else if(pattern.x>.5&&vG>.5&&vG<1.5){float s=pattern.y,w=fwidth(vO.y)/s+fwidth(vO.x)/s+.02,fine=1.-smoothstep(.25,.6,w);vec2 q=vec2(vO.x+vO.z*.35,vO.y)/s,l=abs(fract(q)-.5)*2.;vec2 b=smoothstep(.5-w,.5+w,l);
           float a=pattern.x<1.5?mix(.5,b.y,fine):pattern.x<2.5?mix(.42,(b.x+b.y)*.5*.8+.1*step(.86,l.x)+.1*step(.86,l.y),fine):pattern.x<3.5?smoothstep(-.5,.9,sin(q.x*2.1+sin(q.y*2.7+vO.z*9.))*sin(q.y*1.9+sin(q.x*3.1)*1.3)):mix(.08,1.-smoothstep(.05,.05+w,1.-l.x),fine);
           vC=mix(vC,patternCol*(.55+.45*vA),a*pattern.z);}
+        #ifdef PALE
+        if(vG>6.5&&cloth>.5)vC=mix(vC,patternCol*(.5+.5*vA),max(smoothstep(.012,.010,abs(vO.y-sockTop+.030)),smoothstep(.012,.010,abs(vO.y-sockTop+.066))));
+        #endif
         if(tear+worn>.001){vC=mix(vC,vC*.45+vec3(.30,.31,.33),worn*.55);vC=mix(vC,mix(ripSkin.rgb*(1.-.55*deep),vec3(.52,.51,.49),thread),tear);}
         if(legwear>.5)vC=mix(vec3(.050,.046,.050),vec3(.022,.021,.024),cloth);
         // Tartan: broad red and black bands, a thin dark and a thin pale line, woven so that they cross. Finer than the picture it goes over into its average.
@@ -161,13 +169,22 @@ function material(light,coated){
           #ifdef COAT
           (1.-.72*coatK*step(vO.y,1.12))*
           #endif
-          (.13*(1.-step(1.5,vG)*step(vG,2.5))+.87*bend)*cloth*(1.-smoothstep(.25,.9,fwidth(seam)*170.))*(1.-clamp((tear+worn)*1.4,0.,1.));
+          #ifdef PALE // folds that disappear in black turn into stripes on a white shirt
+          (.02+.30*bend)*
+          #else
+          (.13*(1.-step(1.5,vG)*step(vG,2.5))+.87*bend)*
+          #endif
+          cloth*(1.-smoothstep(.25,.9,fwidth(seam)*170.))*(1.-clamp((tear+worn)*1.4,0.,1.));
         float ridge=sin(seam*165.+2.2*sin(vO.x*31.+vO.z*23.))*.65+sin(seam*88.-vO.x*37.+1.7*sin(vO.z*29.))*.55;
         {vec3 px3=dFdx(vP),py3=dFdy(vP),r1=cross(py3,N),r2=cross(N,px3);float dt=dot(px3,r1),hh=ridge*slack*.0075+pore*.00032;N=normalize(abs(dt)*N-sign(dt)*(clamp(dFdx(hh),-.02,.02)*r1+clamp(dFdy(hh),-.02,.02)*r2)+N*1e-9);}
         // Denim on the legs: a slanted twill, worn paler on the thighs and at the knees. Cotton above it is plain and dull.
         float legs=cloth*step(1.5,vG)*step(vG,2.5);vC*=1.+legs*(.16*smoothstep(.2,.9,vN.z)+.10*sin((vO.y*1.3+vO.x+vO.z)*900.)*(1.-smoothstep(.4,1.5,fwidth(vO.y)*1200.)));
         // Woven cloth breaks up large flat areas without a texture lookup.
-        vec3 g=vO*520.;float weave=(sin(g.x+g.y)*sin(g.y-g.x*.6+g.z))*cloth*(1.-smoothstep(.4,1.6,fwidth(g.x+g.y)));vec3 alb=vC*vC*1.9*(1.+.10*weave)+vC*.10;
+        vec3 g=vO*520.;float weave=(sin(g.x+g.y)*sin(g.y-g.x*.6+g.z))*cloth*(1.-smoothstep(.4,1.6,fwidth(g.x+g.y)));
+        #ifdef PALE
+        weave*=.25;
+        #endif
+        vec3 alb=vC*vC*1.9*(1.+.10*weave)+vC*.10;
         float ao=mix(1.,vA,.95-.33*skin-.45*eye)*(1.-.50*slack*smoothstep(.3,-1.,ridge)),wrap=.10+.17*skin;
         float k=max(0.,(dot(N,keyDir)+wrap)/(1.+wrap)),f=max(0.,(dot(N,fillDir)+.30)/1.30),rl=max(0.,dot(N,rimLDir)),rr=max(0.,dot(N,rimRDir));
         float above=1.-.74*vS;k*=above;f*=mix(1.,above,.6);ao*=mix(1.,above,.55);
@@ -281,11 +298,11 @@ function swapTop(g,d,w,kind){
 /* A full beard of real locks, grown from the skin of the jaw as the model is loaded. Each lock takes over the bones and the expressions of the spot it grows from,
  * so it opens with the jaw and lifts with a smile. length: in the middle of the chin, in metres; root and tip are the colours. */
 const BEARDED={guitarist:{length:.150,root:[.25,.155,.085],tip:[.72,.50,.28]}};
-function beard(g,d,{length,root,tip}){
+function beard(g,d,{length,root,tip,only=0}){
   const A=g.attributes,P=A.position.array,N=A.normal.array,S=A.surf.array,[,my,mz]=d.mouth,lite=d.vertices<25000,RINGS=6,most=lite?230:Math.min(640,Math.floor((65535-d.vertices)/RINGS/4)),wide=lite?1.65:1.1,roots=[],hz=d.bones.find(b=>b.name==='head').head[2],sp=d.bones.findIndex(b=>b.name==='spine_03');
   // Where it grows: chin and jaw, up the cheeks toward the ears, a patch under the lip and a moustache. The lips stay free.
   const grows=(x,v,z)=>{const a=Math.abs(x);if(z<hz+.012||a>.076)return 0;if(v>.006&&v<.021&&a<.040&&z>mz-.030)return 2;return v>-.066&&v<Math.max(a<.012?-.011:-.020,-.020+Math.max(0,a-.030)*1.35)?1:0};
-  const cells=new Set(),all=[];for(let i=0;i<d.vertices;i++)if(S[i*4]<20){const w=grows(P[i*3],P[i*3+1]-my,P[i*3+2]);if(w)all.push([chance(i,7.3),i,w])}all.sort((a,b)=>a[0]-b[0]);
+  const cells=new Set(),all=[];for(let i=0;i<d.vertices;i++)if(S[i*4]<20){const w=grows(P[i*3],P[i*3+1]-my,P[i*3+2]);if(w&&(!only||w===only))all.push([chance(i,7.3),i,w])}all.sort((a,b)=>a[0]-b[0]);
   // One lock per small cell of skin; the cells grow until the locks fit the budget (and the 16-bit triangles).
   for(let gap=lite?.0088:.0060;!roots.length||roots.length>most;gap*=1.06){cells.clear();roots.length=0;for(const [,i,w] of all){const c=k=>Math.floor(P[i*3+k]/gap)+512,key=(c(0)*1024+c(1))*1024+c(2);if(!cells.has(key)){cells.add(key);roots.push([i,w])}}if(!all.length)return}
   const add={},M=roots.length*RINGS*4,tri=[];for(const k in A)add[k]=new A[k].array.constructor(M*A[k].itemSize);
@@ -484,6 +501,75 @@ const K=.075,DARK=[.05,.05,.052],WARDROBE={
  guitarist:[{soles:DARK},{top:[.07,.07,.075],legs:[.16,.035,.03],soles:DARK,p:[2,.09,.6,[.20,.035,.03]]},{top:[.14,.18,.24],legs:[.07,.07,.075],shoes:[.17,.11,.07],soles:DARK,p:[3,.13,.5,[.27,.32,.38]],g:['skull',BONE,RUST]},{top:[.10,.10,.10],legs:[.17,.17,.165],soles:DARK,p:[0,1,0,[0,0,0]],g:['sword',BONE,ICE]}],
  bassist:[null,{top:[.16,.025,.035],legs:[K,K,.08],shoes:[.20,.03,.03],p:[0,1,0,[0,0,0]]},{top:[.10,.12,.17],legs:[.13,.17,.23],p:[3,.11,.45,[.20,.24,.32]]},{top:[.20,.20,.20],legs:[.06,.06,.065],p:[0,1,0,[0,0,0]]}],
  drummer:[{g:['bolt',BONE,RUST]},{top:[.06,.058,.06],legs:[.17,.035,.03],p:[0,1,0,[0,0,0]]},{top:[.12,.15,.20],legs:[.06,.06,.065],p:[0,1,0,[0,0,0]],g:['guitars',BONE,RUST]},{top:[.30,.29,.28],legs:[.10,.10,.095],p:[3,.12,.6,[.09,.088,.09]]}]};
+/* The band in The Park: the same people a decade earlier, in the days of the synthesiser. Shirts with long sleeves, high waists, short hair with a lift.
+ * cut: how much of the hair below the jaw is left, up: how much higher it stands, dye: its colour. Everything else about them (face, build, movement) is unchanged. */
+const POPHAIR={singer:{cut:.30,up:1.06,dye:[.74,.58,.30],mane:{root:[.62,.46,.22],tip:[1,.90,.64],bare:1,full:1.08}},vocalist:{short:1,cut:.5,up:1.14,dye:[.10,.065,.045],tash:{length:.03,root:[.07,.045,.03],tip:[.13,.085,.055]},over:'vest',mane:{root:[.05,.034,.026],tip:[.15,.095,.065],bare:1,long:.74,full:.92,curl:1.5,turns:2.3,fringe:0,wide:1.25}},guitarist:{throat:1,short:1,cut:.5,up:1.18,dye:[.56,.38,.18],tash:{length:.030,root:[.26,.15,.065],tip:[.50,.32,.15]},over:'jacket',mane:{root:[.40,.25,.11],tip:[.93,.68,.36],bare:1,long:1.0,full:1.02,curl:.60,fringe:1,veil:1,wide:1.35}},bassist:{cut:.35,up:1.12,dye:[.30,.10,.05],mane:{root:[.20,.055,.03],tip:[.66,.21,.09],bare:1,long:.72,full:1.25,curl:1.9}},drummer:{cut:1,up:1.10,dye:[.06,.05,.045]}};
+const WHITE=[.50,.49,.47],CREAM=[.46,.40,.30],POP={
+ singer:[{top:WHITE,legs:[.05,.05,.055],shoes:[.55,.54,.52]},{top:[.55,.13,.30],legs:[.60,.59,.56],shoes:[.55,.54,.52]},{top:[.10,.34,.46],legs:[.05,.05,.055],shoes:[.10,.10,.11]},{top:[.62,.46,.10],legs:[.09,.11,.20],shoes:[.55,.54,.52]}],
+ vocalist:[{top:WHITE,over:[.19,.29,.46],legs:[.055,.055,.06],shoes:[.05,.05,.055]},{top:[.05,.05,.055],over:[.34,.36,.40],legs:[.09,.13,.24],shoes:[.05,.05,.055]},{top:CREAM,over:[.16,.085,.045],legs:[.09,.13,.24],shoes:[.28,.17,.10]},{top:[.42,.08,.09],over:[.05,.05,.055],legs:[.055,.055,.06],shoes:[.05,.05,.055]}],
+ guitarist:[{top:WHITE,over:[.045,.045,.05],legs:[.14,.19,.30],shoes:[.05,.05,.055],soles:DARK,g:['bolt',COAL,[.72,.16,.34]]},{top:[.09,.32,.34],over:CREAM,legs:CREAM,shoes:[.30,.19,.11],soles:DARK},{top:[.05,.05,.055],over:[.34,.13,.36],legs:[.06,.06,.065],shoes:[.48,.47,.45],soles:[.48,.47,.45]},{top:[.05,.05,.055],over:WHITE,legs:WHITE,shoes:[.05,.05,.055],soles:DARK}],
+ bassist:[{top:[.20,.23,.18],legs:[.055,.055,.06]},{top:[.10,.36,.34],legs:[.60,.59,.56]},{top:WHITE,legs:[.30,.07,.10]},{top:[.56,.26,.12],legs:[.07,.08,.13]}],
+ drummer:[{top:[.20,.23,.18],legs:[.24,.26,.21]},{top:[.56,.40,.10],legs:[.055,.055,.06]},{top:[.12,.20,.42],legs:[.60,.59,.56]},{top:[.05,.05,.055],legs:[.13,.19,.30]}]};
+/* Trainers and high socks with two bands, as everybody wore them: [colour of the sock, colour of the bands], one pair for each outfit. */
+const SOCKS={singer:[[WHITE,[.72,.16,.34]],[WHITE,[.10,.34,.60]],[[.62,.16,.36],WHITE],[WHITE,[.62,.46,.10]]],bassist:[[WHITE,[.60,.10,.08]],[[.62,.50,.12],WHITE],[WHITE,[.10,.36,.34]],[WHITE,[.56,.26,.12]]],drummer:[[WHITE,[.10,.30,.60]],[WHITE,[.60,.10,.08]],[[.56,.40,.10],WHITE],[WHITE,[.10,.36,.34]]]},TRAINER=[.55,.54,.52];
+for(const k in POP)POP[k].forEach((o,i)=>{const s=SOCKS[k]?.[i];o.socks=s?.[0];if(s)Object.assign(o,{shoes:TRAINER,soles:TRAINER});o.p=[0,1,0,s?.[1]||[0,0,0]]});for(const k in SOCKS)POPHAIR[k].socks=1;
+/* A slighter build: arms and legs thinner around their bones, a narrower and flatter chest. Joints, height and face stay, so every movement still fits. */
+const SLIM={singer:[.90,.95,.97],vocalist:[.72,.86,.92],guitarist:[.68,.84,.90],bassist:[.74,.88,.94],drummer:[.68,.84,.92]};
+function slim(g,d,[arm,chest,leg]){const A=g.attributes,P=A.position.array,S=A.surf.array,B=A.skinIndex.array,W=A.skinWeight.array,at=n=>d.bones.find(b=>b.name===n)?.head,cz=at('spine_02')[2];
+  const rule=d.bones.map(({name:n,head:h})=>{const s=n.slice(-2),to=n.startsWith('upperarm_')?'lowerarm'+s:n.startsWith('lowerarm_')?'hand'+s:n.startsWith('thigh_')?'calf'+s:n.startsWith('calf_')?'foot'+s:null;
+    if(to){const e=at(to),l=Math.hypot(e[0]-h[0],e[1]-h[1],e[2]-h[2]);return {h,x:(e[0]-h[0])/l,y:(e[1]-h[1])/l,z:(e[2]-h[2])/l,k:(/arm_/.test(n)?arm:leg)}}return /^(spine|clavicle)/.test(n)?{k:chest}:null});
+  for(let i=0;i<P.length/3;i++){if(S[i*4]>=80&&S[i*4]!==120||S[i*4]===120)continue;const p=i*3,x=P[p],y=P[p+1],z=P[p+2];let X=0,Y=0,Z=0;
+    for(let j=0;j<4;j++){const w=W[i*4+j]/255,r=w&&rule[B[i*4+j]];if(!r)continue;if(r.h){const a=x-r.h[0],b=y-r.h[1],c=z-r.h[2],t=a*r.x+b*r.y+c*r.z;X+=w*(r.k-1)*(a-t*r.x);Y+=w*(r.k-1)*(b-t*r.y);Z+=w*(r.k-1)*(c-t*r.z)}else{X+=w*(r.k-1)*.75*x;Z+=w*(r.k-1)*(z-cz)}}
+    P[p]+=X;P[p+1]+=Y;P[p+2]+=Z}}
+/* One even cloth for shirt and trousers: what was printed or worn into the old ones goes, and the new colour is not stretched out of a nearly black one. */
+const PLAIN=200;function plain(g,d){const S=g.attributes.surf.array,T=g.attributes.tone.array,P=g.attributes.position.array,at=n=>d.bones.find(b=>b.name===n).head,neck=at('neck_01')[1],hz=at('head')[2],my=d.mouth[1];
+  for(let i=0;i<S.length/4;i++){const y=P[i*3+1];if(S[i*4]>=20&&S[i*4]!==120&&y<neck-.05&&y>neck-.33&&Math.abs(P[i*3])<.17&&P[i*3+2]>0&&S[i*4+2]%8!==1){S[i*4]=40;S[i*4+2]+=1-S[i*4+2]%8}}
+  // The shadow a long beard had thrown on the throat.
+  const near=i=>S[i*4]<20&&P[i*3+1]<my-.030&&P[i*3+1]>neck-.04&&Math.abs(P[i*3])<.075,mid=[0,0,0];let n=0;for(let i=0;i<S.length/4;i++)if(near(i)&&T[i*4]>70){for(let j=0;j<3;j++)mid[j]+=T[i*4+j];n++}if(n)for(let i=0;i<S.length/4;i++)if(near(i)&&T[i*4]<.62*mid[0]/n)for(let j=0;j<3;j++)T[i*4+j]=mid[j]/n;
+  for(let i=0;i<S.length/4;i++){const p=S[i*4+2]%8;if((p===1||p===2||p===6||p===7)&&S[i*4]<80)for(let j=0;j<3;j++)T[i*4+j]=PLAIN}}
+function shorten(g,d,{cut,up,dye,short}){const A=g.attributes,P=A.position.array,S=A.surf.array,T=A.tone.array,jaw=d.mouth[1]-.012,top=d.eyes[0][1]+.045,hz=d.bones.find(b=>b.name==='head').head[2],neck=d.bones.find(b=>b.name==='neck_01').head[1];let sum=0,n=0;
+  for(let i=0;i<P.length/3;i++)if(S[i*4]===120){sum+=Math.max(T[i*4],T[i*4+1],T[i*4+2]);n++}const mean=sum/(n||1)||1;
+  // Long beards, badges and studs go; with short hair also every lock that hangs over the ears. What is left behind the ears is the style of the day.
+  const off=i=>{const x=Math.abs(P[i*3]),y=P[i*3+1],z=P[i*3+2];if(S[i*4]===120)return y<jaw+.004&&x<.066&&z>hz+.03||y<jaw-.01&&x<.05&&z>hz-.03||!!short&&y<top-.055&&(z>hz-.045||y<jaw-.035)&&!(z>hz+.055&&x<.06);return S[i*4]>=80&&y<neck-.06&&y>1.02&&x<.17&&z>0},I=g.index.array,keep=[];
+  for(let t=0;t<I.length;t+=3)if(!off(I[t])&&!off(I[t+1])&&!off(I[t+2]))keep.push(I[t],I[t+1],I[t+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(keep),1));
+  for(let i=0;i<P.length/3;i++){if(S[i*4]!==120)continue;const y=P[i*3+1],face=P[i*3+2]>hz+.055&&y<top-.01&&Math.abs(P[i*3])<.060;if(face)continue;const l=.35+.65*Math.max(T[i*4],T[i*4+1],T[i*4+2])/mean;for(let j=0;j<3;j++)T[i*4+j]=Math.min(255,Math.round(255*dye[j]*l));
+    if(short){const x=P[i*3],a=Math.abs(x),back=hz-.105-P[i*3+2];if(a>.082)P[i*3]=Math.sign(x)*(.082+(a-.082)*.22);if(back>0)P[i*3+2]+=back*.75}
+    if(y<jaw){const k=clamp((jaw+.05-y)/.10);P[i*3+1]=jaw+(y-jaw)*cut;P[i*3]*=1-.34*k*(1-cut);P[i*3+2]=hz+(P[i*3+2]-hz)*(1-.10*k*(1-cut))}else if(y>top)P[i*3+1]=top+(y-top)*up}}
+/* Back-combed: locks that leave the head outward and up before they fall, rough at the ends, with a fringe. Each is a narrow four-sided strand, like those of the beard. */
+/* Under a full beard the light model has no skin: a plain throat in the tone of the neck fills the gap. */
+function throat(g,d){const A=g.attributes,P=A.position.array,S=A.surf.array,T=A.tone.array,at=n=>d.bones.find(b=>b.name===n).head,nb=d.bones.findIndex(b=>b.name==='neck_01'),hb=d.bones.findIndex(b=>b.name==='head'),y0=at('neck_01')[1]-.062,y1=d.mouth[1]-.028,mid=(y0+y1)/2,c=[0,0,0];let n=0,rx=0,zs=0;
+  for(let i=0;i<P.length/3;i++)if(S[i*4]<20&&Math.abs(P[i*3+1]-mid)<.022&&Math.abs(P[i*3])<.10&&T[i*4]>70){for(let j=0;j<3;j++)c[j]+=T[i*4+j];zs+=P[i*3+2];n++}if(!n||d.vertices>25000)return;rx=.054;
+  const C=17,R=4,add={},tri=[],cz=zs/n;for(const k in A)add[k]=new A[k].array.constructor(C*R*A[k].itemSize);
+  for(let r=0;r<R;r++)for(let k=0;k<C;k++){const i=r*C+k,u=r/(R-1),a=(k/(C-1)-.5)*Math.PI*1.05,x=Math.sin(a)*rx*.93,z=cz+Math.cos(a)*rx*(.80+.10*u),w=Math.round(255*u*.6);add.position.set([x,y0+(y1-y0)*u,z],i*3);add.normal.set([Math.sin(a)*127,-20,Math.cos(a)*120,0].map(Math.round),i*4);add.tone.set([...c.map(v=>Math.round(v/n)),0],i*4);add.surf.set([0,170,0,0],i*4);add.skinIndex.set([nb,hb,0,0],i*4);add.skinWeight.set([255-w,w,0,0],i*4);if(r<R-1&&k<C-1)tri.push(i,i+1,i+C,i+1,i+C+1,i+C)}attach(g,add,tri)}
+/* Pale cloth shows every rough spot in the shading that a black shirt hid. */
+function clean(g){const S=g.attributes.surf.array;for(let i=0;i<S.length/4;i++)if(S[i*4+2]%8===1){S[i*4+1]=Math.round(150+S[i*4+1]*.41);S[i*4+3]=Math.round(S[i*4+3]*.35)}}
+function compact(g,keep){const I=g.index.array,A=g.attributes,n0=A.position.count,no=new Int32Array(n0).fill(-1),out=[];let c=0;for(let t=0;t<I.length;t+=3)if(keep(I[t],I[t+1],I[t+2]))for(let j=0;j<3;j++){const i=I[t+j];if(no[i]<0)no[i]=c++;out.push(no[i])}
+  for(const k in A){const a=A[k],z=a.itemSize,all=new a.array.constructor(c*z);for(let i=0;i<n0;i++)if(no[i]>=0)for(let j=0;j<z;j++)all[no[i]*z+j]=a.array[i*z+j];g.setAttribute(k,new THREE.BufferAttribute(all,z,a.normalized))}g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}
+/* bare: the old hair goes altogether and the scalp takes the colour of the roots. long, full, curl: length, width and waves compared with the singer's. */
+function mane(g,d,{root,tip,bare=0,long=1,full=1,curl=1,turns=1,fringe:bangs=1,veil=0,wide:thick=1}){
+  if(bare){const ey=d.eyes[0][1],hz=d.bones.find(b=>b.name==='head').head[2],X=g.attributes,P=X.position.array,S=X.surf.array,T=X.tone.array,hair=i=>S[i*4]===120&&!(P[i*3+2]>hz+.055&&P[i*3+1]<ey+.032&&Math.abs(P[i*3])<.060);compact(g,(a,b,c)=>!(hair(a)||hair(b)||hair(c)));
+    const Y=g.attributes,Q=Y.position.array,U=Y.surf.array,C=Y.tone.array;for(let i=0;i<Q.length/3;i++)if(U[i*4]<20&&(Q[i*3+1]>ey+.066||Q[i*3+2]<hz+.004&&Q[i*3+1]>ey-.045&&Math.abs(Q[i*3])<.082)){U[i*4]=120;U[i*4+1]=120;for(let j=0;j<3;j++)C[i*4+j]=Math.round(255*root[j])}}
+  const A=g.attributes,S=A.surf.array,lite=d.vertices<25000,N=lite?330:Math.min(900,Math.floor((65000-A.position.count)/24)-10),R=6,wide=(lite?1.5:1)*thick,[,ey]=d.eyes[0],hz=d.bones.find(b=>b.name==='head').head[2],hb=d.bones.findIndex(b=>b.name==='head'),add={},tri=[],M=N*R*4,C=V(0,ey+.030,hz+.012);
+  for(const k in A)add[k]=new A[k].array.constructor(M*A[k].itemSize);
+  for(let n=0;n<N;n++){const q=k=>chance(n*3.1+k,k*13.7+2),fringe=!!bangs&&n%(veil?6:9)===0,fall=fringe&&veil&&q(14)<.72;let u=1-1.55*((n+.5)/N),f=n*2.39996,r=Math.sqrt(Math.max(0,1-u*u)),D=V(Math.cos(f)*r,u,Math.sin(f)*r);
+    if(fringe)D=V((q(1)-.5)*1.75,.72+.1*q(2),.80).normalize();else if(D.z>.12){if(D.y<.62)D.z=-D.z*.7;else{D.z*=.35;D.x+=(D.x<0?-1:1)*.25}D.normalize()}
+    const o=C.clone().add(V(D.x*.074,D.y*.088,D.z*.086)),flat=V(D.x,0,D.z),side=flat.length(),crown=Math.max(0,D.y),len=long*(.20+.13*q(3))*(1-.50*crown*crown),out=flat.multiplyScalar(full*(.075+.075*q(4))).add(V((q(5)-.5)*.065,(.030+.065*q(6))*(.45+.85*crown),(q(7)-.5)*.065)),wave=(q(8)-.5)*.036*curl,turn=q(9)*6.28,w0=.0075*wide*(.6+.8*q(10)),shade=.72+.5*q(11);let prev=o;
+    for(let k=0;k<R;k++){const t=k/(R-1),e=1-(1-t)*(1-t);let p;if(fall){/* over one eye and the cheek, on the same side */p=o.clone().add(V((.022+.030*q(4))*t+D.x*.018*t,.014*Math.sin(Math.PI*t)-(.085+.075*q(3))*t*t,.036*e-.006*t*t))}else if(fringe){p=o.clone().add(V(D.x*.020*t,.016*Math.sin(Math.PI*t)-(.060+.022*q(3))*t*t,.030*e-.010*t*t))}else p=o.clone().addScaledVector(out,e).add(V(0,-len*t*t*(.55+.45*side),0));
+      p.x+=wave*Math.sin(t*6*turns+turn)*Math.min(1,t*turns)*(fringe?.3:1);p.z+=wave*.7*Math.cos(t*5*turns+turn)*Math.min(1,t*turns)*(fringe?.2:1);
+      const T=k?p.clone().sub(prev).normalize():D.clone(),b=D.clone().cross(T);if(b.lengthSq()<.02)b.set(D.z,0,-D.x);if(b.lengthSq()<.001)b.set(1,0,0);b.normalize();const c=T.clone().cross(b).normalize(),w=w0*(fringe?.8:1)*(1-.80*t**1.6)+.0004;
+      [[b,1],[c,.22],[b,-1],[c,-.22]].forEach(([v,s],j)=>{const m=(n*R+k)*4+j,x=p.clone().addScaledVector(v,w*s),nn=v.clone().multiplyScalar(Math.sign(s)).addScaledVector(D,.7).normalize(),mix=clamp(t*1.25-.10+.2*(q(12)-.5));add.position.set([x.x,x.y,x.z],m*3);add.normal.set([nn.x*127,nn.y*127,nn.z*127,0].map(Math.round),m*4);
+        add.tone.set([...[0,1,2].map(i=>Math.round(255*clamp((root[i]+(tip[i]-root[i])*mix)*shade))),0],m*4);add.surf.set([120,Math.round(255*clamp(.42+.58*t+.1*Math.max(0,D.y))),0,0],m*4);add.skinIndex.set([hb,0,0,0],m*4);add.skinWeight.set([255,0,0,0],m*4);if(k<R-1){const j1=(j+1)%4,h=(n*R+k)*4;tri.push(h+j,h+j1,h+4+j,h+j1,h+4+j1,h+4+j)}});prev=p}}
+  attach(g,add,tri)}
+/* Long sleeves from the surface of the arm, in the cloth of the shirt. They hide the pictures on the skin too. */
+/* A jacket or a waistcoat worn open over the shirt: a second surface over the top, without the strip down the middle. Garment 6. */
+function over(g,d,wide){const A=g.attributes,P=A.position.array,S=A.surf.array,B=A.skinIndex.array,at=n=>d.bones.find(b=>b.name===n).head,neck=at('neck_01')[1],arm=Math.abs(at('upperarm_l')[0]);let low=9;for(let i=0;i<P.length/3;i++)if(S[i*4+2]%8===1)low=Math.min(low,P[i*3+1]);
+  const ok=i=>{const x=Math.abs(P[i*3]),y=P[i*3+1],z=P[i*3+2];return S[i*4+2]%8===1&&x<(wide?9:arm+.035)&&y>low+.012&&!(z>-.01&&x<.046+.10*clamp((y-low-.10)/.36)*(y>neck-.05?1.25:1))},s=shell(g,{ok,gap:(x,y)=>.011+.008*clamp((low+.16-y)/.16),rounds:[6,5,4],kind:40,part:6,tone:[PLAIN,PLAIN,PLAIN],ao:225});if(g.attributes.position.count+s.add.position.length/3>65000)return;attach(g,s.add,s.tri)}
+/* High tube socks pulled up over the trousers, with two bands at the top. Garment 7. */
+function socks(g,d){const A=g.attributes,P=A.position.array,S=A.surf.array,top=d.bones.find(b=>b.name==='calf_l').head[1]-.085,ok=i=>{const y=P[i*3+1];return S[i*4+2]%8===2&&y<top&&y>.055},s=shell(g,{ok,gap:(x,y)=>.0065+.004*Math.abs(Math.sin(y*95)),rounds:[3,3,2],kind:40,part:7,tone:[PLAIN,PLAIN,PLAIN],ao:220});if(!s.tri.length||A.position.count+s.add.position.length/3>65000)return;attach(g,s.add,s.tri)}
+function sleeves(g,d,cloth=1){const A=g.attributes,P=A.position.array,S=A.surf.array,B=A.skinIndex.array,W=A.skinWeight.array,T=A.tone.array,at=n=>d.bones.find(b=>b.name===n).head,wrist=at('hand_l'),elbow=at('lowerarm_l'),arm=at('upperarm_l'),neck=at('neck_01')[1],len=Math.hypot(wrist[0]-elbow[0],wrist[1]-elbow[1],wrist[2]-elbow[2]),tone=[0,0,0];let n=0,hem=9;
+  for(let i=0;i<P.length/3;i++)if(S[i*4+2]%8===1){for(let j=0;j<3;j++)tone[j]+=T[i*4+j];if(!/^(upper|lower)arm/.test(d.bones[B[i*4]].name))hem=Math.min(hem,P[i*3+1]);n++}if(!n)return;
+  const ok=i=>{if(S[i*4]>=20)return false;let b=0;for(let k=1;k<4;k++)if(W[i*4+k]>W[i*4+b])b=k;const name=d.bones[B[i*4+b]].name;return name.startsWith('upperarm')||/^(clavicle|spine)/.test(name)&&P[i*3+1]<neck-.012&&!(P[i*3+2]>0&&Math.abs(P[i*3])<(P[i*3+1]-neck+.115)*.62)||name.startsWith('lowerarm')&&((Math.abs(P[i*3])-elbow[0])*(wrist[0]-elbow[0])+(P[i*3+1]-elbow[1])*(wrist[1]-elbow[1])+(P[i*3+2]-elbow[2])*(wrist[2]-elbow[2]))/len<len-.020};
+  const s=shell(g,{ok,gap:(x,y)=>{if(y<hem)return .005;const t=clamp((Math.abs(x)-arm[0])/(wrist[0]-arm[0]));return .010+.014*Math.sin(Math.PI*Math.min(1,t*1.02))},rounds:[12,6,4],kind:40,part:cloth,tone:tone.map(v=>Math.round(v/n))}),bare=i=>{if(!ok(i))return false;const x=Math.abs(P[i*3]);return x>arm[0]+.02&&x<wrist[0]-.055};compact(g,(a,b,c)=>!(bare(a)&&bare(b)&&bare(c)));attach(g,s.add,s.tri)}
 const OUTFITS=4,dressed=new Set();let longOn=null,topOn=null;let outfit=Math.floor(Math.random()*OUTFITS);
 /** Everybody changes into another outfit; n picks one. Called while a song loads, never in front of the audience. */
 /** long: true or false decides whether the singer wears trousers instead of the skirt; left out it is drawn by lot, or the skirt when a certain outfit is asked for. */
@@ -498,6 +584,7 @@ function washAt(phase,x=0){const p=Math.max(0,phase),look=Math.floor(p/8)%4,r=.5
 /* The desk changes gels every sixteen beats and with every new part of the song: left and right lamp, linear light. */
 const GELS={neon:[[[.05,.85,1.],[1.,.10,.62]],[[.42,.16,1.],[1.,.52,.10]],[[.06,.95,.62],[.62,.16,1.]]],
   ibiza:[[[1.,.20,.36],[.06,.80,.78]],[[1.,.62,.14],[.72,.20,1.]],[[.10,.62,1.],[1.,.34,.12]]],
+  park:[[[1.,.62,.10],[.30,.55,1.]],[[1.,.14,.46],[.10,.72,1.]],[[1.,.70,.22],[1.,.20,.34]],[[.34,.30,1.],[1.,.60,.12]]],
   metal:[[[1.,.12,.05],[.36,.58,1.]],[[.03,.13,1.],[.20,.42,1.]],[[1.,.50,.08],[.80,.04,.10]],[[.30,.46,1.],[1.,.30,.05]]]};
 function gels(style,phase,left,right){const G=GELS[style],p=Math.max(0,phase)/16,i=Math.floor(p),k=clamp((p-i-.8)/.2,0,1),m=k*k*(3-2*k),a=G[i%G.length],b=G[(i+1)%G.length];
   for(const [o,j] of [[left,0],[right,1]])o.set(...a[j].map((v,n)=>v+(b[j][n]-v)*m))}
@@ -506,14 +593,15 @@ function light(style,colors,ph,e,t,moving){const s=stageWash,dt=s.t===undefined?
   const step=moving&&s.ph!==undefined&&ph>=s.ph&&ph-s.ph<1?ph-s.ph:dt*.7;s.ph=moving?ph:undefined;s.phase=(s.phase+step)%3200;s.energy+=((moving?clamp(e):.25)-s.energy)*(dt?1-Math.exp(-dt*3):1);if(GELS[style]){gels(style,s.phase+16*(root.BBUltraNeon?.song?.part||0),s.toL,s.toR);const f=dt?1-Math.exp(-dt*4):1;s.left.lerp(s.toL,f);s.right.lerp(s.toR,f)}s.pulse=moving?accent(ph):0;
   // The lamps over the stage swell on every beat and dim or open with the song (ultra-neon.js); the light on the performers does the same, a little softer.
   s.live+=((moving?1:0)-s.live)*(dt?1-Math.exp(-dt*4):1);s.pump=1+s.live*((.36+.27*s.energy)*(s.pulse-.58)+.30*(clamp(root.BBUltraNeon?.rig?.gain??1,.5,1.4)-1));s.swap+=((Math.floor(s.phase/32)%2)-s.swap)*(1-Math.exp(-dt*1.2))}
-function create(id,light,{hideBelow=0}={}){
+function create(id,light,{hideBelow=0,look:era=null}={}){
+  const pop=era==='pop'&&!!POP[id],coated=!!COATED[id]&&!pop;
   let face=null,gone=false;
   const d=root.BBUltraPerformers?.[id];if(!d)throw Error('Ultra performer missing: '+id);
   const bones=d.bones.map(b=>{const o=new THREE.Bone();o.name=b.name;return o}),by={};
   d.bones.forEach((b,i)=>{by[b.name]=bones[i];const p=b.parent<0?[0,0,0]:d.bones[b.parent].head;bones[i].position.set(b.head[0]-p[0],b.head[1]-p[1],b.head[2]-p[2]);if(b.parent>=0)bones[b.parent].add(bones[i])});
   for(const s of 'lr'){const o=new THREE.Bone();o.name='wrist_'+s;o.position.copy(by['hand_'+s].position);by['lowerarm_'+s].add(o);bones.push(by[o.name]=o)}
-  const sew=key=>{const long=key===true,g=decode(d);if(typeof key==='string')swapTop(g,d,root.BBUltraWear[id],key);if(BEARDED[id])beard(g,d,BEARDED[id]);if(COATED[id])coat(g,d,COATED[id]);shadeFromAbove(g,d);markFolds(g,d);if(SKIRTED[id]&&!long)skirt(g,d,SKIRTED[id]);tintSkin(g,d);wrists(g,d,{l:d.bones.length,r:d.bones.length+1});if(hideBelow){const P=g.attributes.position.array,I=g.index.array,out=[];for(let i=0;i<I.length;i+=3)if(Math.max(P[I[i]*3+1],P[I[i+1]*3+1],P[I[i+2]*3+1])>hideBelow)out.push(I[i],I[i+1],I[i+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}return g},lot=()=>{const T=root.BBUltraWear?.[id]&&TOPS[id];second=null;if(T){const i=topOn??(Math.random()<T.share?Math.floor(Math.random()*T.list.length):-1);second=T.list[i]||null;if(second)return second.cut}return !!TROUSERS[id]&&(longOn??Math.random()<TROUSERS[id].share)};let second=null;
-  let long=lot(),g=sew(long);const m=material(light,!!COATED[id]),u=m.uniforms;if(d.detail)m.uniforms.detail.value.set(d.detail.bandY,d.detail.arm,...d.detail.zip);
+  const sew=key=>{const long=key===true,g=decode(d);if(typeof key==='string')swapTop(g,d,root.BBUltraWear[id],key);if(pop){const H=POPHAIR[id];plain(g,d);slim(g,d,SLIM[id]);if(H.tash)beard(g,d,{...H.tash,only:2});shorten(g,d,H);sleeves(g,d,H.over==='jacket'?6:1);if(H.socks)socks(g,d);if(H.over)over(g,d,H.over==='jacket');if(H.throat)throat(g,d);if(H.mane)mane(g,d,H.mane)}else if(BEARDED[id])beard(g,d,BEARDED[id]);if(coated)coat(g,d,COATED[id]);shadeFromAbove(g,d);if(pop)clean(g);markFolds(g,d);if(SKIRTED[id]&&!long)skirt(g,d,SKIRTED[id]);tintSkin(g,d);wrists(g,d,{l:d.bones.length,r:d.bones.length+1});if(hideBelow){const P=g.attributes.position.array,I=g.index.array,out=[];for(let i=0;i<I.length;i+=3)if(Math.max(P[I[i]*3+1],P[I[i+1]*3+1],P[I[i+2]*3+1])>hideBelow)out.push(I[i],I[i+1],I[i+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}return g},lot=()=>{const T=root.BBUltraWear?.[id]&&TOPS[id];second=null;if(T){const i=topOn??(Math.random()<T.share?Math.floor(Math.random()*T.list.length):-1);second=T.list[i]||null;if(second)return second.cut}return !!TROUSERS[id]&&(pop||(longOn??Math.random()<TROUSERS[id].share))};let second=null;
+  let long=lot(),g=sew(long);const m=material(light,coated,pop),u=m.uniforms;if(d.detail)m.uniforms.detail.value.set(d.detail.bandY,d.detail.arm,...d.detail.zip);
   const mesh=new THREE.SkinnedMesh(g,m),group=new THREE.Group();mesh.name='ultra-performer-'+id;mesh.frustumCulled=false;mesh.add(bones[0]);group.add(mesh);
   let lists=[g.index];const eye=V(),size=new THREE.Vector2();let detail=0;
   mesh.onBeforeRender=(r,scene,cam)=>{const t=r.getRenderTarget(),h=t?t.height:r.getDrawingBufferSize(size).y,e=mesh.matrixWorld.elements,far=-eye.set(e[12],e[13],e[14]).applyMatrix4(cam.matrixWorldInverse).z,unit=Math.hypot(e[4],e[5],e[6]);
@@ -575,11 +663,11 @@ function create(id,light,{hideBelow=0}={}){
   const hairLen=crown-hairLow,hairAmount=clamp((hairLen-.06)/.05),hang={x:V(),v:V(),yaw:0,yv:0,t:null};m.uniforms.hair.value.set(crown,hairLow,H0.z,hairAmount);
   // up: how much of a jump the hair does not feel, in metres.
   /* Clothes: the hem is another pendulum, stiffer and shorter, hung from the hips. */
-  const low=n=>{let y=9;for(let i=0;i<hairS.length/4;i++)if(hairS[i*4]===40&&hairS[i*4+2]%8===n)y=Math.min(y,hairP[i*3+1]);return y},tail=low(1),frill=low(5),cloth={x:V(),v:V(),yaw:0,yv:0,t:null},cQ=new THREE.Quaternion(),cP=V();m.uniforms.hemAt.value.set(tail+.20,tail,frill<9?frill+(COATED[id]?.62:.27):1,frill<9?frill:0);
+  const low=n=>{let y=9;for(let i=0;i<hairS.length/4;i++)if(hairS[i*4]===40&&hairS[i*4+2]%8===n)y=Math.min(y,hairP[i*3+1]);return y},tail=low(1),frill=low(5),cloth={x:V(),v:V(),yaw:0,yv:0,t:null},cQ=new THREE.Quaternion(),cP=V();m.uniforms.hemAt.value.set(tail+.20,tail,frill<9?frill+(coated?.62:.27):1,frill<9?frill:0);
   function drape(t,up){const Q=worldQ(by.pelvis,cQ),P=local(by.pelvis,cP).add(group.position);P.y-=up;const fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z),dt=cloth.t===null?0:t-cloth.t;cloth.t=t;
     if(!(dt>0&&dt<.4)||cloth.x.distanceTo(P)>1){if(dt!==0||cloth.x.lengthSq()===0){cloth.x.copy(P);cloth.v.set(0,0,0);cloth.yaw=yaw;cloth.yv=0}}
     else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){cloth.v.addScaledVector(P,210*h).addScaledVector(cloth.x,-210*h).multiplyScalar(Math.exp(-8*h));cloth.x.addScaledVector(cloth.v,h);cloth.yv=(cloth.yv+(yaw-cloth.yaw)*190*h)*Math.exp(-8*h);cloth.yaw+=cloth.yv*h}}
-    const o=b.copy(cloth.x).sub(P).multiplyScalar(1.6).applyQuaternion(Q.invert()),l=o.length(),far=COATED[id]?.11:.045;if(l>0)o.multiplyScalar(far*Math.tanh(l/far)/l);m.uniforms.hem.value.set(o.x,o.y,o.z,clamp((cloth.yaw-yaw)*1.4,-.30,.30))}
+    const o=b.copy(cloth.x).sub(P).multiplyScalar(1.6).applyQuaternion(Q.invert()),l=o.length(),far=coated?.11:.045;if(l>0)o.multiplyScalar(far*Math.tanh(l/far)/l);m.uniforms.hem.value.set(o.x,o.y,o.z,clamp((cloth.yaw-yaw)*1.4,-.30,.30))}
   function flow(t,up=0,loose=0){drape(t,up);if(!hairAmount)return;const Q=worldQ(by.head,q),P=local(by.head,a).add(group.position);P.y-=up;const rest=b.set(0,-hairLen,0).applyQuaternion(Q),goal=c.set(0,-hairLen,0).lerp(rest,.5-.32*loose).setLength(hairLen).add(P),fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z);
     const dt=hang.t===null?0:t-hang.t;hang.t=t;if(!(dt>0&&dt<.4)||hang.x.distanceTo(goal)>1){if(dt!==0||hang.x.lengthSq()===0){hang.x.copy(goal);hang.v.set(0,0,0);hang.yaw=yaw;hang.yv=0}}
     else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){hang.v.addScaledVector(goal,150*h).addScaledVector(hang.x,-150*h).multiplyScalar(Math.exp(-9*h));hang.x.addScaledVector(hang.v,h);hang.yv=(hang.yv+(yaw-hang.yaw)*130*h)*Math.exp(-8*h);hang.yaw+=hang.yv*h}}
@@ -604,11 +692,11 @@ function create(id,light,{hideBelow=0}={}){
   if(d.paint){const u=m.uniforms;u.iris.value.setRGB(...d.iris);let far=0;const P=g.attributes.position.array,M=g.attributes.surf.array;for(let i=0;i<d.vertices;i++)if(M[i*4]===160){const l=Math.hypot(P[i*3]-d.eyes[0][0],P[i*3+1]-d.eyes[0][1],P[i*3+2]-d.eyes[0][2]);if(l<.0185)far=Math.max(far,l)}if(far)u.eyeR.value=far;
     // The picture arrives a moment after the body; until then the simple colours of the mesh are shown.
     if(typeof Image!=='undefined')ready=facePicture(d).then(im=>{if(gone)return;const x=face=new THREE.Texture(im);x.flipY=false;x.anisotropy=2;x.needsUpdate=true;u.paint.value=x;u.paintAt.value.set(d.paint.y,d.paint.r,1)}).catch(e=>console.warn('Face picture unavailable',id))}
-  const dress=()=>{const o=second||WARDROBE[id]?.[outfit],U=m.uniforms;['top','legs','shoes','soles'].forEach((k,i)=>{const to=k==='legs'&&long===true?TROUSERS[id].dye:o?.[k],from=d.wear?.[i];U.dye.value[i+1].set(...(to&&from?to.map((v,j)=>v/Math.max(.01,from[j])):[1,1,1]))});const p=o?.p;U.pattern.value.set(p?p[0]:0,p?p[1]:1,p?p[2]:0,0);if(p)U.patternCol.value.set(...p[3]);
+  if(pop)m.uniforms.sockTop.value=d.bones.find(b=>b.name==='calf_l').head[1]-.085;const dress=()=>{const o=second||(pop?POP:WARDROBE)[id]?.[outfit],U=m.uniforms;['top','legs','shoes','soles'].forEach((k,i)=>{const to=k==='legs'&&long===true&&!pop?TROUSERS[id].dye:o?.[k],from=pop&&i<2?[PLAIN/255,PLAIN/255,PLAIN/255]:d.wear?.[i];U.dye.value[i+1].set(...(to&&from?to.map((v,j)=>v/Math.max(.01,from[j])):[1,1,1]))});if(pop)U.dye.value[7].set(...(o?.socks||WHITE).map(v=>v*255/PLAIN));if(pop)U.dye.value[6].set(...(o?.over||o?.top||[1,1,1]).map(v=>v*255/PLAIN));const p=o?.p;U.pattern.value.set(p?p[0]:0,p?p[1]:1,p?p[2]:0,0);if(p)U.patternCol.value.set(...p[3]);
     // A print sits on the breastbone, between the collar and the ribs; lower and smaller on the singer's tank top, clear of the neckline.
     const G=o?.g,sheet=G&&printSheet(),ch=info.spine_03.head,nk=info.neck_01.head;U.print.value=sheet||null;const low=id==='singer'?.072:0;U.printAt.value.set(nk.y-(.200+low)*nk.y/1.45,low?.118:.150,ch.z+.02,sheet?PRINTS.indexOf(G[0]):-1);if(G){U.inkA.value.set(...G[1]);U.inkB.value.set(...G[2])}};
   if(COMPLEXION[id])m.uniforms.complexion.value.set(...COMPLEXION[id]);
-  if(TORN[id]){const T=g.attributes.tone.array,M=g.attributes.surf.array,P=g.attributes.position.array,own=[0,0,0,0],U=m.uniforms;for(let i=0;i<d.vertices;i++)if(M[i*4]<20&&Math.abs(P[i*3])>.25&&T[i*4]-T[i*4+1]>=18){for(let k=0;k<3;k++)own[k]+=T[i*4+k];own[3]++}
+  if(TORN[id]&&!pop){const T=g.attributes.tone.array,M=g.attributes.surf.array,P=g.attributes.position.array,own=[0,0,0,0],U=m.uniforms;for(let i=0;i<d.vertices;i++)if(M[i*4]<20&&Math.abs(P[i*3])>.25&&T[i*4]-T[i*4+1]>=18){for(let k=0;k<3;k++)own[k]+=T[i*4+k];own[3]++}
     TORN[id].forEach(([q,x,y,w,h],i)=>{const K=info['calf_'+q].head;U.rips.value[i].set(K.x+x,K.y+y,w,h)});U.ripSkin.value.set(...own.slice(0,3).map(v=>v/(own[3]||1)/255),info.calf_l.head.z-.01)}
   const change=()=>{if(TROUSERS[id]||TOPS[id])cut(lot());dress()};dress();dressed.add(change);
   info.mouth=d.mouth;m.uniforms.faceScale.value=d.face.scale;m.uniforms.eyeL.value.set(...d.eyes[0]);if(['neon','singer','bassist','percussion'].includes(id))m.uniforms.lowLash.value=.012;
@@ -639,7 +727,7 @@ function create(id,light,{hideBelow=0}={}){
     /* The upper lid rides on the eyeball: it sinks as the eyes look down, without the squeeze of a blink. */
     const rest=clamp(-mood.gy*1.15,0,.42);m.uniforms.face.value.set(mood.smile*live,Math.max(lid,mood.blink,rest+lid*(1-rest)),mood.brow*(1+.2*Math.sin(t*1.3)),mood.frown*live);m.uniforms.jaw.value=mood.jaw-(gentle?.16*Math.min(mood.smile,.6)*Math.max(0,1-mood.jaw*8-mood.sing*4):0); // a quiet smile keeps the lips together
     m.uniforms.face2.value.set(mood.grit*live,mood.sing,mood.smirk);m.uniforms.gaze.value.set(mood.gx,mood.gy)}
-  const me={id,ready,group,mesh,material:m,bones:by,info,turn,reach,plant,legs,hand,tip,held,flow,occlude,hairAmount,local,worldQ,express,mood,height:d.height,triangles:d.triangles,setGlow(v){m.uniforms.beat.value=v},dispose(){gone=true;dressed.delete(change);face?.dispose();for(const c of Object.values(cuts))c.g.dispose();m.dispose();mesh.skeleton.dispose?.()}};change.who=me;return me;
+  const me={id,era:pop?'pop':null,ready,group,mesh,material:m,bones:by,info,turn,reach,plant,legs,hand,tip,held,flow,occlude,hairAmount,local,worldQ,express,mood,height:d.height,triangles:d.triangles,setGlow(v){m.uniforms.beat.value=v},dispose(){gone=true;dressed.delete(change);face?.dispose();for(const c of Object.values(cuts))c.g.dispose();m.dispose();mesh.skeleton.dispose?.()}};change.who=me;return me;
 }
 /* Accent on the beat, 1 exactly on it. The last third of the beat gathers for the next one, so that nothing
  * goes from still to full in a single picture (visible as a jerk when the venue runs at 25-30 Hz). */
