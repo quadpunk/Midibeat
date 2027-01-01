@@ -7,7 +7,7 @@ assert(gradle.includes("applicationId 'se.midibeat.app'"),'the id is for good on
 assert(read(W+'duel.js').includes("'"+gradle.match(/applicationId '([^']+)'/)[1]+"'"),'challenge links open the app by its id');
 // The back key pauses the game through onBackPressed, which Android 16 no longer calls unless the app says so.
 assert(!read('app/src/main/java/se/beatblobs/app/MainActivity.java').includes('public void onBackPressed')||/enableOnBackInvokedCallback="false"/.test(manifest),'back key');
-assert(manifest.includes('android:appCategory="game"'));assert(!/RECORD_AUDIO|CAMERA|LOCATION|CONTACTS|AD_ID/.test(manifest),'the policy says that these are not used');
+assert(manifest.includes('android:appCategory="game"'));assert(!/CAMERA|LOCATION|CONTACTS|AD_ID/.test(manifest),'the policy says that these are not used');assert(/RECORD_AUDIO/.test(manifest)&&/microphone" android:required="false/.test(manifest)&&/onPermissionRequest/.test(read('app/src/main/java/se/beatblobs/app/MainActivity.java'))&&/Mic\/IN/.test(read('app/src/main/assets/www/privacy.html')),'Mic/IN: the microphone is optional, asked for when used, and in the policy');
 assert(read('tools/build-android-ci.sh').includes('assembleRelease bundleRelease'));assert(flow.includes('MIDI-Beat-Google-Play.aab')&&flow.includes('"$signer" != "$expected"'));
 const policy=read(W+'privacy.html');for(const w of ['id="en"','id="sv"','lrclib.net','Wi-Fi','GitHub Pages','__bbBack'])assert(policy.includes(w),w);
 assert(read(W+'sw.js').includes('"privacy.html"'),'offline');assert(read(W+'help.js').includes('privacy.html#'),'reached from the help');

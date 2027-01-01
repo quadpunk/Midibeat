@@ -1,3 +1,17 @@
+## M90
+
+[x] Arrow mode: notes, targets and star phrases as arrows, same notes, D-pad, arrow keys and mats; checked in Simplified and High in a browser.
+[x] The choice "On line" removed; notes are hit on the pads.
+[x] Mic/IN singing: melody on the road or sideways, lyrics box, judged by the share in tune. Gain, Auto and measured delay.
+[ ] Real singing, real instruments and Bluetooth on a phone: not tested, only made-up sound.
+[ ] A real dance mat: not tested, only a made-up one (arrows as a stick and as buttons).
+
+## M89
+
+[x] Simplified: opaque still parts of different colours share one draw call (`plain()`, `alike()` and the order in `add()`, `scene-batch.js`). Compared pixel by pixel with 24-bit depth in `tools/test-scene-batch-browser.cjs`.
+[x] Memory: `wholeSound` and `latePicture` in `index.html`. The older scene under High was measured and stays (R3 in `docs/OPTIMERING.md`).
+[ ] Measure on Shield and on a weaker TV: no physical device has run M89.
+
 ## M88
 
 [x] The Park (M88): a venue of Metal, `S.adultStyle='metal'` with `S.metalVenue='park'`, so an older version still reads the settings. `parkOn()` and `uiStyle()` in `index.html`. Landscape `park.js` (2D and 3D; sky, sun, skyline and flat trees are one shader on one cylinder, the skyline a texture drawn once), concert stage `ultra-park.js`. `BBPark.night` (0 to 1) follows the song. The band gets `era:'pop'`: clothes and hair in `ultra-performer.js` (`PALE`, `over`, `socks`, `mane`), synth player, `disco`, `roll`, `run` and `POPMOVE` (no horns, no headbanging) in `ultra-band.js`. Cost in High, same level and camera: 125 draw calls and 408 000 triangles, Metal 134 and 365 000. Scene and artist row: `placeSceneBar` in `index.html`.

@@ -31,6 +31,7 @@ final class SharedFiles {
     private static final class Item {
         final int id;
         final Uri uri;
+        volatile String displayName;
         Item(int id, Uri uri) { this.id = id; this.uri = uri; }
     }
 
@@ -89,7 +90,11 @@ final class SharedFiles {
         try {
             if ("list".equals(what)) {
                 JSONArray a = new JSONArray();
-                for (Item it : copy()) a.put(new JSONObject().put("id", it.id).put("name", name(it.uri)));
+                for (Item it : copy()) {
+                    // Providers may query a NAS for the display name. Resolve it once per handoff.
+                    if (it.displayName == null) it.displayName = name(it.uri);
+                    a.put(new JSONObject().put("id", it.id).put("name", it.displayName));
+                }
                 return new WebResourceResponse("application/json", "utf-8", new ByteArrayInputStream(a.toString().getBytes(StandardCharsets.UTF_8)));
             }
             if ("text".equals(what)) {

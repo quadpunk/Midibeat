@@ -28,6 +28,10 @@ New assets and models must allow free, open-source publication, commercial use i
 Not under such terms, already in the game: ADTOF (CC BY-NC-SA, optional, may stay while the game is entirely free), the trained weights for vocals, bass and guitar (CC BY-NC-SA, `parts/LICENSE-PARTS.txt`, same condition) and the menu soundtrack (own notice).
 If a future asset does not allow changes, make an original one instead (owner's decision).
 
+## Mic/IN
+
+The 61 numbers `TONE` in `electric-guitar.js` are trained on GuitarSet 1.1 (Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello, ISMIR 2018, zenodo.org/records/3371780), CC BY 4.0. No recording is included. The credit is also shown in the game's settings.
+
 ## Logo
 
 The MIDI-Beat and Chart Studio logos are the owner's own design, redrawn as shapes in `brand.js`. No font file is used or included. All icons are drawn from it by `tools/build-icons.cjs`.

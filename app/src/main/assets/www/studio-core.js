@@ -508,7 +508,7 @@ async function startVocals(){
     if(saved?.v===V.VERSION&&Array.isArray(saved.list)){vocalHeard(buf,saved.list);return}
     if(navigator.deviceMemory<3)return; // too little memory for a network beside the game
     // Stands still while somebody plays. Only when the lyrics wait for it does it go on, a quarter of the time.
-    job.api=V.analyse(buf,{busy:()=>game.on&&!game.paused?lyricDraft()?'gentle':true:game.mode==='load'&&!job.first,progress:p=>{job.p=p;if(vocalJob===job&&game.buf===buf&&!game.lyrics?.lines)vocalInfo(T('Lyssnar efter sången, till sångaren på scenen… {0} %',Math.round(p*100)))}});
+    const whole=await wholeSound.back(buf);if(vocalJob!==job)return;job.api=V.analyse(whole,{busy:()=>game.on&&!game.paused?lyricDraft()?'gentle':true:game.mode==='load'&&!job.first,progress:p=>{job.p=p;if(vocalJob===job&&game.buf===buf&&!game.lyrics?.lines)vocalInfo(T('Lyssnar efter sången, till sångaren på scenen… {0} %',Math.round(p*100)))}});
     lyricToggleUI();const list=await job.api.promise;if(!list||vocalJob!==job)return;
     keep(rec.id,{vocals:{v:V.VERSION,list}});vocalJob=null;vocalHeard(buf,list);
   }catch(e){console.warn('Vocal analysis unavailable',e);if(vocalJob===job)vocalInfo()}
@@ -528,6 +528,8 @@ const MENU_CUE=Object.freeze({mic:false,voice:false,since:99,left:99,hush:true})
 function singerCue(){
   const V=window.BBVocals,run=game.playback;if(!V||game.free||game.calRun||game.lesson||!run)return null;
   const t=Number.isFinite(game.vClk)?game.vClk:game.lastSt||0;
+  // Also when the words arrive in the middle of a song, and for words that are still to be fitted.
+  const words=game.lyrics?.buf===game.buf&&(game.lyrics.lines||lyricDraft()),first=words&&words.find(x=>x[1]),wait=first&&V.intro(first[0],t,run);if(wait)return wait;
   if(game.vocals?.buf===game.buf){const v=game.vocals;if(v.run!==game.runId){v.run=game.runId;v.plan=V.plan(v.list,run)}return V.at(v.plan,t)}
   // The analysis stands still during play. What it had time for is used; after that the singer rests while there are no drums and otherwise follows the fixed plan.
   if(!Array.isArray(game.raw))return null;

@@ -11,7 +11,11 @@ const RUNS=7,notes=Array.from({length:RUNS*3},(_,i)=>{const r=i/3|0,k=i%3,t=3+r*
   await p.evaluate(x=>new Promise(r=>{const q=indexedDB.open('beatblobs',1);q.onsuccess=()=>{const s=q.result.transaction('songs','readwrite').objectStore('songs'),g=s.getAll();g.onsuccess=()=>{s.put(Object.assign(g.result[0],{guitar:x})).onsuccess=()=>r()}}}),{v:versionOf('guitar'),notes});
   const start=async()=>{await p.locator('#partSeg [data-p="guitar"]').click();await p.waitForFunction(()=>__bb.game.part==='guitar'||document.querySelector('#few.on'));if(await p.locator('#few.on').count())await p.locator('#bFewPlay').click();await p.waitForFunction(()=>__bb.game.part==='guitar');
     await p.locator('#songDiffSeg [data-d="hard"]').click();await p.locator('#songModeSeg [data-m="0"]').click();await p.locator('#bSongGo').click();await p.waitForFunction(()=>__bb.game.on&&__bb.game.mode==='game',null,{timeout:120000})};
-  await start();const made=await p.evaluate(()=>__bb.game.notes.filter(n=>!n.bomb).map(n=>[n.t,n.holdEnd,n.slide?.legs.map(x=>x.lane)]));
+  await start();
+  // The input clock uses vNow as the origin. Do not schedule every event
+  // against page load while the first rendered frame is still pending.
+  await p.waitForFunction(()=>__bb.game.vNow>0);
+  const made=await p.evaluate(()=>__bb.game.notes.filter(n=>!n.bomb).map(n=>[n.t,n.holdEnd,n.slide?.legs.map(x=>x.lane)]));
   assert.equal(made.length,RUNS,JSON.stringify(made));for(const [t,e,l] of made){assert.equal(l.length,3);assert(Math.abs(l[2]-l[0])===2&&l[1]*2===l[0]+l[2],JSON.stringify(l));assert(Math.abs(e-t-1.2)<.03)}
   // Every press and release happens at its own time in the song, between two pictures, as from a hand, whatever the picture rate of the test machine.
   const got=await p.evaluate(()=>new Promise(done=>{const g=__bb.game,clock=()=>g.lastSt+(performance.now()-g.vNow)/1000,N=g.notes.filter(n=>n.slide),T=n=>n.slide.legs.map(x=>x.t),r=[];

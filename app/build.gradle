@@ -20,7 +20,7 @@ android {
         applicationId 'se.midibeat.app'
         minSdk 26
         targetSdk 36
-        versionCode 112
+        versionCode 114
         versionName '1.2.1-public'
     }
 
@@ -38,10 +38,13 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.test'
-            versionNameSuffix '-test'
+            applicationIdSuffix '.mic.test'
+            versionNameSuffix '-mic-test'
         }
         release {
+            // Installed beside the ordinary game, with songs of its own.
+            applicationIdSuffix '.mic'
+            versionNameSuffix '-mic'
             minifyEnabled false
             if (signingReady) {
                 signingConfig signingConfigs.publisherRelease

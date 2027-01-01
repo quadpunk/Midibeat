@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.1-Ultra-M88-The-Park-Experimental
+# MIDI-Beat-v1.2.1-Ultra-M90-Sing-MicIN
 
-Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
+Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (294)
+## Added (317)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -21,10 +21,12 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `GRAPHICS_TESTS.md`
 - `GRAPHICS_VISUAL_STANDARDS.md`
 - `app/src/main/assets/NAS-LICENSES.txt`
+- `app/src/main/assets/www/arrows.js`
 - `app/src/main/assets/www/brand.js`
 - `app/src/main/assets/www/concert.js`
 - `app/src/main/assets/www/coop.js`
 - `app/src/main/assets/www/duel.js`
+- `app/src/main/assets/www/electric-guitar.js`
 - `app/src/main/assets/www/fonts/OFL-Saira.txt`
 - `app/src/main/assets/www/fonts/saira-extra-condensed-latin-800-normal.woff2`
 - `app/src/main/assets/www/fonts/saira-extra-condensed-latin-ext-800-normal.woff2`
@@ -55,9 +57,16 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/graphics/ultra-performer-vocalist.js`
 - `app/src/main/assets/www/graphics/ultra-wear-ibiza.js`
 - `app/src/main/assets/www/graphics/ultra-wear-neon.js`
+- `app/src/main/assets/www/guide-mic.js`
+- `app/src/main/assets/www/guide-modes.js`
+- `app/src/main/assets/www/guide.js`
 - `app/src/main/assets/www/input-clock.js`
 - `app/src/main/assets/www/lan.js`
 - `app/src/main/assets/www/lyrics.js`
+- `app/src/main/assets/www/mic-engine.js`
+- `app/src/main/assets/www/mic-in.js`
+- `app/src/main/assets/www/mic-sing.js`
+- `app/src/main/assets/www/mic-vocal.js`
 - `app/src/main/assets/www/midi/guides.json`
 - `app/src/main/assets/www/midi/menu-control.js`
 - `app/src/main/assets/www/midi/pad-show.js`
@@ -97,6 +106,7 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `app/src/main/java/se/beatblobs/app/NasShare.java`
 - `app/src/main/java/se/beatblobs/app/SharedFiles.java`
 - `docs/GOOGLE-PLAY.md`
+- `docs/MIC-IN.md`
 - `docs/OPTIMERING.md`
 - `docs/images/ibiza-dj.png`
 - `docs/images/kids-space-gameplay.png`
@@ -189,6 +199,7 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `tools/lan-test/rust/Cargo.lock`
 - `tools/lan-test/rust/Cargo.toml`
 - `tools/lan-test/rust/src/main.rs`
+- `tools/measure-mid-song.cjs`
 - `tools/package-itch.py`
 - `tools/package-milestone.py`
 - `tools/parts/export.py`
@@ -196,13 +207,16 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `tools/preview-band.cjs`
 - `tools/preview-crowd.cjs`
 - `tools/preview-face.cjs`
+- `tools/preview-motion.cjs`
 - `tools/preview-performer.cjs`
 - `tools/preview-skin.cjs`
 - `tools/preview-stage.cjs`
 - `tools/profile-ultra.cjs`
 - `tools/read-perf-log.py`
+- `tools/render-guide-video.cjs`
 - `tools/run-tests.cjs`
 - `tools/swap-face-pictures.py`
+- `tools/test-arrows-browser.cjs`
 - `tools/test-artist-coat.cjs`
 - `tools/test-artist-focus.cjs`
 - `tools/test-artist-skin.cjs`
@@ -220,6 +234,7 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `tools/test-drum-cache-browser.cjs`
 - `tools/test-duel.cjs`
 - `tools/test-fullscreen-browser.cjs`
+- `tools/test-guide-browser.cjs`
 - `tools/test-input-clock.cjs`
 - `tools/test-input-pause-browser.cjs`
 - `tools/test-lan-browser.cjs`
@@ -236,9 +251,15 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `tools/test-menu-music-browser.cjs`
 - `tools/test-menu-small-browser.cjs`
 - `tools/test-menu-touch-browser.cjs`
+- `tools/test-mic-delay-browser.cjs`
+- `tools/test-mic-engine.cjs`
+- `tools/test-mic-in-browser.cjs`
+- `tools/test-mic-sing.cjs`
+- `tools/test-mic-song-browser.cjs`
 - `tools/test-midi-guide-browser.cjs`
 - `tools/test-nas-browser.cjs`
 - `tools/test-neon-room-browser.cjs`
+- `tools/test-one-voice.cjs`
 - `tools/test-only-moved-browser.cjs`
 - `tools/test-outro-browser.cjs`
 - `tools/test-pad-show-browser.cjs`
@@ -264,6 +285,7 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `tools/test-scene-batch-browser.cjs`
 - `tools/test-scenes-browser.cjs`
 - `tools/test-shared-songs-browser.cjs`
+- `tools/test-singer-intro-browser.cjs`
 - `tools/test-social-browser.cjs`
 - `tools/test-song-pieces-browser.cjs`
 - `tools/test-song-pieces-game-browser.cjs`
@@ -297,6 +319,7 @@ Complete project, commit `e855028`. Compared with Beta commit `0aad11a`.
 - `tools/test-venue-halves.cjs`
 - `tools/test-versus-browser.cjs`
 - `tools/test-vocals.cjs`
+- `tools/test-whole-sound-browser.cjs`
 - `tools/trim-performer.cjs`
 - `tools/ultra-page.cjs`
 - `tools/virtual-clock.cjs`

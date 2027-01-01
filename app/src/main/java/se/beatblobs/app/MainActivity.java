@@ -43,6 +43,66 @@ public class MainActivity extends Activity {
     private static final int FILE_REQ = 4711;
     private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
 
+    // The local game arms one short-lived audio request when the player chooses
+    // an electric-guitar audio input. Never grant a camera or a mixed request.
+    private static final int GUITAR_REQ = 4715;
+    private android.webkit.PermissionRequest pendingGuitar;
+    private volatile long audioDeadline;
+    private boolean askingGuitar;
+    private boolean trustedGuitarPage() {
+        if (web == null || isFinishing() || isDestroyed()) return false;
+        String page = web.getUrl();
+        return page != null && START_URL.equals(page.split("[?#]", 2)[0]);
+    }
+
+    private final class GuitarPermission {
+        @android.webkit.JavascriptInterface public void arm() {
+            audioDeadline = android.os.SystemClock.elapsedRealtime() + 10000;
+        }
+        @android.webkit.JavascriptInterface public void disarm() {
+            audioDeadline = 0;
+            runOnUiThread(() -> finishGuitarRequest(false));
+        }
+    }
+
+    private void askGuitar(android.webkit.PermissionRequest request) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        String[] resources = request.getResources();
+        if (audioDeadline == 0 || now > audioDeadline || askingGuitar || pendingGuitar != null
+                || !trustedGuitarPage()
+                || !"https://appassets.androidplatform.net".equals(request.getOrigin().toString().replaceFirst("/$", ""))
+                || resources.length != 1
+                || !android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])) {
+            request.deny();
+            return;
+        }
+        audioDeadline = 0;
+        pendingGuitar = request;
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            finishGuitarRequest(true);
+        } else {
+            askingGuitar = true;
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, GUITAR_REQ);
+        }
+    }
+
+    private void finishGuitarRequest(boolean allowed) {
+        android.webkit.PermissionRequest r = pendingGuitar;
+        pendingGuitar = null;
+        if (r == null) return;
+        if (allowed && trustedGuitarPage())
+            r.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        else r.deny();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] grants) {
+        super.onRequestPermissionsResult(code, names, grants);
+        if (code != GUITAR_REQ) return;
+        askingGuitar = false;
+        finishGuitarRequest(names.length == 1 && android.Manifest.permission.RECORD_AUDIO.equals(names[0])
+            && grants.length == 1 && grants[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
+    }
+
     private WebView web;
     private MidiBridge midi;
     private HapticBridge haptics;
@@ -50,6 +110,7 @@ public class MainActivity extends Activity {
     private TvBridge tv;
     private LanBridge lan;
     private SharedFiles shared;
+    private NasBrowser nas;
     private ValueCallback<Uri[]> fileCallback;
     private long lastBack = 0;
     private volatile boolean swedish = false;
@@ -157,14 +218,20 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
-        // The network permission is for Versus on two devices only. The page itself stays off the network, as before.
+        // Native SMB and Versus do not require enabling general web traffic.
         s.setBlockNetworkLoads(true);
 
+        nas = new NasBrowser(this,web);
+        web.addJavascriptInterface(nas,"BBNas");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 if ("/lrclib/search".equals(request.getUrl().getPath())
                         && "appassets.androidplatform.net".equals(request.getUrl().getHost())) return searchLyrics(request.getUrl());
+                if ("GET".equals(request.getMethod())) {
+                    WebResourceResponse song = nas.answer(request.getUrl());
+                    if (song != null) return song;
+                }
                 WebResourceResponse file = shared.answer(request.getUrl());
                 return file != null ? file : loader.shouldInterceptRequest(request.getUrl());
             }
@@ -178,7 +245,14 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.addJavascriptInterface(new GuitarPermission(), "BBGuitar");
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(android.webkit.PermissionRequest request) {
+                askGuitar(request);
+            }
+            @Override public void onPermissionRequestCanceled(android.webkit.PermissionRequest request) {
+                if (pendingGuitar == request) pendingGuitar = null;
+            }
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -311,11 +385,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        audioDeadline = 0;
+        finishGuitarRequest(false);
         if (haptics != null) haptics.setForeground(false);
         if (tv != null) tv.close();
         if (midi != null) midi.close();
         if (backup != null) backup.close();
         if (lan != null) lan.close();
+        if (nas != null) nas.close();
         if (web != null) web.destroy();
         super.onDestroy();
     }

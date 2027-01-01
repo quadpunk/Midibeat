@@ -148,7 +148,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
   assert.equal(d.querySelector('#stVirt').getAttribute('aria-pressed'),'true');
   assert.equal(d.querySelector('#stMidi').getAttribute('aria-pressed'),'false');
   assert(d.querySelector('#bSongGo').closest('.songPrimary'));
-  for(const id of ['songTimingSeg','drumSeg'])assert(d.querySelector('#'+id).closest('#song-page-more'));
+  assert(!d.querySelector('[data-hit]'),'notes are hit on the pads, there is nothing to choose');for(const id of ['drumSeg'])assert(d.querySelector('#'+id).closest('#song-page-more'));
   for(const id of ['bNickSet','bBackupSet'])assert(d.querySelector('#'+id).closest('#set-page-info'));
   const resolution=d.querySelector('#resolutionSel'),getPixel=()=>w.__bb.R.getPixelRatio();
   assert.equal(resolution.value,'standard');const original=getPixel();

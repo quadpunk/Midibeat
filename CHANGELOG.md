@@ -1,3 +1,46 @@
+## 1.2.1 – Milestone M90, Mic/IN edition
+
+- Mic/IN, singing: the melody is shown as bars that come along the road, low tones to the left and high ones to the right, or sideways with high tones at the top, as you choose. The bars fill while the right tone is sung in any octave, with a line for the voice. Each bar is judged by how much of it was in tune; the level says how close is close enough. The lyrics have a large box of their own below, coloured as far as the song has come.
+- Mic/IN, singing: every tone of the melody is there on every level, and never two at once.
+- Mic/IN: Gain for each instrument, by hand or with Auto, for a microphone that is far away.
+- Mic/IN, drums: a hi-hat that a note is waiting for is heard more often when several drums are struck together.
+- Mic/IN, guitar and bass: strokes far weaker than yours in the sound check are left out, so music leaking in from headphones no longer plays for you. Needs the sound check; skipped, nothing is left out.
+- Mic/IN, singing: a tone held for a little less of its length counts as Perfect.
+- Mic/IN: Measure delay. Clap along with twelve ticks and the delay of the sound on its way out and in is set, also for Bluetooth headphones.
+- Arrow mode: four arrows instead of pads, for a D-pad, arrow keys or a dance mat. Tick it where the gamepad buttons are chosen. The notes of the song are exactly the same. A D-pad cannot be pushed two opposite ways at once, so there one of two such arrows takes both.
+- Notes are always hit on the pads. The choice "On line" is gone; older results stay in the statistics.
+- Singing never has two tones over each other.
+- Animated guides, step by step, for playing on the screen, with a gamepad or keyboard, and with MIDI pads: a small ? beside each choice on the first page, and "How to connect" where the buttons and pads are set up. Three sizes, for phone, tablet and computer. A real pad or button pressed while a guide is open is confirmed in it.
+- Guides for every way to play too: one player, Versus, Versus on two devices, Co-op, Party mode, Concert mode, friend challenges and practice. "How it works" on each page shows the one that fits.
+- Friend challenges also suggests Versus on two devices for friends in the same place, with buttons to invite or join in the Android app and the Windows program.
+- A gamepad now works for one player on phones and computers too. Before, only Android TV, TV mode and Versus could use one.
+- The guide for Mic/IN: what is needed, headphones, cable or microphone, the sound check and the delay.
+
+## 1.2.1 – Milestone M89, Mic/IN edition
+
+- Mic/IN hears the tones of whole chords on guitar, and more of the strokes. On a player the game has never heard, the right tone of a chord is accepted in about 80 % of the cases, before about 15 %. Measured on recordings of acoustic guitar; see `docs/MIC-IN.md`.
+- Singing is followed all the time: slides, vibrato and hoarse voices, and the same tone sung again. On songs not used for the settings the right tone is accepted in 86 % of the cases, before 61 %.
+- Drums: several drums struck at once are heard. Hi-hat together with another drum goes from 0 to about 70 %, snare from 81 to 99 %. The hi-hat is sometimes accepted when only a snare was struck. The three drums are learnt again in the sound check.
+- Bass: 88 % of the strokes are heard, before 79 %. Distorted guitar 73 %, before 69 %.
+- Sound check with a tuner: how far the string is from its tone, and which way to turn. Advice about the level only when there is something to do. A string that is accepted is ticked off and the next one is named.
+- The sound check can be skipped for guitar, bass and singing. Instrument, judging and delay are remembered.
+- If you are steadily early or late through the microphone, the game offers to correct the delay after the song.
+- One stroke can hit only one note.
+- During the song, what you played turns green when it counted and red when the tone was wrong. Before, a right tone could turn red when the next note came up, and the tone was called wrong even when only the timing counts.
+- A song from My songs uses about 90 MB less memory for four minutes while it is played with its own drums. The original sound is let go and unpacked again, exactly the same, when something needs it.
+- High (3D): the older crowd's picture (26 MB in Neon) is not made or sent to the graphics chip when it is not shown.
+- Kids in High (3D): the best level, the lightning and the paper are prepared behind the loading screen.
+- High (3D): the flat DJ of Simplified is not painted when it is not shown.
+- Simplified (2D): still parts of different colours are drawn together too. Ibiza goes from about 314 to 135 draw calls, Metal from 224 to 131 and Neon from 190 to 133, and the picture is the same.
+## 1.2.1 – Milestone M88, Mic/IN edition
+
+Everything in the ordinary game, and:
+
+- Mic/IN (beta): play with your own guitar, bass, drums or voice through a microphone or an audio interface. Sound check before the song. The sound is analysed on the device and never saved.
+- A tone struck again while it still rings is heard as a new one.
+- Guitar and bass: judge tone and timing, or only the timing. Guitar starts with only the timing, as the tones read from a mixed song are often wrong; then chords work too.
+- Vocal reduction while singing. Android: an app of its own, beside the ordinary one.
+
 ## 1.2.1 – Milestone M88
 
 - New adult stage: The Park. An evening concert on a lawn between big trees, with a city behind it. The sun goes down and the windows light up while the song is played. Works in Simplified (2D) and High (3D), and in Concert mode.
@@ -12,6 +55,7 @@ The owner's trial of M87 (Start 4), taken into the ordinary game.
 - The song list, opening a song and adding many songs read less. Fast import of many songs can be turned on in the settings.
 
 - Simplified (2D): lamps, strips and beams that stand still are drawn together, each with its own colour and strength. The same picture with fewer calls in a song: Neon 265 to 186, Metal 270 to 218, Ibiza 352 to 312.
+- High (3D): in a song with lyrics the singer never raises the microphone before the first line, so a long intro is not sung to. After that the singer follows the song as before.
 - Android: version code 112.
 
 ## 1.2.1 – Milestone M87

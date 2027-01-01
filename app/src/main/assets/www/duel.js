@@ -65,6 +65,10 @@ function create(h){
   function go(p,msg=''){if(!phase)from=h.mode()==='res'?'res':'menu';phase=p;note=msg;h.setMode('duel');h.show('duel');render()}
   function close(){phase='';match=null;const back=from==='res'&&h.canReturn()?'res':'menu';h.setMode(back);h.show(back)}
 
+  /** A friend in the same place can play live instead: Versus on two devices. */
+  function live2(l){const can=!!h.near?.(),what=make('button',{type:'button',className:'alt gHelp',textContent:'?',onclick:()=>h.guide?.('lan')});what.setAttribute('aria-label',tr('Så funkar Versus på två enheter','How Versus on two devices works'));
+    l.push(make('div',{className:'lbl',textContent:tr('Är ni på samma ställe?','In the same place?')}),make('p',{className:'small',textContent:can?tr('Spela live mot varandra med Versus på två enheter, på samma wifi.','Play live against each other with Versus on two devices, on the same Wi-Fi.'):tr('Android-appen och Windows-programmet har Versus på två enheter: live mot varandra på samma wifi.','The Android app and the Windows program have Versus on two devices: live against each other on the same Wi-Fi.')}));
+    const row=make('div',{className:'row duelLive'});if(can)row.append(phase==='send'?button(tr('Bjud in till Versus','Invite to Versus'),()=>{close();h.invite()},'cy','duelInvite'):button(tr('Välj låt och bjud in','Pick a song and invite'),()=>h.pickSong(),'cy','duelInvite'),button(tr('Anslut till spelare','Join a player'),()=>{close();h.join()},'alt','duelJoin'));row.append(what);l.push(row)}
   function render(){
     if(!phase)return;const box=$('duelBody'),l=[],p=(t,c='')=>l.push(make('p',{className:c,textContent:t}));$('bDuelBack').textContent=tr('Tillbaka','Back');
     $('duelT').textContent=phase==='send'?out.vs?tr('Skicka svaret','Send your answer'):tr('Utmana en kompis','Challenge a friend'):tr('Kompisutmaningar','Friend challenges');
@@ -73,6 +77,7 @@ function create(h){
       p(tr('Spela en låt och tryck på Utmana en kompis när den är slut. Kompisen får en länk och försöker slå dina poäng. Sedan ser ni båda resultaten och vem som vann.','Play a song and press Challenge a friend when it ends. Your friend gets a link and tries to beat your score. Then you both see the two results and who won.'));
       const input=make('input',{id:'duelPaste',type:'text',autocomplete:'off',maxLength:8000,placeholder:tr('Klistra in länken du fick','Paste the link you got')}),open=()=>{if(input.value.trim()&&!take(input.value)){note=tr('Där finns ingen utmaning. Kopiera hela meddelandet eller länken.','There is no challenge in that. Copy the whole message or link.');render()}};
       input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')open()};input.setAttribute('aria-label',input.placeholder);if(!h.tv())l.push(make('div',{className:'row duelPasteRow'},input,button(tr('Öppna','Open'),open,'pk','duelOpen')));
+      live2(l);
       const rows=list().map(x=>({...x,c:read('u='+x.code)})).filter(x=>x.c&&!x.c.error);if(rows.length)l.push(make('div',{className:'lbl',textContent:tr('Dina utmaningar','Your challenges')}));
       for(const {c,mine,code} of rows){const m=side(mine?.[h.nick()]),w=m?winner(m,c.me):0;
         l.push(make('div',{className:'li duelRow'},make('div',{className:'n'},make('b',{textContent:c.me.name+' · '+title(c)}),make('span',{textContent:meta(c)+' · '+(m?(w<0?tr('Oavgjort','Draw'):w?tr('{0} vann','{0} won').replace('{0}',c.me.name):tr('Du vann','You won'))+' '+h.num(m.score)+'–'+h.num(c.me.score):tr('Slå {0}','Beat {0}').replace('{0}',h.num(c.me.score)))})),
@@ -84,7 +89,7 @@ function create(h){
       const row=make('div',{className:'row'});if(h.canShare())row.append(button(tr('Dela','Share'),()=>h.share(message,url).catch(e=>{if(e?.name!=='AbortError'){note=tr('Det gick inte att dela. Kopiera länken i stället.','Could not share. Copy the link instead.');render()}}),'pk','duelShare'));
       row.append(button(tr('Kopiera meddelandet','Copy the message'),async()=>{let ok=false;try{await navigator.clipboard.writeText(message);ok=true}catch(e){try{const t=make('textarea',{value:message});document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}note=ok?tr('Kopierat. Klistra in det i valfri chatt.','Copied. Paste it into any chat.'):tr('Markera länken nedan och kopiera den.','Select the link below and copy it.');render();if(!ok)$('duelLink').focus()},h.canShare()?'alt':'pk','duelCopy'));l.push(row,field);
       p(out.song.demo?tr('Låten finns i spelet, så kompisen kan spela direkt i webbläsaren.','The song is part of the game, so your friend can play right away in the browser.'):tr('Kompisen behöver ha samma låt i Mina låtar. Själva låten skickas inte, bara namnet ”{0}”.','Your friend needs the same song in My songs. The song itself is not sent, only the name “{0}”.').replace('{0}',out.song.name),'small');
-      p(tr('Länken innehåller ditt spelnamn och ditt resultat. Inget sparas på nätet.','The link holds your player name and your result. Nothing is stored online.'),'small')
+      p(tr('Länken innehåller ditt spelnamn och ditt resultat. Inget sparas på nätet.','The link holds your player name and your result. Nothing is stored online.'),'small');live2(l)
     }else if(phase==='got'){
       const c=now,name=c.me.name,m=side(list().find(x=>x.code===c.code)?.mine?.[h.nick()]);
       if(c.vs){p(tr('{0} har svarat','{0} has answered').replace('{0}',name),'lanBig');l.push(make('div',{className:'duelView'},...show([c.me,c.vs])))}

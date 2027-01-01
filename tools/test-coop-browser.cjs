@@ -36,7 +36,8 @@ async function whole(app){
 async function crowd(app){
   const {ctx,p,errors}=await page(app,{graphics:'low',ultra:false,challenge:true},{viewport:{width:844,height:390}});await song(p);await shot(p,'phone');const f=await start(p);
   // One plays, the other does not: they share one crowd.
-  await auto(f[0]);await f[1].waitForFunction(()=>__bb.game.cnt[3]>2,null,{timeout:60000});await p.waitForTimeout(150);const [a,b]=await Promise.all(f.map(state));assert(Math.abs(a.life-b.life)<.13,a.life+' '+b.life);
+  await auto(f[0]);await f[1].waitForFunction(()=>__bb.game.cnt[3]>2,null,{timeout:60000});let a,b;for(let i=0;i<20;i++){await p.waitForTimeout(150);[a,b]=await Promise.all(f.map(state));if(Math.abs(a.life-b.life)<.13)break} // each of them hears of it at the next note of their own
+  assert(Math.abs(a.life-b.life)<.13,a.life+' '+b.life);
   await f[0].evaluate(()=>clearInterval(autoTimer));await p.locator('.vsOverlay.vsResult').waitFor({timeout:90000});const end=await Promise.all(f.map(state));assert.deepEqual(end.map(s=>s.failed),[true,true],'the song ends for both');
   assert.match(await p.locator('.vsOverlayTitle').textContent(),/The audience left! Try again\./);await shot(p,'lost');await p.locator('.vsResult .vsActions button').first().click();await p.waitForFunction(()=>document.querySelector('.vsOverlay').hidden);
   const again=await Promise.all(frames(p).map(state));assert(again.every(s=>!s.failed&&s.life>.6),'a new crowd');assert.equal((await team(p)).text,'0');assert.deepEqual(errors,[]);await ctx.close();console.log('PASS one crowd for both')}
@@ -51,11 +52,11 @@ function wav(seconds){const sr=44100,n=Math.round(sr*seconds),b=Buffer.alloc(44+
 async function parts(app){
   const {ctx,p,errors}=await page(app,{graphics:'low',ultra:false,challenge:false},{viewport:{width:1000,height:600}});if(!await p.evaluate(()=>!!window.BBParts)){await ctx.close();return}
   const BASS=require('../app/src/main/assets/www/parts.js').versionOf('bass');
-  await p.locator('#stVirt').click();await p.locator('#menu.on').waitFor();await p.locator('#file').setInputFiles([{name:'Test - Team.wav',mimeType:'audio/wav',buffer:wav(20)}]);await p.locator('#song.on #bSongGo').waitFor({timeout:120000});
-  const notes=Array.from({length:40},(_,i)=>[1+i*.4,1.3+i*.4,28+[0,3,5,7,5,3][i%6],.8]);
+  await p.locator('#stVirt').click();await p.locator('#menu.on').waitFor();await p.locator('#file').setInputFiles([{name:'Test - Team.wav',mimeType:'audio/wav',buffer:wav(40)}]);await p.locator('#song.on #bSongGo').waitFor({timeout:120000}); // long enough that a busy computer does not reach the end before the pause
+  const notes=Array.from({length:90},(_,i)=>[1+i*.4,1.3+i*.4,28+[0,3,5,7,5,3][i%6],.8]);
   await p.evaluate(({BASS,notes})=>new Promise(r=>{const q=indexedDB.open('beatblobs',1);q.onsuccess=()=>{const s=q.result.transaction('songs','readwrite').objectStore('songs'),g=s.getAll();g.onsuccess=()=>{s.put({...g.result[0],bass:{v:BASS,notes}}).onsuccess=()=>{q.result.close();r()}}}}),{BASS,notes});
   await p.locator('#songWho [data-who="coop"]').click();const part=i=>p.locator('#duelCards .duelCard').nth(i).locator('label:has-text("Instrument") select');
-  await part(1).selectOption('bass');await p.waitForFunction(()=>!document.getElementById('bDuelGo').disabled);await part(0).selectOption('drums');assert.deepEqual([await part(0).inputValue(),await part(1).inputValue()],['drums','bass']);await shot(p,'bass-song');
+  await part(1).selectOption('bass');await p.waitForFunction(()=>!document.getElementById('bDuelGo').disabled,null,{timeout:120000});await part(0).selectOption('drums');assert.deepEqual([await part(0).inputValue(),await part(1).inputValue()],['drums','bass']);await shot(p,'bass-song');
   const f=await start(p),g=await f[1].evaluate(()=>{const g=__bb.game;return {part:g.part,n:g.notes.length,own:g.notes.every(n=>n.p>0||n.p===0),holds:g.holds,tones:document.querySelectorAll('#laneLbls .tone').length}});assert.equal(g.part,'bass');assert(g.n>10&&g.holds);assert.equal(g.tones,4,'the tones under the pads');assert.equal(await f[0].evaluate(()=>__bb.game.part),'drums');
   await Promise.all(f.map(x=>auto(x)));await p.waitForTimeout(5000);await shot(p,'bass-play');await p.locator('.vsPause').click();await p.locator('.vsOverlay>.vsPanel .vsActions button').nth(2).click();await p.locator('.vsOverlay.vsResult').waitFor();assert.match(await p.locator('.vsResult>.vsPanel').innerText(),/The whole drum kit.*Bass/s);await p.locator('.vsResult .vsActions button').last().click();await p.locator('#song.on').waitFor();
   // Nobody sings in this song.

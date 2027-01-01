@@ -5,7 +5,7 @@ Allt som behövs för att lägga upp spelet, i ordning. Bara du publicerar.
 ## 1. Bygg filen
 **Actions → Build Android APK → Run workflow** på main. Hämta **MIDI-Beat-Google-Play** (AAB) under körningens Artifacts. Apk-filen byggs som förut.
 
-Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än den förra. 111 är uppladdad, så nästa är 112 (M88).
+Varje ny uppladdning till Play behöver ett högre `code` i `version.json` än den förra. 111 är uppladdad. 112 är M88, 113 är M89 och 114 är M90.
 
 ## 2. Kontot
 - Nytt Google-konto bara för spelet, med tvåstegsverifiering. Personligt konto i Play Console.

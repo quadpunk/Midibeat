@@ -2,7 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Versus on two devices over the local network (LanBridge). The game's page is kept off the network. -->
+    <!-- Optional electric guitar. Requested at runtime only on explicit audio input selection. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Versus and read-only access to the chosen SMB share on the local network. The game's page is kept off the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- A single APK is installable with or without a touchscreen or TV launcher. -->
@@ -14,7 +17,7 @@
 
     <!-- The game answers the back key itself (pause, menu, press twice to exit) in MainActivity.onBackPressed. From Android 16 that needs enableOnBackInvokedCallback="false". -->
     <application
-        android:label="MIDI-Beat"
+        android:label="MIDI-Beat Mic"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner"
@@ -43,7 +46,7 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <!-- Songs from other apps: "Share" or "Open with" in a file manager, also one that reaches a NAS. See SharedFiles. -->
-            <intent-filter android:label="MIDI-Beat">
+            <intent-filter android:label="MIDI-Beat Mic">
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -52,7 +55,7 @@
                 <data android:mimeType="application/x-ogg" />
                 <data android:mimeType="application/x-flac" />
             </intent-filter>
-            <intent-filter android:label="MIDI-Beat">
+            <intent-filter android:label="MIDI-Beat Mic">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
@@ -62,7 +65,7 @@
                 <data android:mimeType="application/x-flac" />
             </intent-filter>
             <!-- File managers that do not know the type of a file on a NAS: recognised by the name in the address instead. -->
-            <intent-filter android:label="MIDI-Beat">
+            <intent-filter android:label="MIDI-Beat Mic">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" android:host="*" android:mimeType="application/octet-stream" />
@@ -86,7 +89,7 @@
                 <data android:pathPattern=".*\\..*\\..*\\.m4a" />
             </intent-filter>
             <!-- A challenge from another player, opened from the game's web page. See SharedFiles. -->
-            <intent-filter android:label="MIDI-Beat">
+            <intent-filter android:label="MIDI-Beat Mic">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />

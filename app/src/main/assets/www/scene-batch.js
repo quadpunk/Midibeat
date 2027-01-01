@@ -5,13 +5,16 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BBSceneBatch=api})(typeof globalThis!=='undefined'?globalThis:this,()=>{'use strict';
 const MOST=60000; // corners in one part, so that the index stays 16 bit
 const TINTS=64; // different materials in one part
-/* What must be the same for parts that add light to be drawn together. null: not one of those. Added light gives the same picture in any order;
- * anything else you can see through does not. */
-function plain(m){
-  if(m.type!=='MeshBasicMaterial'||!m.visible||!m.depthTest||m.wireframe||m.vertexColors||m.alphaMap||m.lightMap||m.aoMap||m.envMap||m.specularMap||m.alphaTest||m.stencilWrite||m.clippingPlanes||m.polygonOffset||m.dithering||m.premultipliedAlpha||!m.colorWrite)return null;
-  // Only added light. Covering parts of different colours sometimes lie in the same place, and then the order decides which one is seen.
-  if(!m.transparent||m.blending!==2||m.depthWrite)return null;
-  return [m.map?m.map.uuid:'',m.side,m.fog,m.toneMapped,m.depthFunc].join()}
+/* What must be the same for parts of different colours to be drawn together. null: not one of those. Added light gives the same picture in any order.
+ * Covering parts sometimes lie in the same place, and then the last one drawn is seen: those are put together in the order they are drawn one by one (add).
+ * Anything else you can see through is left alone. */
+const SAME=['map','side','fog','toneMapped','depthFunc','transparent','blending','depthWrite','vertexColors'];
+function single(m){return m.type==='MeshBasicMaterial'&&m.visible&&m.depthTest&&m.colorWrite&&
+  !(m.wireframe||m.alphaMap||m.lightMap||m.aoMap||m.envMap||m.specularMap||m.alphaTest||m.stencilWrite||m.clippingPlanes||m.polygonOffset||m.dithering||m.premultipliedAlpha)&&
+  (m.transparent?m.blending===2&&!m.depthWrite&&!m.vertexColors:m.blending===1&&m.depthWrite)}
+function plain(m){return single(m)?SAME.map(k=>k==='map'?m.map?m.map.uuid:'':m[k]).join():null}
+/* The same question before every picture, written out because it is asked about a hundred materials. */
+function alike(m,o){return m.map===o.map&&m.side===o.side&&m.fog===o.fog&&m.toneMapped===o.toneMapped&&m.depthFunc===o.depthFunc&&m.transparent===o.transparent&&m.blending===o.blending&&m.depthWrite===o.depthWrite&&m.vertexColors===o.vertexColors&&single(m)}
 /* One material for all of them: the colour and strength come from the list, by the number that every corner carries. */
 function tinted(T,one){
   const m=one.clone(),list=Array.from({length:TINTS},()=>new T.Vector4()),use={value:list};m.userData={};
@@ -32,13 +35,13 @@ function create(T,root){
   const fits=o=>{const m=o.material,g=o.geometry;return o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.isFlatBatch&&!alone.has(o)&&m&&!Array.isArray(m)&&(!m.transparent||plain(m)!==null)&&m.visible&&m.depthTest&&(m.depthWrite||m.transparent)&&!m.wireframe&&!m.isShaderMaterial&&m.onBeforeCompile===compiled&&o.onBeforeRender===own&&o.layers.mask===1&&
     g?.attributes?.position&&!Object.keys(g.morphAttributes||{}).length&&g.drawRange.start===0&&g.drawRange.count===Infinity&&Object.values(g.attributes).every(a=>a.array&&!a.isInterleavedBufferAttribute&&!a.isInstancedBufferAttribute)};
   const anchorOf=o=>{while(o!==root&&!movers.has(o))o=o.parent;return o};
-  function add(meshes){const groups=new Map(),changed=[];
+  function add(meshes){const groups=new Map(),changed=[];meshes.sort((a,b)=>a.material.id-b.material.id||a.id-b.id);
     for(const o of meshes){const a=anchorOf(o),g=o.geometry,names=Object.keys(g.attributes).sort().map(k=>k+g.attributes[k].itemSize).join();
       const look=plain(o.material),kind=look===null?o.material.uuid:look,key=[a.uuid,kind,o.renderOrder,o.castShadow,o.receiveShadow,o.frustumCulled,names].join('|');let q=groups.get(key);if(!q)groups.set(key,q=[{a,list:[],n:0,mats:new Set(),look}]);let b=q[q.length-1],n=g.attributes.position.count;
       if(b.n&&(b.n+n>MOST||b.mats.size>=TINTS&&!b.mats.has(o.material)))q.push(b={a,list:[],n:0,mats:new Set(),look});b.list.push(o);b.mats.add(o.material);b.n+=n}
     for(const q of groups.values())for(const b of q)if(b.list.length>1&&b.n<=65535)changed.push(join(b));return changed}
   function join({a,list,n,mats,look:same}){const one=list[0],tint=mats.size>1?{...tinted(T,one.material),mats:[...mats],same}:null,no=tint&&new Float32Array(n),names=Object.keys(one.geometry.attributes),out={};let ni=0;for(const o of list)ni+=(o.geometry.index||o.geometry.attributes.position).count;
-    for(const k of names)out[k]=new Float32Array(n*one.geometry.attributes[k].itemSize);const index=new Uint16Array(ni),batch={parts:new Set(),mesh:null,index:null,tint,same};let at=0,ia=0;
+    for(const k of names)out[k]=new Float32Array(n*one.geometry.attributes[k].itemSize);const index=new Uint16Array(ni),batch={parts:new Set(),mesh:null,index:null,tint,same,was:Object.fromEntries(SAME.map(k=>[k,one.material[k]]))};let at=0,ia=0;
     inv.copy(a.matrixWorld).invert();
     for(const o of list){const g=o.geometry,p=g.attributes.position,c=p.count,m=rel.multiplyMatrices(inv,o.matrixWorld),flip=m.determinant()<0,from=ia;nm.getNormalMatrix(m);
       for(const k of names){const s=g.attributes[k],size=s.itemSize,to=out[k],get=[s.getX,s.getY,s.getZ,s.getW];
@@ -48,10 +51,10 @@ function create(T,root){
       if(no)no.fill(tint.mats.indexOf(o.material),at,at+c);
       at+=c;placed.set(o,{o,batch,from,to:ia,material:o.material,geometry:g});if(!forms.has(g))forms.set(g,version(g));batch.parts.add(o)}
     const geo=new T.BufferGeometry();for(const k of names)geo.setAttribute(k,new T.BufferAttribute(out[k],one.geometry.attributes[k].itemSize));if(no)geo.setAttribute('partNo',new T.BufferAttribute(no,1));batch.index=new T.BufferAttribute(index,1);geo.setIndex(batch.index);geo.computeBoundingSphere();
-    const mesh=batch.mesh=new T.Mesh(geo,tint?tint.m:one.material);if(tint)colours(tint);mesh.isFlatBatch=true;mesh.name='flat-batch';mesh.renderOrder=one.renderOrder;mesh.frustumCulled=one.frustumCulled;mesh.castShadow=one.castShadow;mesh.receiveShadow=one.receiveShadow;mesh.matrixAutoUpdate=false;a.add(mesh);mesh.updateMatrixWorld(true);batches.add(batch);
+    const mesh=batch.mesh=new T.Mesh(geo,tint?tint.m:one.material);if(tint)colours(tint);mesh.isFlatBatch=true;mesh.name='flat-batch';mesh.renderOrder=one.renderOrder-(tint&&!one.material.transparent?.5-one.material.id*1e-6:0);mesh.frustumCulled=one.frustumCulled;mesh.castShadow=one.castShadow;mesh.receiveShadow=one.receiveShadow;mesh.matrixAutoUpdate=false;a.add(mesh);mesh.updateMatrixWorld(true);batches.add(batch);
     for(const o of list){o.layers.mask=0;for(let x=o;x!==a;x=x.parent){const p=look(x);x.matrixAutoUpdate=false;p.still=true}}return batch}
   /* The colours as they are now. Returns the materials that are no longer of the kind they were. */
-  function colours(t){let odd=null;for(let i=0;i<t.mats.length;i++){const m=t.mats[i],c=m.color,v=t.list[i];if(plain(m)!==t.same)(odd||=[]).push(m);v.x=c.r;v.y=c.g;v.z=c.b;v.w=m.opacity}return odd}
+  function colours(t){let odd=null;for(let i=0;i<t.mats.length;i++){const m=t.mats[i],c=m.color,v=t.list[i];if(!alike(m,t.m))(odd||=[]).push(m);v.x=c.r;v.y=c.g;v.z=c.b;v.w=m.opacity}return odd}
   function free(p){p.still=false;p.o.matrixAutoUpdate=p.auto;if(p.auto)p.o.matrixWorldNeedsUpdate=true}
   /* Out of its batch: its triangles there shrink to nothing. */
   function take(o){const p=placed.get(o);if(!p)return;placed.delete(o);o.layers.mask=1;p.batch.parts.delete(o);if(p.batch.parts.size){p.batch.index.array.fill(0,p.from,p.to);p.batch.index.needsUpdate=true}else{p.batch.mesh.parent?.remove(p.batch.mesh);p.batch.mesh.geometry.dispose();p.batch.tint?.m.dispose();batches.delete(p.batch)}}
@@ -61,7 +64,7 @@ function create(T,root){
   function sync(){if(first){first=false;build();return true}
     let any=null;for(let i=0;i<nodes.length;i++){const p=nodes[i];if(p.still&&moved(p))(any||=[]).push(p)}
     let again=null,odd=null;for(const [g,n] of forms)if(version(g)!==n)(odd||=new Set()).add(g);
-    for(const b of batches){if(b.tint){const list=colours(b.tint);if(list)for(const m of list)(odd||=new Set()).add(m);continue}const m=b.mesh.material;if(b.same!=null?plain(m)!==b.same:m.transparent||!m.depthWrite||!m.depthTest)(odd||=new Set()).add(m)}
+    for(const b of batches){if(b.tint){const list=colours(b.tint);if(list)for(const m of list)(odd||=new Set()).add(m);continue}const m=b.mesh.material;if(b.same!=null?!alike(m,b.was):m.transparent||!m.depthWrite||!m.depthTest)(odd||=new Set()).add(m)}
     for(const p of placed.values())if(p.o.material!==p.material||p.o.geometry!==p.geometry||odd&&(odd.has(p.geometry)||odd.has(p.material)))(again||=[]).push(p.o);
     if(odd)for(const g of odd)forms.delete(g);
     if(!any&&!again)return false;

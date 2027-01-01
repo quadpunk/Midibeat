@@ -46,6 +46,11 @@ assert.equal(posted.filter(m=>m.error).length,0,JSON.stringify(posted.find(m=>m.
 const drums=[3,17.2,17.4,...Array.from({length:120},(_,i)=>33+i*.5)],B=V.band(drums);assert.deepEqual(B,[[33,92.5]]);assert.deepEqual(V.band([]),[]);
 {const c=V.at(V.plan(B),10);assert(!c.mic&&!c.voice&&c.left>20);assert(V.at(V.plan(B),50).mic)}
 
+// 4b. A song with words: no microphone before the first line, also in a chosen part, at another speed and in a loop.
+{const I=(first,t,run)=>V.intro(first,t,run),c=I(40,5);assert(!c.mic&&!c.voice);assert(Math.abs(c.left-34.7)<1e-9);assert(!I(40,-2).mic);assert(I(40,39.6));assert.equal(I(40,39.71),null);assert.equal(I(40,90),null);assert.equal(I(0,0),null);
+  assert.equal(I(40,0,{a:45,b:60,rate:1}),null,'the part begins after the first line');assert(I(40,15,{a:30,b:60,rate:.5}));assert.equal(I(40,19.8,{a:30,b:60,rate:.5}),null);
+  assert(I(40,31,{a:30,b:60,rate:1,loops:4}),'the intro again in the next loop');assert.equal(I(40,45,{a:30,b:60,rate:1,loops:4}),null);assert.equal(I(40,3,{a:0,b:20,rate:1}).left,Infinity,'no words in this part');}
+
 // 5. The game never sends sound anywhere and never analyses during play.
 const code=fs.readFileSync(path.join(www,'vocals.js'),'utf8')+src;assert(!/https?:\/\/|XMLHttpRequest|sendBeacon|WebSocket/.test(code));assert.equal((code.match(/fetch\(/g)||[]).length,1);
 assert.match(fs.readFileSync(path.join(www,'index.html'),'utf8'),/busy:\(\)=>game\.on\|\|game\.mode==='load'/);
