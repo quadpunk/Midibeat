@@ -178,5 +178,15 @@ const here=typeof document!=='undefined'?document.currentScript?.src:null;
 function fitAside(...a){return new Promise(res=>{let w=null;const done=v=>{w?.terminate();res(v)},self=()=>done(fit(...a));if(!here||typeof Worker==='undefined')return self();
   try{w=new Worker(here);w.onmessage=e=>e.data?.fitted===undefined?self():done(e.data.fitted);w.onerror=e=>{e.preventDefault?.();self()};w.postMessage({fit:a})}catch(e){self()}})}
 if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')globalThis.onmessage=e=>{if(e.data?.fit)postMessage({fitted:fit(...e.data.fit)})};
-return {LIMIT,SHOW,clean,parse,read,strip,guess,others,free,query,known,choose,FIT,fit,fitAside,phrases,voices,plan,at};
+/** Which word is sung at a time in the song and how far it has come (0..1), for the singer's mouth: [word, part], or null. lines = [[seconds, text], ...].
+ *  Only the lines have times; inside one the words share the time by their vowels, at no slower than an easy singing pace. */
+const split=new WeakMap();
+function word(lines,at){
+  if(!lines?.length||!(at>=lines[0][0]))return null;let a=0,b=lines.length-1;while(a<b){const m=a+b+1>>1;if(lines[m][0]<=at)a=m;else b=m-1}
+  const line=lines[a];if(!line[1])return null;let w=split.get(line);
+  if(!w){let all=0;w=String(line[1]).split(/\s+/).filter(x=>/\p{L}/u.test(x)).map(x=>{all+=.35+(x.match(/[aeiouyåäö]+/gi)||[]).length;return [x,all]});w.all=all;split.set(line,w)}if(!w.length)return null;
+  const room=(lines[a+1]?.[0]??Infinity)-line[0],x=(at-line[0])/Math.min(room,w.all*.42)*w.all;if(x>=w.all)return null;
+  const i=w.findIndex(q=>x<q[1]),from=i?w[i-1][1]:0;return [w[i][0],(x-from)/(w[i][1]-from)];
+}
+return {word,LIMIT,SHOW,clean,parse,read,strip,guess,others,free,query,known,choose,FIT,fit,fitAside,phrases,voices,plan,at};
 });

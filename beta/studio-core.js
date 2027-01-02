@@ -538,6 +538,11 @@ function singerCue(){
   const L=run.b-run.a,at=run.a+(L>0?(Math.max(0,t)*run.rate)%L:0);if(at<g.until)return V.at(g.plan,t);
   const c=V.at(g.band,t);return c.mic?null:c;
 }
+/* The word being sung, when the lyrics are known: the singer's mouth shapes it (viseme in ultra-performer.js). */
+function singerWords(cue,t){
+  const l=game.lyrics,run=game.playback;if(!cue?.voice||!l?.lines||l.buf!==game.buf||!run)return cue;
+  const L=run.b-run.a,now=Number.isFinite(game.vClk)?game.vClk:t,w=window.BBLyrics?.word(l.lines,run.a+(L>0?(Math.max(0,now)*run.rate)%L:0));return w?{...cue,word:w[0],wordAt:w[1]}:cue;
+}
 let singerGuess=null;
 /* The first time a song is played with the singer on stage: a short wait, so the beginning is known. Saved with the song afterwards. */
 async function waitVocals(limit=6000){

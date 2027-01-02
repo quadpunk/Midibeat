@@ -1,4 +1,4 @@
-/* Arrow mode, for a D-pad, arrow keys or a dance mat: the same four lanes and the same notes as always, drawn as arrows. Lane by lane: left, down, up, right.
+/* Dance mode, for a dance mat, a D-pad or arrow keys: the four lanes drawn as arrows. Which steps there are is decided in dance.js. Lane by lane: left, down, up, right.
    Only the shape of the notes and the targets is made here; charts, timing and scoring never see it. */
 (function(root){
 'use strict';

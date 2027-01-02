@@ -44,39 +44,46 @@ function horizon(k=1,sunAt=-.050){
       gl_FragColor=vec4(c,1.);}`}));
   m.name='park-horizon';m.frustumCulled=false;m.renderOrder=-5;return m}
 /* Mown in broad stripes, trodden along the middle. The floor of the scene keeps its own shape (it falls toward the stage); this is only its surface. */
-function lawn(menu,dz){const u=menu?.52:1;return new THREE.ShaderMaterial({name:'park lawn',fog:false,toneMapped:false,uniforms:{uNight:night,uTime:time,uU:{value:u},uStage:{value:dz},uWashA:washA,uWashB:washB},
+function lawn(menu,dz){const u=menu?.52:1;return new THREE.ShaderMaterial({name:'park lawn',fog:false,toneMapped:false,uniforms:{uNight:night,uTime:time,uU:{value:u},uPost:{value:menu?.46:1},uStage:{value:dz},uWashA:washA,uWashB:washB},
     vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`varying vec3 vW;uniform float uNight,uU,uStage;uniform vec3 uWashA,uWashB;float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*97.);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);}
+    fragmentShader:`varying vec3 vW;uniform float uNight,uU,uStage,uPost;uniform vec3 uWashA,uWashB;float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*97.);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);}
     void main(){vec2 p=vW.xz/uU;float d=length(cameraPosition-vW)/uU,near=1.-smoothstep(10.,46.,d),big=ns(p*.35),tuft=ns(p*vec2(9.,4.)),mow=smoothstep(-.12,.12,sin(p.x*1.05));
       vec3 a=mix(vec3(.105,.170,.050),vec3(.205,.270,.085),.30*mow+.36*big+.34*mix(.5,tuft,near));float path=(1.-smoothstep(2.6,4.4,abs(p.x)+1.2*(big-.5)));a=mix(a,vec3(.27,.205,.125)*(.75+.4*tuft),path*.62);
       vec3 l=mix(vec3(1.35,.98,.68),vec3(.20,.21,.36),uNight);float z=p.y-uStage/uU,low=exp(-pow((p.x+13.)*.055,2.))*(1.-uNight)*.55;vec3 c=a*(l+vec3(1.3,.62,.25)*low);
-      float spill=exp(-max(0.,z-4.)/10.)*exp(-p.x*p.x/330.);c+=a*(mix(uWashA,uWashB,smoothstep(-9.,9.,p.x))*2.6+vec3(.5,.36,.22))*spill*(.35+.65*uNight);c*=mix(1.,.50,smoothstep(16.,56.,z));gl_FragColor=vec4(c,1.);}`})}
-/* Broad old trees: a trunk with a few limbs, and a crown of rounded clumps whose edges dissolve into leaves. list: x, z, height, turn. */
-function trees(list,ground){
+      float spill=exp(-max(0.,z-4.)/10.)*exp(-p.x*p.x/330.);c+=a*(mix(uWashA,uWashB,smoothstep(-9.,9.,p.x))*2.6+vec3(.5,.36,.22))*spill*(.35+.65*uNight);c*=mix(1.,.50,smoothstep(16.,56.,z));
+      // Each lamp post lights its own piece of the lawn.
+      vec2 tp=vec2(abs(vW.x),vW.z-uStage)/uPost;float lx=tp.x-21.5,lz=tp.y-6.-11.*clamp(floor((tp.y-6.)/11.+.5),0.,3.);float ld=lx*lx+lz*lz;c+=a*vec3(2.3,1.45,.62)*(exp(-ld*.030)+.35*exp(-ld*.006))*(.45+.55*uNight);// Behind the stage the lawn sinks into the dusk, so that nothing but the city is seen back there.
+      c=mix(c,mix(vec3(.105,.075,.062),vec3(.016,.022,.040),uNight),.92*(1.-smoothstep(-24.,-9.,z)));gl_FragColor=vec4(c,1.);}`})}
+/* Broad old trees: a trunk with a few limbs, and a crown of rounded clumps whose edges dissolve into leaves. list: x, z, height, turn, and for a bush how
+ * much of the height is under the ground and how broad it is. */
+function trees(list,ground,unit=1,stage=0){
   const T={p:[],n:[],i:[]},F={p:[],n:[],i:[]};let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647,V=(x,y,z)=>new THREE.Vector3(x,y,z);
   const limb=(a,b,r0,r1)=>{const o=T.p.length/3,ax=b.clone().sub(a).normalize(),u=V(0,0,1).cross(ax);if(u.lengthSq()<.01)u.set(1,0,0);u.normalize();const w=ax.clone().cross(u);for(const [c,q] of [[a,r0],[b,r1]])for(let k=0;k<6;k++){const t=k/6*6.2832,d=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w,Math.sin(t));T.p.push(c.x+d.x*q,c.y+d.y*q,c.z+d.z*q);T.n.push(d.x,d.y,d.z)}for(let k=0;k<6;k++){const j=(k+1)%6;T.i.push(o+k,o+6+k,o+j,o+j,o+6+k,o+6+j)}};
   limb(V(0,-.06,0),V(.01,.36,0),.036,.024);const tops=[[0,.74,0,.215],[.19,.60,.05,.170],[-.20,.61,-.03,.175],[.05,.57,.20,.165],[-.06,.58,-.20,.165],[.13,.80,-.09,.150],[-.13,.82,.07,.150],[.29,.47,-.05,.115],[-.30,.48,.06,.115]];
   for(const [x,y,z] of tops.slice(0,7))limb(V(.01,.33,0),V(x*.72,y-.06,z*.72),.018,.006);
   const ball=new THREE.IcosahedronGeometry(1,1),seen=new Map(),bp=ball.attributes.position,bi=[];const B=[];for(let i=0;i<bp.count;i++){const k=[bp.getX(i),bp.getY(i),bp.getZ(i)].map(v=>v.toFixed(3)).join();let h=seen.get(k);if(h===undefined){h=B.length;seen.set(k,h);B.push(V(bp.getX(i),bp.getY(i),bp.getZ(i)))}bi.push(h)}ball.dispose();
   for(const [x,y,z,q] of tops){const o=F.p.length/3;for(const v of B){const k=q*(.86+.28*r());F.p.push(x+v.x*k*1.08,y+v.y*k*.86,z+v.z*k*1.08);const n=V(v.x*.75+x*1.4,v.y*.75+(y-.55)*1.3,v.z*.75+z*1.4).normalize();F.n.push(n.x,n.y,n.z)}for(const i of bi)F.i.push(o+i)}
-  const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setIndex(o.i);return g},u={uNight:night,uTime:time,uWashA:washA,uWashB:washB};
+  const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setIndex(o.i);return g},u={uNight:night,uTime:time,uWashA:washA,uWashB:washB,uU:{value:unit},uStage:{value:stage}};
   const make=leaf=>{const m=new THREE.InstancedMesh(geo(leaf?F:T),new THREE.ShaderMaterial({name:leaf?'park crown':'park trunk',fog:false,toneMapped:false,uniforms:u,
       vertexShader:`uniform float uTime;varying vec3 vN,vW,vL;varying float vH;void main(){vec3 p=position;vec4 o=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float g=sin(uTime*.6+o.x*.21+o.z*.13)*.6+sin(uTime*1.5+o.z+p.y*3.)*.3;p.x+=.014*g*p.y*p.y;${leaf?'p.y+=.006*sin(uTime*2.1+p.x*14.+p.z*11.+o.x);':''}vec4 w=modelMatrix*instanceMatrix*vec4(p,1.);vW=w.xyz;vL=p+o.xyz*.37;vH=p.y;vN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader:`uniform float uNight;uniform vec3 uWashA,uWashB;varying vec3 vN,vW,vL;varying float vH;void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);
+      fragmentShader:`uniform float uNight,uU,uStage;uniform vec3 uWashA,uWashB;varying vec3 vN,vW,vL;varying float vH;void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);
         ${leaf?`vec3 q=vL*46.;float lf=sin(q.x+1.7*sin(q.y*.7))*sin(q.y*1.1+1.5*sin(q.z*.8))*sin(q.z+1.3*sin(q.x*.6)),clump=sin(vL.x*15.+2.*sin(vL.y*11.))*sin(vL.z*14.+vL.y*9.);if(dot(N,V)<.30+.42*lf)discard;
         vec3 a=mix(vec3(.045,.075,.028),vec3(.155,.190,.060),clamp(.45+.38*lf+.28*clump,0.,1.));float thin=1.-max(0.,dot(N,V));`:'vec3 a=vec3(.105,.075,.055);float thin=.2,lf=0.;'}
         float low=max(0.,dot(N,normalize(vec3(-.45,.18,-.86)))),up=.5+.5*N.y;vec3 c=a*mix(vec3(1.25,.92,.80),vec3(.17,.19,.36),uNight)*(.42+.85*up)+(a*1.5+vec3(.05,.03,.0))*vec3(1.7,.80,.30)*(low*.9+pow(thin,3.)*.55)*(1.-.92*uNight);
         // Lamps in the grass turn upward into the crowns, in the colours of the show.
-        vec3 w=mix(uWashA,uWashB,smoothstep(-6.,6.,vW.x));c+=a*w*(${leaf?'4.2':'.9'}*(1.-smoothstep(.20,.95,vH))+.5)*(.25+.75*uNight)*(.55-.45*N.y);gl_FragColor=vec4(c,1.);}`}),list.length);
+        vec3 w=mix(uWashA,uWashB,smoothstep(-6.,6.,vW.x));vec2 tp=vW.xz/uU;float tz=tp.y-uStage/uU;float lx=abs(tp.x)-21.5,lz=tz-6.-11.*clamp(floor((tz-6.)/11.+.5),0.,3.);c+=a*vec3(4.6,2.7,1.0)*exp(-(lx*lx+lz*lz)*.016)*(1.-smoothstep(.15,.95,vH))*(.45+.55*uNight);
+        c+=a*w*(${leaf?'4.2':'.9'}*(1.-smoothstep(.20,.95,vH))+.5)*(.25+.75*uNight)*(.55-.45*N.y);gl_FragColor=vec4(c,1.);}`}),list.length);
     m.name=m.material.name.replace(' ','-');m.frustumCulled=false;return m};
   const parts=[make(false),make(true)],o=new THREE.Object3D();
-  const place=()=>{list.forEach(([x,z,h,a],i)=>{o.position.set(x,ground(z),z);o.rotation.set(0,a,0);o.scale.set(h*1.05,h,h*1.05);o.updateMatrix();for(const m of parts)m.setMatrixAt(i,o.matrix)});for(const m of parts)m.instanceMatrix.needsUpdate=true};place();return {parts,place}}
+  const place=()=>{list.forEach(([x,z,h,a,sink=0,wide=1.05],i)=>{o.position.set(x,ground(z)-sink*h,z);o.rotation.set(0,a,0);o.scale.set(h*wide,h,h*wide);o.updateMatrix();for(const m of parts)m.setMatrixAt(i,o.matrix)});for(const m of parts)m.instanceMatrix.needsUpdate=true};place();return {parts,place}}
 /** The scenery around the stage, for both graphics profiles. */
 function scenery({g,stage,tick,menu,dz,dy,groundAt,done=()=>null}){
   const u=menu?.46:1,park=new THREE.Group();park.name='park-scenery';g.add(park);let n=17;const r=()=>(n=(n*16807)%2147483647)/2147483647;
   const sky=horizon(menu?.55:1);sky.position.set(0,menu?.4:-1.6,dz+(menu?16:34));park.add(sky);
   const list=[];for(const s of [-1,1]){for(let i=0;i<(menu?5:7);i++)list.push([s*(24+r()*5+(i%2)*6)*u,dz+(1+i*8.6+r()*3)*u,(12.5+r()*4.5)*u,r()*6.28]);for(let i=0;i<4;i++)list.push([s*(15.5+i*8+r()*3)*u,dz-(13+r()*9)*u,(10.5+r()*4)*u,r()*6.28])}
-  const wood=trees(list,groundAt);for(const m of wood.parts)park.add(m);
+  // A hedge closes the view behind the stage: low bushes in front, taller ones in the gaps behind them, and the city above.
+  for(let i=0;i<7;i++)list.push([(i-3)*4.9*u,dz-(12.2+r()*.8)*u,(5.4+r()*1.2)*u,r()*6.28,.40,1.35]);for(let i=0;i<8;i++)list.push([(i-3.5)*5.3*u,dz-(16.5+r()*1.5)*u,(8.2+r()*1.8)*u,r()*6.28,.38,1.15]);
+  const wood=trees(list,groundAt,u,dz);for(const m of wood.parts)park.add(m);
   // Lamp posts along the lawn and the plain arch of the small stage; the concert roof of High (3D) takes the place of the arch.
   const box=new THREE.BoxGeometry(1,1,1),posts=[],iron=new THREE.MeshBasicMaterial({color:0x1c2024,fog:false}),glow=new THREE.MeshBasicMaterial({color:0xffdfa6,fog:false}),at=[];for(const s of [-1,1])for(let i=0;i<4;i++)at.push([s*21.5*u,dz+(6+i*11)*u]);
   const pole=new THREE.InstancedMesh(box,iron,at.length),globe=new THREE.InstancedMesh(new THREE.SphereGeometry(.5,12,8),glow,at.length),o=new THREE.Object3D();pole.name='park-posts';globe.name='park-lamps';for(const m of [pole,globe]){m.frustumCulled=false;park.add(m)}

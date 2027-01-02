@@ -442,12 +442,12 @@ function mountBand(E,{menu=false,lead='singer'}={}){
     tick(ph,e,t,moving){if(hidden&&late)for(const c of late.children)if(!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}
       shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;lively(e);shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15;band.players.singer.group.parent.visible=E.cameraShot!==5;band.tick(ph,e,t,moving)}}; // camera 5 looks out through the singer's eyes
 }
-/* Metal lets the player choose DJ or band. Each is built on first use; a missing download falls back to the other one. */
+/* Metal lets the player choose DJ or band. In The Park the DJ is the one from Neon. Each is built on first use; a missing download falls back to the other one. */
 const BAND=['singer','guitarist','bassist','drummer'],LEADS=['singer','vocalist'],band=lead=>[lead==='vocalist'?lead:'singer',...BAND.slice(1)];
 function mountMetal(E,{menu=false,act=()=>'band',lead=()=>'singer'}={}){
-  const built={},has=id=>!!root.BBUltraPerformers?.[id],fronting=()=>[lead(),...LEADS].find(has),have=k=>k==='band'?BAND.slice(1).every(has)&&!!fronting()&&!!root.BBUltraBand:has('metal');let now=null,on=false;
+  const built={},has=id=>!!root.BBUltraPerformers?.[id],solo=()=>E.park&&has('neon')?'neon':'metal',fronting=()=>[lead(),...LEADS].find(has),have=k=>k==='band'?BAND.slice(1).every(has)&&!!fronting()&&!!root.BBUltraBand:has(solo());let now=null,on=false;
   const pick=()=>{const w=act()==='dj'?'dj':'band',o=w==='dj'?'band':'dj';return have(w)?w:have(o)?o:null};
-  return {get act(){return now},get current(){return built[now]},set(v){on=v;const k=v?pick():null;if(k==='band')built.band?.band.front(fronting());if(k===now)return;if(now)built[now].set(false);now=k;if(k){built[k] ||= k==='band'?mountBand(E,{menu,lead:fronting()}):mountPerformer(E,{menu});built[k].set(true)}},
+  return {get act(){return now},get current(){return built[now]},set(v){on=v;const k=v?pick():null;if(k==='band')built.band?.band.front(fronting());if(k===now)return;if(now)built[now].set(false);now=k;if(k){built[k] ||= k==='band'?mountBand(E,{menu,lead:fronting()}):mountPerformer(E,{menu,who:solo()});built[k].set(true)}},
     tick(ph,e,t,moving){if(on&&now)built[now].tick(ph,e,t,moving)}};
 }
 /* Ibiza has its own DJ and lends the one from Neon if the player wants. Each gets a booth when first chosen; a missing file falls back to the other. */
@@ -460,6 +460,9 @@ function mountIbiza(E,{menu=false,act=()=>'ibiza'}={}){
 function mountPerformer(E,{menu=false,who=E.style}={}){
   const P=root.BBUltraPerformer,K=1.15,rx=Math.abs(E.stage.scale.x/E.stage.scale.z),perf=new THREE.Group(),d=P.create(who,STAGE_LIGHT[E.park?'park':E.style],{hideBelow:.74}),act=P.djAct(d,GEAR),front=menu?1.70:2.95,look=E.style==='ibiza'?THEMES.cala:THEMES[E.park?'park':E.style];
   perf.name='ultra-performance';perf.add(d.group);const desk=booth(perf,look);desk.sync(act.desk);microphone(d,act,look,menu);perf.scale.set(K,K,K*rx);perf.position.set(0,E.stageFloorY+LIFT,front-.86*K*rx);const base=podium(E.performerStage,look,K,rx,front);base.position.y=E.stageFloorY;E.performerStage.add(perf);
+  // The Park is an empty lawn: broad steps build up to the booth. Measured at the smallest scale a camera uses, as for the band.
+  if(E.park&&E.g&&root.BBUltraPark?.terraces){const p=E.performerStage,own=p!==E.stage,s=p.scale.x,y=p.position.y;if(own){p.scale.setScalar(.70);p.position.y=E.stageFloorY*.30}E.g.updateWorldMatrix(true,true);const q=base.worldToLocal(E.g.localToWorld(new THREE.Vector3(menu?5.6:10.4,menu?0:E.groundAt?.(-49)??0,root.BBUltraPark.wallZ(menu)+(menu?.9:1.9))));
+    if(own){p.scale.setScalar(s);p.position.y=y}E.g.updateMatrixWorld(true);const t=new THREE.Group();t.name='ultra-podium';base.add(t);root.BBUltraPark.terraces(kit,t,look,{half:Math.max(3.6,Math.abs(q.x)),foot:Math.max(.3,-q.y),rear:Math.max(2,-q.z),fore:1.75})}
   // Ibiza: hand drums beside the DJ. Without the file (an interrupted download) the DJ plays alone.
   const beside=!menu&&E.style==='ibiza'&&root.BBUltraPerformers?.percussion&&root.BBUltraBand?.percussion?root.BBUltraBand.percussion({kit,theme:look,light:STAGE_LIGHT.ibiza}):null;if(beside){beside.group.position.set(2.86,0,.16);beside.group.rotation.y=-.26;perf.add(beside.group);
     // Her own round riser, as high as the DJ's podium, with a lit edge.
@@ -470,7 +473,7 @@ function mountPerformer(E,{menu=false,who=E.style}={}){
   // The guitarist steps aside for the wider booth and returns to the old mark in Detailed.
   const players=['lab-metal-guitarist','lab-guitarist-riser'].map(n=>E.g.getObjectByName(n)).filter(Boolean);
   return {dj:d,beside,set(on){perf.visible=base.visible=on;if(on===!!hidden)return;
-      if(on){hidden=new Map();E.g.traverse(o=>{if(['dj-bench','lab-model-dj','lab-original-dj-backlight'].includes(o.name))hide(o)});hide(E.dj);if(score)score.position.z=front+.10;for(const p of players){moved.push([p,p.position.x]);p.position.x+=.75}}
+      if(on){hidden=new Map();E.g.traverse(o=>{if(['dj-bench','lab-model-dj','lab-original-dj-backlight',...(E.park?['lab-metal-guitarist','lab-guitarist-riser']:[])].includes(o.name))hide(o)});hide(E.dj);if(score)score.position.z=front+.10;for(const p of players){moved.push([p,p.position.x]);p.position.x+=.75}}
       else{for(const [o,m] of hidden)o.layers.mask=m;hidden=null;if(score)score.position.z=scoreZ;for(const [p,x] of moved.splice(0))p.position.x=x}},
     tick(ph,e,t,moving){if(hidden&&old)for(const c of old.children)if(!hidden.has(c)){hidden.set(c,c.layers.mask);c.layers.mask=0}
       shared.uPhase.value=ph;shared.uLook.value=ph/32;shared.uTime.value=t%600;lively(e);shared.uBeat.value=moving?Math.exp(-((ph%1+1)%1)*3.4):.15;act.tick(ph,e,t,moving);desk.sync(act.desk);beside?.tick(ph,e,t,moving)}};
