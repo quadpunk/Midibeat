@@ -36,7 +36,7 @@ You can import and play any songs you legally own or have permission to use. Use
 
 - **MIDI:** Connect electronic drums, synthesizers, grooveboxes, MIDI keyboards and pad controllers that send MIDI notes. On devices with a knob, wheel, arrows or touch pad you can also choose everything in the menus from the device.
 - **Touch:** Play directly on your phone or tablet.
-- **Keyboard and gamepad:** Assign your own buttons. Arrow mode shows the same notes as four arrows, for a D-pad, arrow keys or a dance mat.
+- **Keyboard and gamepad:** Assign your own buttons. Dance mode has four arrows and steps of its own, made from the beats of the song, for a dance mat, a D-pad or arrow keys.
 - **Mic/IN (beta):** Play drums, guitar or bass through a microphone or an audio interface, or sing: the melody comes along the road, with the lyrics below. Gain and the delay of the sound, also over Bluetooth, can be set or measured.
 - **Pad lights (Beta):** On supported Launchpads, Launchkey MK2 and APC Mini MK2 the pads light up with the notes.
 - Four or eight playable pads, custom mappings and timing calibration.

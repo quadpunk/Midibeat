@@ -166,7 +166,7 @@ function open(id,{go=false}={}){
  function step(n,own=true){i=clamp(n,0,G.steps.length-1);if(own)auto=false;t0=0;const s=G.steps[i],end=i===G.steps.length-1;h.replaceChildren(el('b',{textContent:L('STEG ','STEP ')+(i+1)}),s.t());p.textContent=brief(s);p.title=s.s();back.disabled=!i;next.textContent=end?go?L('Kör igång','Get started'):L('Klar','Done'):L('Nästa','Next');
   [...dots.children].forEach((d,q)=>d.style.setProperty('--k',q<i?1:q===i&&!auto?1:0));if(still)draw(CARD+s.d*.72)}
  function tick(time){frame=requestAnimationFrame(tick);if(document.hidden||still)return;t0||=time;const s=G.steps[i],t=(time-t0)/1000;
-  if(auto){dots.children[i].style.setProperty('--k',Math.min(1,t/(s.d+CARD)));if(t>s.d+CARD&&i<G.steps.length-1)return step(i+1,false)}draw(t<CARD?t:CARD+(t-CARD)%s.d)}
+  if(auto){dots.children[i].style.setProperty('--k',Math.min(1,t/(s.d+CARD)));if(t>s.d+CARD&&i<G.steps.length-1)return step(i+1,false)}draw(t<CARD?t:i===G.steps.length-1?Math.min(t,CARD+s.d*.999):CARD+(t-CARD)%s.d)}
  function close(){if(!now)return;cancelAnimationFrame(frame);ov.remove();now=null;from?.isConnected&&from.focus?.({preventScroll:true})}
  shut.onclick=close;back.onclick=()=>step(i-1);next.onclick=()=>{if(i<G.steps.length-1)return step(i+1);close();if(go)document.getElementById(G.go)?.click()};
  ov.onclick=e=>{if(e.target===ov)close()};

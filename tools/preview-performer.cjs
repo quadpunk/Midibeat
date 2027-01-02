@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Studio turnaround of an Ultra performer, for judging anatomy and materials: node tools/preview-performer.cjs out.png [dir-with-data] [pose-js]
 'use strict';
+if(['--strips','--video'].includes(process.argv[2]))return require('./motion-check.cjs').preview().catch(e=>{console.error(e);process.exitCode=1});
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const www=path.resolve(__dirname,'../app/src/main/assets/www'),[,,out,dir=path.join(www,'graphics'),pose='',who='neon']=process.argv;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']}),p=await b.newPage({viewport:{width:1600,height:900}});

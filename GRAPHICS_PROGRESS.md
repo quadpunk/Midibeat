@@ -1,3 +1,34 @@
+## M94
+
+- Faces (`ultra-performer.js`): own mouth built at load (`oral`), lashes that follow the lid (`lashes`), eyes, teeth, folds and skin light in the shader, `CHARACTER` per performer, `express` with separate times for every muscle, blinks, saccades, `viseme`/`vowel`. `BBLyrics.word` gives the word being sung.
+- Measured on the same computer, new against old: the face logic takes 2.2 µs per performer and frame (was 0.5), at most 200 triangles more per performer, no new draw calls. Software drawing of one performer takes 5 % longer at stage distance and 9 % in a close-up. That is a comparison only; a real phone, Shield and Thomson remain to be tested.
+- `tools/test-faces.cjs`, `tools/face-check.cjs` (numbers, `--sheet`, `--video`), `tools/preview-expressions.cjs`, `tools/soften-freckles.py` (run once on singer and percussion).
+- Known: in the simple model of the bassist a few dark specks may show on the cheeks at the widest scream.
+- Body movement with inertia, whole stage.
+
+## M93 (Mic/IN edition only)
+
+[x] Guitar: a small net hears the tones after a stroke. Drums: quieter strokes are noticed, less of the song is taken for one. Figures in `docs/MIC-IN.md`.
+[ ] Quick strumming: strokes themselves are missed. Real distorted electric guitar: no free recordings found to train on.
+[ ] A real room, real drums and guitar: not tried.
+
+## M92
+
+[x] Movements: planted feet, landings on the beat, grips, synth fingers, claps, percussion contact (`ultra-band.js`, `ultra-performer.js`). Measured with `tools/motion-check.cjs`, seen in strips from `tools/preview-performer.cjs`, before and after.
+[x] The drummer's hand follows the forearm (median bend 27 degrees, before 34); `headWeight()` in `ultra-performer.js`.
+[ ] Left: inertia in every fast movement, hands that turn too fast, the wrists of the two singers (over 70 degrees 3.5 and 5.5 % of the time), two strums after the lift at beat 36, more variation.
+[x] Mic/IN: the song is taken out of the microphone (`leak-cancel.js`), figures in `docs/MIC-IN.md`.
+[x] Mic/IN drums: drums struck together in the chart (`drumChart` in `mic-in.js`).
+[ ] A real loudspeaker in a real room, and the cost on a phone and a TV: not measured.
+[ ] Seen in motion on a phone and a TV: not done.
+
+## M91
+
+[x] `dance.js`: dance steps from the heard hits, pure and repeatable (`tools/test-dance.cjs`, `tools/test-arrows-browser.cjs`).
+[x] The Park: hedge, standing tubes, halos, lamp light; `terraces()` in `ultra-park.js` and the DJ from Neon. Seen in pictures from menu and song.
+[x] Menu music: watches for a sound output that stands still. The silence the owner heard was not reproduced in a browser (scene changes, song and back, every menu page).
+[ ] Dance mode on a real mat, and with many real songs: not tested.
+
 ## M90
 
 [x] Arrow mode: notes, targets and star phrases as arrows, same notes, D-pad, arrow keys and mats; checked in Simplified and High in a browser.

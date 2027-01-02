@@ -18,28 +18,60 @@ function decode(d){
   g.boundingSphere=new THREE.Sphere(V(0,d.height*.55,0),d.height*.95);return g;
 }
 // One forward-lit shader for every surface: skin with soft terminator, cloth sheen, hair highlight, metal and LEDs.
-function material(light,coated,pale){
+function material(light,coated,pale,lead){
   const L=light||{},c=v=>({value:new THREE.Color(v)}),v=(x,y,z)=>({value:V(x,y,z).normalize()});
-  const u={sockTop:{value:0},dye:{value:[0,1,2,3,4,5,6,7].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},hem:{value:new THREE.Vector4()},hemAt:{value:new THREE.Vector4(1,0,1,0)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
+  const u={sockTop:{value:0},dye:{value:[0,1,2,3,4,5,6,7].map(()=>V(1,1,1))},pattern:{value:new THREE.Vector4()},rips:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,0,0))},ripSkin:{value:new THREE.Vector4(0,0,0,-9)},complexion:{value:new THREE.Vector3(1,1,1)},hem:{value:new THREE.Vector4()},hemAt:{value:new THREE.Vector4(1,0,1,0)},print:{value:null},printAt:{value:new THREE.Vector4(0,1,0,-1)},inkA:{value:V()},inkB:{value:V()},patternCol:{value:V()},paint:{value:null},paintAt:{value:V(0,1,0)},iris:{value:new THREE.Color(.2,.15,.1)},eyeR:{value:.0125},face2:{value:V()},keyDir:v(-.55,.62,.72),keyCol:c(L.key??0xffe2c8),fillDir:v(.85,.15,.50),fillCol:c(L.fill??0x5f86ff),rimLDir:v(-.72,.42,-.72),rimLCol:c(L.rimL??0xff9a4d),rimRDir:v(.75,.40,-.70),rimRCol:c(L.rimR??0x58b8ff),sky:c(L.sky??0x3a4468),ground:c(L.ground??0x2a1838),glowCol:c(L.glow??0x26d9ff),washDirA:v(-.8,.3,.5),washDirB:v(.8,.3,.5),washA:{value:V()},washB:{value:V()},keyGain:{value:1},pump:{value:1},level:{value:L.level??1},beat:{value:0},mask:{value:1},jaw:{value:0},face:{value:new THREE.Vector4()},faceScale:{value:0},gaze:{value:new THREE.Vector2()},lowLash:{value:0},mouthAt:{value:V(0,-9,0)},skew:{value:new THREE.Vector4(0,0,0,0)},lips:{value:new THREE.Vector4(0,0,0,0)},years:{value:.3},pupil:{value:.17},agape:{value:0},sweat:{value:0},eyeL:{value:V(0,-9,0)},detail:{value:new THREE.Vector4(-9,0,0,0)},hair:{value:new THREE.Vector4(0,-1,0,0)},flow:{value:new THREE.Vector4()},limbs:{value:[0,1,2,3].map(()=>V(0,-99,0))},prop:{value:new THREE.Matrix4()},held:{value:-1}};
+  if(lead)u.carry={value:new THREE.Vector4()};
   return new THREE.ShaderMaterial({name:'ultra performer',defines:coated?{COAT:1}:pale?{PALE:1}:{},uniforms:u,skinning:true,extensions:{derivatives:true},side:THREE.DoubleSide,toneMapped:false,
-    vertexShader:`uniform vec3 dye[8];varying float vG;varying float vD;uniform vec3 face2,paintAt;attribute vec3 f_grit;attribute vec3 f_sing;attribute vec3 f_smirk;varying float vF;varying vec3 vT;varying vec3 vB;uniform float jaw,faceScale,lowLash;uniform vec4 face;uniform vec2 gaze;uniform vec3 eyeL;uniform vec4 hair,flow,hem,hemAt;attribute vec3 f_smile;attribute vec3 f_blink;attribute vec3 f_brow;attribute vec3 f_frown;attribute vec3 f_jaw;attribute vec4 tone;attribute vec4 surf;varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
+    vertexShader:`${lead?'uniform vec4 carry;':''}
+      uniform vec3 dye[8];varying float vG;varying float vD;uniform vec3 face2,paintAt;attribute vec3 f_grit;attribute vec3 f_sing;attribute vec3 f_smirk;varying float vF;varying vec3 vT;varying vec3 vB;uniform float jaw,faceScale,lowLash,eyeR,agape;uniform vec3 mouthAt;uniform vec4 skew,lips;uniform vec4 face;uniform vec2 gaze;uniform vec3 eyeL;uniform vec4 hair,flow,hem,hemAt;attribute vec3 f_smile;attribute vec3 f_blink;attribute vec3 f_brow;attribute vec3 f_frown;attribute vec3 f_jaw;attribute vec4 tone;attribute vec4 surf;varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
       #include <skinning_pars_vertex>
       void main(){
         #include <skinbase_vertex>
         vec3 objectNormal=normal.xyz;
         #include <skinnormal_vertex>
         vec3 transformed=position;
-        transformed+=(f_smile*face.x+f_blink*face.y+f_brow*face.z+f_frown*face.w+f_jaw*jaw+f_grit*face2.x+f_sing*face2.y+f_smirk*face2.z)*faceScale;
-        // Glances: the eyeballs turn in their sockets.
-        if(abs(surf.x*255.-160.)<20.){vec3 ec=vec3(position.x<0.?-eyeL.x:eyeL.x,eyeL.yz),r=position-ec;if(length(r)<.0185){r.xz=vec2(r.x*cos(gaze.x)+r.z*sin(gaze.x),r.z*cos(gaze.x)-r.x*sin(gaze.x));r.yz=vec2(r.y*cos(gaze.y)+r.z*sin(gaze.y),r.z*cos(gaze.y)-r.y*sin(gaze.y));transformed=ec+r;}}
+        /* The face. Each half is a little stronger or weaker than the other (skew: smile, brow, lid, snarl). The offsets of the model move the big parts; what real muscles do besides,
+           cheeks and lower lids that rise, lips that widen, purse or press, is added here from where a point lies. lips = wide, pursed, upper lip raised, pressed. */
+        {
+          float side=clamp(position.x*70.,-1.,1.),sm=max(0.,face.x*(1.+skew.x*side)),br=face.z*(1.+skew.y*side),shut=clamp(face.y+skew.z*side*face.y*(1.-face.y)*4.,0.,1.15)-agape,gr=min(.95,face2.x*(1.+skew.w*side));
+          transformed+=(f_smile*sm*vec3(1.,.74,1.)+f_blink*shut+f_brow*br*1.45+f_frown*face.w*1.15+f_jaw*jaw+f_grit*gr+f_sing*face2.y+f_smirk*face2.z)*faceScale;
+          // A lifted upper lip is drawn back over the gums: what lies behind it moves back as well, or it would come through.
+          if(abs(surf.x*255.-20.)<1.)transformed.z-=(.75+.25*step(tone.r,.25))*smoothstep(.003,.014,position.y-mouthAt.y)*(.021*lips.z+.017*face2.x+.006*face.x);
+          if(mouthAt.y>0.&&position.z>mouthAt.z-.085&&position.y>mouthAt.y-.05&&abs(surf.x*255.-20.)>1.&&abs(surf.x*255.-160.)>1.){
+            float soft_=step(surf.x*255.,1.)+step(abs(surf.x*255.-120.),1.);
+            #ifdef COAT
+            soft_+=step(abs(surf.x*255.-80.),1.);
+            #endif
+            float u=(eyeL.y-mouthAt.y)/.068,ax=abs(position.x),sx=sign(position.x),my=position.y-mouthAt.y;vec2 m=vec2(ax/(.032*u),my/(.021*u));float mw=exp(-dot(m,m)),up=step(0.,my-.0000);
+            float joy=sm+.55*gr+.7*face2.z*step(0.,position.x);
+            vec2 c=(vec2(ax,position.y)-vec2(.037*u,mouthAt.y+.033*u))/(.0155*u);float ck=exp(-dot(c,c))*joy*soft_;transformed+=vec3(sx*.0012,.0042,.0034)*ck*u;
+            // the lower lid pushes up under the eye when the cheek does, or when somebody squints
+            vec2 l=vec2(ax-eyeL.x,position.y-eyeL.y+.0085)/vec2(.0165,.0070);transformed.y+=soft_*exp(-dot(l,l))*(.0023*joy+.0017*face.w+.0018*face2.y)*step(position.y,eyeL.y-.001);
+            // inner brows together and down, the outer ends stay
+            vec2 b=vec2(ax-.013,position.y-eyeL.y-.021)/vec2(.012,.013);transformed+=soft_*exp(-dot(b,b))*vec3(-sx*.0030,-.0016,.0012)*face.w;
+            float cw=exp(-pow((ax-.026*u)/(.016*u),2.)-pow(my/(.014*u),2.));transformed.x+=sx*cw*sm*.0052*u+position.x*mw*(.20*lips.x+.06*sm-.34*lips.y);transformed.z-=cw*sm*.0030*u;transformed.z+=mw*(.0062*lips.y-.0016*lips.x-.0010*sm);
+            transformed.y+=mw*(up*.0050*lips.z-my*.42*lips.w)+(1.-up)*mw*.0012*lips.w;transformed.z-=mw*.0028*lips.w;}
+        }
+        // Glances: the eyeballs turn in their sockets, a little toward each other, as eyes do that look at something in the room.
+        if(abs(surf.x*255.-160.)<20.){vec3 ec=vec3(position.x<0.?-eyeL.x:eyeL.x,eyeL.yz),r=position-ec;if(length(r)<.0185){float gz=gaze.x-sign(position.x)*.020;r.xz=vec2(r.x*cos(gz)+r.z*sin(gz),r.z*cos(gz)-r.x*sin(gz));r.yz=vec2(r.y*cos(gaze.y)+r.z*sin(gaze.y),r.z*cos(gaze.y)-r.y*sin(gaze.y));transformed=ec+r;}}
+        // A lid is stiff paper in the model and would cut through the ball. It slides over it instead, and so do its lashes.
+        else if((surf.x*255.<1.||abs(surf.x*255.-120.)<1.&&position.y>eyeL.y-.0015)&&eyeR>.001){vec3 ec=vec3(position.x<0.?-eyeL.x:eyeL.x,eyeL.yz),q=transformed-ec;float l=length(q),R=eyeR+(surf.x*255.>100.?.0011:.0007);if(l<R&&q.z>.002&&length(position-ec)<.032)transformed=ec+q*(mix(1.,R/l,smoothstep(0.,.006,q.z)));}
         // The lower lashes of the model are a solid black band; where the picture has its own fine ones the band goes in behind the lid.
-        if(lowLash>0.&&abs(surf.x*255.-120.)<1.&&position.y<eyeL.y-.0015&&length(vec3(abs(position.x),position.yz)-eyeL)<.030)transformed.z-=lowLash;
+        if(lowLash>0.&&abs(surf.x*255.-120.)<1.&&position.y<eyeL.y-.0015&&length(vec3(abs(position.x),position.yz)-eyeL)<.030)transformed=vec3(position.x<0.?-eyeL.x:eyeL.x,eyeL.yz);
         // Loose hair trails the head: more toward the tips, never inward through the neck; the beard stays put. hair = top, bottom, axis z, amount.
         if(hair.w>0.&&abs(surf.x*255.-120.)<1.){float k=clamp((hair.x-position.y)/(hair.x-hair.y),0.,1.);k*=k*hair.w*(1.-(1.-smoothstep(.065,.085,abs(position.x)))*smoothstep(hair.z+.03,hair.z+.06,position.z));
           vec2 r=position.xz-vec2(0.,hair.z),o=normalize(r+vec2(0.,1e-5));vec3 f=flow.xyz*k;f.xz-=o*min(0.,dot(f.xz,o))*.8;f.xz+=vec2(r.y,-r.x)*flow.w*k;transformed+=f;}
+        ${lead?`// The front of the upper torso and its fabric move together. Fade out at the shoulders, sides and ribs.
+        if(surf.x*255.<41.){
+          float weight=(1.-smoothstep(.035,.145,abs(position.y-1.255)))*(1.-smoothstep(.102,.182,abs(position.x)))*smoothstep(.047,.122,position.z);
+          transformed+=carry.xyz*weight;}`:''}
         // Shirt tails and the skirt trail the hips: nothing at the waist, most at the hem, away from the body and never into it. hem = offset, twist; hemAt = shirt from, to, skirt from, to.
         if(abs(surf.x*255.-40.)<1.){float part=mod(surf.z*255.,8.),k=abs(part-1.)<.5?clamp((hemAt.x-position.y)/(hemAt.x-hemAt.y),0.,1.)*.6:abs(part-5.)<.5?clamp((hemAt.z-position.y)/(hemAt.z-hemAt.w),0.,1.):0.;
-          if(k>0.){k*=k;vec2 r=position.xz-vec2(0.,hair.z),o=normalize(r+vec2(0.,1e-5));vec3 f=hem.xyz*k;f.xz-=o*min(0.,dot(f.xz,o));f.xz+=vec2(r.y,-r.x)*hem.w*k;transformed+=f;}}
+          if(k>0.){k*=k;vec2 r=position.xz-vec2(0.,hair.z),o=normalize(r+vec2(0.,1e-5));vec3 f=hem.xyz*k;f.xz-=o*min(0.,dot(f.xz,o));f.xz+=vec2(r.y,-r.x)*hem.w*k;
+            ${lead?`// As the knee moves forward, open the pleats on that side. The waistband stays pinned.
+            if(abs(part-5.)<.5){float spread=k*max(0.,o.y*carry.w*clamp(r.x*9.,-1.,1.));f.xz+=o*spread;f.y+=.32*spread;}`:''}
+            transformed+=f;}}
         #include <skinning_vertex>
         vec4 w=modelMatrix*vec4(transformed,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);
         // Where the face picture lies: skin that looks forward, not the inside of the mouth. vT and vB carry the head's own directions for the relief.
@@ -48,7 +80,7 @@ function material(light,coated,pale){
         vT=mat3(modelMatrix)*(skinMatrix*vec4(1.,0.,0.,0.)).xyz;vB=mat3(modelMatrix)*(skinMatrix*vec4(0.,1.,0.,0.)).xyz;
         #endif
         {float z=surf.z*255.;vG=mod(z,8.);vD=floor(z/8.+.01)/31.;}vTone=tone.rgb*dye[int(vG+.5)];vM=surf.x*255./40.;vA=surf.y;vS=surf.w;vO=position;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader:`uniform float sockTop;uniform vec4 rips[4],ripSkin;uniform vec3 complexion;uniform vec4 pattern,face,printAt;uniform sampler2D print;uniform vec3 inkA,inkB;uniform vec3 patternCol;varying float vG;varying float vD;uniform vec3 limbs[4];uniform mat4 prop;uniform float held;uniform sampler2D paint;uniform vec3 paintAt,iris,eyeL;uniform float eyeR;varying float vF;varying vec3 vT;varying vec3 vB;uniform vec3 keyDir,keyCol,fillDir,fillCol,rimLDir,rimLCol,rimRDir,rimRCol,sky,ground,glowCol;uniform float beat,mask,keyGain,pump,level;uniform vec3 washDirA,washDirB,washA,washB;uniform vec4 detail;
+    fragmentShader:`uniform vec3 mouthAt;uniform vec4 lips,skew;uniform vec3 face2;uniform vec2 gaze;uniform float jaw,years,pupil,sweat,sockTop;uniform vec4 rips[4],ripSkin;uniform vec3 complexion;uniform vec4 pattern,face,printAt;uniform sampler2D print;uniform vec3 inkA,inkB;uniform vec3 patternCol;varying float vG;varying float vD;uniform vec3 limbs[4];uniform mat4 prop;uniform float held;uniform sampler2D paint;uniform vec3 paintAt,iris,eyeL;uniform float eyeR;varying float vF;varying vec3 vT;varying vec3 vB;uniform vec3 keyDir,keyCol,fillDir,fillCol,rimLDir,rimLCol,rimRDir,rimRCol,sky,ground,glowCol;uniform float beat,mask,keyGain,pump,level;uniform vec3 washDirA,washDirB,washA,washB;uniform vec4 detail;
       varying vec3 vN;varying vec3 vP;varying vec3 vTone;varying float vM;varying float vA;varying vec3 vO;varying float vS;
       float is(float k){return max(0.,1.-abs(vM-k)*2.);}
       float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
@@ -97,13 +129,22 @@ function material(light,coated,pale){
           #endif
           vC=mix(vC,fc,fw);vec2 fg=(fRel.xy-.502)*fw*2.2;N=normalize(N-normalize(vT)*fg.x-normalize(vB)*fg.y);sheen=(fRel.z-.42)*fw;
         }
-        // The eye is drawn per pixel: iris with fibres and a dark ring, pupil, and shade under the upper lid.
+        /* The eye is drawn per pixel: iris with fibres, a soft dark ring, pupil, a moist edge over the lower lid and shade under the upper one.
+           er turns with the ball; es is where the point has come to, so that the lamp's reflection and the shade stay while the eye looks around. */
         float catchL=0.;if(eye>.5&&abs(vO.z-eyeL.z)<eyeR*1.35){
-          vec2 er=vec2(abs(vO.x)-eyeL.x,vO.y-eyeL.y)/eyeR;float el=length(er-vec2(.04,0.)),ew=(abs(fdx.x)+abs(fdy.y))/eyeR+.01;
+          float sd=sign(vO.x);vec2 er=vec2(abs(vO.x)-eyeL.x,vO.y-eyeL.y)/eyeR,es=vec2(er.x*sd+sin(gaze.x),er.y+sin(gaze.y));float el=length(er-vec2(.02,0.)),ew=(abs(fdx.x)+abs(fdy.y))/eyeR+.01;
           // Seen from the hall an eye is a few pixels: ring, pupil and lid shade would fill all of it, so they fade and the white takes over.
-          float ef=min(1.,ew*1.8);if(length(er)<1.15){vec3 ec=mix(vec3(.80,.79,.80)*(1.+.42*ef),vec3(.72,.52,.48),smoothstep(.62,1.,el)*.6*(1.-ef));ec=mix(iris*1.35*(.62+.75*smoothstep(.20,.46,el)*(.72+.28*sin(atan(er.y,er.x-.04)*23.))),ec,smoothstep(.50-ew*.6,.50+ew*.6,el));ec*=1.-.75*(1.-.85*ef)*(1.-smoothstep(.0,.075+ew,abs(el-.49)));ec*=mix(smoothstep(.17-ew,.17+ew,el)*.97+.03,smoothstep(-.1,.42,el)*.75+.25,ef);
-          vC=ec*mix(1.,mix(.62,.95,ef),smoothstep(-.02,.62,er.y));catchL=(1.-smoothstep(.075-ew*.5,.105+ew*.5,length(er-vec2(.17,.21))))/(1.+ew*2.);}
+          float ef=min(1.,ew*1.8);if(length(er)<1.15){float pr=pupil,an=atan(er.y,er.x-.02),fib=.5+.5*sin(an*31.+3.*sin(an*7.))*(.6+.4*sin(an*53.));
+            vec3 wh=mix(vec3(.68,.66,.65)*(1.+.60*ef),vec3(.70,.47,.43),smoothstep(.62,1.05,length(er))*.65*(1.-ef));
+            vec3 ic=iris*(.50+.52*smoothstep(.16,.38,el)+.30*smoothstep(.0,-.32,es.y)*(1.-ef))*(.88+.24*fib*(1.-ef));ic=mix(ic,ic*vec3(1.18,1.02,.72)+.02,(1.-smoothstep(pr+.02,pr+.11,el))*.5);
+            vec3 ec=mix(ic,wh,smoothstep(.425-ew*.6,.425+ew*.6,el));ec*=1.-.62*(1.-.85*ef)*(1.-smoothstep(.0,.060+ew,abs(el-.415)));ec*=mix(smoothstep(pr-ew,pr+ew,el)*.975+.025,smoothstep(-.1,.42,el)*.75+.25,ef);
+            vC=ec*mix(1.,mix(.50,.92,ef),smoothstep(-.06,.50,es.y));catchL=(1.-smoothstep(.055-ew*.5,.090+ew*.5,length(es-vec2(-.15,.17))))/(1.+ew*2.)+.22*(1.-ef)*(1.-smoothstep(.05,.13,length((es-vec2(.17,-.15))*vec2(1.,1.5))));}
         }
+        // Teeth, one by one, with gums over them; wet, and darker the further in.
+        float oralK=step(abs(vM-.5),.01)*step(max(fe.x,fe.y),.75),deepK=0.;if(oralK>.5){deepK=smoothstep(.012,.050,mouthAt.z-vO.z);
+          if(vTone.r>.7){float low=step(.1,vS),u=(eyeL.y-mouthAt.y)/.068,w=.0265*u*mix(1.,.94,low),a=asin(clamp(vO.x/w,-.999,.999))*w/(mix(.0076,.0056,low)*u),f=abs(fract(a+.5*low)-.5)*2.,pw=fwidth(a)*2.+.04,gap=smoothstep(1.-pw-.05,1.,f)*(1.-smoothstep(.5,1.6,pw)),gum=mix(.60,.62,low)-.10*f*f;
+            float tip=smoothstep(.0,.05+fwidth(vA),vA-.055*f*f*f),g=smoothstep(gum-.03-fwidth(vA),gum+.03,vA);vC=mix(vC*(1.-.42*gap)*(.90+.10*sin(floor(a+.5*low)*12.9))*mix(.55,1.,tip),vec3(.50,.17,.18)*(1.-.35*gap),g);}
+          vC*=(1.-.72*deepK)*mix(.10,1.,clamp(jaw*4.+face2.x*2.+face2.y*3.+max(0.,face.x-.12)*3.2+lips.z*2.,0.,1.));}
         // The outfit's pattern on the top: 1 stripes, 2 checks, 3 acid wash, 4 pinstripes, 5 sequins. It fades to its own average when it gets finer than the picture.
         vec3 facet=vec3(0.);float sequin=0.;if(pattern.x>4.5&&vG>.5&&vG<1.5){// Small round mirrors, each hanging at its own angle. Far away several share one, so that they glitter instead of shimmering.
           float s=pattern.y,far=max(1.,1.6*max(fwidth(vO.x)+fwidth(vO.z)*.6,fwidth(vO.y))/s);s*=exp2(ceil(log2(far)-.001));vec2 q=vec2(vO.x+vO.z*.6*sign(vO.x),vO.y)/s;q.x+=.5*mod(floor(q.y),2.);vec2 id=floor(q),f=fract(q)-.5;
@@ -175,8 +216,25 @@ function material(light,coated,pale){
           (.13*(1.-step(1.5,vG)*step(vG,2.5))+.87*bend)*
           #endif
           cloth*(1.-smoothstep(.25,.9,fwidth(seam)*170.))*(1.-clamp((tear+worn)*1.4,0.,1.));
+        /* What an expression does to the skin: lines over the forehead, creases between the brows, the fold from nose to mouth, lines beside the eyes, cheeks that round. hF = height, metres. */
+        float hF=0.,foldK=0.;if(fw>.02&&mouthAt.y>0.){
+          float u=(eyeL.y-mouthAt.y)/.068,ax=abs(vO.x)/u,sd=clamp(vO.x*70.,-1.,1.),ye=(vO.y-eyeL.y)/u,ym=(vO.y-mouthAt.y)/u,fineF=1.-smoothstep(.0012,.0050,fwidth(vO.x)+fwidth(vO.y)),old=.12+1.05*years;
+          float joy=clamp(max(0.,face.x*(1.+skew.x*sd))+.75*face2.x*(1.+skew.w*sd)+.7*face2.z*step(0.,vO.x),0.,1.3),bu=clamp(face.z*(1.+skew.y*sd)*1.3,0.,1.2),fr_=clamp(face.w*1.25+face2.x*.45+face2.y*.25,0.,1.2);
+          // forehead
+          float wv=ye+.0022*sin(ax*95.+1.)+.05*ax*ax/.05-.046,fl=abs(fract(wv/.0088)-.5)*2.,fk=smoothstep(.55,1.,fl)*smoothstep(-.013,-.008,wv)*(1.-smoothstep(.013,.020,wv))*(1.-smoothstep(.024,.040,ax))*(bu*old+.18*max(0.,years-.35));
+          // between the brows
+          float gx=abs(ax-.0062-.05*(ye-.020)),gk=(1.-smoothstep(.0,.0034,gx))*smoothstep(.006,.013,ye)*(1.-smoothstep(.026,.036,ye))*(fr_*(.55+.6*years)+.14*max(0.,years-.4));
+          gk+=(1.-smoothstep(.0,.0026,abs(ye-.0085)))*(1.-smoothstep(.002,.008,ax))*fr_*.22;
+          // nose to mouth
+          float nt=clamp((.024-ym)/.036,0.,1.),nx_=mix(.0155,.0355,pow(nt,.85))+.0035*sin(nt*3.14),nd=ax-nx_,nk=exp(-nd*nd/(.0026*.0026))*smoothstep(.030,.018,ym)*smoothstep(-.014,.000,ym)*(joy*(.62+.45*years)+.20*years);
+          float cheek=exp(-dot(vec2(ax-.0385,ym-.029)/vec2(.0165,.0135),vec2(ax-.0385,ym-.029)/vec2(.0165,.0135)))*joy;
+          // beside and under the eye
+          vec2 ce=vec2(ax-eyeL.x/u-.0195,ye+.001);float ca=atan(ce.y,ce.x),ck_=smoothstep(.70,1.,cos(ca*7.5))*smoothstep(.002,.006,ce.x)*(1.-smoothstep(.010,.018,ce.x))*(1.-smoothstep(.7,1.1,abs(ca)))*joy*(.10+.95*years);
+          vec2 le=vec2(ax-eyeL.x/u,ye+.0125+.012*pow(abs(ax-eyeL.x/u)/.018,2.)*-.5);float lk=exp(-le.y*le.y/(.0017*.0017))*(1.-smoothstep(.010,.019,abs(le.x)))*(.40*joy+.28*years);
+          foldK=clamp(fk*.55+gk*.85+nk*.85+ck_*.5*fineF+lk*.55,0.,1.);hF=(-fk*.00042-gk*.0009-nk*.00120-ck_*.00030*fineF-lk*.00045+cheek*.0019)*u;
+          vC*=mix(vec3(1.),vec3(.60,.47,.44),foldK*.62);vC=mix(vC,vC*vec3(1.10,.90,.88),clamp(cheek*.5+sweat*.35*exp(-pow((ax-.036)/.018,2.)-pow((ym-.030)/.016,2.)),0.,.6));}
         float ridge=sin(seam*165.+2.2*sin(vO.x*31.+vO.z*23.))*.65+sin(seam*88.-vO.x*37.+1.7*sin(vO.z*29.))*.55;
-        {vec3 px3=dFdx(vP),py3=dFdy(vP),r1=cross(py3,N),r2=cross(N,px3);float dt=dot(px3,r1),hh=ridge*slack*.0075+pore*.00032;N=normalize(abs(dt)*N-sign(dt)*(clamp(dFdx(hh),-.02,.02)*r1+clamp(dFdy(hh),-.02,.02)*r2)+N*1e-9);}
+        {vec3 px3=dFdx(vP),py3=dFdy(vP),r1=cross(py3,N),r2=cross(N,px3);float dt=dot(px3,r1),hh=ridge*slack*.0075+pore*.00032+hF;N=normalize(abs(dt)*N-sign(dt)*(clamp(dFdx(hh),-.02,.02)*r1+clamp(dFdy(hh),-.02,.02)*r2)+N*1e-9);}
         // Denim on the legs: a slanted twill, worn paler on the thighs and at the knees. Cotton above it is plain and dull.
         float legs=cloth*step(1.5,vG)*step(vG,2.5);vC*=1.+legs*(.16*smoothstep(.2,.9,vN.z)+.10*sin((vO.y*1.3+vO.x+vO.z)*900.)*(1.-smoothstep(.4,1.5,fwidth(vO.y)*1200.)));
         // Woven cloth breaks up large flat areas without a texture lookup.
@@ -185,6 +243,7 @@ function material(light,coated,pale){
         weave*=.25;
         #endif
         vec3 alb=vC*vC*1.9*(1.+.10*weave)+vC*.10;
+        if(skin>.5){float lum=dot(alb,vec3(.30,.55,.15));alb=mix(vec3(lum),alb,mix(1.04,.76,smoothstep(.10,.34,lum)));} // squared colours come out too orange for skin
         float ao=mix(1.,vA,.95-.33*skin-.45*eye)*(1.-.50*slack*smoothstep(.3,-1.,ridge)),wrap=.10+.17*skin;
         float k=max(0.,(dot(N,keyDir)+wrap)/(1.+wrap)),f=max(0.,(dot(N,fillDir)+.30)/1.30),rl=max(0.,dot(N,rimLDir)),rr=max(0.,dot(N,rimRDir));
         float above=1.-.74*vS;k*=above;f*=mix(1.,above,.6);ao*=mix(1.,above,.55);
@@ -197,19 +256,24 @@ function material(light,coated,pale){
         // the chin, the hair and the chest keep the lamps above from what is below them
         // The inside of the jaw, seen through an open mouth, is dark.
         if(!gl_FrontFacing&&skin>.5&&vO.y>eyeL.y-.16)alb*=.05;
-        float inMouth=clamp(leather*step(.3,vTone.r)+skin*step(vTone.g,.01),0.,1.)*step(max(fe.x,fe.y),.6);k*=1.-.45*inMouth;f*=1.-.6*inMouth;rl*=1.-inMouth;rr*=1.-inMouth; // no stage light from behind reaches the teeth
+        float inMouth=clamp(leather*step(.3,vTone.r)+skin*step(vTone.g,.01),0.,1.)*step(max(fe.x,fe.y),.6);if(oralK>.5){ao=mix(1.,.30,deepK);inMouth=.45+.55*deepK;}k*=1.-.45*inMouth;f*=1.-.6*inMouth;rl*=1.-inMouth;rr*=1.-inMouth; // no stage light from behind reaches the teeth
         float fr=pow(1.-max(0.,dot(N,Vw)),4.),up=N.y*.5+.5;
-        vec3 scatter=vec3(.16,.05,.03)*skin*smoothstep(0.,.35,k)*(1.-smoothstep(.35,.8,k));
-        vec3 c=alb*(mix(mix(ground,sky,.45*skin),sky,up)*ao*1.25+keyCol*k*k*mix(1.28,1.02,skin)*keyGain*mix(.6,1.,ao)+fillCol*f*.38*ao+(rimLCol*rl+rimRCol*rr)*(1.05-.42*hair))+alb*scatter*2.;
+        /* Light goes into skin and comes out beside where it went in, red the furthest: the border to the shade is soft and warm, ears and nostrils glow when lit from behind,
+           and what turns down is lit by the skin around it. headK: a faint light from where the audience sits keeps the faces readable. */
+        vec3 scatter=vec3(.16,.05,.03)*skin*smoothstep(0.,.35,k)*(1.-smoothstep(.35,.8,k)),keyK=vec3(k*k);float headK=0.,backK=0.;
+        if(skin>.5){vec3 wr3=vec3(.33,.235,.19);float nd=dot(N,keyDir);vec3 kk=clamp((nd+wr3)/(1.+wr3),0.,1.);keyK=kk*kk*(1.-.74*vS*.8);headK=smoothstep(.13,.10,eyeL.y-vO.y);
+          backK=headK*smoothstep(.055,.072,abs(vO.x))*smoothstep(-.02,-.05,vO.z-eyeL.z+.05);}
+        vec3 c=alb*(mix(mix(ground,sky,.45*skin),sky,up)*ao*1.25+keyCol*keyK*mix(1.28,1.00,skin)*keyGain*mix(.6,1.,ao)+skin*(1.-up)*(alb*.34+vec3(.06,.022,.012))*keyCol*keyGain*(.35+.65*ao)+headK*skin*(.055+.10*pow(max(0.,dot(N,Vw)),2.))*(keyCol*.7+.3*washA+.3*washB)*ao+backK*vec3(.9,.22,.12)*(rimLCol*max(0.,-dot(N,rimLDir))+rimRCol*max(0.,-dot(N,rimRDir)))*.35+fillCol*f*.38*ao+(rimLCol*rl+rimRCol*rr)*(1.05-.42*hair))+alb*scatter*2.;
         // The moving lights that sweep over the audience also cross the performers: two coloured washes from the front corners.
         // On skin the two meet softly: each also lends the other side some of its light, so that no border runs down the nose.
         float wr=.08+.30*skin,wa=max(0.,dot(N,washDirA)+wr)/(1.+.75*(wr-.08)),wb=max(0.,dot(N,washDirB)+wr)/(1.+.75*(wr-.08));vec3 wash=mix(washA,washB,.20*skin)*wa*wa+mix(washB,washA,.20*skin)*wb*wb;wash*=mix(.55,1.,ao)*mix(1.,above,.85)*(1.-.7*inMouth);// On skin the features count twice, so that brows, lips and hollows hold in blue light too.
         const vec3 LW=vec3(.35,.5,.15);float aL=dot(alb,LW),aB=dot(vTone*vTone*1.9+vTone*.1,LW)+.001;aL*=mix(1.,clamp(aL/aB,.30,1.25),skin);c+=(mix(alb,vec3(aL)*1.25,mix(.35,.55,skin))+vec3(.035)*cloth)*wash*mix(1.25,1.10,skin)+vec3(.65)*catchL*step(.5,eye);
-        float rough=skin*clamp(.48-.75*sheen,.2,.8)+cloth*.80+leather*.31+hair*.64+eye*.15+metal*.26+glow*.4,spec=skin*(.030+.075*max(0.,sheen))*(1.+1.5*pore)*(1.+.35*poreK)+cloth*(.020-.010*legs)+leather*.075+hair*.021+eye*.022+metal*.62+glow*.03;
+        float rough=skin*clamp(.48-.75*sheen-.14*sweat*fw,.2,.8)+cloth*.80+leather*.31+hair*.64+eye*.15+oralK*.24+metal*.26+glow*.4,spec=skin*(.030+.075*max(0.,sheen)+.022*sweat*fw)*(1.+1.5*pore)*(1.+.35*poreK)+cloth*(.020-.010*legs)+leather*.075+hair*.021+eye*.022+oralK*.030*(1.-deepK)+metal*.62+glow*.03;
         // Fine locks shrink below a pixel at stage distance: widen and dim their highlight instead of letting it sparkle.
         float far=clamp(length(fwidth(N))*1.4,0.,1.);rough=min(1.,rough+far*.6);spec*=1.-far*mix(.7,.85,hair);
         vec3 sc=mix(vec3(1.),vC*1.5,metal);
         c+=sc*spec*ao*(keyCol*ggx(N,normalize(keyDir+Vw),Vw,rough)*max(0.,dot(N,keyDir))+fillCol*.5*ggx(N,normalize(fillDir+Vw),Vw,rough)*max(0.,dot(N,fillDir))+rimLCol*1.5*ggx(N,normalize(rimLDir+Vw),Vw,rough)*rl+rimRCol*1.5*ggx(N,normalize(rimRDir+Vw),Vw,rough)*rr);
+        if(skin>.5){float bl=ggx(N,normalize(keyDir+Vw),Vw,.62)*max(0.,dot(N,keyDir));c+=(.020+.030*sweat)*bl*keyCol*ao*(1.-foldK*.7);}
         c+=(rimLCol*step(0.,-dot(N,vec3(rimRDir.x,0.,0.)))*rl+rimRCol*rr)*fr*(1.-far*mix(.75,.9,hair))*(.55+.5*cloth-.22*legs-.12*hair)*ao;
         c+=metal*mix(ground,sky*2.2,smoothstep(-.3,.6,reflect(-Vw,N).y))*vC*1.2;
         if(sequin>.01){vec3 M=normalize(N+vec3(facet.xy,facet.x*facet.y)*1.15);vec3 R=reflect(-Vw,M);
@@ -277,6 +341,40 @@ function wrists(g,d,at){const B=g.attributes.skinIndex.array,W=g.attributes.skin
 function attach(g,add,tri){const A=g.attributes,I=g.index.array,n0=A.position.count;if(n0+add.position.length/3>65535)throw new Error('too many vertices for 16-bit triangles');
   for(const k in A){const a=A[k],all=new a.array.constructor(a.array.length+add[k].length);all.set(a.array);all.set(add[k],a.array.length);g.setAttribute(k,new THREE.BufferAttribute(all,a.itemSize,a.normalized))}
   const all=new Uint16Array(I.length+tri.length);all.set(I);tri.forEach((t,i)=>all[I.length+i]=t+n0);g.setIndex(new THREE.BufferAttribute(all,1))}
+/* A real mouth behind the lips, made as the model is loaded: an upper row that stays with the skull, a lower row and a tongue that go with the jaw, and a dark hollow
+ * that nothing behind can be seen through. The rows of the model, which both hung on the jaw, go. Surface 20 is the mouth; its teeth and gums are drawn per pixel. */
+const ORAL=20,ROW={half:.0265,depth:.030,front:-.0125};
+function oral(g,d){
+  const A=g.attributes,P=A.position.array,S=A.surf.array,I=g.index.array,[,my,mz]=d.mouth,n0=d.vertices,k=(d.eyes[0][1]-my)/.068,fs=127/d.face.scale;
+  const old=i=>i<n0&&S[i*4]===80&&Math.abs(P[i*3])<.045&&Math.abs(P[i*3+1]-my)<.026&&P[i*3+2]>mz-.066,
+    // The skin turns in over the lips and lines the whole mouth; deep in, where the hollow takes over, it would only come out through the cheeks when the mouth stretches.
+    C0=A.tone.array,deep=i=>i<n0&&S[i*4]===0&&C0[i*4]<44&&C0[i*4+1]<8&&Math.abs(P[i*3])<.045&&Math.abs(P[i*3+1]-my)<.045&&P[i*3+2]-mz+12*P[i*3]**2<-.0095,keep=[];for(let i=0;i<I.length;i+=3)if(!(old(I[i])&&old(I[i+1])&&old(I[i+2]))&&!(deep(I[i])&&deep(I[i+1])&&deep(I[i+2])))keep.push(I[i],I[i+1],I[i+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(keep),1));
+  // How the inside of the lower lip travels is how the jaw travels; the head's own bone carries all of it.
+  let lip=-1,near=9;for(let i=0;i<n0;i++){if(S[i*4]!==0||A.f_jaw.array[i*4+1]>-60)continue;const l=Math.hypot(P[i*3],P[i*3+1]-my+.003,P[i*3+2]-mz+.005);if(l<near){near=l;lip=i}}if(lip<0)return;
+  const carry={};for(const f of ['jaw','sing','grit'])carry[f]=[1,2].map(j=>A['f_'+f].array[lip*4+j]);const head=d.bones.findIndex(b=>b.name==='head');
+  const pos=[],add={},tri=[];for(const n in A)if(n!=='position')add[n]=[];
+  // on: how much of the jaw's way a point goes. a: height on the sheet, w: which row.
+  const put=(x,y,z,N,tone,a,w,on,grit=0)=>{const l=Math.hypot(...N)||1,back=clamp((ROW.front*k-z)/(.05*k)),go=on*(1-.55*back);pos.push(x,my+y,mz+z);
+    for(const n in add)if(n==='normal')add[n].push(...N.map(v=>Math.round(v/l*127)),0);else if(n==='tone')add[n].push(...tone,0);else if(n==='surf')add[n].push(ORAL,Math.round(a*255),0,w);else if(n==='skinIndex')add[n].push(head,0,0,0);else if(n==='skinWeight')add[n].push(255,0,0,0);
+      else{const c=carry[n.slice(2)];if(!c)add[n].push(0,0,0,0);else{const q=go*(n==='f_grit'?grit:1);add[n].push(0,Math.round(c[0]*q),Math.round(c[1]*q*(1-.5*back)),0)}}};
+  const sheet=(C,R,f,flip)=>{const o=pos.length/3;for(let r=0;r<R;r++)for(let c=0;c<C;c++)f(c/(C-1),r/(R-1));for(let r=0;r+1<R;r++)for(let c=0;c+1<C;c++){const a=o+r*C+c,b=a+1,e=a+C,h=e+1;flip?tri.push(a,e,b,b,e,h):tri.push(a,b,e,b,h,e)}};
+  const w=ROW.half*k,row=(u,v,y0,y1,z0,on,id,tone,lean)=>{const a=(u-.5)*2.7;put(Math.sin(a)*w*(id?.94:1),(y0+(y1-y0)*v)*k,ROW.front*k+z0-ROW.depth*k*(1-Math.cos(a))-lean*v,[Math.sin(a),id?.1:-.1,Math.cos(a)],tone,v,id,on)};
+  const slim=n0<30000;
+  sheet(slim?11:19,2,(u,v)=>row(u,v,-.0036,.0132,0,0,0,[214,204,180],.002));
+  sheet(slim?11:19,2,(u,v)=>row(u,v,-.0024,-.0170,-.0026,.93,64,[206,195,170],.001),true);
+  sheet(slim?5:9,slim?4:7,(u,v)=>{const x=(u-.5)*2,b=1-v;put(x*.0165*k*(1-.35*v*v*v),(-.0070-.0050*x*x+.0050*Math.sin(v*2.4)-.006*Math.max(0,v-.85)*6)*k,(-.046+.029*v)*k,[x*.5,1,.35*v],[150,62,62],.5+.3*v-.3*(1-Math.abs(x))*(1-Math.abs(x)),0,.80-.25*b)});
+  // The hollow: a bag that is open toward the lips, its roof on the skull and its floor on the jaw.
+  const C=slim?10:16,R=slim?4:6;{const o=pos.length/3;for(let q=0;q<R;q++)for(let c=0;c<C;c++){const t=c/C*Math.PI*2,v=q/(R-1),m=Math.cos(v*Math.PI/2*.98),x=Math.cos(t)*.0300*k*(.25+.75*m),y=(Math.sin(t)>0?.0165:.0105)*Math.sin(t)*k*(.35+.65*m),z=(-.0185-.048*Math.sin(v*Math.PI/2))*k-.018*k*Math.abs(Math.cos(t))**3*(1-v);put(x,y,z,[-Math.cos(t),-Math.sin(t),.6],[46-20*v,10,12],.5-.45*v,0,Math.sin(t)<-.1?.90*Math.min(1,-Math.sin(t)*1.4):0)}
+    for(let q=0;q+1<R;q++)for(let c=0;c<C;c++){const a=o+q*C+c,b=o+q*C+(c+1)%C;tri.push(a,a+C,b,b,a+C,b+C)}for(let c=1;c+1<C;c++)tri.push(o+(R-1)*C,o+(R-1)*C+c,o+(R-1)*C+c+1)}
+  add.position=new Float32Array(pos);attach(g,add,tri);
+}
+/* The lashes of the model are a solid strip. Shut, it would stand out from the lid as a bar: each of its points goes with the rim of the lid it grows from, and folds down close to it. */
+function lashes(g,d){
+  const A=g.attributes,P=A.position.array,S=A.surf.array,B=A.f_blink.array,[ex,ey,ez]=d.eyes[0],n=d.vertices,k=127/d.face.scale,rim=[];
+  for(let i=0;i<n;i++)if(S[i*4]===0&&B[i*4+1]<-25&&Math.hypot(Math.abs(P[i*3])-ex,P[i*3+1]-ey,P[i*3+2]-ez)<.0215)rim.push(i);if(!rim.length)return;
+  for(let i=0;i<n;i++){if(S[i*4]!==120)continue;const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y<ey-.002||Math.hypot(Math.abs(x)-ex,y-ey,z-ez)>.034)continue;let all=0;const near=[0,0,0],go=[0,0,0];for(const q of rim){const l=(P[q*3]-x)**2*1.6+(P[q*3+1]-y)**2+(P[q*3+2]-z)**2,w=1/(l+4e-7)**2*B[q*4+1]**4;if(P[q*3]*x<0)continue;all+=w;for(let j=0;j<3;j++){near[j]+=w*P[q*3+j];go[j]+=w*B[q*4+j]}}if(!all)continue;
+    for(let j=0;j<3;j++){const to=(near[j]/all-P[i*3+j])*k*(j===1?.80:j===2?.55:0);B[i*4+j]=Math.max(-127,Math.min(127,Math.round(go[j]/all+to)))}}
+}
 /* The second top of a DJ (BBUltraWear, a file of its own) instead of the first: a hoodie, or the same without hood, strings and pocket as a sweater.
  * The first top goes, and with it the skin the sleeves cover. Without the file the DJ keeps the first top. */
 const TOPS={neon:{share:.40,list:[{cut:'hoodie',top:[.042,.042,.050],legs:[.115,.125,.155],p:[0,1,0,[0,0,0]]},{cut:'hoodie',top:[.045,.055,.095],legs:[.085,.085,.10],shoes:[.55,.55,.58],p:[0,1,0,[0,0,0]]}]},
@@ -600,8 +698,8 @@ function create(id,light,{hideBelow=0,look:era=null}={}){
   const bones=d.bones.map(b=>{const o=new THREE.Bone();o.name=b.name;return o}),by={};
   d.bones.forEach((b,i)=>{by[b.name]=bones[i];const p=b.parent<0?[0,0,0]:d.bones[b.parent].head;bones[i].position.set(b.head[0]-p[0],b.head[1]-p[1],b.head[2]-p[2]);if(b.parent>=0)bones[b.parent].add(bones[i])});
   for(const s of 'lr'){const o=new THREE.Bone();o.name='wrist_'+s;o.position.copy(by['hand_'+s].position);by['lowerarm_'+s].add(o);bones.push(by[o.name]=o)}
-  const sew=key=>{const long=key===true,g=decode(d);if(typeof key==='string')swapTop(g,d,root.BBUltraWear[id],key);if(pop){const H=POPHAIR[id];plain(g,d);slim(g,d,SLIM[id]);if(H.tash)beard(g,d,{...H.tash,only:2});shorten(g,d,H);sleeves(g,d,H.over==='jacket'?6:1);if(H.socks)socks(g,d);if(H.over)over(g,d,H.over==='jacket');if(H.throat)throat(g,d);if(H.mane)mane(g,d,H.mane)}else if(BEARDED[id])beard(g,d,BEARDED[id]);if(coated)coat(g,d,COATED[id]);shadeFromAbove(g,d);if(pop)clean(g);markFolds(g,d);if(SKIRTED[id]&&!long)skirt(g,d,SKIRTED[id]);tintSkin(g,d);wrists(g,d,{l:d.bones.length,r:d.bones.length+1});if(hideBelow){const P=g.attributes.position.array,I=g.index.array,out=[];for(let i=0;i<I.length;i+=3)if(Math.max(P[I[i]*3+1],P[I[i+1]*3+1],P[I[i+2]*3+1])>hideBelow)out.push(I[i],I[i+1],I[i+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}return g},lot=()=>{const T=root.BBUltraWear?.[id]&&TOPS[id];second=null;if(T){const i=topOn??(Math.random()<T.share?Math.floor(Math.random()*T.list.length):-1);second=T.list[i]||null;if(second)return second.cut}return !!TROUSERS[id]&&(pop||(longOn??Math.random()<TROUSERS[id].share))};let second=null;
-  let long=lot(),g=sew(long);const m=material(light,coated,pop),u=m.uniforms;if(d.detail)m.uniforms.detail.value.set(d.detail.bandY,d.detail.arm,...d.detail.zip);
+  const sew=key=>{const long=key===true,g=decode(d);if(typeof key==='string')swapTop(g,d,root.BBUltraWear[id],key);if(pop){const H=POPHAIR[id];plain(g,d);slim(g,d,SLIM[id]);if(H.tash)beard(g,d,{...H.tash,only:2});shorten(g,d,H);sleeves(g,d,H.over==='jacket'?6:1);if(H.socks)socks(g,d);if(H.over)over(g,d,H.over==='jacket');if(H.throat)throat(g,d);if(H.mane)mane(g,d,H.mane)}else if(BEARDED[id])beard(g,d,BEARDED[id]);if(coated)coat(g,d,COATED[id]);shadeFromAbove(g,d);if(pop)clean(g);markFolds(g,d);if(SKIRTED[id]&&!long)skirt(g,d,SKIRTED[id]);tintSkin(g,d);wrists(g,d,{l:d.bones.length,r:d.bones.length+1});oral(g,d);lashes(g,d);if(hideBelow){const P=g.attributes.position.array,I=g.index.array,out=[];for(let i=0;i<I.length;i+=3)if(Math.max(P[I[i]*3+1],P[I[i+1]*3+1],P[I[i+2]*3+1])>hideBelow)out.push(I[i],I[i+1],I[i+2]);g.setIndex(new THREE.BufferAttribute(Uint16Array.from(out),1))}return g},lot=()=>{const T=root.BBUltraWear?.[id]&&TOPS[id];second=null;if(T){const i=topOn??(Math.random()<T.share?Math.floor(Math.random()*T.list.length):-1);second=T.list[i]||null;if(second)return second.cut}return !!TROUSERS[id]&&(pop||(longOn??Math.random()<TROUSERS[id].share))};let second=null;
+  let long=lot(),g=sew(long);const m=material(light,coated,pop,id==='singer'),u=m.uniforms;if(d.detail)m.uniforms.detail.value.set(d.detail.bandY,d.detail.arm,...d.detail.zip);
   const mesh=new THREE.SkinnedMesh(g,m),group=new THREE.Group();mesh.name='ultra-performer-'+id;mesh.frustumCulled=false;mesh.add(bones[0]);group.add(mesh);
   let lists=[g.index];const eye=V(),size=new THREE.Vector2();let detail=0;
   mesh.onBeforeRender=(r,scene,cam)=>{const t=r.getRenderTarget(),h=t?t.height:r.getDrawingBufferSize(size).y,e=mesh.matrixWorld.elements,far=-eye.set(e[12],e[13],e[14]).applyMatrix4(cam.matrixWorldInverse).z,unit=Math.hypot(e[4],e[5],e[6]);
@@ -613,65 +711,135 @@ function create(id,light,{hideBelow=0,look:era=null}={}){
   const head=n=>V(...d.bones.find(b=>b.name===n).head),info={};for(const b of d.bones)info[b.name]={head:V(...b.head),dir:V(...b.tail).sub(V(...b.head))};
   const q=new THREE.Quaternion(),q2=new THREE.Quaternion(),m4=new THREE.Matrix4(),a=V(),b=V(),c=V(),e=V();
   // All posing is relative to the bind pose, whose bone axes are the model axes.
-  function turn(name,x=0,y=0,z=0){by[name].quaternion.setFromEuler(new THREE.Euler(x,y,z,'YXZ'))}
+  const angles=new THREE.Euler();function turn(name,x=0,y=0,z=0){by[name].quaternion.setFromEuler(angles.set(x,y,z,'YXZ'))}
   function worldQ(o,out){out.identity();for(let p=o;p&&p!==mesh;p=p.parent)out.premultiply(p.quaternion);return out}
   function local(o,out){out.set(0,0,0);for(let p=o;p&&p!==mesh;p=p.parent)out.applyQuaternion(p.quaternion).add(p.position);return out}
   const base={};for(const s of 'lr'){const U=info['upperarm_'+s],F=info['lowerarm_'+s];base[s]={u:info['lowerarm_'+s].head.clone().sub(U.head),f:info['hand_'+s].head.clone().sub(F.head)};
     // Hand frame in the bind pose: along the fingers, and out of the back of the hand.
     const h=info['hand_'+s].head,mid=info['middle_01_'+s].head,ix=info['index_01_'+s].head,pk=info['pinky_01_'+s].head,x=mid.clone().sub(h).normalize(),y=ix.clone().sub(pk);let n=y.clone().cross(x).normalize();if(s==='r')n.negate();
     if(n.y<0)n.negate();base[s].x=x;base[s].n=n.addScaledVector(x,-n.dot(x)).normalize()}
-  const basis=(x,n)=>{const X=x.clone().normalize(),N=n.clone().addScaledVector(X,-n.dot(X)).normalize();return new THREE.Quaternion().setFromRotationMatrix(m4.makeBasis(X,N,X.clone().cross(N)))};
+  const bx=V(),bn=V(),bz=V(),frame=new THREE.Quaternion();
+  const basis=(x,n)=>{bx.copy(x).normalize();bn.copy(n).addScaledVector(bx,-n.dot(bx)).normalize();return frame.setFromRotationMatrix(m4.makeBasis(bx,bn,bz.copy(bx).cross(bn)))};
+  for(const s of 'lr'){const B=base[s];B.inv=basis(B.x,B.n).clone().invert();B.axis=B.x.clone().cross(B.n).normalize().negate();B.un=B.u.clone().normalize();B.fn=B.f.clone().normalize()}
   /** Place a wrist at target (model space). pole = where the elbow points; dir/back = finger direction and back of the hand. */
-  const q3=V();let tickT=0;
+  const armFrame=new THREE.Quaternion(),swingQ=new THREE.Quaternion(),q3=V(),forearm=V(),turnFrom=new THREE.Quaternion(),sings=id==='singer'||id==='vocalist';let tickT=0;
   function reach(s,target,pole,dir,back){
+    const recovery=me.catchUp;
+    if(recovery&&recovery.mix<1)target=recovery.aim.copy(recovery[s]).sub(group.position).lerp(target,ease(recovery.mix));
     const U=by['upperarm_'+s],F=by['lowerarm_'+s],H=by['hand_'+s],B=base[s],l1=B.u.length(),l2=B.f.length();
-    const S=local(U,a.clone()),to=target.clone().sub(S),short=Math.max(0,to.length()-(l1+l2)*.985),dist=clamp(to.length(),Math.abs(l1-l2)+.01,(l1+l2)*.985);to.normalize();
-    const cos=clamp((l1*l1+dist*dist-l2*l2)/(2*l1*dist),-1,1),bend=pole.clone().normalize();bend.addScaledVector(to,-bend.dot(to));
+    const S=local(U,a),to=b.copy(target).sub(S),short=Math.max(0,to.length()-(l1+l2)*.985),dist=clamp(to.length(),Math.abs(l1-l2)+.01,(l1+l2)*.985);to.normalize();
+    const cos=clamp((l1*l1+dist*dist-l2*l2)/(2*l1*dist),-1,1),bend=c.copy(pole).normalize();bend.addScaledVector(to,-bend.dot(to));
     // An arm that points where its elbow should go has no clear bend: then the elbow stays on the side it was.
     {const o=B.bend||=bend.clone(),k=Math.max(0,.60-bend.length());o.addScaledVector(to,-o.dot(to));if(k&&o.lengthSq()>1e-6)bend.addScaledVector(o.normalize(),k);bend.normalize();
       // And it never swings round faster than a shoulder turns.
       if(o.lengthSq()>1e-6&&tickT>0){o.addScaledVector(to,-o.dot(to)).normalize();const an=Math.atan2(q3.copy(o).cross(bend).dot(to),o.dot(bend)),most=5.5*tickT;if(Math.abs(an)>most)bend.copy(o).applyAxisAngle(to,Math.sign(an)*most)}o.copy(bend)}
-    const elbow=to.clone().multiplyScalar(l1*cos).addScaledVector(bend,l1*Math.sqrt(1-cos*cos)),fore=to.clone().multiplyScalar(dist).sub(elbow);
-    const pq=worldQ(U.parent,q).clone().invert();
-    U.quaternion.setFromUnitVectors(B.u.clone().normalize(),elbow.clone().normalize().applyQuaternion(pq));
-    const uq=worldQ(U,q).clone().invert();F.quaternion.setFromUnitVectors(B.f.clone().normalize(),fore.clone().normalize().applyQuaternion(uq));
+    const elbow=e.copy(to).multiplyScalar(l1*cos).addScaledVector(bend,l1*Math.sqrt(1-cos*cos)),fore=forearm.copy(to).multiplyScalar(dist).sub(elbow);
+    const pq=q.copy(worldQ(U.parent,armFrame)).invert();
+    U.quaternion.setFromUnitVectors(B.un,elbow.normalize().applyQuaternion(pq));
+    // Near a backwards reach the shortest swing can flip about the upper arm.
+    // Transport the last orientation onto the new axis, limiting only the twist.
+    armFrame.multiply(U.quaternion);
+    if(B.upper&&tickT>0){
+      const diff=swingQ.copy(armFrame).invert().multiply(B.upper),v=B.un;
+      const t=diff.x*v.x+diff.y*v.y+diff.z*v.z;
+      if(Math.abs(t)>Math.abs(diff.w)*Math.tan(4*tickT)){
+        diff.set(v.x*t,v.y*t,v.z*t,diff.w).normalize();
+        const angle=2*Math.acos(Math.min(1,Math.abs(diff.w)));
+        diff.slerp(q.identity(),8*tickT/angle);
+        U.quaternion.multiply(diff);armFrame.multiply(diff)
+      }
+    }
+    (B.upper||=new THREE.Quaternion()).copy(armFrame);
+    const uq=q.copy(armFrame).invert();F.quaternion.setFromUnitVectors(B.fn,bend.copy(fore).normalize().applyQuaternion(uq));
     // Split the forearm roll between forearm and wrist so the sleeve twists like a real arm instead of pinching.
-    const want=basis(dir,back).multiply(basis(B.x,B.n).invert());
+    const want=basis(dir,back).multiply(B.inv);
     // A wrist bends some seventy degrees. On the way between two poses the hand waits for the arm instead of folding further.
-    {const D=dir.clone().normalize(),f=fore.clone().normalize(),an=Math.acos(clamp(D.dot(f),-1,1)),most=1.18;const x=D.clone().cross(f),o=B.fold||=x.clone();x.addScaledVector(o,Math.max(0,.6-x.length()));if(x.lengthSq()>1e-6)o.copy(x).normalize();if(an>most){if(x.lengthSq()>1e-6)want.premultiply(q2.setFromAxisAngle(x.normalize(),an-most-.12*Math.tanh((an-most)/.6)))}}
-    // Nor does a hand spin: thirteen radians a second is a quick flick already.
-    if(B.was&&tickT>0){const an=B.was.angleTo(want),most=13*tickT;if(an>most)want.copy(B.was.clone().slerp(want,most/an))}(B.was||=new THREE.Quaternion()).copy(want);
-    const fq=worldQ(F,q).clone(),rel=fq.clone().invert().multiply(want),ax=B.f.clone().normalize();
-    const tw=new THREE.Quaternion(ax.x*rel.dot(q2.set(ax.x,ax.y,ax.z,0)),ax.y*(rel.x*ax.x+rel.y*ax.y+rel.z*ax.z),ax.z*(rel.x*ax.x+rel.y*ax.y+rel.z*ax.z),rel.w);tw.x=ax.x*(rel.x*ax.x+rel.y*ax.y+rel.z*ax.z);tw.normalize();
-    const half=new THREE.Quaternion().slerp(tw,.6);F.quaternion.multiply(half);H.quaternion.copy(worldQ(F,q).clone().invert().multiply(want));by['wrist_'+s].quaternion.identity().slerp(H.quaternion,.5);return short; // metres the arm is too short by
+    {const D=to.copy(dir).normalize(),f=fore.normalize(),an=Math.acos(clamp(D.dot(f),-1,1)),most=sings?1.01:1.16;const x=bend.copy(D).cross(f),o=B.fold||=x.clone();x.addScaledVector(o,Math.max(0,.6-x.length()));if(x.lengthSq()>1e-6)o.copy(x).normalize();if(an>most){if(x.lengthSq()>1e-6)want.premultiply(q2.setFromAxisAngle(x.normalize(),an-most-.095*Math.tanh((an-most)/.36)))}}
+    // Match small turns exactly. Ease into a wider turn, then brake as the remaining arc shrinks.
+    if(B.was&&tickT>0){
+      const an=B.was.angleTo(want),limit=(id==='drummer'?9.6:sings?9.8:id==='bassist'?12:10.35)*tickT;
+      if(an>.62*limit){
+        const arc=limit*(.62+.38*Math.tanh((an/limit-.62)/.38));
+        want.copy(turnFrom.copy(B.was).slerp(want,arc/an))
+      }
+    }
+    (B.was||=new THREE.Quaternion()).copy(want);
+    const rel=q.copy(armFrame.multiply(F.quaternion)).invert().multiply(want),ax=B.fn,spin=rel.x*ax.x+rel.y*ax.y+rel.z*ax.z;
+    const tw=q2.set(ax.x*spin,ax.y*spin,ax.z*spin,rel.w).normalize();
+    const sleeve=turnFrom.identity().slerp(tw,.6);
+    if(B.sleeve&&tickT>0){
+      const prev=q.copy(armFrame).invert().multiply(B.sleeve),a=prev.x*ax.x+prev.y*ax.y+prev.z*ax.z;
+      prev.set(ax.x*a,ax.y*a,ax.z*a,prev.w).normalize();
+      const arc=prev.angleTo(sleeve),limit=8.8*tickT;
+      if(arc>limit)sleeve.copy(prev.slerp(sleeve,limit/arc))
+    }
+    F.quaternion.multiply(sleeve);
+    const solved=(B.sleeve||=new THREE.Quaternion()).copy(armFrame).multiply(sleeve);
+    H.quaternion.copy(solved).invert().multiply(want);by['wrist_'+s].quaternion.identity().slerp(H.quaternion,.5);return short; // metres the arm is too short by
   }
   /** Stand on a spot: ankle at target (model space), the foot turned by yaw and tipped by pitch. The knee bends as much as it has to. */
   const legs={};for(const s of 'lr'){const T=info['thigh_'+s].head,C=info['calf_'+s].head,F=info['foot_'+s].head;legs[s]={u:C.clone().sub(T),f:F.clone().sub(C)};legs[s].l1=legs[s].u.length();legs[s].l2=legs[s].f.length();legs[s].un=legs[s].u.clone().normalize();legs[s].fn=legs[s].f.clone().normalize()}
+  const legY=new THREE.Quaternion(),legBack=new THREE.Quaternion(),legTo=V(),poleK=V(),kneeK=V();
   function plant(s,target,yaw=0,pitch=0){
-    const T=by['thigh_'+s],C=by['calf_'+s],F=by['foot_'+s],{l1,l2,un,fn}=legs[s],full=(l1+l2)*.998,to=target.clone().sub(local(T,a)),dist=clamp(to.length(),.2,full);to.normalize();
-    const Y=new THREE.Quaternion().setFromAxisAngle(e.set(0,1,0),yaw),back=Y.clone().invert(),cos=clamp((l1*l1+dist*dist-l2*l2)/(2*l1*dist),-1,1),bend=V(s==='l'?.22:-.22,0,1).applyQuaternion(Y);bend.addScaledVector(to,-bend.dot(to)).normalize();
-    const knee=to.clone().multiplyScalar(l1*cos).addScaledVector(bend,l1*Math.sqrt(1-cos*cos)),shin=to.multiplyScalar(dist).sub(knee).normalize();
+    const T=by['thigh_'+s],C=by['calf_'+s],F=by['foot_'+s],{l1,l2,un,fn}=legs[s],full=(l1+l2)*.998,to=legTo.copy(target).sub(local(T,a)),dist=clamp(to.length(),.2,full);to.normalize();
+    const Y=legY.setFromAxisAngle(e.set(0,1,0),yaw),back=legBack.copy(Y).invert(),cos=clamp((l1*l1+dist*dist-l2*l2)/(2*l1*dist),-1,1),bend=poleK.set(s==='l'?.22:-.22,0,1).applyQuaternion(Y);bend.addScaledVector(to,-bend.dot(to)).normalize();
+    const knee=kneeK.copy(to).multiplyScalar(l1*cos).addScaledVector(bend,l1*Math.sqrt(1-cos*cos)),shin=to.multiplyScalar(dist).sub(knee).normalize();
     T.quaternion.setFromUnitVectors(un,knee.normalize().applyQuaternion(back)).premultiply(Y).premultiply(worldQ(T.parent,q).invert());
     C.quaternion.setFromUnitVectors(fn,shin.applyQuaternion(back)).premultiply(Y).premultiply(worldQ(C.parent,q).invert());
     F.quaternion.setFromAxisAngle(e.set(1,0,0),pitch).premultiply(Y).premultiply(worldQ(F.parent,q).invert())}
   /** Where a fingertip sits relative to the wrist, in the hand's bind frame, for the curl set last. */
-  function tip(s,f='index',out=V()){const Q=new THREE.Quaternion();out.set(0,0,0);for(let j=1;j<4;j++){const o=by[f+'_0'+j+'_'+s];out.add(c.copy(o.position).applyQuaternion(Q));Q.multiply(o.quaternion)}return out.add(c.copy(info[f+'_03_'+s].dir).applyQuaternion(Q))}
+  function tip(s,f='index',out=V()){const Q=q2.identity();out.set(0,0,0);for(let j=1;j<4;j++){const o=by[f+'_0'+j+'_'+s];out.add(c.copy(o.position).applyQuaternion(Q));Q.multiply(o.quaternion)}return out.add(c.copy(info[f+'_03_'+s].dir).applyQuaternion(Q))}
   /** Turns that offset into model space for a hand held along dir with its back toward back. */
-  const held=(s,o,dir,back)=>o.applyQuaternion(basis(dir,back).multiply(basis(base[s].x,base[s].n).invert()));
+  const held=(s,o,dir,back)=>o.applyQuaternion(basis(dir,back).multiply(base[s].inv));
   /* Hair: one damped pendulum per head. It hangs partly toward the floor, partly with the head, and lags every nod, sway and turn. */
   const H0=info.head.head,hairS=g.attributes.surf.array,hairP=g.attributes.position.array,crown=d.eyes[0][1]+.03;let hairLow=crown;for(let i=0;i<g.attributes.position.count;i++)if(hairS[i*4]===120&&hairP[i*3+1]<hairLow)hairLow=hairP[i*3+1];
   const hairLen=crown-hairLow,hairAmount=clamp((hairLen-.06)/.05),hang={x:V(),v:V(),yaw:0,yv:0,t:null};m.uniforms.hair.value.set(crown,hairLow,H0.z,hairAmount);
   // up: how much of a jump the hair does not feel, in metres.
   /* Clothes: the hem is another pendulum, stiffer and shorter, hung from the hips. */
   const low=n=>{let y=9;for(let i=0;i<hairS.length/4;i++)if(hairS[i*4]===40&&hairS[i*4+2]%8===n)y=Math.min(y,hairP[i*3+1]);return y},tail=low(1),frill=low(5),cloth={x:V(),v:V(),yaw:0,yv:0,t:null},cQ=new THREE.Quaternion(),cP=V();m.uniforms.hemAt.value.set(tail+.20,tail,frill<9?frill+(coated?.62:.27):1,frill<9?frill:0);
+  // Relative motion of a damped mass driven by the chest, with no free-running beat.
+  // Solve the decay analytically so pauses don't add an impulse. All vectors are reused.
+  const inertia=u.carry?{last:V(),speed:V(),x:V(),v:V(),step:0,ready:false}:null;
+  function followBody(dt,up){
+    const j=inertia,out=u.carry.value;
+    if(j.ready&&dt===0)return;
+    const Q=worldQ(by.spine_03,cQ),P=a.set(0,.12,.105).applyQuaternion(Q).add(local(by.spine_03,cP)).add(group.position);
+    P.y-=up;
+    if(me.cut||!j.ready||dt<=0||dt>.15||P.distanceToSquared(j.last)>.16||calmMotion?.matches){
+      j.ready=true;j.last.copy(P);j.speed.set(0,0,0);j.x.set(0,0,0);j.v.set(0,0,0);j.step=0;out.set(0,0,0,0);return
+    }
+    const speed=b.copy(P).sub(j.last).multiplyScalar(1/dt),decay=Math.exp(-18*dt),cs=Math.cos(23*dt)*decay,sn=Math.sin(23*dt)*decay/23;
+    j.last.copy(P);j.v.addScaledVector(j.speed,.18).addScaledVector(speed,-.18);j.speed.copy(speed);
+    c.copy(j.x);j.x.multiplyScalar(cs+18*sn).addScaledVector(j.v,sn);
+    j.v.multiplyScalar(cs-18*sn).addScaledVector(c,-853*sn);
+    const lag=c.copy(j.x).applyQuaternion(Q.invert());
+    const stride=e.copy(by.calf_l.position).applyQuaternion(by.thigh_l.quaternion).z-e.copy(by.calf_r.position).applyQuaternion(by.thigh_r.quaternion).z;
+    j.step+=(.015*Math.tanh(5*stride)-j.step)*(1-Math.exp(-13*dt));
+    out.set(.002*Math.tanh(lag.x/.005),.005*Math.tanh(lag.y/.005),.002*Math.tanh(lag.z/.005),j.step)
+  }
+  // Sample the motion of the attachment through the interval. A slow frame
+  // must not pull the entire hem straight to its last sample.
+  const path=V();cloth.anchor=V();hang.anchor=V();
+  function trail(s,to,yaw,dt,k,twist,loss){
+    const n=Math.ceil(dt*120),h=dt/n,f=Math.exp(-loss*h);
+    for(let i=0;i<n;i++){
+      const u=(i+.5)/n;
+      path.copy(s.anchor).lerp(to,u).sub(s.x);
+      s.v.addScaledVector(path,k*h).multiplyScalar(f);s.x.addScaledVector(s.v,h);
+      s.yv=(s.yv+(s.heading+(yaw-s.heading)*u-s.yaw)*twist*h)*f;s.yaw+=s.yv*h
+    }
+  }
   function drape(t,up){const Q=worldQ(by.pelvis,cQ),P=local(by.pelvis,cP).add(group.position);P.y-=up;const fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z),dt=cloth.t===null?0:t-cloth.t;cloth.t=t;
-    if(!(dt>0&&dt<.4)||cloth.x.distanceTo(P)>1){if(dt!==0||cloth.x.lengthSq()===0){cloth.x.copy(P);cloth.v.set(0,0,0);cloth.yaw=yaw;cloth.yv=0}}
-    else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){cloth.v.addScaledVector(P,210*h).addScaledVector(cloth.x,-210*h).multiplyScalar(Math.exp(-8*h));cloth.x.addScaledVector(cloth.v,h);cloth.yv=(cloth.yv+(yaw-cloth.yaw)*190*h)*Math.exp(-8*h);cloth.yaw+=cloth.yv*h}}
-    const o=b.copy(cloth.x).sub(P).multiplyScalar(1.6).applyQuaternion(Q.invert()),l=o.length(),far=coated?.11:.045;if(l>0)o.multiplyScalar(far*Math.tanh(l/far)/l);m.uniforms.hem.value.set(o.x,o.y,o.z,clamp((cloth.yaw-yaw)*1.4,-.30,.30))}
+    if(me.cut||!(dt>0&&dt<.16)||cloth.x.distanceTo(P)>1){if(dt!==0||cloth.x.lengthSq()===0){cloth.x.copy(P);cloth.v.set(0,0,0);cloth.yaw=yaw;cloth.yv=0}}
+    else trail(cloth,P,yaw,dt,210,190,11);
+    cloth.anchor.copy(P);cloth.heading=yaw;
+    const o=b.copy(cloth.x).sub(P).multiplyScalar(1.6).applyQuaternion(Q.invert()),l=o.length(),far=coated?.11:.045;if(l>0)o.multiplyScalar(far*Math.tanh(l/far)/l);m.uniforms.hem.value.set(o.x,o.y,o.z,clamp((cloth.yaw-yaw)*1.4,-.30,.30));
+    if(inertia)followBody(dt,up)}
   function flow(t,up=0,loose=0){drape(t,up);if(!hairAmount)return;const Q=worldQ(by.head,q),P=local(by.head,a).add(group.position);P.y-=up;const rest=b.set(0,-hairLen,0).applyQuaternion(Q),goal=c.set(0,-hairLen,0).lerp(rest,.5-.32*loose).setLength(hairLen).add(P),fw=e.set(0,0,1).applyQuaternion(Q),yaw=Math.atan2(fw.x,fw.z);
-    const dt=hang.t===null?0:t-hang.t;hang.t=t;if(!(dt>0&&dt<.4)||hang.x.distanceTo(goal)>1){if(dt!==0||hang.x.lengthSq()===0){hang.x.copy(goal);hang.v.set(0,0,0);hang.yaw=yaw;hang.yv=0}}
-    else{const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){hang.v.addScaledVector(goal,150*h).addScaledVector(hang.x,-150*h).multiplyScalar(Math.exp(-9*h));hang.x.addScaledVector(hang.v,h);hang.yv=(hang.yv+(yaw-hang.yaw)*130*h)*Math.exp(-8*h);hang.yaw+=hang.yv*h}}
-    const o=hang.x.clone().sub(P).sub(rest).applyQuaternion(Q.invert()),max=Math.min(.235,hairLen*(.55+.35*loose)),l=o.length();if(l>0)o.multiplyScalar(max*Math.tanh(l/max)/l);m.uniforms.flow.value.set(o.x,o.y,o.z,clamp(hang.yaw-yaw,-.6,.6))}
+    const dt=hang.t===null?0:t-hang.t;hang.t=t;if(me.cut||!(dt>0&&dt<.16)||hang.x.distanceTo(goal)>1){if(dt!==0||hang.x.lengthSq()===0){hang.x.copy(goal);hang.v.set(0,0,0);hang.yaw=yaw;hang.yv=0}}
+    else trail(hang,goal,yaw,dt,150,130,10);
+    hang.anchor.copy(goal);hang.heading=yaw;
+    const o=c.copy(hang.x).sub(P).sub(rest).applyQuaternion(Q.invert()),max=Math.min(.235,hairLen*(.55+.35*loose)),l=o.length();if(l>0)o.multiplyScalar(max*Math.tanh(l/max)/l);m.uniforms.flow.value.set(o.x,o.y,o.z,clamp(hang.yaw-yaw,-.6,.6))}
   const fingers=['index','middle','ring','pinky'];
   /** curl 0 = flat, 1 = fist; per finger. The curl axis lies across the palm. */
   /* The flat hand of a clap. At rest the fingers bend and the thumb stands out from the palm; here every joint is turned so that the fingers lie
@@ -680,10 +848,18 @@ function create(id,light,{hideBelow=0,look:era=null}={}){
     for(const f of [...fingers,'thumb']){const p=[1,2,3].map(j=>at(f+'_0'+j)),v1=p[1].clone().sub(p[0]).normalize(),v2=p[2].clone().sub(p[1]).normalize(),v3=v2.clone().multiplyScalar(1.8).addScaledVector(v1,-.8).normalize(),want=f==='thumb'?X.clone().multiplyScalar(.80).addScaledVector(edge,.60).addScaledVector(N,.10).normalize():v1.clone().addScaledVector(N,-v1.dot(N)).normalize().lerp(X,.55).normalize(),A=new THREE.Quaternion();
       [v1,v2,v3].forEach((v,i)=>{const r=new THREE.Quaternion().setFromUnitVectors(v,want.clone().applyQuaternion(A.clone().invert()));out[f+'_0'+(i+1)]=r;A.multiply(r)})}
     return out}
+  // Resolve the fixed finger chains once per rig.
+  for(const s of 'lr')base[s].digits=[...fingers,'thumb'].flatMap(f=>[1,2,3].map(j=>by[f+'_0'+j+'_'+s]));
   function hand(s,curl,thumb=.3,spread=0,flat=0){
-    const B=base[s],axis=B.x.clone().cross(B.n).normalize().negate();
-    fingers.forEach((f,i)=>{const k=Array.isArray(curl)?curl[i]:curl;for(let j=1;j<4;j++){const o=by[f+'_0'+j+'_'+s];o.quaternion.setFromAxisAngle(axis,k*(j===1?1.05:j===2?1.35:.85));if(j===1&&spread)o.quaternion.premultiply(q2.setFromAxisAngle(B.n,spread*(1.5-i)*.12*(s==='l'?1:-1)))}});
-    for(let j=1;j<4;j++)by['thumb_0'+j+'_'+s].quaternion.setFromAxisAngle(axis,thumb*(j===1?.35:.65));
+    const B=base[s],axis=B.axis;
+    const digits=B.digits,many=Array.isArray(curl);
+    for(let i=0;i<4;i++){
+      const k=many?curl[i]:curl,j=i*3,first=digits[j].quaternion.setFromAxisAngle(axis,k*1.05);
+      if(spread)first.premultiply(q2.setFromAxisAngle(B.n,spread*(1.5-i)*.12*(s==='l'?1:-1)));
+      digits[j+1].quaternion.setFromAxisAngle(axis,k*1.35);digits[j+2].quaternion.setFromAxisAngle(axis,k*.85)
+    }
+    digits[12].quaternion.setFromAxisAngle(axis,thumb*.35);
+    digits[14].quaternion.copy(digits[13].quaternion.setFromAxisAngle(axis,thumb*.65));
     if(flat>0){const F=flatHand(s);for(const n in F)by[n+'_'+s].quaternion.slerp(F[n],Math.min(1,flat))}
   }
   /** Tells the shader where the forearms and the instrument are (its object, or nothing), in the world. */
@@ -699,8 +875,8 @@ function create(id,light,{hideBelow=0,look:era=null}={}){
   if(TORN[id]&&!pop){const T=g.attributes.tone.array,M=g.attributes.surf.array,P=g.attributes.position.array,own=[0,0,0,0],U=m.uniforms;for(let i=0;i<d.vertices;i++)if(M[i*4]<20&&Math.abs(P[i*3])>.25&&T[i*4]-T[i*4+1]>=18){for(let k=0;k<3;k++)own[k]+=T[i*4+k];own[3]++}
     TORN[id].forEach(([q,x,y,w,h],i)=>{const K=info['calf_'+q].head;U.rips.value[i].set(K.x+x,K.y+y,w,h)});U.ripSkin.value.set(...own.slice(0,3).map(v=>v/(own[3]||1)/255),info.calf_l.head.z-.01)}
   const change=()=>{if(TROUSERS[id]||TOPS[id])cut(lot());dress()};dress();dressed.add(change);
-  info.mouth=d.mouth;m.uniforms.faceScale.value=d.face.scale;m.uniforms.eyeL.value.set(...d.eyes[0]);if(['neon','singer','bassist','percussion'].includes(id))m.uniforms.lowLash.value=.012;
-  const mood={grit:0,sing:0,smirk:0,smile:0,brow:0,frown:0,blink:0,jaw:0,gx:0,gy:0},seed=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const gentle=['neon','ibiza','percussion'].includes(id);let faceT=null,nextBlink=1,blinkAt=-9,nextLook=0,look=[0,0],nextTic=1,tic='',ticAt=-9;const rnd=k=>{const v=Math.sin(k*12.9898+seed)*43758.5453;return v-Math.floor(v)};
+  info.mouth=d.mouth;m.uniforms.mouthAt.value.set(...d.mouth);m.uniforms.faceScale.value=d.face.scale;m.uniforms.eyeL.value.set(...d.eyes[0]);if(['neon','singer','bassist','percussion'].includes(id))m.uniforms.lowLash.value=.012;
+  const mood={grit:0,sing:0,smirk:0,smile:0,brow:0,frown:0,blink:0,jaw:0,gx:0,gy:0},seed=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const gentle=['neon','ibiza','percussion'].includes(id);const C=CHARACTER[id]||CHARACTER.ibiza,pre={},worn={},lips=[0,0,0,0],want=[0,0,0,0];let cheered=null,happyAt=-99,blinkDeep=1,again=0,sawX=0,sawY=0,headWas=null,warm=0,wide=0;let faceT=null,nextBlink=1,blinkAt=-9,nextLook=0,look=[0,0],nextTic=1,tic='',ticAt=-9;const rnd=k=>{const v=Math.sin(k*12.9898+seed)*43758.5453;return v-Math.floor(v)};
   /* The stage light on this performer. Everyone shares the programme but stands in another place, so the colours pass from one to the next. */
   const lit={a:0,b:0,k:1,A:V(),B:V(),da:V(),db:V()};
   function relight(t,dt){const s=stageWash;if(!s.on)return;const x=mesh.matrixWorld.elements[12]/(Math.hypot(mesh.matrixWorld.elements[0],mesh.matrixWorld.elements[2])||1),w=washAt(s.phase,x),k=dt?1-Math.exp(-dt*1.5):1,p=.86+.14*s.pulse,g=.82+.18*s.energy;
@@ -708,25 +884,46 @@ function create(id,light,{hideBelow=0,look:era=null}={}){
     // In the dark parts of the show only who stands in the middle keeps the searchlight; the others are shapes against the haze.
     const N=root.BBUltraNeon,up=N?.shared.uRoom.value??1,mid=Math.max(0,1-Math.abs(x)/1.1)*(N?.rig.spot||0);u.pump.value=s.pump*Math.max(.12+.88*up,Math.min(1,mid*1.1));
     u.washDirA.value.set(-.80+.35*Math.sin(s.phase*.39+x),.30+.22*Math.sin(s.phase*.21),.55).normalize();u.washDirB.value.set(.80+.35*Math.sin(s.phase*.33+x*.8),.30+.22*Math.cos(s.phase*.25),.55).normalize()}
-  /** Facial expression, eased toward its target. Blinks and small glances run on their own clock. jaw follows directly (singing). */
+  /** Facial expression: w is what the action asks for. Every muscle has its own time, tires of the extreme, and is stronger on one side. Blinks, glances and passing moods run
+   *  on their own clock. w.lips = [wide, pursed, upper lip, pressed] and jaw follow directly (singing). */
   function express(t,w){// Schedule from the first visible frame, even when a performer joins mid-song.
     if(faceT===null||t<faceT||t-faceT>1){
-      blinkAt=ticAt=t-10;nextBlink=t+.55+2.6*rnd(19);nextTic=t+1.3+3*rnd(31);nextLook=t;
+      blinkAt=ticAt=t-10;nextBlink=t+.55+2.6*rnd(19);nextTic=t+1.3+3*rnd(31);nextLook=t;again=0;headWas=null;warm=0;
     }
-    const dt=faceT===null?0:clamp(t-faceT,0,.12),k=faceT===null?1:1-Math.exp(-dt*6);faceT=t;tickT=dt;relight(t,dt);
-    // Small things nobody plans: a raised brow, half a smile, a thought. One every few seconds, over before it is noticed as a pose.
-    if(t>nextTic||t<nextTic-12){nextTic=t+2.4+4*rnd(t+11);tic=['brow','smirk','smile','frown','brow'][Math.floor(rnd(t+13)*5)];ticAt=t}const tq=(t-ticAt)/1.5,tw=tq<1?Math.pow(Math.sin(Math.PI*Math.max(0,tq)),2)*.45:0;
-    // The friendly faces smile with the mouth nearly still: corners pulled all the way up look like a mask.
-    for(const n of ['smile','brow','frown','blink','grit','smirk'])mood[n]+=(Math.min(gentle&&n==='smile'?.42:n==='smile'?.62:1.15,(w[n]||0)*(n==='blink'?1:gentle&&n==='smile'?1.0:1.65)+(n===tic?tw*(n==='frown'&&gentle?.3:1):0))-mood[n])*k;for(const n of ['jaw','sing'])mood[n]+=((w[n]||0)-mood[n])*(k?1-Math.exp(-dt*22):1);
-    if(t>nextBlink||t<blinkAt){blinkAt=t;nextBlink=t+1.6+3.8*rnd(t)}if(t>nextLook||t<nextLook-9){nextLook=t+.7+2.6*rnd(t+3);look=[(rnd(t+5)-.5)*.34,(rnd(t+7)-.5)*.14]}
-    // Keep small eye movements inside a fixation. A glance at a partner leads the head.
-    const g=1-Math.exp(-dt*28),wander=1-.86*clamp(w.focus??(w.gy<-.05?.75:0));
-    mood.gx+=(clamp((w.gx||0)+look[0]*wander,-.38,.38)-mood.gx)*g;
-    mood.gy+=(clamp((w.gy||0)+look[1]*wander,-.38,.24)-mood.gy)*g;
-    const b=(t-blinkAt)/.19,lid=b<1?Math.sin(Math.PI*Math.sqrt(clamp(b))):0,live=1+.12*Math.sin(t*.9+seed%7);
-    /* The upper lid rides on the eyeball: it sinks as the eyes look down, without the squeeze of a blink. */
-    const rest=clamp(-mood.gy*1.15,0,.42);m.uniforms.face.value.set(mood.smile*live,Math.max(lid,mood.blink,rest+lid*(1-rest)),mood.brow*(1+.2*Math.sin(t*1.3)),mood.frown*live);m.uniforms.jaw.value=mood.jaw-(gentle?.16*Math.min(mood.smile,.6)*Math.max(0,1-mood.jaw*8-mood.sing*4):0); // a quiet smile keeps the lips together
-    m.uniforms.face2.value.set(mood.grit*live,mood.sing,mood.smirk);m.uniforms.gaze.value.set(mood.gx,mood.gy)}
+    const first=faceT===null,dt=first?0:clamp(t-faceT,0,.12);faceT=t;tickT=dt;relight(t,dt);warm+=dt;
+    // Small things nobody plans: half a smile, lips pressed together, a thought. Gladness stays longest and takes the brows along.
+    if(t>nextTic||t<nextTic-12){nextTic=t+2.4+4*rnd(t+11);tic=C.tics[Math.floor(rnd(t+13)*C.tics.length)];ticAt=t}
+    // The crowd cheers, and they are glad of it; the one busy with something hard only afterwards.
+    const c=root.BBUltraNeon?.song?.cheer||0;if(cheered!==null&&c===cheered+1||happyAt>t)happyAt=t+.25*rnd(t+43);cheered=c;
+    const joy=clamp((t-happyAt)/.25)*clamp((happyAt+3.2-t)/1.4)*(1-.6*clamp(w.grit||0))*(1-clamp((w.sing||0)*4));
+    const tq=(t-ticAt)/(tic==='smile'||tic==='laugh'?2.3:1.4),tw=tq<1?Math.pow(Math.sin(Math.PI*Math.max(0,tq)),tic==='smile'||tic==='laugh'?1.2:2):0,busy=clamp((w.jaw||0)*4+(w.sing||0)*3),passing=n=>(n==='smile'?(gentle?.32:.62)*joy:n==='brow'?.22*joy:0)+(tic==='laugh'?tw*(1-busy)*({smile:.72,brow:.28}[n]||0):n===tic?tw*(n==='frown'?gentle?.13:.40:n==='smile'?.34:.42):n==='brow'&&tic==='smile'?tw*.16:0);
+    for(const n in MUSCLE){const T=MUSCLE[n],calm=Math.max(0,1-3*(w[n]||0)),gain=n==='blink'?1:gentle&&n==='smile'?1:n==='smile'?1.45:1.5;let to=Math.min(n==='smile'?C.most:1.15,(w[n]||0)*gain+(C.rest[n]||0)*(1-.6*clamp((w.grit||0)+(w.sing||0)+(n==='smile'?(w.frown||0)*2:0)))*(.4+.6*calm)+passing(n));
+      // Nobody holds an extreme: after two or three seconds it has sunk to two thirds.
+      const tired=worn[n]||0;worn[n]=tired+(clamp((mood[n]-.35)*2.4)-tired)*(1-Math.exp(-dt/(mood[n]>.35?1.9:1.2)));if(n!=='blink')to*=1-.30*tired;
+      if(first){pre[n]=mood[n]=to}else{const k=1-Math.exp(-dt/(to>pre[n]?T[0]:T[1]*.6));pre[n]+=(to-pre[n])*k;mood[n]+=(pre[n]-mood[n])*(1-Math.exp(-dt/(pre[n]>mood[n]?T[0]:T[1])))}}
+    for(const n of ['jaw','sing']){const to=(w[n]||0)+(n==='jaw'&&tic==='laugh'&&!sings?(1-busy)*tw*(.075+.045*Math.sin(t*27)):0);mood[n]+=(to-mood[n])*(first?1:1-Math.exp(-dt*(to>mood[n]?30:17)))}
+    // Lips: what is sung, or what passes by. A small smile keeps them together, a big one shows the teeth.
+    for(let j=0;j<4;j++)want[j]=w.lips?w.lips[j]*clamp(busy*1.3):0;if(tic==='press')want[3]+=.75*tw*(1-busy);if(tic==='purse')want[1]+=.50*tw*(1-busy);if(tic==='bite'){want[3]+=.45*tw*(1-busy);want[2]+=.12*tw}
+    want[3]+=(1-busy)*(1-clamp((mood.smile-.40)/.16))*clamp(mood.smile*3)*.75;want[0]+=.25*clamp(mood.smile*1.4)*(1-busy);want[2]+=.35*mood.grit;
+    for(let j=0;j<4;j++)lips[j]+=(want[j]-lips[j])*(first?1:1-Math.exp(-dt*26));
+    // Where the eyes rest. They jump there at once, then stay with the smallest drift; one glance leads to the next.
+    if(t>nextLook||t<nextLook-9){nextLook=t+(rnd(t+17)<.28?.28:.8)+2.6*rnd(t+3)*rnd(t+23);look=[(rnd(t+5)-.5)*.36,(rnd(t+7)-.5)*.15]}
+    const g=1-Math.exp(-dt*36),wander=1-.86*clamp(w.focus??(w.gy<-.05?.75:0)),toX=(w.gx||0)+look[0]*wander,toY=(w.gy||0)+look[1]*wander;
+    // The head nods, the eyes stay on what they look at.
+    let hx=0,hy=0;const hq=by.head.rotation,nq=by.neck_01?.rotation,px=hq.x+(nq?nq.x:0),py=hq.y+(nq?nq.y:0);if(headWas&&dt){headWas[0]+=(px-headWas[0])*(1-Math.exp(-dt/.30));headWas[1]+=(py-headWas[1])*(1-Math.exp(-dt/.30))}else if(!headWas)headWas=[px,py];hx=clamp(-(py-headWas[1])*.7,-.14,.14);hy=clamp((px-headWas[0])*.7,-.10,.10);
+    mood.gx+=(clamp(toX,-.38,.38)-mood.gx)*g;mood.gy+=(clamp(toY,-.38,.24)-mood.gy)*g;
+    // A blink hides a long jump of the eyes; otherwise it comes when it comes, later when the work is hard, now and then twice or only half.
+    const jump=first?0:Math.abs(toX-sawX)+Math.abs(toY-sawY);sawX=toX;sawY=toY;
+    const start=deep=>{blinkAt=t;blinkDeep=deep;nextBlink=t+60/C.blinks*(.35+1.3*rnd(t))*(1+.35*(w.focus||0))};
+    if(again&&t>=again){again=0;start(.92)}else if(t>nextBlink||t<blinkAt||jump>.24&&t-blinkAt>1.1&&rnd(t+29)>.45){const q=rnd(t+41);start(q<.14&&t-blinkAt<9?.55:1);if(q>.86)again=t+.36}
+    const lid=blinkAt_(t-blinkAt)*blinkDeep,live=1+.06*Math.sin(t*.9+seed%7)+.05*Math.sin(t*2.3+seed%5);
+    /* The upper lid rides on the eyeball: it sinks as the eyes look down, without the squeeze of a blink, and goes up with them and with raised brows. */
+    const open=.34*clamp((mood.brow-.62)/.5)*(1-clamp(mood.smile*2))+.45*Math.max(0,mood.gy)+(tic==='wide'?.30*tw:0);wide+=(open-wide)*(first?1:1-Math.exp(-dt*14));
+    const rest=clamp(-mood.gy*1.15,0,.42)+.10*mood.smile,u=m.uniforms;u.face.value.set(mood.smile*live,Math.max(lid,mood.blink+(1-mood.blink)*lid,rest+lid*(1-rest)),mood.brow*(1+.10*Math.sin(t*1.3)),mood.frown*live);
+    u.jaw.value=mood.jaw-(gentle?.10*Math.min(mood.smile,.6)*Math.max(0,1-mood.jaw*8-mood.sing*4):0); // a quiet smile keeps the lips together
+    u.face2.value.set(mood.grit*live,mood.sing,mood.smirk);u.gaze.value.set(clamp(mood.gx+hx,-.42,.42)+.004*Math.sin(t*5.1+seed%3),clamp(mood.gy+hy,-.42,.28)+.003*Math.sin(t*4.3));
+    u.lips.value.set(lips[0],lips[1],lips[2],lips[3]);const lean=C.side*C.uneven;u.skew.value.set(lean*(1+.3*Math.sin(t*.37)),lean*1.2*Math.sin(t*.23+seed%4),lean*.35,lean*1.5);
+    u.agape.value=wide*(1-lid);u.pupil.value=.165+.022*Math.sin(t*.31+seed%6)+.02*clamp(mood.smile);u.sweat.value=C.heat*(.35+.65*clamp(warm/80));u.years.value=C.years}
   const me={id,era:pop?'pop':null,ready,group,mesh,material:m,bones:by,info,turn,reach,plant,legs,hand,tip,held,flow,occlude,hairAmount,local,worldQ,express,mood,height:d.height,triangles:d.triangles,setGlow(v){m.uniforms.beat.value=v},dispose(){gone=true;dressed.delete(change);face?.dispose();for(const c of Object.values(cuts))c.g.dispose();m.dispose();mesh.skeleton.dispose?.()}};change.who=me;return me;
 }
 /* Accent on the beat, 1 exactly on it. The last third of the beat gathers for the next one, so that nothing
@@ -742,14 +939,48 @@ function travel(o,to,T,dt){for(let n=Math.max(1,Math.ceil(dt*120)),h=dt/n,i=0;i<
  * forehead, swing out wide, rise at the sides and slam together. Each row: where in the round, the wrist of the left hand from the middle of
  * the clap (sideways, up, forward), the way the fingers point, the back of the hand, how curled the fingers are. */
 /* Half the distance between the wrists when the palms meet: hands differ. */
-const PALMS={singer:-.046,vocalist:-.026,guitarist:.032,bassist:.025,percussion:.025,neon:.024,ibiza:.029,metal:.031},palmOf=d=>PALMS[d.id]||.072,HOLD=.17,CLAP=[[0,0,0,0,-.06,.99,.12,.99,.06,0,.06],[HOLD,.004,-.030,.012,-.06,.99,.12,.99,.06,0,.06],[.30,.15,-.150,.130,-.62,.62,.30,.62,.70,-.30,.26],[.43,.40,-.310,.110,.35,.45,.60,.35,.80,-.50,.30],[.57,.57,-.350,.020,.86,.10,.36,.10,.86,-.50,.24],[.70,.56,-.150,-.030,.66,.70,.18,.45,.25,-.86,.16],[.83,.40,.040,-.030,.26,.95,.05,.74,.10,-.66,.10],[.93,.17,.045,-.010,.04,.99,.06,.95,.05,-.20,.06],[1,0,0,0,-.06,.99,.12,.99,.06,0,.06]],SLAM=[-2.3,-.5,.12];
+const PALMS={singer:-.046,vocalist:-.026,guitarist:.032,bassist:.025,percussion:.025,neon:.024,ibiza:.029,metal:.031},palmOf=d=>PALMS[d.id]||.072,HOLD=.17,CLAP=[[0,0,0,0,-.06,.99,.12,.99,.06,0,.06],[HOLD,.004,-.030,.012,-.06,.99,.12,.99,.06,0,.06],[.30,.15,-.150,.130,-.62,.62,.30,.62,.70,-.30,.26],[.43,.40,-.310,.110,.35,.45,.60,.35,.80,-.50,.30],[.57,.57,-.350,.020,.86,.10,.36,.10,.86,-.50,.24],[.70,.56,-.150,-.030,.66,.70,.18,.45,.25,-.86,.16],[.83,.40,.040,-.030,.26,.95,.05,.74,.10,-.66,.10],[.93,.17,.045,-.010,.04,.99,.06,.95,.05,-.20,.06],[1,0,0,0,-.06,.99,.12,.99,.06,0,.06]],SLAM=[-3.05,-.56,.12];
 const PATH=CLAP.map((r,i)=>r.slice(1,4).map((x,j)=>i<2?0:i===CLAP.length-1?SLAM[j]:(CLAP[i+1][j+1]-CLAP[i-1][j+1])/(CLAP[i+1][0]-CLAP[i-1][0])));
 /* s: 1 left, -1 right. tempo: beats a second; in fast songs the round is smaller. lead: beats ahead for the turn of the hand, for hands that turn with a delay. */
-function clapping(ph,s=1,tempo=2,lead=0){const at=x=>{const u=((x-1)/2%1+1)%1;let i=0;while(u>=CLAP[i+1][0])i++;const A=CLAP[i],B=CLAP[i+1],l=B[0]-A[0];return {i,A,B,l,f:(u-A[0])/l,u}},{i,A,B,l,f,u}=at(ph),k=clamp(2.35/tempo,.6,1),f2=f*f,f3=f2*f,
-  o=[0,1,2].map(j=>(2*f3-3*f2+1)*A[j+1]+(f3-2*f2+f)*l*PATH[i][j]+(3*f2-2*f3)*B[j+1]+(f3-f2)*l*PATH[i+1][j]),h=at(ph+lead),g=ease(h.f),m=j=>h.A[j]+(h.B[j]-h.A[j])*g;
-  return {o:V(s*Math.max(0,o[0])*k,o[1]*k,o[2]*k),d:V(s*m(4),m(5),m(6)),b:V(s*m(7),m(8),m(9)),curl:m(10),flat:1-ease(clamp((Math.min(h.u,1-h.u+HOLD)-HOLD-.04)/.30)),u}}
+// The shoulder gathers while the wrist is still hanging back. End every arc with
+// a finite approach speed, then a short stop and compression without crossing palms.
+const calmMotion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+function clapWeight(ph,d){
+  if(calmMotion?.matches)return .18;
+  const n=Math.floor((ph-1)*.5),seed=d?.clapSeed||1;
+  return clamp(.14+.44*(d?.drive??.7)+.21*chance(n,seed)+.16*chance(Math.floor(n/2),seed+3)+(n%2===0?.12:0))
+}
+function arc(i,j,f,l){
+  const h=f*f*(3-2*f);
+  return CLAP[i][j+1]*(1-h)+CLAP[i+1][j+1]*h+l*f*(1-f)*((1-f)*PATH[i][j]-f*PATH[i+1][j])
+}
+function clapping(ph,s=1,tempo=2,lead=0,d){
+  const v=(ph-1)*.5,u=v-Math.floor(v),heavy=clapWeight(ph,d),k=clamp(2.35/tempo,.62,1),open=ease((u-HOLD)/.20),
+    // A slight handedness during opening only. Both palms return to the
+    // original trajectory before the final approach and through the hold.
+    spread=calmMotion?.matches?0:ease((u-HOLD)/.23)*(1-ease((u-.59)/.24)),
+    bias=spread*((d?.clapSeed||1)%3<1?-1:1)*(.51+.49*heavy),
+    t=u+s*.013*bias-.036*heavy*ease((u-.52)/.29)*(1-ease((u-.82)/.18)),size=k*(1-(1-heavy)*.55*open),
+    sag=.047*heavy*ease((u-.56)/.17)*(1-ease((u-.73)/.18)),spring=u<HOLD?.010*Math.sin(u/HOLD*Math.PI)*heavy:0;
+  let i=0;while(i<CLAP.length-2&&t>=CLAP[i+1][0])i++;
+  const l=CLAP[i+1][0]-CLAP[i][0],f=(t-CLAP[i][0])/l,
+    x=Math.max(0,arc(i,0,f,l))*size,y=arc(i,1,f,l)*size-sag-spring,z=arc(i,2,f,l)*size+.016*heavy*Math.sin(Math.PI*u)**2;
+  const h=t+lead*.5-Math.floor(t+lead*.5);
+  i=0;while(i<CLAP.length-2&&h>=CLAP[i+1][0])i++;
+  const A=CLAP[i],B=CLAP[i+1],g=ease((h-A[0])/(B[0]-A[0])),a=1-g,
+    flick=(.10+.15*(1-heavy))*ease((h-.69)/.17)*(1-ease((h-.86)/.14));
+  return {o:V(s*x+.020*bias,y+s*.019*bias,z-s*.013*bias),d:V(s*(A[4]*a+B[4]*g+flick),A[5]*a+B[5]*g,A[6]*a+B[6]*g),b:V(s*(A[7]*a+B[7]*g),A[8]*a+B[8]*g,A[9]*a+B[9]*g),curl:A[10]*a+B[10]*g,flat:1-ease((Math.min(h,1-h+HOLD)-HOLD-.04)/.30),u}
+}
 /* The winding arm goes round three times in two beats; in very fast songs once a beat. It is decided while the arm is down. */
-const winding=(d,up)=>{if(!up||!d.spin)d.spin=(d.tempo||2)<2.6?1.5:1;return d.spin*Math.PI*2};
+function winding(d,up,ph,fixed){
+  if(!up||!d.spin)d.spin=(d.tempo||2)<2.6?1.5:1;
+  if(ph===undefined)return d.spin*Math.PI*2;
+  const x=ph*(fixed||d.spin),n=Math.floor(x),u=x-n,h=Math.sin(Math.PI*u)**2,
+    r=chance(n,(d.clapSeed||1)+36),k=calmMotion?.matches?.3:1;
+  d.radius=1+h*(.20*r-.16)*k;
+  // Slow against gravity, accelerate on the downward half. Zero phase error at a full turn.
+  return Math.PI*2*x-(.15+.19*r)*h*k
+}
 const aimM=new THREE.Matrix4();function facing(d,b,out=new THREE.Quaternion()){const X=d.clone().normalize(),N=b.clone().addScaledVector(X,-b.dot(X)).normalize();return out.setFromRotationMatrix(aimM.makeBasis(X,N,X.clone().cross(N)))}
 const unfold=(q,d,b)=>{d.set(1,0,0).applyQuaternion(q);b.set(0,1,0).applyQuaternion(q)};
 function blend(d,b,d2,b2,w){if(w<=0)return;const q=facing(d,b);q.slerp(facing(d2,b2),clamp(w));unfold(q,d,b)}
@@ -758,13 +989,13 @@ function aim(o,d,b,W,dt){const to=facing(d,b);if(!o.q||!dt){if(!o.q){o.q=to;o.w=
   o.x=x.clone();const A=o.w.clone().addScaledVector(x,W),k=Math.exp(-W*dt);
   o.w.addScaledVector(A,-W*dt).multiplyScalar(k);x.addScaledVector(A,dt).multiplyScalar(k);const l=x.length();o.q.copy(l>1e-7?new THREE.Quaternion().setFromAxisAngle(x.divideScalar(l),l):new THREE.Quaternion()).multiply(to).normalize();return o}
 /* Jumping is up to gravity, not to the tempo: fast off the floor, slower toward the top, faster and faster down. A flight lasts about a third of a
- * second and the height follows from it (g T^2/8). The song only says when: the weight is lowest on the beat. What is left of a slow beat is spent
+ * second and the height follows from it (g T^2/8). The song only says when: the shoes meet the floor on the beat. What is left of a slow beat is spent
  * on the floor: the knees take the landing, the body comes up a little, and bends deeper for the next push. beat: seconds. Returns the height
  * (below nothing: how far the knees give) and whether a jump may begin or end now. */
-const G=9.81;function hop(ph,beat=.5){const T=Math.min(.37,.64*beat),v=G*T/2,rest=beat-T-.17,a=rest>0?.085:(beat-T)/2,push=a+.035*clamp((rest-.05)/.15),hold=Math.max(0,beat-T-a-push),x=(ph-Math.floor(ph))*beat,D=2*a*v/Math.PI,E=2*push*v/Math.PI;
+const G=9.81;function hop(ph,beat=.5){const T=Math.min(.37,.64*beat),v=G*T/2,rest=beat-T-.17,a=rest>0?.085:(beat-T)/2,push=a+.035*clamp((rest-.05)/.15),hold=Math.max(0,beat-T-a-push),phase=(ph-Math.floor(ph))*beat,x=phase<a?phase+beat-a:phase-a,D=2*a*v/Math.PI,E=2*push*v/Math.PI;
   // The arms are thrown up with the push, are highest just before the top, and come down with the landing.
-  const w=Math.min(beat,.60),q=x-hold-push-T*.46,pump=.5+.5*Math.cos(Math.PI*clamp(Math.abs(q-beat*Math.round(q/beat))/(w/2)));
-  if(x>=beat-a)return {y:-D*Math.sin((x-beat+a)/a*Math.PI/2),u:1,free:true,pump};
+  const w=Math.min(beat,.60),q=x-hold-push-T*.46,u0=clamp(Math.abs(q-beat*Math.round(q/beat))/(w/2)),pump=1-ease(u0);
+  if(x>=beat-a)return {y:-D*Math.sin(Math.max(0,x-(beat-a))/a*Math.PI/2),u:1,free:true,pump};
   if(x<hold){const u=x/hold;return {y:-(D+(E-D)*ease(u))+.75*D*clamp(hold/.30)**2*Math.sin(Math.PI*u)**2,u:0,free:true,pump}}
   if(x<hold+push)return {y:-E*Math.cos((x-hold)/push*Math.PI/2),u:0,free:hold===0&&x<.03,pump};
   const t=x-hold-push;return {y:v*t-G*t*t/2,u:t/T,free:false,pump}}
@@ -774,15 +1005,72 @@ const JUMPS=['jump','hop','skip'],LOT=[...JUMPS],anyJump=(ph,salt=19)=>LOT[Math.
  * does. side: metres to each side when the jump goes from side to side, feet together; the last one always leads home. o.shift: where the
  * feet are sideways, o.near: how close together. Both change in the air only. */
 function leaps(o,want,ph,beat,dt,side=0){
-  if(!dt){o.on=o.fly=false;o.x=o.extra=o.shift=o.near=0;o._v=null;o.from=o.to=[0,0]}
+  if(!o.from){o.from=[0,0];o.to=[0,0]}
+  if(o.ph===undefined||ph<o.ph-.01||ph-o.ph>1.5){
+    // Scrubbing across a skip must not move both shoes to the home marks in one frame.
+    if(o.ph!==undefined&&(o.lastY>0||o.near||o.shift)){
+      o.recover=.20;o.oldX=o.shift;o.oldN=o.near;o.oldY=Math.max(0,o.lastY);o.oldPump=o.pump
+    }
+    o.on=o.fly=false;o.x=o.extra=o.shift=o.near=0;if(o._v)o._v.x=0;
+    o.from[0]=o.from[1]=o.to[0]=o.to[1]=0
+  }
   else if(o.on&&Math.abs(ph-o.ph)<1e-7)o.extra+=dt/beat;else if(!o.on)o.extra=0;
-  o.ph=ph;const h=hop(ph+o.extra,beat);
-  if(h.free){if(o.fly){o.from=o.to;o.fly=false}if(dt)o.on=want||o.from[1]>0}
-  if(h.y>0&&o.on&&!o.fly){o.fly=true;o.to=want&&side?[o.from[0]>0?-side:side,1]:[0,0]}
-  const u=o.fly?h.u:0;o.shift=o.from[0]+(o.to[0]-o.from[0])*u;o.near=o.from[1]+(o.to[1]-o.from[1])*u;o.pump=h.pump;
-  soft(o,'x',o.on?1:0,24,dt);if(o.x<.002&&!o.on)o.x=0;return (h.y>0&&o.on?1:o.x)*h.y}
-/* DJ performance. A bar-based plan of real booth work (EQ, faders, cueing, browsing, headphones, reading the room);
- * hands follow damped targets, so every change of action, tempo or a stop of the music blends naturally. */
+  o.ph=ph;
+  if(o.recover>0){
+    o.recover=Math.max(0,o.recover-dt);
+    const u=o.recover/.20,s=ease(u);
+    o.shift=o.oldX*s;o.near=o.oldN*s;o.pump=o.oldPump*s;
+    return o.lastY=o.oldY*s+.016*Math.sin(Math.PI*u)**2
+  }
+  const h=hop(ph+o.extra,beat);
+  if(h.free){if(o.fly){o.from[0]=o.to[0];o.from[1]=o.to[1];o.fly=false}if(dt)o.on=want||o.from[1]>0}
+  if(!h.free&&h.y>1e-8&&o.on&&!o.fly){o.fly=true;o.to[0]=want&&side?(o.from[0]>0?-side:side):0;o.to[1]=want&&side?1:0}
+  const u=o.fly?h.u*(.58+.42*h.u*(3-2*h.u)):0;o.shift=o.from[0]+(o.to[0]-o.from[0])*u;o.near=o.from[1]+(o.to[1]-o.from[1])*u;o.pump=h.pump;
+  soft(o,'x',o.on?1:0,24*(o.rate||1),dt);if(o.x<.002&&!o.on)o.x=0;return o.lastY=(h.y>0?(o.on?1:0):o.x)*h.y*(calmMotion?.matches?.36:1)}
+/* A head weighs five kilos on a soft neck. Its weight follows the body on a spring: the chin sinks when the body is thrown up or lands, lifts on the way
+ * down, and swings out a little afterwards; the same to the sides and round. x, y: where the body is, metres; yaw: where it turns.
+ * Gives radians on top of the pose: p nods down, r tips to the side, y turns. */
+const hangs=(v,most)=>most*Math.tanh(v/most);
+// Nominal mass (kg), relative drive. A heavier build takes longer to move through the same distance.
+const BUILD={singer:[64,.99],vocalist:[89,1.03],guitarist:[76,1.08],bassist:[93,.95],drummer:[84,1.14],
+  synth:[70,1.05],percussion:[78,1.11],neon:[61,1.04],ibiza:[74,.97],metal:[88,1.06]};
+function headWeight(d){
+  const [mass,strength]=BUILD[d?.era==='pop'&&d.id==='guitarist'?'synth':d?.id]||BUILD.guitarist,
+    rate=Math.sqrt(76*strength/mass),o={p:0,r:0,y:0,back:0,chest:0,push:0,bend:0,arm:0,wrist:0,sink:0,rate},
+    W=19*rate,Z=.74;
+  let init=false,X=0,Y=0,A=0,F=0,vx=0,vy=0,va=0,vf=0,
+    dx=0,dy=0,da=0,df=0,ux=0,uy=0,ua=0,uf=0;
+  if(d)d.weight=o;
+  function follow(x,y,yaw,dt,z=0,reset=false){
+    if(!init||reset||dt>.15){
+      X=x;Y=y;A=yaw;F=z;init=true;
+      vx=vy=va=vf=dx=dy=da=df=ux=uy=ua=uf=0;
+      o.back=o.chest=o.push=o.bend=o.arm=o.wrist=o.sink=o.p=o.r=o.y=0;return o
+    }
+    if(!(dt>0))return o;
+    // Relative displacement of a mass on an accelerating base. Limit isolated impulses from IK.
+    const nx=(x-X)/dt,ny=(y-Y)/dt,na=(yaw-A)/dt,nf=(z-F)/dt,
+      ax=clamp((nx-vx)/dt,-8,8),ay=clamp(ny-vy,-1.5,1.5)/dt,
+      aa=clamp((na-va)/dt,-14,14),af=clamp((nf-vf)/dt,-5,5);
+    X=x;Y=y;A=yaw;F=z;vx=nx;vy=ny;va=na;vf=nf;
+    const gain=calmMotion?.matches?.25:1,n=Math.ceil(dt*180),h=dt/n,k=W*W,c=2*Z*W;
+    for(let i=0;i<n;i++){
+      ux+=(ax-k*dx-c*ux)*h;dx+=ux*h;
+      uf+=(af-k*df-c*uf)*h;df+=uf*h;
+      uy+=(ay-100*dy-12.4*uy)*h;dy+=uy*h;
+      ua+=(aa-169*da-18*ua)*h;da+=ua*h;
+      // The rib cage follows the lumbar spine, the hand trails the elbow.
+      o.back=clamp(dx*2.7,-.073,.073)*gain;
+      o.push=clamp(-df*3.1+dy*.40,-.073,.073)*gain;
+      o.chest+=(o.back-o.chest)*h*24;o.bend+=(o.push-o.bend)*h*24;
+      o.arm+=(o.chest-o.arm)*h*23;o.wrist+=(o.arm-o.wrist)*h*19;
+      o.sink+=(o.bend-o.sink)*h*17;
+      o.r+=(o.chest*.84-o.r)*h*17
+    }
+    o.p=hangs(dy*2.25,.18)*gain+o.bend*.35;o.y=hangs(-da*.73,.13)*gain;return o
+  }
+  return follow
+}
 /* Small human moments, chosen by the song itself (BBUltraNeon.song measures it): hands together over the head in a quiet passage, headphones put
  * right, a hand through the hair, a look at a band mate; the lift after a quiet passage always wins. A moment starts on a two-bar border, so it
  * is on the beat, and some passages bring the whole band together. Nothing measured (menus, tests): no moments, the plans run as before. */
@@ -790,16 +1078,37 @@ const MOMENTS={dj:{quiet:['adjust','clap','adjust','point'],loud:['point','jump'
 const chance=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};
 function moments(role,song=()=>root.BBUltraNeon?.song){
   const R=MOMENTS[role],salt=Object.keys(MOMENTS).indexOf(role)+1;let block=null,now=null,calm=false,last=null,cheer=null,until=-1;
-  return (ph,moving)=>{const s=song();if(!moving||!s?.live){now=null;block=null;return null}
+  let rising=false,wind=false,previous=-1;
+  return (ph,moving,actor)=>{const s=song();if(!moving||!s?.live){now=null;block=null;rising=false;return null}
+    const tempo=actor?.tempo||2,pace=actor?.weight?.rate||1;
+    const seek=ph<previous-.01||ph-previous>1.5;previous=ph;
+    if(seek){block=null;rising=false;until=-1}
+    // A queued drop or the next vocal can leave too little time for a complete excursion.
+    const next=s.next>0?s.next:Infinity,voice=role==='singer'?root.BBVocals?.stage:null,
+      room=voice&&!voice.mic?Math.min(next,voice.left??Infinity):next;
+    if(!s.rise)rising=false;
     // Fifty more in a row: the stage salutes the player. A lost streak is met with nothing at all.
-    const c=s.cheer||0;if(cheer!==null&&c===cheer+1&&R.cheer)until=ph+5;cheer=c;
-    if(s.rise){now=null;return 'rise'}if(ph<until&&until-ph<=5)return R.cheer;
+    const c=s.cheer||0;if(cheer!==null&&c===cheer+1&&R.cheer&&Math.min(5/tempo,room)>=1.40/pace)until=ph+5;cheer=c;
+    if(s.rise){
+      if(!rising){
+        const left=s.since>=0&&s.since<3?3-s.since:3;
+        wind=role!=='guitarist'||Math.min(4/tempo,left)>=1.46/pace;
+        rising=true
+      }
+      now=null;return wind?'rise':null
+    }if(ph<until&&until-ph<=5)return R.cheer;
     // The song climbs toward a drop that is already known: hands on the filters, the singer brings the hands of the audience together.
     if(s.build>0){now=null;block=null;return role==='dj'?'eq':role==='singer'&&s.build>.25?'clap':null}
     const b=Math.floor(Math.max(0,ph)/8);
     if(b!==block){block=b;calm=s.quiet;const key=s.seed*7+b;now=null;
       if(b>0){const together=calm&&role!=='drummer'&&chance(key,.5)<.34,list=calm?R.quiet:s.loud?R.loud:null;
         if(together)now='clap';else if(list&&chance(key,salt)<(calm?R.all:R.few)){now=list[Math.floor(chance(key,salt+20)*list.length)];if(now===last)now=list[(list.indexOf(now)+1)%list.length]}}
+      // Preserve scheduled claps and musical strokes. Skip the optional pose as a unit.
+      if(now&&now!=='clap'&&now!=='look'){
+        const available=Math.min(room,((BRIEF[now]||8)-(ph-b*8))/tempo);
+        const need=now==='jump'?1.65:now==='hair'||now==='click'?1.55:1.36;
+        if(available<need/pace)now=null
+      }
       if(now)last=now}
     // The song came back without a clear lift: hands return to the instrument within the moment.
     if(now&&calm&&s.loud)now=null;
@@ -810,6 +1119,40 @@ const STYLE={neon:{seed:.23,late:.04,beats:[1,.62,.90,.74],pace:8,hip:1,breath:1
 const felt=(ph,B)=>{const n=Math.floor(ph),at=j=>B[((j%4)+4)%4];return accent(ph)*(at(n)+(at(n+1)-at(n))*ease(clamp((ph-n-.45)/.30)))};
 // Visual phrasing only. Alternate short attacks with held vowels, using the
 // existing voice gate. Blend across beats and keep the result seekable.
+/* Who they are in the face. rest: the face they have when nothing happens. side: the half that is stronger (-1 or 1), uneven: by how much. blinks a minute at ease,
+ * most: how wide the smile may get, tics: what passes over the face by itself, years: how deep the folds go, pupil and sweat as drawn. */
+const CHARACTER=Object.freeze({
+  singer:{rest:{smirk:.16,brow:.06,frown:.05},side:1,uneven:.16,blinks:13,most:.92,tics:['smirk','smile','brow','bite','smile','laugh'],years:.12,heat:.55},
+  vocalist:{rest:{frown:.16,blink:.06},side:-1,uneven:.10,blinks:8,most:.80,tics:['wide','frown','brow','smirk'],years:.40,heat:.5},
+  guitarist:{rest:{smile:.20,brow:.05},side:-1,uneven:.12,blinks:17,most:.95,tics:['smile','brow','smile','press','purse','laugh'],years:.62,heat:.7},
+  bassist:{rest:{smirk:.14,blink:.14},side:1,uneven:.20,blinks:11,most:.90,tics:['smirk','press','smile','brow','laugh'],years:.25,heat:.5},
+  drummer:{rest:{smile:.08,frown:.08},side:1,uneven:.12,blinks:15,most:.95,tics:['press','smile','bite','purse','smile','laugh'],years:.72,heat:1},
+  synth:{rest:{smile:.16},side:-1,uneven:.12,blinks:16,most:.90,tics:['smile','brow','press','smile','laugh'],years:.4,heat:.5},
+  neon:{rest:{smile:.07,brow:.05},side:1,uneven:.15,blinks:14,most:.42,tics:['brow','smirk','smile','press','smile'],years:.05,heat:.35},
+  ibiza:{rest:{smile:.12,brow:.06},side:-1,uneven:.12,blinks:16,most:.42,tics:['smile','brow','smile','purse'],years:.34,heat:.6},
+  percussion:{rest:{smile:.14,brow:.05},side:1,uneven:.10,blinks:18,most:.42,tics:['smile','brow','smile','smirk'],years:.05,heat:.55},
+  metal:{rest:{frown:.14},side:-1,uneven:.16,blinks:10,most:.80,tics:['frown','smirk','brow','press','smile'],years:.58,heat:.7}});
+/* Muscles do not all take the same time: brows jump, a smile grows, and everything lets go slower than it came. Seconds up, seconds down. */
+const MUSCLE={brow:[.055,.20],frown:[.075,.26],blink:[.09,.20],grit:[.055,.20],smirk:[.12,.32],smile:[.12,.34]};
+/* A blink: shut in 80 ms, shut for 35 and open again in 190, the last part slowly. */
+const BLINK={shut:.08,stay:.035,open:.19},blinkAt_=b=>b<0?0:b<BLINK.shut?ease(b/BLINK.shut):(b-=BLINK.shut)<BLINK.stay?1:(b-=BLINK.stay)<BLINK.open?(1-b/BLINK.open)**1.7:0;
+/* The shapes of the mouth while it sings: [wide, pursed, upper lip raised, pressed, how far the jaw opens]. */
+const VISEME={a:[.25,0,.35,0,1],e:[.75,0,.45,0,.62],i:[1,0,.50,0,.38],o:[0,.62,.15,0,.78],u:[0,1,0,0,.36],m:[0,.10,0,1,0],f:[.25,0,.55,.35,.12],l:[.35,0,.35,0,.48],s:[.60,0,.45,0,.14]};
+const SOUND={a:'a',ä:'e',e:'e',i:'i',y:'u',o:'o',å:'o',u:'u',ö:'u',m:'m',b:'m',p:'m',f:'f',v:'f',w:'u',l:'l',t:'l',d:'l',n:'l',r:'l'};
+/** What the mouth does u (0..1) through a word, Swedish or English, by simple rules of spelling. A vowel lasts three times as long as a consonant. */
+function viseme(word,u){
+  const t=String(word||'').toLowerCase().replace(/igh/g,'aj').replace(/ou|ow/g,'ao').replace(/ee|ea/g,'i').replace(/oo/g,'u').replace(/th/g,'l').replace(/([^aeiouyåäö])e$/,'$1').normalize('NFC').replace(/[^a-zåäö]/g,'');if(!t)return VISEME.a;
+  const list=[];for(const c of t){const k=SOUND[c]||'s';if(list.length&&list[list.length-1][0]===k)list[list.length-1][1]+=.5;else list.push([k,'aeiou'.includes(k)?3:1])}
+  let all=0;for(const x of list)all+=x[1];let at=clamp(u)*all,i=0;while(i<list.length-1&&at>list[i][1])at-=list[i++][1];
+  const a=VISEME[list[i][0]],b=VISEME[list[Math.min(i+1,list.length-1)][0]],k=ease(clamp((at/list[i][1]-.6)/.4));return a.map((x,j)=>x+(b[j]-x)*k);
+}
+const VOWELS=['a','e','o','a','i','u','e','a'];
+/** The same place in a song has the same mouth. Between some of the syllables the lips meet, as for m, b and p. */
+function vowel(ph,word=root.BBVocals?.stage){
+  if(word?.word&&word.wordAt!==undefined)return viseme(word.word,word.wordAt);
+  const n=Math.floor(ph*2),u=ph*2-n,a=VISEME[VOWELS[Math.floor(chance(n,61)*8)]],b=VISEME[VOWELS[Math.floor(chance(n+1,61)*8)]],k=ease(clamp((u-.62)/.38)),shut=chance(n+1,67)>.60?Math.max(0,1-Math.abs(u-.90)/.10):0;
+  return a.map((x,j)=>j===3?shut:(x+(b[j]-x)*k)*(1-.9*shut));
+}
 function articulation(ph,energy){
   const n=Math.floor(ph),u=ph-n,shape=chance(n,37),next=chance(n+1,37);
   const a=.09+.26*shape,b=.09+.26*next;
@@ -821,10 +1164,13 @@ function articulation(ph,energy){
 }
 function djAct(d,gear){
   const M=STYLE[d.id]||STYLE.neon,I=M.seed*9;
-  const moment=moments('dj'),tall=d.height/1.80;
+  const heavy=headWeight(d),rate=d.weight.rate,moment=moments('dj'),tall=d.height/1.80,stance=d.info.foot_l.head,sole=V(),hold=[0,0,0,0];
+  const finger=d.info.middle_01_r.head.clone().sub(d.info.hand_r.head).normalize(),normal=d.info.index_01_r.head.clone().sub(d.info.pinky_01_r.head).cross(finger).normalize(),
+    handle=normal.clone().cross(finger).normalize(),seat=finger.multiplyScalar(.088).addScaledVector(normal,.030),shaft=V(),orient=new THREE.Quaternion();
+  d.clapSeed=d.id==='neon'?41:53;
   const plan=d.id==='neon'?['eq','dance','fader','phones','laptop','dance','room','browse','cue','lift']:['eq','cue','fader','phones','laptop','eq','room','browse','laptop','lift'],y=gear.top,z=gear.z,S={l:{p:V(-.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(-1,-.5,-.3)},r:{p:V(.2,y+.10,z),d:V(0,-.4,1),b:V(0,1,.3),pole:V(1,-.5,-.3)}};
   // MakeHuman's left side is +x.
-  const side={l:1,r:-1},cur={nod:0,yaw:0,pitch:.18,lean:.10,sway:0,e:.7,curl:{l:[.3,.35,.4,.45],r:[.3,.35,.4,.45]},th:{l:.3,r:.3},flatl:0,flatr:0,vy:0,vt:0},chain=[];let last=null,init=false,rising='jump',before2=false,before3='';
+  const side={l:1,r:-1},cur={nod:0,yaw:0,pitch:.18,lean:.10,sway:0,e:.7,curl:{l:[.3,.35,.4,.45],r:[.3,.35,.4,.45]},th:{l:.3,r:.3},flatl:0,flatr:0,clapl:0,clapr:0,gather:0,release:0,vy:0,vt:0},chain=[];let last=null,init=false,rising='jump',before2=false,before3='';
   /* The desk's controls move only under a finger. Rows of knobs are 0-3 from the audience side; decks are numbered along x.
    * Positions are booth coordinates (metres) and mirror booth() in ultra-neon.js. */
   const desk={knob:Array.from({length:16},(_,i)=>i%4===3?.5:.42+.16*((i*7)%4)/3),fader:[0,1,2,3].map(c=>.5*((c*7)%3)/2+.2),cross:.5,jog:[0,1.3,2.6,.7],spin:0,gap:{l:null,r:null}},SPIN=3.49;
@@ -835,24 +1181,25 @@ function djAct(d,gear){
     return {up,at:V(lap.x+x*Math.cos(lap.turn)+q*Math.sin(lap.turn),lap.y+.005+up,lap.z-x*Math.sin(lap.turn)+q*Math.cos(lap.turn))}};
   const mixer=s=>({d:V(-side[s]*.20,-.34,.92),b:V(side[s]*.10,.92,.36)}),flat=s=>({d:V(-side[s]*.10,-.10,1),b:V(0,1,.10)}),palm=[-.07,-.06,-.04,.01];
   /* What a hand does in an action. at = the control under the index finger; use(share) moves that control while the finger is on it. */
+  const dialAt=x=>{const s=Math.sin(x);return s*(1.22-.22*s*s)};
   function want(name,s,ph,block){
-    const w=Math.sin(ph*Math.PI*.5),slow=Math.sin(ph*Math.PI*.25),lead=s==='r',pinch=[.42,.55,.70,.76],knob=(c,r,to)=>{const i=c*4+r;return {...mixer(s),at:spot.knob(c,r),use:k=>desk.knob[i]+=(to-desk.knob[i])*k,lean:(desk.knob[i]-.5)*.3,c:pinch,t:.55}};
+    const w=dialAt(ph*Math.PI*.5),slow=dialAt(ph*Math.PI*.25),lead=s==='r',pinch=[.42,.55,.70,.76],knob=(c,r,to)=>{const i=c*4+r;return {...mixer(s),at:spot.knob(c,r),use:k=>desk.knob[i]+=(to-desk.knob[i])*k,lean:(desk.knob[i]-.5)*.3,c:pinch,t:.55}};
     const slide=(c,to)=>({...mixer(s),at:spot.fader(c),use:k=>desk.fader[c]+=(to-desk.fader[c])*k,c:[.40,.46,.66,.74],t:.5});
     const wide=side[s],lay=i=>({...flat(s),at:spot.flat(i,.08*slow),scratch:[i,.08*slow],c:palm,t:.12}),rest=lay(s==='l'?2:1); // a hand with nothing to do lies flat on its platter
     // The mix: her right hand lies flat on the platter and rides it, the left one turns the knobs.
     if(name==='eq')return lead?{...flat(s),at:spot.flat(1,.16*slow),scratch:[1,.16*slow],c:palm,t:.12}:knob(2+(block>>1)%2,1+block%2,.5+.36*w);
     if(name==='fader')return lead?slide(block%2,.5+.45*slow):{...flat(s),at:spot.flat(2,.10*w),scratch:[2,.10*w],c:palm,t:.12};
-    if(name==='cue')return lead?{...flat(s),at:spot.flat(1,.42*Math.sin(ph*Math.PI)),scratch:[1,.42*Math.sin(ph*Math.PI)],c:palm,t:.12}:slide(3,.55+.40*w);
+    if(name==='cue')return lead?{...flat(s),at:spot.flat(1,.42*dialAt(ph*Math.PI)),scratch:[1,.42*dialAt(ph*Math.PI)],c:palm,t:.12}:slide(3,.55+.40*w);
     if(name==='laptop'){if(lead)return block%2?lay(1):knob(2+(block>>1)%2,2,.5+.25*slow);const k=typed(ph);return {d:V(.42,-.46,.78),b:V(.10,.86,.50),at:k.at,raise:k.up+Math.max(0,Math.abs(cur.step-.23-small*.9)-.03),c:[.34,.44,.52,.60],t:.35}}
     if(name==='browse')return lead?{...mixer(s),at:spot.dial(),use:()=>{},lean:.12*w,c:pinch,t:.45}:rest;
     if(name==='phones')return s==='l'?{ear:true,c:[.30,.32,.38,.45],t:.15}:{...mixer(s),at:spot.cross(),use:k=>desk.cross+=(.5+.42*slow-desk.cross)*k,c:[.40,.46,.66,.74],t:.5};
     if(name==='adjust')return {ear:true,c:[.30,.32,.38,.45],t:.15};
-    if(name==='clap'){const c=clapping(ph,wide,d.tempo,.10);return {p:c.o.add(V(wide*palmOf(d),1.82*tall,.19)),d:c.d,b:c.b,c:[0,.01,.03,.06].map(x=>x+c.curl),t:.15,up:true}}
+    if(name==='clap'){const c=clapping(ph,wide,d.tempo,.15,d);return {p:c.o.add(V(wide*palmOf(d),1.82*tall,.19)),d:c.d,b:c.b,c:[0,.01,.03,.06].map(x=>x+c.curl),t:.15,up:true}}
     if(name==='point')return lead?{p:V(wide*.40,(1.42+.04*Math.cos(ph*Math.PI*2))*tall,.46),d:V(wide*.25,.22,1),b:V(-wide*.1,1,-.2),c:[.05,.78,.86,.9],t:.6,up:true}:slide(3,.55+.40*w);
     // Jumping on the beat: one arm winds round, see winding(); the other fist drives along in front.
     if(name==='sing')return lead?{mic:true,c:[.78,.80,.84,.88],t:.75}:slide(3,.55+.40*slow);
     if(name==='fetch'||name==='stow')return lead?{p:V(wide*.36,.93,.12),d:V(0,-1,.16),b:V(wide,0,0),c:name==='fetch'&&!voice.held?[.30,.32,.36,.42]:[.78,.80,.84,.88],t:.6,up:true,pole:V(wide*.55,.1,-1)}:slide(3,.55+.40*slow);
-    if(name==='jump'){const a=ph*winding(d,cur.jump>.01);return lead?{p:V(wide*(.40+.21*Math.sin(a)),(1.60-.17*Math.cos(a))*tall,.22+.05*Math.cos(a)),d:V(wide*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}:{p:V(wide*.33,(1.06+.20*hop(ph,voice.beat).pump)*tall,.36),d:V(-wide*.30,.42,.86),b:V(wide*.62,.62,-.10),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}}
+    if(name==='jump'){const a=winding(d,cur.jump>.01,ph),size=d.radius;return lead?{p:V(wide*(.430+.186*size*Math.sin(a)),(1.605-.172*size*Math.cos(a))*tall,.22+.05*Math.cos(a)),d:V(wide*(.10+.45*Math.sin(a)),.95,.15),b:V(0,.15,-1),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}:{p:V(wide*.33,(1.06+.20*hop(ph,voice.beat).pump)*tall,.36),d:V(-wide*.30,.42,.86),b:V(wide*.62,.62,-.10),c:[1.25,1.28,1.30,1.32],t:1.1,up:true}}
     // On the spot or from side to side: both fists thrown up in the air and down again with the landing.
     if(name==='skip'||name==='hop'){const u=hop(ph,voice.beat).pump;return {p:V(wide*(.34+.07*u),(1.12+.46*u)*tall,.34-.16*u),d:V(-wide*(.30-.22*u),.55+.40*u,.70-.60*u),b:V(wide*(.60-.25*u),.35-.25*u,-.45-.45*u),c:[1.22,1.25,1.27,1.30],t:1.3,up:true,pole:V(wide*.62,-1,-.25)}}
     if(name==='dance')return dancing(s,wide);
@@ -874,7 +1221,7 @@ function djAct(d,gear){
   const head={eq:[.11,-.05],cue:[.14,-.34],fader:[.12,.10],phones:[.09,.26],browse:[.14,-.36],laptop:[.13,.52],room:[-.04,.28],lift:[-.10,-.10],adjust:[.13,-.10],clap:[-.10,.10],point:[-.06,-.24],jump:[-.02,.06],skip:[-.02,0],hop:[-.03,.04],dance:[.02,0],fetch:[.20,-.34],sing:[-.07,.06],stow:[.16,-.30]};
   /* Now and then the DJ looks up at the audience for a moment and smiles; the hands keep working. look: 0 the work, 1 the audience. */
   const WORK=['eq','cue','fader','phones','browse','laptop','adjust'],eyesAt=V(),hp=V(),toWork=new THREE.Quaternion(),glance={look:0,from:3,until:4.4};
-  const go={l:{key:null,miss:1,R:V(),v:V(),p:V(),pv:V()},r:{key:null,miss:1,R:V(),v:V(),p:V(),pv:V()}},scr={l:0,r:0},grip=[0,0,0,0],W=7.5;let block=-1,sum=0,n=0,before=null,chosen='eq';
+  const go={l:{key:null,miss:1,forward:0,start:V(),launch:V(),age:1,R:V(),v:V(),p:V(),pv:V()},r:{key:null,miss:1,forward:0,start:V(),launch:V(),age:1,R:V(),v:V(),p:V(),pv:V()}},scr={l:0,r:0},grip=[0,0,0,0],W=7.5;let block=-1,sum=0,n=0,before=null,chosen='eq';
   /* The plan sets the work; the song overrules it: a clear rise brings the arm up, a quiet passage never does. */
   /* Now and then the DJ takes the microphone that lies behind the table, sings a little and puts it back. Only while the song lives and, when the
    * voice in it is known, only to a voice; mic is the model of the booth (null: no singing). from: the beat it began; held: it is in the hand. */
@@ -887,59 +1234,105 @@ function djAct(d,gear){
     if(over){voice.from=null;voice.last=ph;return voice.held&&!burst?'stow':null}return voice.held&&voice.near>.12?'sing':'fetch'}
   function choose(bar,energy){if(bar!==block){const avg=n?sum/n:null,jump=avg!==null&&before!==null&&bar===block+1?avg-before:0;before=avg;block=bar;sum=n=0;const p=plan[bar%plan.length];chosen=jump>.22&&chosen!=='lift'?'lift':(p==='lift'||p==='dance')&&avg!==null&&avg<.30?'phones':p}sum+=energy;n++;return chosen}
   return {plan,desk,glance,voice,current:'eq',tick(ph,energy,t,moving){
-    const dt=last===null?0:clamp(t-last,0,.12);last=t;const bar=Math.floor(Math.max(0,ph)/8),planned=moving?choose(bar,energy):'room',extra=moment(ph,moving),burst=moving&&(extra==='rise'||extra!=='eq'&&root.BBUltraNeon?.song?.live&&root.BBUltraNeon.song.since<4.5),act=singing(ph,bar,moving,extra,burst,dt),air0=burst||!act&&extra==='jump',name=air0?rising=before2?rising:anyJump(ph):act||extra||planned,first=!init,leaping=JUMPS.includes(name);before2=air0;this.current=name;
-    const k=init?1-Math.exp(-dt*(name==='lift'||leaping||name==='dance'?6:4.2)):1,k2=init?1-Math.exp(-dt*7):1,mix=(a,b,r)=>a+(b-a)*r,e=cur.e=mix(cur.e,moving?.45+.55*clamp(energy):0,k);init=true;
+    if(t===last)return;
+    d.cut=init&&(t<last||t-last>.15||ph<voice.pace-.01||ph-voice.pace>1.5);
+    const dt=last===null?0:clamp(t-last,0,.12);last=t;const bar=Math.floor(Math.max(0,ph)/8),planned=moving?choose(bar,energy):'room',extra=moment(ph,moving,d),burst=moving&&(extra==='rise'||extra!=='eq'&&root.BBUltraNeon?.song?.live&&root.BBUltraNeon.song.since<4.5),act=singing(ph,bar,moving,extra,burst,dt),air0=burst||!act&&extra==='jump',name=air0?rising=before2?rising:anyJump(ph):act||extra||planned,first=!init,leaping=JUMPS.includes(name);before2=air0;this.current=name;
+    const k=init?1-Math.exp(-dt*(name==='lift'||leaping||name==='dance'?6:4.2)):1,k2=init?1-Math.exp(-dt*7):1,mix=(a,b,r)=>a+(b-a)*r,e=cur.e=soft(cur,'e',moving?.45+.55*clamp(energy):0,8*rate,dt);init=true;
     // Nod lands on the beat and rebounds; breathing continues when the music stops.
     const works=moving&&WORK.includes(name);if(t>glance.until||t<glance.from-14){glance.from=t+3.6+4.2*chance(Math.floor(t*7),31);glance.until=glance.from+1.3+1.1*chance(Math.floor(t*7),32)}
     glance.look=mix(glance.look,works&&t>glance.from?1:0,init?1-Math.exp(-dt*5.5):1);const up=glance.look,mimic=face[name];
     // Where the eyes go: the hand that does the work, seen from the head as it was held a moment ago.
     let gx=0,gy=0;if(works){eyesAt.copy(S[name==='laptop'||name==='fader'?'l':'r'].p);d.local(d.bones.head,hp);eyesAt.sub(hp);eyesAt.y-=.09;eyesAt.applyQuaternion(d.worldQ(d.bones.head,toWork).invert());gx=clamp(Math.atan2(eyesAt.x,eyesAt.z),-.30,.30)*(1-up);gy=clamp(Math.atan2(eyesAt.y,Math.hypot(eyesAt.x,eyesAt.z)),-.34,.10)*(1-up)+.10*up}
     const st=stage(),sings=name==='sing'&&moving&&(!st||st.voice);voice.open+=((sings?1:0)-voice.open)*(1-Math.exp(-dt*14));const word=articulation(ph,e)*voice.open;voice.jaw=word;
-    d.express(t,moving?{...mimic,jaw:name==='sing'||word>.02?word*.40:mimic.jaw,sing:voice.open*(.16+.30*word),smile:(mimic.smile||0)+.20*up,brow:mimic.brow+.12*up,gx,gy,focus:works?.85:0}:{smile:.28,brow:.18});const beat=felt(ph-M.late,M.beats),mood=.84+.16*Math.sin(ph*.17+I),nod=e*mood*(.115*beat-.033),breath=Math.sin(t*M.breath+I)*(moving?.008:.015),[pitch0,yaw0]=head[name],pitch=mix(pitch0,-.05,up*.85),yaw=mix(yaw0,0,up*.6);
+    d.express(t,moving?{...mimic,jaw:name==='sing'||word>.02?word*.40:mimic.jaw,sing:voice.open*(.16+.30*word),lips:voice.open>.03?vowel(ph):null,smile:(mimic.smile||0)+.20*up,brow:mimic.brow+.12*up,gx,gy,focus:works?.85:0}:{smile:.28,brow:.18});const beat=felt(ph-M.late,M.beats),mood=.84+.16*Math.sin(ph*.17+I),nod=e*mood*(.115*beat-.033),breath=Math.sin(t*M.breath+I)*(moving?.008:.015),[pitch0,yaw0]=head[name],pitch=mix(pitch0,-.05,up*.85),yaw=mix(yaw0,0,up*.6);
+    d.drive=e;
+    const clap=name==='clap',strength=clap?clapWeight(ph,d):0,
+      gather=soft(cur,'gather',strength*accent((ph-.72)*.5,9),16,dt),
+      release=soft(cur,'release',strength*accent((ph-1.04)*.5,12),11,dt);
     const goals={pitch,yaw:yaw+(name==='room'?.25*Math.sin(t*.35):name==='sing'?.14*Math.sin(ph*.39):0),lean:({browse:.27,laptop:.20,cue:.19,eq:.21,lift:.02,clap:.03,point:.12,jump:.05,skip:.07,hop:.06,dance:.03,fetch:.27,stow:.27,sing:-.02}[name]??.10)+(name==='browse'||name==='laptop'||name==='eq'||name==='cue'?small:0),duck:name==='fetch'||name==='stow'?.045:0,lift:name==='lift'||name==='jump'?1:0,dance:name==='dance'?1:0,round:name==='dance'&&step.fig===2?1:0};
-    if(first){Object.assign(cur,goals);cur.jump=0;cur._v=null}else for(const n in goals)soft(cur,n,goals[n],n==='pitch'?6.2:n==='lift'?9:5.6,dt);
+    if(first){Object.assign(cur,goals);cur.jump=0;cur._v=null}else for(const n in goals)soft(cur,n,goals[n],rate*(n==='pitch'?6.2:n==='lift'?9:5.6),dt);
     cur.sway=mix(cur.sway,moving?Math.sin((ph-M.late)*Math.PI*.5)*.028*e:.016*Math.sin(t*(.6+.3*M.seed)+I),k2);
     // The weight goes from one leg to the other: hips out over it and tipped, shoulders the other way.
-    if(first)cur.shift=0;soft(cur,'shift',(moving?(Math.floor((ph+M.seed*16)/M.pace)%2?1:-1)*(leaping||name==='clap'||name==='dance'?.3:1):.6*Math.sin(t*.34+I))*M.hip,2.6,dt);const W8=cur.shift*(1-cur.jump);const J=cur.leap||={x:0},leap=leaps(J,leaping,ph,voice.beat,first?0:dt,name==='skip'?.12:0);soft(cur,'jump',cur.leap.on?1:0,13,dt);
+    if(first)cur.shift=0;soft(cur,'shift',(moving?(Math.floor((ph+M.seed*16)/M.pace)%2?1:-1)*(leaping||name==='clap'||name==='dance'?.3:1):.6*Math.sin(t*.34+I))*M.hip,2.6,dt);const W8=cur.shift*(1-cur.jump);const J=cur.leap||={x:0,rate},leap=leaps(J,leaping,ph,voice.beat,first?0:dt,name==='skip'?.12:0);soft(cur,'jump',cur.leap.on?1:0,13,dt);
     // The dance: hips and chest on opposite sides, the head a moment after them so that the hair swings.
-    if(name==='dance'){if(before3!==name)step.every=1/voice.beat<1.35?1:2;step.fig=bar%3}before3=name;const turn=(ph-M.late)*Math.PI/step.every;step.sw=Math.cos(turn);step.co=Math.sin(turn);
-    const hipOut=cur.dance*step.sw,bend=hipOut*(1-.65*cur.round),bendLate=cur.dance*Math.cos(turn-.55)*(1-.65*cur.round),hipX=.085*hipOut,hipZ=.05*cur.dance*cur.round*step.co;
+    if(name==='dance'){if(before3!==name)step.every=1/voice.beat<1.35?1:2;step.fig=bar%3}before3=name;const turn=(ph-M.late)*Math.PI/step.every;const glide=turn-.052*Math.sin(2*turn);step.sw=Math.cos(glide);step.co=Math.sin(glide);
+    const hipOut=cur.dance*step.sw,bend=hipOut*(1-.65*cur.round),bendLate=cur.dance*Math.cos(glide-.55)*(1-.65*cur.round),hipX=.071*hipOut,hipZ=.045*cur.dance*cur.round*step.co;
     // Up between the beats, down on them, with knees that take the landing.
-    const air=Math.max(0,leap),land=Math.max(0,-leap)*.85+cur.duck+.10*cur.jump*(1-cur.jump),s=cur.sway*(1-.6*cur.jump)*(1-cur.dance),bob=e*.017*beat*mood*(1-cur.jump)+.010*Math.abs(W8)+land;
+    const air=d.air=Math.max(0,leap),land=Math.max(0,-leap)*.85+cur.duck+.10*cur.jump*(1-cur.jump)/rate,s=cur.sway*(1-.6*cur.jump)*(1-cur.dance),bob=e*.017*beat*mood*(1-cur.jump)+.010*Math.abs(W8)+land;
     // A step to the side brings the laptop within reach; the hands still find every control, because their targets are on the table.
-    {const w=2.4,to=name==='laptop'?.23+small*.9:name==='eq'?-.05-small*.55:name==='cue'?-.06-small*.55:name==='fader'?.06+small*.55:0,x=(cur.step||0)-to,v=cur.stepV||0,q=Math.exp(-w*dt),A=v+w*x;cur.step=to+(x+A*dt)*q;cur.stepV=(v-w*A*dt)*q}d.group.position.set(s+cur.step+.030*W8+J.shift+hipX,air-bob-.012*cur.dance*hipOut*hipOut,hipZ);
+    {const w=2.4*rate,to=name==='laptop'?.23+small*.9:name==='eq'?-.05-small*.55:name==='cue'?-.06-small*.55:name==='fader'?.06+small*.55:0,x=(cur.step||0)-to,v=cur.stepV||0,q=Math.exp(-w*dt),A=v+w*x;cur.step=to+(x+A*dt)*q;cur.stepV=(v-w*A*dt)*q}d.group.position.set(s+cur.step+.030*W8+J.shift+hipX,air-Math.hypot(.015,bob+.009*cur.dance*hipOut*hipOut)-.32*cur.step*cur.step-.014*gather,hipZ);
     // From the hips: each joint follows the one below it a few hundredths of a second later. Every second bar has a posture of its own.
+    const hang=heavy(d.group.position.x,d.group.position.y,cur.yaw,dt,hipZ,d.cut);
     const from=[s+.030*W8,cur.yaw,cur.lean];for(let j=0;j<5;j++){const at=chain[j]||=from.slice();for(let i=0;i<3;i++)at[i]=j&&!first?at[i]+(chain[j-1][i]-at[i])*(1-Math.exp(-dt/.045)):from[i]}
     const [,s1,s2,s3,s4]=chain,own=(k,a)=>moving?a*(chance(Math.floor(Math.max(0,ph)/8+M.seed),M.seed*60+k)*2-1):0;soft(cur,'vy',own(1,.06),2.2,dt);soft(cur,'vt',own(3,.05),2.2,dt);
-    d.turn('pelvis',.0,s*.8+.05*W8+.10*hipOut,-s*1.3+.060*W8+.10*hipOut);d.turn('spine_01',s1[2]*.35,s1[1]*.08-.02*W8-.05*hipOut,s*.9-.040*W8+.13*bend+(from[0]-s3[0])/.45);d.turn('spine_02',s2[2]*.35+breath,s2[1]*.10-.02*W8-.05*hipOut,s*.9-.040*W8+.13*bend);d.turn('spine_03',s3[2]*.30+breath+nod*.22,s3[1]*.12-.01*W8-.05*hipOut,s*.5-.025*W8+.10*bend);
+    d.turn('pelvis',.0,s*.8+.05*W8+.10*hipOut,-s*1.3+.060*W8+.10*hipOut);d.turn('spine_01',.34*hang.push+s1[2]*.35,s1[1]*.08-.02*W8-.05*hipOut,.34*hang.back+s*.9-.040*W8+.13*bend+(from[0]-s3[0])/.45);d.turn('spine_02',.32*hang.bend+s2[2]*.35+breath+.065*gather,s2[1]*.10-.02*W8-.05*hipOut,.32*hang.chest+s*.9-.040*W8+.13*bend);d.turn('spine_03',.34*hang.bend+s3[2]*.30+breath+nod*.22-.058*release,s3[1]*.12-.01*W8-.05*hipOut,.34*hang.chest+s*.5-.025*W8+.10*bend);
     // The neck takes back part of the lean of the body, as anybody's does.
     // A glance starts in the eyes. Let the head settle over the working hand a moment later.
     cur.track=mix(cur.track||0,works?gx*.34:0,1-Math.exp(-dt*6));
-    const level=cur.lean*.55;d.turn('neck_01',cur.pitch*.35-level*.5+nod*.4,s4[1]*.30+cur.vy*.4,-s*.8+.015*W8);d.turn('head',cur.pitch*.55-level*.5+nod*.6,s4[1]*.45+cur.track+cur.vy*.6,-s*1.1-cur.track*.27+.020*W8+cur.vt-(from[0]-s2[0])/.9-.16*bend+.10*bendLate);
-    // Knees give with the bob so the feet stay planted.
-    for(const q of 'lr'){const free=.16*clamp((-side[q]*(W8+hipOut)-.3)/.6);d.turn('thigh_'+q,-bob*2.4-air*1.6-free,-.05*W8,s*1.2-.093*W8-.10*hipOut-side[q]*.05*J.near);d.turn('calf_'+q,bob*4.8+air*4.4+free*2.1,0,0);d.turn('foot_'+q,-bob*2.4+air*2.6-free*.1,0,0);d.turn('clavicle_'+q,0,0,q==='r'?-.22*cur.lift:0)}
-    d.bones.Root.updateMatrixWorld(true);const hold=[0,0,0,0];
+    const level=cur.lean*.55;d.turn('neck_01',hang.p*.4+cur.pitch*.35-level*.5+nod*.4,s4[1]*.30+cur.vy*.4+hang.y*.4,hang.r*.4-s*.8+.015*W8);d.turn('head',hang.p*.6+cur.pitch*.55-level*.5+nod*.6+.046*release,s4[1]*.45+cur.track+cur.vy*.6+hang.y*.6,hang.r*.6-s*1.1-cur.track*.27+.020*W8+cur.vt-(from[0]-s2[0])/.9-.16*bend+.10*bendLate);
+    // Mark both soles in booth space. Only a jump can carry the feet to another mark.
+    for(const q of 'lr'){
+      const sign=side[q],x=stance.x*(1-.45*J.near);
+      d.plant(q,sole.set(sign*x+J.shift,stance.y+air*1.30,stance.z-.24*air).sub(d.group.position),sign*.11,air*2.6);
+      d.turn('clavicle_'+q,0,-sign*.105*gather,(q==='r'?-.22*cur.lift:0)+sign*.048*release)
+    }
+    hold.fill(0);
     for(const q of 'lr'){
       const a=want(name,q,moving?ph:0,moving?bar:0),h=S[q],g=go[q],off=d.group.position;
-      if(a.ear){const E=d.local(d.bones.head,V()),o=V(side[q]*.155,.045,.02).applyQuaternion(d.bones.head.quaternion);a.p=E.add(o).add(V(side[q]*.035,-.085,.045));a.d=V(-side[q]*.12,.95,-.25);a.b=V(side[q],.12,.15);a.pole=V(side[q]*.75,-.75,.25)}
+      if(a.ear){const E=d.local(d.bones.head,V()),o=V(side[q]*.135,.045,.02).applyQuaternion(d.worldQ(d.bones.head,orient));a.p=E.add(o).add(V(side[q]*.018,-.085,.045));a.d=V(-side[q]*.12,.95,-.25);a.b=V(side[q],.12,.15);a.pole=V(side[q]*.75,-.75,.25)}
       if(a.mic){ // The head of the microphone rides just in front of the lips, whatever the head does.
         const H=d.bones.head,hq=d.worldQ(H,new THREE.Quaternion()),mo=d.info.mouth,down=V(-.36,-.62,.70).applyQuaternion(hq).normalize(),grip=V(mo[0],mo[1],mo[2]).sub(d.info.head.head).add(V(0,0,.038)).applyQuaternion(hq).add(d.local(H,V())).addScaledVector(down,.115);
         a.b=V(-.85,.05,.45);a.b.addScaledVector(down,-a.b.dot(down)).normalize();a.d=a.b.clone().cross(down).normalize();a.p=grip.addScaledVector(a.d,-.088).addScaledVector(a.b,.030);a.pole=V(-.85,-.8,-.1)}
-      const b=a.pole||a.up&&V(side[q]*1,-.35,-.1)||V(side[q]*.80,-.75,-.45);if(a.lean){a.d.x+=a.lean;a.b.addScaledVector(a.d,-a.b.dot(a.d)/a.d.lengthSq())}
+      const b=a.pole||a.up&&V(side[q]*1,-.35,-.1)||V(side[q]*.80,-.75,-.45);
+      if(a.up&&!clap&&!act){
+        b.x-=hang.chest*1.2;a.p.x-=.22*hang.arm+.33*hang.wrist;a.p.y-=.30*hang.sink;a.p.z+=.24*hang.sink
+      }
+      if(a.at){
+        const reach=clamp((a.at.z-off.z-.31)*3.2);
+        b.z+=.22*reach;
+        d.bones['clavicle_'+q].rotation.y-=side[q]*.082*soft(g,'forward',reach,10,dt)
+      }if(clap)b.x-=side[q]*.31*gather;if(a.lean){a.d.x+=a.lean;a.b.addScaledVector(a.d,-a.b.dot(a.d)/a.d.lengthSq())}
       unfold(aim(h.aim||={},a.d,a.b,leaping?13:10+18*soft(cur,'clap'+q,name==='clap'?1:0,7,dt),dt).q,h.d,h.b);h.pole.x=soft(h.pole,'x',b.x,9,dt);h.pole.y=soft(h.pole,'y',b.y,9,dt);h.pole.z=soft(h.pole,'z',b.z,9,dt);
-      for(let i=0;i<4;i++)cur.curl[q][i]=mix(cur.curl[q][i],a.c[i],k);cur.th[q]=mix(cur.th[q],a.t,k);const palms=soft(cur,'flat'+q,name==='clap'?1:0,9,dt);d.hand(q,cur.curl[q],cur.th[q],.35,palms>.002?palms*clapping(ph,1,d.tempo,.10).flat:0);
+      for(let i=0;i<4;i++)cur.curl[q][i]=mix(cur.curl[q][i],a.c[i],k);cur.th[q]=mix(cur.th[q],a.t,k);const palms=soft(cur,'flat'+q,name==='clap'?1:0,9,dt);d.hand(q,cur.curl[q],cur.th[q],.35,palms>.002?palms*clapping(ph,1,d.tempo,.15,d).flat:0);
       // A finger on a control places the wrist: exact contact, whatever the body does. Gear stands still while the performer sways.
       const goal=a.at?a.at.clone().sub(off).sub(d.held(q,d.tip(q),h.d,h.b)):a.up||a.ear||a.mic?a.p:a.p.clone().sub(off);
       // The way there is a critically damped glide that keeps its speed when the task changes, lifted clear of the gear in between.
-      const key=act?name:moving?name+bar:'rest';if(g.key!==key){if(g.key!==null){g.R.copy(g.p).sub(goal);g.v.copy(g.pv);if(a.up&&!act&&dt&&moving)g.v.sub(a.p.clone().sub(want(name,q,ph-dt/voice.beat,bar).p).divideScalar(dt))}g.key=key} // the new task may itself be moving
-      if(dt){const x=Math.exp(-W*dt),A=g.v.clone().addScaledVector(g.R,W);g.R.addScaledVector(A,dt).multiplyScalar(x);g.v.addScaledVector(A,-W*dt).multiplyScalar(x)}
+      const key=act||leaping||clap?name:moving?name+bar:'rest',change=d.cut||g.key!==key;
+      const elapsed=change&&!d.cut&&moving?Math.min(dt,Math.max(0,ph%8)*voice.beat):dt;
+      if(change){
+        g.age=1;
+        if(g.key!==null){
+          g.R.copy(g.p).sub(goal);g.v.copy(g.pv);
+          // Brake the arm after a jump. Its last sample is a chord of a
+          // fast circle, not a velocity to extrapolate over the console.
+          if(!leaping&&JUMPS.includes(g.key)&&!d.cut){
+            // Centre the last tangent 24 ms before the cue, within one short frame.
+            const past=Math.min(dt,(ph%1)*voice.beat);
+            g.R.addScaledVector(g.v,clamp(dt-past-.024,-.016,.016));
+            g.v.multiplyScalar(.52)
+          }
+          if(leaping){g.start.copy(g.p);g.launch.copy(g.pv).clampLength(0,1.8);g.age=0}
+          else if(a.up&&!act&&dt&&moving&&!d.cut)g.v.sub(a.p.clone().sub(want(name,q,ph-dt/voice.beat,bar).p).divideScalar(dt))
+        }
+        g.key=key
+      }
+      if(g.age<1){
+        // Ease the whole moving target in. Subtracting the initial velocity of a
+        // circling wrist extrapolates it through the torso when the arm reverses.
+        const T=.52/d.weight.rate,u=g.age=Math.min(1,g.age+elapsed/T);
+        g.R.copy(g.start).sub(goal).multiplyScalar(1-ease(u)).addScaledVector(g.launch,T*u*(1-u)**3);
+        g.R.z+=.105*Math.sin(Math.PI*u)**2;g.v.set(0,0,0)
+      }else if(elapsed){
+        const rate=clap?12:W*d.weight.rate,x=Math.exp(-rate*elapsed),A=sole.copy(g.v).addScaledVector(g.R,rate);
+        g.R.addScaledVector(A,elapsed).multiplyScalar(x);g.v.addScaledVector(A,-rate*elapsed).multiplyScalar(x)
+      }
       const p=goal.add(g.R);if(dt)g.pv.copy(p).sub(g.p).divideScalar(dt).clampLength(0,4);g.p.copy(p);h.p.copy(p);h.p.y+=.05*Math.tanh(5*Math.hypot(g.R.x,g.R.z));
       const gap=g.R.length()+g.miss+(a.raise||0),on=a.at?1-ease((gap-.008)/.022):0;desk.gap[q]=a.at?gap:null;if(moving&&on&&a.use)a.use((1-Math.exp(-dt*5))*on);
       // The microphone changes hands with the table where nobody sees it, below the edge.
       if(q==='r'&&voice.mic){const close=g.R.length()<.05;if(act==='fetch'&&close)voice.held=true;if(voice.held&&voice.from!==null)voice.near+=dt;if(act==='stow'&&close){voice.held=false;voice.last=ph}}
       if(a.scratch){const [i,x]=a.scratch;hold[i]=on;if(on===1)desk.jog[i]-=x-scr[q];scr[q]=x}
       g.miss=d.reach(q,h.p,h.pole,h.d,h.b);
-      if(q==='r'&&voice.mic){const M=voice.mic;M.visible=voice.held;if(voice.held){const down=h.d.clone().cross(h.b).normalize();M.position.copy(d.local(d.bones.hand_r,V())).addScaledVector(h.d,.088).addScaledVector(h.b,-.030).addScaledVector(down,-.115);M.quaternion.setFromUnitVectors(V(0,-1,0),down)}}
+      if(q==='r'&&voice.mic){const M=voice.mic;M.visible=voice.held;if(voice.held){const H=d.bones.hand_r,Q=d.worldQ(H,orient),down=shaft.copy(handle).applyQuaternion(Q);M.position.copy(seat).applyQuaternion(Q).add(d.local(H,sole)).addScaledVector(down,-.115);M.quaternion.setFromUnitVectors(sole.set(0,-1,0),down)}}
     }
     // Platters turn while the song runs, stop under a hand and coast to a halt afterwards.
     desk.spin+=((moving?SPIN:0)-desk.spin)*(1-Math.exp(-dt*2.5));for(let i=0;i<4;i++){grip[i]+=((hold[i]||0)-grip[i])*(1-Math.exp(-dt*14));desk.jog[i]=(desk.jog[i]+desk.spin*dt*(1-grip[i]))%(Math.PI*2)}
@@ -951,5 +1344,5 @@ function djAct(d,gear){
 function facePicture(d){return d.image||=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('face picture'));im.src='data:image/jpeg;base64,'+d.paint.picture})}
 /** Lets go of everybody who stands in this scene. Without it their clothes list would keep them for good. */
 function release(scene){for(const f of [...dressed]){let o=f.who.group;while(o&&o!==scene)o=o.parent;if(o)f.who.dispose()}}
-return {release,get people(){return dressed.size},STYLE,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,washAt,gels,GELS,stageWash,soft,travel,clapping,winding,palm:palmOf,aim,facing,unfold,blend,hop,leaps,JUMPS,LOT,anyJump};
+return {release,get people(){return dressed.size},STYLE,CHARACTER,viseme,vowel,articulation,chance,restyle,WARDROBE,TOPS,PRINTS,OUTFITS,get outfit(){return outfit},create,decode,djAct,ease,clamp,accent,moments,MOMENTS,light,headWeight,washAt,gels,GELS,stageWash,soft,travel,clapping,winding,palm:palmOf,aim,facing,unfold,blend,hop,leaps,JUMPS,LOT,anyJump};
 });

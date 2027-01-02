@@ -1,6 +1,6 @@
-# MIDI-Beat-v1.2.1-Ultra-M90-Sing-MicIN
+# MIDI-Beat-v1.2.1-Ultra-M94-Faces-MicIN
 
-Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
+Complete project, commit `43cc3b7`. Compared with Beta commit `0aad11a`.
 
 - Test in a browser: `python3 tools/start-local.py`, open the address it prints, choose Graphics: High (3D).
 - Test on Android: build with `./gradlew assembleDebug` or your manual APK workflow.
@@ -8,7 +8,7 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
   licenses `GRAPHICS_ASSETS.md`, Android status and performance `GRAPHICS_BENCHMARKS.md`, screenshots `docs/ultra/`.
 - Warning: pushing this to `main` publishes Beta automatically.
 
-## Added (317)
+## Added (330)
 
 - `.gitattributes`
 - `FEATURE_ROADMAP.md`
@@ -25,6 +25,7 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/brand.js`
 - `app/src/main/assets/www/concert.js`
 - `app/src/main/assets/www/coop.js`
+- `app/src/main/assets/www/dance.js`
 - `app/src/main/assets/www/duel.js`
 - `app/src/main/assets/www/electric-guitar.js`
 - `app/src/main/assets/www/fonts/OFL-Saira.txt`
@@ -62,6 +63,7 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `app/src/main/assets/www/guide.js`
 - `app/src/main/assets/www/input-clock.js`
 - `app/src/main/assets/www/lan.js`
+- `app/src/main/assets/www/leak-cancel.js`
 - `app/src/main/assets/www/lyrics.js`
 - `app/src/main/assets/www/mic-engine.js`
 - `app/src/main/assets/www/mic-in.js`
@@ -193,6 +195,7 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `tools/build-roadmap.py`
 - `tools/capture-menus.cjs`
 - `tools/capture-ultra.cjs`
+- `tools/face-check.cjs`
 - `tools/face_paint.py`
 - `tools/lan-peer.cjs`
 - `tools/lan-test/LanPeer.java`
@@ -200,12 +203,14 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `tools/lan-test/rust/Cargo.toml`
 - `tools/lan-test/rust/src/main.rs`
 - `tools/measure-mid-song.cjs`
+- `tools/motion-check.cjs`
 - `tools/package-itch.py`
 - `tools/package-milestone.py`
 - `tools/parts/export.py`
 - `tools/parts/kernel.c`
 - `tools/preview-band.cjs`
 - `tools/preview-crowd.cjs`
+- `tools/preview-expressions.cjs`
 - `tools/preview-face.cjs`
 - `tools/preview-motion.cjs`
 - `tools/preview-performer.cjs`
@@ -215,6 +220,7 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `tools/read-perf-log.py`
 - `tools/render-guide-video.cjs`
 - `tools/run-tests.cjs`
+- `tools/soften-freckles.py`
 - `tools/swap-face-pictures.py`
 - `tools/test-arrows-browser.cjs`
 - `tools/test-artist-coat.cjs`
@@ -230,9 +236,11 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `tools/test-concert.cjs`
 - `tools/test-coop-browser.cjs`
 - `tools/test-coop.cjs`
+- `tools/test-dance.cjs`
 - `tools/test-dj-face.cjs`
 - `tools/test-drum-cache-browser.cjs`
 - `tools/test-duel.cjs`
+- `tools/test-faces.cjs`
 - `tools/test-fullscreen-browser.cjs`
 - `tools/test-guide-browser.cjs`
 - `tools/test-input-clock.cjs`
@@ -240,6 +248,7 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `tools/test-lan-browser.cjs`
 - `tools/test-lan.cjs`
 - `tools/test-lane-look-browser.cjs`
+- `tools/test-leak-cancel.cjs`
 - `tools/test-line-ends-browser.cjs`
 - `tools/test-logo.cjs`
 - `tools/test-lyrics-browser.cjs`
@@ -252,10 +261,13 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `tools/test-menu-small-browser.cjs`
 - `tools/test-menu-touch-browser.cjs`
 - `tools/test-mic-delay-browser.cjs`
+- `tools/test-mic-drum-chart.cjs`
 - `tools/test-mic-engine.cjs`
 - `tools/test-mic-in-browser.cjs`
+- `tools/test-mic-leak-browser.cjs`
 - `tools/test-mic-sing.cjs`
 - `tools/test-mic-song-browser.cjs`
+- `tools/test-mic-vocal.cjs`
 - `tools/test-midi-guide-browser.cjs`
 - `tools/test-nas-browser.cjs`
 - `tools/test-neon-room-browser.cjs`
@@ -272,6 +284,7 @@ Complete project, commit `ff592ba`. Compared with Beta commit `0aad11a`.
 - `tools/test-parts-slide.cjs`
 - `tools/test-parts.cjs`
 - `tools/test-party-browser.cjs`
+- `tools/test-pause-still-browser.cjs`
 - `tools/test-percussion-browser.cjs`
 - `tools/test-perf-log-browser.cjs`
 - `tools/test-perf-log.cjs`

@@ -175,7 +175,8 @@ function create({list,people,material:base,palette,style,still=false}){
       if(still)s.qA.array.set([c,hash(i,15)*KEYS|0,(hash(i,10)<.22?-1:1)*(.6+.6*hash(i,11)),hash(i,8)-.5],j*4);
       s.qB.array.set([o,on?key(o):0,fly,l.hatColor*2+((f<.5?o:c)===phone?1:0)],j*4);s.qStance.array.set([l.wide,l.step,l.out,l.knee],j*4);
       s.qLook.array.set([l.top,l.lower,l.hair,(l.hat?1:0)+(l.sleeves?2:0)+(l.legs?4:0)+(l.cut?8:0)+(l.cut===2?16:0)+l.skin*.98],j*4);
-      const A=s.m.instanceMatrix.array,at=j*16;A.set(matrices.subarray(i*16,i*16+16),at);
+      const A=s.m.instanceMatrix.array,at=j*16;A.set(matrices.subarray(i*16,i*16+16),at);if(l.cut===2)for(let q=4;q<7;q++)A[at+q]*=.95; // the crest stands up high enough
+      
       if(mate&&(e>0||yaw[i])){shove(mate,ph,e,spot);A[at+12]+=spot.x;A[at+13]+=spot.y;A[at+14]+=spot.z;
         if(runs){let d=(wide||e>.6?spot.face:0)-yaw[i];d-=Math.PI*2*Math.round(d/(Math.PI*2));const most=pitStep*2.4;yaw[i]+=Math.max(-most,Math.min(most,d));const C=Math.cos(yaw[i]),D=Math.sin(yaw[i]);for(const q of [0,4,8]){const x=A[at+q],z=A[at+q+2];A[at+q]=x*C+z*D;A[at+q+2]=z*C-x*D}}}
       if(runs&&!on)yaw[i]=0;

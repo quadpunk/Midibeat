@@ -1,3 +1,42 @@
+## 1.2.1 – Milestone M94, Mic/IN edition
+
+- High (3D), the faces are new: real teeth, gums and a tongue in a mouth with depth, eyelids that slide over the eyes, eyes with an iris, a wet shine and pupils, and lines and folds that come and go with the expression.
+- Everybody on stage has a face of their own: how wide they smile, which side is stronger, how often they blink and what passes over their face by itself. There is much more gladness: small smiles with closed lips, broad ones that reach the eyes, and laughter. They are happy when the crowd cheers.
+- Muscles move at their own pace instead of all at once. Blinks are quick, now and then double or half. Eyes jump from one thing to the next, stay on it while the head nods, and the lids follow.
+- The singer's mouth shapes the words when the song has lyrics, and varies its vowels when it has none.
+- Skin: softer, warmer shade, a faint light on the faces from the audience, ears that glow against the light, and a little sweat as the song goes on.
+- Movements on stage have more weight: heads, arms and instruments start, overshoot and settle.
+- The Windows program opens in full screen. F11 or the Window button changes that, and the choice is kept. A Quit button in the menus closes the game.
+
+## 1.2.1 – Milestone M93, Mic/IN edition
+
+- Mic/IN, guitar: wrong tones are let through less often, above all in solos and while other music is heard.
+- Mic/IN, drums: snare and hi-hat are missed less often, also while the song plays through loudspeakers, and the song sets off fewer notes by itself.
+
+## 1.2.1 – Milestone M92, Mic/IN edition
+
+- High (3D), everybody on stage: shoes stay where they stand instead of sliding, jumps land on the beat, and claps have wind-up, speed and a soft stop. Hands stay on sticks, microphones and strings, and the fingers of the synth player no longer go through the keys.
+- The drummer sits further back with the elbows in front of the body and a nearly straight wrist. Heads follow the movements of the body with a weight of their own.
+- Mic/IN: you can play with loudspeakers. The game takes its own song out of the microphone before it listens, so that the song no longer plays for you and no longer drowns you. It learns the room during the first seconds of the first song. Headphones are still best.
+- Mic/IN, drums: drums struck together are asked for together. On the three easier levels a hi-hat struck with another drum is left out, because it is often drowned by it.
+- Mic/IN, bass: tones are heard far better while the song plays through loudspeakers.
+
+## 1.2.1 – Milestone M91, Mic/IN edition
+
+- Mic/IN, singing: the three steps of Vocal reduction now take away far more of the singer and less of the music. It needs a song in stereo; what lies in the middle together with the singer is weakened too.
+- Mic/IN, singing: the dot that shows your tone moves calmly, and the bars are equally wide on every level.
+- Arrow mode is now Dance mode, with dance steps of its own. They are made from the beats of the song: the feet take turns, a bar that sounds like an earlier one is stepped the same way, strong beats are jumps on two arrows and where the song leaves room an arrow is held. Every step lies on something heard in the song. Results are kept apart from the drums. While it is on, the song menu only shows what applies to it.
+- The rings round the arrows are gone also when the 3D picture is ready later than the arrows.
+- The Park with a DJ: broad lit steps with loudspeakers build up to the booth and fill the stage. The DJ is the one from Neon, and the guitarist who turned up behind the booth is gone.
+- The Park: a hedge closes the view behind the stage, the tubes of light stand on the ground and reach the roof, and the lamps and the string lights glow and light the lawn and the trees.
+- The people in the adult crowds differ less in height.
+- Hi-hat + crash is heard when pads and buttons are set up.
+- Menu music: it starts again by itself if the sound output goes away for a while, and is also heard on two pages where it was silent.
+- The guides stop at their last picture instead of starting the last step over.
+- High (3D): when a song is paused, everybody on the stage and in the crowd stays exactly as they were and goes on from there. Before, they went back to their resting pose.
+- The loading bar reaches 100 % before the picture opens.
+- Versus in a browser says where playing on two devices is found.
+
 ## 1.2.1 – Milestone M90, Mic/IN edition
 
 - Mic/IN, singing: the melody is shown as bars that come along the road, low tones to the left and high ones to the right, or sideways with high tones at the top, as you choose. The bars fill while the right tone is sung in any octave, with a line for the voice. Each bar is judged by how much of it was in tune; the level says how close is close enough. The lyrics have a large box of their own below, coloured as far as the song has come.

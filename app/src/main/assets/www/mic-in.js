@@ -8,6 +8,17 @@ const tone=n=>names[n%12]+(Math.floor(n/12)-1);
 const pitchSets={guitar:[40,45,50,55,59,64],bass:[28,33,38,43]};
 const strings=p=>p==='guitar'||p==='bass';
 const drumId=i=>i===0?0:i===1?1:i===3||i===4?2:-1;
+/* The drums of a song as the three that are heard. Those struck together (within 30 ms) stay together; strokes follow each other at least 105 ms apart.
+   A hi-hat is often drowned by the drum it is struck with. hats: ask for it there too, for those who want it hard. */
+function drumChart(notes,hats){
+ const out=[];let group=null;
+ for(const n of notes){const id=drumId(n.sourceIns??n.ins);if(id<0)continue;
+  if(!group||n.t-group.t>.03){if(group&&n.t-group.t<.105)continue;group={t:n.t,at:out.length,ids:[]}}
+  if(group.ids.includes(id))continue;
+  if(!hats&&group.ids.length){if(id===2)continue;if(group.ids[0]===2){out.length=group.at;group.ids=[]}}
+  group.ids.push(id);out.push({...n,ins:[0,1,3][id]})}
+ return out;
+}
 const modules=new WeakMap();
 function attach(old,api){
  const {$,game}=api;
@@ -15,7 +26,7 @@ function attach(old,api){
  const label=p=>({guitar:tr('Elgitarr','Guitar'),bass:tr('Bas','Bass'),sing:tr('Sång','Vocals'),drums:tr('Trummor','Drums')})[p];
  const drumLabels=()=>[tr('Baskagge','Kick'),tr('Virvel','Snare'),'Hi-hat'];
  const targets=p=>p==='drums'?drumLabels():p==='sing'?[tr('Låg','Low'),tr('Mellan','Mid'),tr('Hög','High')]:pitchSets[p]?.map(tone)||[];
- let profile=null,draft=null,stream=null,reader=null,source=null,amp=null,filter=null,zero=null,pending=false,serial=0;
+ let profile=null,draft=null,stream=null,reader=null,source=null,amp=null,filter=null,zero=null,heardSong=null,pending=false,serial=0;
  let scope=null,spectrum,wave,hold=0,peak=0,strong=0;
  const bars=[...$('miEQ').querySelectorAll('i')];
  function meter(){
@@ -55,7 +66,7 @@ function attach(old,api){
   if(!scope||strong<1e-4||20*Math.log10(strong)-(draft.gain||0)<-72){msg(tr('Starta ljudtestet och spela eller sjung, tryck sedan på Auto.','Start the sound check and play or sing, then press Auto.'));return}
   gain((draft.gain||0)-10-20*Math.log10(strong));msg();
  }
- let voice=null,view=null,trail=[];
+ let voice=null,view=null,trail=[],smooth=null;
  // How late the player's sound comes, measured: the game ticks, the player claps or says "ta" on each tick. What the ticks lose on
  // their way out and the claps on their way in comes as one number, which is what singing to Bluetooth headphones needs.
  const TICKS=12,BEAT=.8;let probe=null;
@@ -91,8 +102,9 @@ function attach(old,api){
   if(stream)for(const t of stream.getTracks()){t.onended=null;t.stop()}
   if(reader?.port){reader.port.onmessage=null;reader.port.postMessage('stop');reader.port.close()}
   if(reader&&'onaudioprocess' in reader)reader.onaudioprocess=null;
+  if(heardSong&&reader)try{heardSong.disconnect(reader)}catch{}
   for(const node of [source,amp,filter,reader,zero])node?.disconnect();
-  stream=source=amp=reader=filter=zero=null;
+  heardSong=stream=source=amp=reader=filter=zero=null;
   $('miBar').style.transform='scaleX(0)';$('egHud').hidden=true;aim=heard='';
  }
  function msg(s=''){$('miMessage').textContent=s}
@@ -194,7 +206,7 @@ function attach(old,api){
   if(x.tune!=null){
    if(lock()!=='sing')return;
    if(voice){const t=api.time(performance.now()-Math.max(0,ctx.currentTime-x.now)*1000-profile.delay),v=voice.track.voice(t,x.tune),y=v.bar?v.y:trail.length&&t-trail[trail.length-1].t<.3?root.BBSing.fold(x.tune,trail[trail.length-1].y):null;
-    if(y!=null){trail.push({t,y,ok:v.ok});if(trail.length>160)trail.splice(0,40)}return}
+    if(y!=null){trail.push(smooth(t,y,v.ok));if(trail.length>160)trail.splice(0,40)}return}
    // Two readings in a row that agree with the note, so that a slide past it is not enough.
    const near=sung&&x.now-sung.now<.05?[sung.exact,x.tune]:null;sung={now:x.now,exact:x.tune};if(!near)return;
    const n=api.play({near},performance.now()-Math.max(0,ctx.currentTime-x.now)*1000-profile.delay,false);
@@ -220,7 +232,7 @@ function attach(old,api){
    if(!x.pattern)return;
    const ids=E.sort(x.pattern,profile.bank,api.due(stamp));let hit=false;if(!ids.length)return;
    for(const d of ids)if(api.play(d,stamp,true))hit=true;
-   heard=ids.map(d=>drumLabels()[d]).join(' + ');hud(hit?'yes':aim&&!ids.some(d=>aim===drumLabels()[d])?'no':'');
+   heard=ids.map(d=>drumLabels()[d]).join(' + ');hud(hit?'yes':aim&&!ids.some(d=>aim.split(' + ').includes(drumLabels()[d]))?'no':'');
    return;
   }else{if(x.pitch==null||Math.abs(x.at-spent)<.03)return;id=x.pitch;heard=names[id%12]}
   const n=api.play(id,stamp,false);if(n)spent=x.at;
@@ -255,9 +267,9 @@ function attach(old,api){
    const onData=x=>{if(token===serial)handle(x,ctx,setup)};
    if(ctx.audioWorklet&&root.AudioWorkletNode){
     try{
-     if(!modules.has(ctx))modules.set(ctx,ctx.audioWorklet.addModule('electric-guitar.js').then(()=>ctx.audioWorklet.addModule('mic-engine.js')));
+     if(!modules.has(ctx))modules.set(ctx,ctx.audioWorklet.addModule('electric-guitar.js').then(()=>ctx.audioWorklet.addModule('leak-cancel.js')).then(()=>ctx.audioWorklet.addModule('mic-engine.js')));
      await modules.get(ctx);if(!valid())return false;
-     reader=new AudioWorkletNode(ctx,'bb-mic6',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{part:probe?'drums':config.part}});
+     reader=new AudioWorkletNode(ctx,'bb-mic7',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{part:probe?'drums':config.part,song:!setup}});
      reader.port.onmessage=e=>onData(e.data);
      reader.onprocessorerror=()=>{if(token===serial)lost(tr('Ljudanalysen avbröts.','Audio analysis stopped.'))};
     }catch{if(!valid())return false}
@@ -267,6 +279,8 @@ function attach(old,api){
     reader=ctx.createScriptProcessor(1024,1,1);
     reader.onaudioprocess=e=>feed(e.inputBuffer.getChannelData(0),ctx.currentTime-e.inputBuffer.duration);
    }
+   // What the game plays goes to the reader too, so that it can be told from the player.
+   if(!setup&&reader.port)(heardSong=api.song?.())?.connect(reader,0,1);
    zero=ctx.createGain();zero.gain.value=0;filter.connect(reader);reader.connect(zero);zero.connect(ctx.destination);
    pending=false;
    if(setup){
@@ -353,7 +367,7 @@ function attach(old,api){
    old.screen(id);
   },
   /* Singing: the melody as bars in place of the lanes, for this run of the song. */
-  sing(notes){voice=null;trail=[];if(lock()!=='sing'||!root.BBSing)return false;view||=root.BBSing.view({canvas:$('miSing'),english:api.english});view.clear();
+  sing(notes){voice=null;trail=[];smooth=root.BBSing?.follow();if(lock()!=='sing'||!root.BBSing)return false;view||=root.BBSing.view({canvas:$('miSing'),english:api.english});view.clear();
    const list=root.BBSing.bars(notes);voice={track:root.BBSing.track(list,root.BBSing.NEAR[api.diff()]??1.25)};for(const b of list)b.n.due=b.end+root.BBSing.AFTER;return true},
   get road(){return onRoad()},
   get singing(){return !!voice&&lock()==='sing'&&game.electricRun},
@@ -366,12 +380,13 @@ function attach(old,api){
    for(let i=game.next;i<game.notes.length;i++){
     const n=game.notes[i];if(n.t-st>2)break;
     if(n.st||n.demo||n.bomb||profile.timing)continue;
-    wanted=lock()==='drums'?drumLabels()[drumId(n.ins)]:names[Math.round(n.p)%12];break;
+    if(lock()==='drums'){const all=[];for(let k=i;k<game.notes.length&&game.notes[k].t-n.t<=.03;k++){const m=game.notes[k];if(!m.st&&!m.bomb&&!m.demo)all.push(drumLabels()[drumId(m.ins)])}wanted=all.join(' + ');break}
+    wanted=names[Math.round(n.p)%12];break;
    }
    if(aim!==wanted){aim=wanted;hud()}
    if(verdict&&performance.now()-said>600)hud('');
   }
  };
 }
-root.BBMic={attach,drumId};
+root.BBMic={attach,drumId,drumChart};
 })(globalThis);

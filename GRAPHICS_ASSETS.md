@@ -8,6 +8,7 @@ Only sources with verified redistribution and modification rights are used. Exis
 | `graphics/ultra-crowd-{neon,ibiza,metal}.js`: crowd bodies, built by `tools/build-crowd.py`; clothes, hair and poses are original | MakeHuman Community, github.com/makehumancommunity/mpfb2, `src/mpfb/data` | CC0 1.0 (LICENSE.md section C; no attribution required, given anyway) | Shape mix, clothing shells, hair, headphones, colours, occlusion and packing by `tools/build-performer.py` | 2.6 to 2.8 MB each, about 1.2 MB compressed; phone versions 0.9 MB, about 0.4 MB compressed | Ultra |
 | `graphics/ultra-wear-{neon,ibiza}.js`: second tops of the DJs (hoodie, sweater), built by `tools/build-performer.py --only <id>-top`; the clothes are original geometry on the MakeHuman base mesh | MakeHuman Community, github.com/makehumancommunity/mpfb2, `src/mpfb/data` | CC0 1.0 (LICENSE.md section C) | Shape mix and skin weights reused; body, cuffs, hood, pocket, strings and collar are our own | 0.36 MB each | Ultra |
 | Prints on the band shirts (`printSheet` in `ultra-performer.js`) | Original, drawn by code while the game runs; no band logos, no lettering, no runes | Project license | None | No file |
+| Mouth, teeth, tongue and skin folds of the performers | Original, built and drawn by `ultra-performer.js` while the game runs | Project license | None | No file | Ultra |
 | Face pictures inside `ultra-performer-*.js` (skin, make-up, freckles, stubble, scars, relief) | Original, painted by rules in `tools/face_paint.py`; no photographs | Project license | None | 0.03 to 0.2 MB each | Ultra |
 | `music/metal-menu.mp3` | Original, synthesised by `tools/build-menu-rock.py` without samples | Project license | None | 0.6 MB | Menus, Metal |
 | `fonts/saira-*.woff2` (Semi Condensed 500/700, Extra Condensed 800) | The Saira Project Authors, github.com/Omnibus-Type/Saira, webfonts from Fontsource 6.0.0 | SIL OFL 1.1 (`fonts/OFL-Saira.txt`) | None | 85 KB | Ultra menus |
@@ -30,7 +31,7 @@ If a future asset does not allow changes, make an original one instead (owner's 
 
 ## Mic/IN
 
-The 61 numbers `TONE` in `electric-guitar.js` are trained on GuitarSet 1.1 (Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello, ISMIR 2018, zenodo.org/records/3371780), CC BY 4.0. No recording is included. The credit is also shown in the game's settings.
+The weights `TONE` in `electric-guitar.js` are trained on GuitarSet 1.1 (Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello, ISMIR 2018, zenodo.org/records/3371780), CC BY 4.0. No recording is included. The credit is also shown in the game's settings.
 
 ## Logo
 

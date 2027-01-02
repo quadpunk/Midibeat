@@ -62,6 +62,7 @@ enum Ask {
     Awake(bool),
     /// The page has loaded and wants to know if the window fills the screen
     IsFullscreen,
+    Quit,
     /// From the page: what, with which text
     Lan(String, String),
     /// To the page
@@ -113,13 +114,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let events = EventLoopBuilder::<Ask>::with_user_event().build();
     // Sparad data hamnar bredvid exe-filen (portabelt).
     let data = std::env::current_exe()?.with_file_name("MIDI-BeatData");
-    // Helskärm från förra gången: filen finns så länge valet är på.
-    let full_mark = data.join("fullscreen");
+    // Spelet öppnas i helskärm. Den som väljer fönster får det nästa gång också: filen finns så länge det valet gäller.
+    let window_mark = data.join("windowed");
     let window = WindowBuilder::new()
         .with_title("MIDI-Beat")
         .with_inner_size(tao::dpi::LogicalSize::new(1280.0, 800.0))
         .with_window_icon(window_icon())
-        .with_fullscreen(full_mark.exists().then(|| Fullscreen::Borderless(None)))
+        .with_fullscreen((!window_mark.exists()).then(|| Fullscreen::Borderless(None)))
         .build(&events)?;
     let mut context = WebContext::new(Some(data));
     let builder = WebViewBuilder::new(&window);
@@ -146,7 +147,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // PC-versionen använder Chart Studio; dölj spelets enklare touch-editor.
         .with_initialization_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#bChartEdit,#bChartEdit+.small{display:none!important}';document.head.append(s)})")
         // F11 och knappen Helskärm i menyn.
-        .with_initialization_script("window.BBWindow={toggle:()=>window.ipc.postMessage('fs'),ask:()=>window.ipc.postMessage('fs?'),awake:on=>window.ipc.postMessage(on?'awake':'rest')}")
+        .with_initialization_script("window.BBWindow={toggle:()=>window.ipc.postMessage('fs'),ask:()=>window.ipc.postMessage('fs?'),quit:()=>window.ipc.postMessage('quit'),awake:on=>window.ipc.postMessage(on?'awake':'rest')}")
         .with_initialization_script("addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();window.ipc.postMessage('fs')}},true)")
         .with_initialization_script("window.BBLan=Object.fromEntries(['host','find','join','joinAddress','accept','drop','stop','send','sendData','open','look','settings'].map(k=>[k,(v='')=>window.ipc.postMessage('lan '+k+' '+v)]))")
         .with_ipc_handler({
@@ -156,6 +157,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     Some((what, text)) => Ask::Lan(what.into(), text.into()),
                     None if r.body() == "fs" => Ask::Fullscreen,
                     None if r.body() == "fs?" => Ask::IsFullscreen,
+                    None if r.body() == "quit" => Ask::Quit,
                     None if r.body() == "awake" => Ask::Awake(true),
                     None if r.body() == "rest" => Ask::Awake(false),
                     None => return,
@@ -178,13 +180,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let on = window.fullscreen().is_none();
                 window.set_fullscreen(on.then(|| Fullscreen::Borderless(None)));
                 // Kan valet inte sparas gäller det ändå tills spelet stängs.
-                let _ = if on { std::fs::write(&full_mark, "") } else { std::fs::remove_file(&full_mark) };
+                let _ = if on { std::fs::remove_file(&window_mark) } else { std::fs::write(&window_mark, "") };
                 let _ = webview.evaluate_script(&format!("window.__bbFull&&window.__bbFull({on})"));
             }
             Event::UserEvent(Ask::IsFullscreen) => {
                 let _ = webview.evaluate_script(&format!("window.__bbFull&&window.__bbFull({})", window.fullscreen().is_some()));
             }
-            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
+            Event::UserEvent(Ask::Quit) | Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 lan.stop();
                 *flow = ControlFlow::Exit
             }

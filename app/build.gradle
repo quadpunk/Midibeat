@@ -20,7 +20,7 @@ android {
         applicationId 'se.midibeat.app'
         minSdk 26
         targetSdk 36
-        versionCode 114
+        versionCode 118
         versionName '1.2.1-public'
     }
 

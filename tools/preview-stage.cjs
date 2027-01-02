@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Neon stage set on its own, for design review: node tools/preview-stage.cjs out.png
 'use strict';
+if(['--strips','--video'].includes(process.argv[2]))return require('./motion-check.cjs').preview().catch(e=>{console.error(e);process.exitCode=1});
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright'),www=path.resolve(__dirname,'../app/src/main/assets/www');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']}),p=await b.newPage({viewport:{width:1600,height:900}});
   p.on('pageerror',e=>console.error(String(e)));p.on('console',m=>{if(!/ReadPixels/.test(m.text()))console.log(m.text().slice(0,900))});

@@ -466,7 +466,7 @@ context.resetSplit();
 console.log('PASS: High split workload at 60 simulated frames: '+backgrounds+' environment updates, '+lanes+' lane updates, '+postPasses+' post/copy passes; 15 Hz tier: '+lowBg+' environment updates, '+lowLane+' lane updates; render failure fallback');
 
 // Verify the real Metal highRender caller stops and restores the guitar
-// whenever audio is absent, suspended, paused, silent or past the end.
+// whenever audio is absent, suspended, silent or past the end, and keeps the pose in a pause.
 const gRun=context.setup('metal',4,'pads',true),guitar=gRun.p.visuals.guitarist;
 context.ctx={state:'running',currentTime:20};
 context.game.src={};context.game.startAt=0;context.game.lastSt=20.17;context.game.durReal=60;
@@ -479,7 +479,11 @@ amplitude=0;context.ctx.currentTime=20.1;assert(context.guitarGate(),'short musi
 context.ctx.currentTime=20.4;context.renderGame();
 assert(!context.guitarGate());assert(guitar.p.every((v,i)=>Math.abs(v-rest[i])<1e-6),'silence returns to rest');
 amplitude=.03;context.renderGame();assert(context.guitarGate(),'resume after silence');
-for(const [key,val] of [['paused',true],['failed',true],['free',true],['counting',true],['src',null],['durReal',10]]){
+{ // A paused song is a still picture: the pose is kept exactly, also while time goes on.
+  const held=guitar.p.slice();assert(held.some((v,i)=>Math.abs(v-rest[i])>.001));context.game.paused=true;context.renderGame();context.renderGame();
+  assert(guitar.p.every((v,i)=>v===held[i]),'the same pose while paused');context.game.paused=false;context.renderGame();
+}
+for(const [key,val] of [['failed',true],['free',true],['counting',true],['src',null],['durReal',10]]){
   const old=context.game[key];context.game[key]=val;context.renderGame();
   assert(guitar.p.every((v,i)=>Math.abs(v-rest[i])<1e-6),'stop on '+key);
   context.game[key]=old;context.renderGame();
